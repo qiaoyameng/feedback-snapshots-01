@@ -3,6 +3,17 @@
 History
 -------
 
+1.13.0 (unreleased)
+~~~~~~~~~~~~~~~~~~~
+
+* Added ``SelectorList.verify_xpath()`` together with ``XPathRule`` and
+  ``XPathVerification`` to run ordered XPath rules separately on each parent,
+  keeping every outcome (including misses) in its original position and
+  recording the previous and current result types.
+* Scalar XPath results such as those of ``number()`` and ``boolean()`` now
+  keep their value when selected again with ``.``, instead of being treated
+  as elements and losing the value on the second selection.
+
 1.12.1 (2026-09-28)
 ~~~~~~~~~~~~~~~~~~~
 

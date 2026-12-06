@@ -10,12 +10,20 @@ __all__ = [
     "AbsoluteXPathWarning",
     "Selector",
     "SelectorList",
+    "XPathRule",
+    "XPathVerification",
     "css2xpath",
     "xpathfuncs",
 ]
 
 from parsel import xpathfuncs
 from parsel.csstranslator import css2xpath
-from parsel.selector import AbsoluteXPathWarning, Selector, SelectorList
+from parsel.selector import (
+    AbsoluteXPathWarning,
+    Selector,
+    SelectorList,
+    XPathRule,
+    XPathVerification,
+)
 
 xpathfuncs.setup()

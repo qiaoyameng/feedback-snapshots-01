@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import codecs
 import json
+import math
 import re
 import typing
 import warnings
@@ -28,7 +29,7 @@ from .csstranslator import GenericTranslator, HTMLTranslator
 from .utils import extract_regex, flatten, iflatten, shorten
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Mapping, Sequence
     from re import Pattern
 
 
@@ -163,6 +164,284 @@ def create_root_node(
     return root
 
 
+class XPathRule:
+    """One ordered rule of a per-parent XPath verification.
+
+    A rule runs an XPath query that may produce several nodes (elements,
+    text nodes, attributes) or a scalar (string, number, boolean), and may
+    also produce nothing at all for a given parent element.
+
+    ``namespaces`` holds temporary ``prefix: namespace-uri`` mappings used
+    only by this rule, like the ``namespaces`` argument of
+    :meth:`Selector.xpath`.
+
+    ``name`` identifies the rule in verification output. When omitted, the
+    query itself is used.
+    """
+
+    __slots__ = ("name", "namespaces", "query")
+
+    def __init__(
+        self,
+        query: str,
+        namespaces: Mapping[str, str] | None = None,
+        name: str | None = None,
+    ) -> None:
+        self.query = query
+        self.namespaces = dict(namespaces) if namespaces is not None else None
+        self.name = query if name is None else name
+
+    def __repr__(self) -> str:
+        return f"{type(self).__name__}(query={self.query!r}, name={self.name!r})"
+
+
+class XPathVerificationRecord(TypedDict):
+    """One rule outcome within a parent item.
+
+    A miss keeps ``parent`` and ``parent_position`` and sets ``matched`` to
+    ``False``; it is never removed or merged with another item.
+    """
+
+    parent: str
+    parent_position: int
+    rule: int
+    rule_name: str
+    matched: bool
+    previous_type: str | None
+    type: str | None
+    value: Any
+
+
+def _result_type(value: Any) -> str:
+    """Return the XPath type of a raw XPath result."""
+    if isinstance(value, etree._Element):
+        return "element"
+    if isinstance(value, str):
+        # _ElementUnicodeResult covers text nodes and attribute values; a
+        # string() scalar has neither flag set.
+        if getattr(value, "is_attribute", False):
+            return "attribute"
+        if getattr(value, "is_text", False):
+            return "text"
+        return "string"
+    if isinstance(value, bool):
+        return "boolean"
+    if isinstance(value, (int, float)):
+        return "number"
+    return type(value).__name__
+
+
+def _verification_record(
+    *,
+    parent: str,
+    parent_position: int,
+    rule_index: int,
+    rule_name: str,
+    matched: bool,
+    previous_type: str | None,
+    type_: str | None,
+    value: Any,
+) -> XPathVerificationRecord:
+    return XPathVerificationRecord(
+        parent=parent,
+        parent_position=parent_position,
+        rule=rule_index,
+        rule_name=rule_name,
+        matched=matched,
+        previous_type=previous_type,
+        type=type_,
+        value=value,
+    )
+
+
+class XPathVerification:
+    """Result of running ordered XPath rules separately on each parent.
+
+    Every rule outcome, including misses, keeps its position: a parent on
+    which a rule matches nothing gets an empty result record for that rule,
+    and values are never borrowed from same-named siblings or realigned after
+    empty slots are dropped.
+
+    Rules are chained within each parent: a rule producing elements runs on
+    the previous rule's element hits. A rule producing a scalar (string,
+    number, boolean, text node or attribute value) cannot be used as an XPath
+    context itself, so the element context is kept and the next rule
+    continues on that same element; the scalar remains the previous hit for
+    type tracking. A rule that matches nothing leaves the chain in place, so
+    the following rule still runs and every rule occupies its slot in the
+    output.
+
+    ``records`` holds every outcome in order; ``by_parent`` groups the same
+    records by parent item, one inner list per parent; ``parents`` holds the
+    serialized parent elements in the same order.
+    """
+
+    __slots__ = ("by_parent", "parents", "records", "rules")
+
+    def __init__(self, rules: Sequence[XPathRule]) -> None:
+        self.rules = list(rules)
+        self.records: list[XPathVerificationRecord] = []
+        self.by_parent: list[list[XPathVerificationRecord]] = []
+        self.parents: list[str] = []
+
+    @classmethod
+    def run(
+        cls,
+        parents: Sequence[Selector],
+        rules: Sequence[XPathRule | str],
+    ) -> XPathVerification:
+        """Run ``rules`` on each parent selector and collect every outcome."""
+        compiled_rules = [
+            rule if isinstance(rule, XPathRule) else XPathRule(rule) for rule in rules
+        ]
+        verification = cls(compiled_rules)
+        for parent_position, parent in enumerate(parents):
+            if not isinstance(parent.root, etree._Element):
+                msg = (
+                    "Verification parents must wrap elements, got "
+                    f"{type(parent.root).__name__} at position {parent_position}"
+                )
+                raise TypeError(msg)
+            parent_serialized = parent.get()
+            verification.parents.append(parent_serialized)
+            verification.by_parent.append(
+                verification._run_for_parent(
+                    parent, parent_position, parent_serialized, compiled_rules
+                )
+            )
+        verification.records = [
+            record
+            for parent_records in verification.by_parent
+            for record in parent_records
+        ]
+        return verification
+
+    def _run_for_parent(
+        self,
+        parent: Selector,
+        parent_position: int,
+        parent_serialized: str,
+        rules: Sequence[XPathRule],
+    ) -> list[XPathVerificationRecord]:
+        records: list[XPathVerificationRecord] = []
+        # Element contexts still open in this parent, paired with the type of
+        # the previous rule's hit in each chain (None before any rule has
+        # matched).
+        chains: list[tuple[Selector, str | None]] = [(parent, None)]
+        for rule_index, rule in enumerate(rules):
+            next_chains: list[tuple[Selector, str | None]] = []
+            for context, previous_type in chains:
+                chain_records, chain_next = self._run_rule_on_chain(
+                    context=context,
+                    previous_type=previous_type,
+                    rule=rule,
+                    rule_index=rule_index,
+                    parent_serialized=parent_serialized,
+                    parent_position=parent_position,
+                )
+                records.extend(chain_records)
+                next_chains.extend(chain_next)
+            chains = next_chains
+        return records
+
+    @staticmethod
+    def _run_rule_on_chain(
+        *,
+        context: Selector,
+        previous_type: str | None,
+        rule: XPathRule,
+        rule_index: int,
+        parent_serialized: str,
+        parent_position: int,
+    ) -> tuple[list[XPathVerificationRecord], list[tuple[Selector, str | None]]]:
+        hits = context._xpath(rule.query, rule.namespaces, {})
+        if not hits:
+            # A miss keeps this parent, rule and chain in place: nothing is
+            # borrowed from another chain, and the context stays open for the
+            # following rules.
+            record = _verification_record(
+                parent=parent_serialized,
+                parent_position=parent_position,
+                rule_index=rule_index,
+                rule_name=rule.name,
+                matched=False,
+                previous_type=previous_type,
+                type_=None,
+                value=None,
+            )
+            return [record], [(context, previous_type)]
+
+        records: list[XPathVerificationRecord] = []
+        element_hits: list[Selector] = []
+        for hit in hits:
+            raw = hit.root
+            is_element = isinstance(raw, etree._Element)
+            if is_element:
+                element_hits.append(hit)
+            records.append(
+                _verification_record(
+                    parent=parent_serialized,
+                    parent_position=parent_position,
+                    rule_index=rule_index,
+                    rule_name=rule.name,
+                    matched=True,
+                    previous_type=previous_type,
+                    type_=_result_type(raw),
+                    value=hit.get() if is_element else raw,
+                )
+            )
+        next_chains: list[tuple[Selector, str | None]]
+        if element_hits:
+            next_chains = [
+                (element_hit, "element") for element_hit in element_hits
+            ]
+        else:
+            # Scalar hits annotate the element but cannot become XPath
+            # contexts themselves: keep evaluating on it.
+            next_chains = [(context, _result_type(hits[0].root))]
+        return records, next_chains
+
+    def jsonable(self) -> list[dict[str, Any]]:
+        """Return a plain JSON-compatible structure, one entry per parent.
+
+        A ``number()`` result of ``NaN`` cannot be represented in JSON: it is
+        kept as an explicit ``{"nan": true}`` value rather than dropped or
+        conflated with a miss, whose value is ``null`` with ``matched`` set
+        to ``false``.
+        """
+        return [
+            {
+                "parent_position": parent_position,
+                "parent": parent,
+                "results": [
+                    _record_to_jsonable(record) for record in parent_records
+                ],
+            }
+            for parent_position, (parent, parent_records) in enumerate(
+                zip(self.parents, self.by_parent, strict=True)
+            )
+        ]
+
+    def to_json(self, **kwargs: Any) -> str:
+        """Serialize the verification output to a JSON string."""
+        kwargs.setdefault("allow_nan", False)
+        return json.dumps(self.jsonable(), **kwargs)
+
+
+def _record_to_jsonable(record: XPathVerificationRecord) -> dict[str, Any]:
+    value = record["value"]
+    if record["matched"] and isinstance(value, float) and math.isnan(value):
+        value = {"nan": True}
+    return {
+        "rule": record["rule"],
+        "rule_name": record["rule_name"],
+        "matched": record["matched"],
+        "previous_type": record["previous_type"],
+        "type": record["type"],
+        "value": value,
+    }
+
+
 class SelectorList(list[_SelectorType]):
     """
     The :class:`SelectorList` class is a subclass of the builtin ``list``
@@ -242,6 +521,27 @@ class SelectorList(list[_SelectorType]):
         return self.__class__(
             flatten([x._xpath(xpath, namespaces, kwargs) for x in self])
         )
+
+    def verify_xpath(self, rules: Sequence[XPathRule | str]) -> XPathVerification:
+        """Run ordered XPath rules separately on every selector in this list.
+
+        Unlike :meth:`xpath`, which flattens the results of all selectors into
+        a single list, this keeps the parent each outcome belongs to and the
+        position of that parent. Each rule runs on the previous rule's hits
+        within the same parent; a rule that matches nothing yields an empty
+        record that still occupies its place, so later rules never borrow
+        values from same-named siblings or get realigned by filtered-out
+        empty slots.
+
+        ``rules`` is an ordered sequence of XPath query strings or
+        :class:`XPathRule` objects. A rule may produce several nodes or a
+        single scalar; ``number()`` returning ``NaN`` and ``boolean()``
+        returning ``False`` are recorded as hits, not as misses.
+
+        The selectors in this list must wrap elements, as produced by an
+        element XPath such as ``//shipment``.
+        """
+        return XPathVerification.run(self, rules)
 
     def css(self, query: str) -> SelectorList[_SelectorType]:
         """
@@ -768,7 +1068,11 @@ class Selector:
         if self.type in ("html", "xml"):
             root = self.root
             if not hasattr(root, "xpath"):
-                if isinstance(root, str) and query.strip() == ".":
+                # The root is a scalar selected by a previous XPath query: a
+                # text node or attribute value (str), a number() result (float),
+                # or a boolean() result (bool). Only "." can address a scalar;
+                # scalars have no children, so any other query matches nothing.
+                if query.strip() == ".":
                     return typing.cast(
                         "SelectorList[Self]",
                         self.selectorlist_cls(

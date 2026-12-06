@@ -1252,6 +1252,93 @@ You can pass several namespaces (here we're using shorter 1-letter prefixes)::
      'https://img1.blogblog.com/img/b16-rounded.gif',
      ...]
 
+.. _topics-xpath-verification:
+
+Per-parent XPath verification
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+A plain :meth:`~parsel.selector.SelectorList.xpath` call returns one flat
+list, so empty matches simply disappear and the remaining values shift left.
+That makes it impossible to tell, for example, which parent a value came
+from when several parents contain the same child names.
+
+:meth:`~parsel.selector.SelectorList.verify_xpath` instead runs an ordered
+sequence of XPath rules separately on every parent and keeps the parent and
+the position of each outcome, including misses. Given this document::
+
+    >>> xml = (
+    ...     "<shipments>"
+    ...     "<shipment name='A'>"
+    ...     "<item><qty>0</qty></item>"
+    ...     "<item><qty></qty></item>"
+    ...     "<item><note>no quantity</note></item>"
+    ...     "</shipment>"
+    ...     "<shipment name='B'></shipment>"
+    ...     "</shipments>"
+    ... )
+    >>> selector = Selector(text=xml, type="xml")
+
+the flat ``xpath()`` list keeps only the two ``<qty>`` elements that exist
+and drops the missing one::
+
+    >>> from parsel import XPathRule
+    >>> selector.xpath("//shipment/item/qty").getall()
+    ['<qty>0</qty>', '<qty/>']
+
+With verification, each rule runs per parent. A rule can produce several
+nodes or a single scalar, and a later rule continues on the previous rule's
+hits within the same parent. A rule that matches nothing emits an empty
+record that still occupies its slot, so later results never borrow values
+from same-named siblings or get realigned::
+
+    >>> verification = selector.xpath("//shipment").verify_xpath([
+    ...     XPathRule("item", name="items"),
+    ...     XPathRule("number(qty)", name="quantity"),
+    ...     XPathRule("boolean(qty)", name="has_quantity"),
+    ... ])
+    >>> [record["matched"] for record in verification.by_parent[1]]
+    [False, True, True]
+
+The second shipment has no ``item``, so the first rule misses there while
+the scalar rules still run and keep their positions. Each record carries
+the parent, the rule, the previous rule's result type, and this result's
+type and value::
+
+    >>> record = verification.by_parent[0][0]
+    >>> record["parent_position"], record["rule_name"], record["type"]
+    (0, 'items', 'element')
+    >>> record["previous_type"] is None
+    True
+
+``number()`` applied to an empty or missing node returns ``NaN`` and
+``boolean()`` returns ``False``; both are scalar hits, not misses. In the
+JSON view a ``NaN`` is written as an explicit ``{"nan": true}`` marker,
+since JSON has no NaN, instead of being swallowed or merged with a miss::
+
+    >>> import json
+    >>> json.loads(verification.to_json())[1]["results"][1]["value"]
+    {'nan': True}
+
+A query string can be passed instead of an :class:`~parsel.selector.XPathRule`,
+in which case the query itself is the rule name. Pass temporary prefixes
+through the rule's ``namespaces`` argument, the same way the ``namespaces``
+argument of :meth:`~parsel.selector.Selector.xpath` works.
+
+Scalar results are self-selectable
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+An XPath query such as ``number(...)`` or ``boolean(...)`` returns a scalar
+rather than a node. Such a scalar cannot be queried for child nodes, but it
+keeps its value when selected again with ``.``::
+
+    >>> selector.xpath("number(//shipment[1]/item[1]/qty)").xpath(".").getall()
+    ['0.0']
+    >>> selector.xpath("boolean(//shipment[1]/item[3]/qty)").xpath(".").getall()
+    ['0']
+
+Any other query on a scalar matches nothing, and the historical string
+serialization through ``.get()`` and ``.getall()`` is unchanged.
+
 .. _topics-xpath-variables:
 
 Variables in XPath expressions

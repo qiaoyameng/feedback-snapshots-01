@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 import re
+from typing import Any
 
-from parsel import Selector
+from parsel import Selector, XPathRule
+from parsel.selector import XPathVerification, XPathVerificationRecord
 
 
 def correct() -> None:
@@ -16,6 +18,20 @@ def correct() -> None:
     xpath_values: list[str] = selector.xpath(
         "//somens:a/text()", namespaces={"somens": "http://scrapy.org"}
     ).extract()
+
+    verification: XPathVerification = selector.xpath("//li").verify_xpath(
+        [
+            XPathRule("a", namespaces={"somens": "http://scrapy.org"}),
+            "text()",
+        ]
+    )
+    records: list[XPathVerificationRecord] = verification.records
+    record: XPathVerificationRecord = records[0]
+    matched: bool = record["matched"]
+    rule_name: str = record["rule_name"]
+    previous_type: str | None = record["previous_type"]
+    jsonable: list[dict[str, Any]] = verification.jsonable()
+    serialized: str = verification.to_json()
 
     class MySelector(Selector):
         def my_own_func(self) -> int:

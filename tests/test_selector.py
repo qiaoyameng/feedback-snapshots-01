@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import html
+import json
+import math
 import pickle
 import re
 import typing
@@ -11,7 +13,14 @@ import pytest
 from lxml import etree
 
 import parsel.selector as selector_module
-from parsel import AbsoluteXPathWarning, Selector, SelectorList
+from parsel import (
+    AbsoluteXPathWarning,
+    Selector,
+    SelectorList,
+    XPathRule,
+    XPathVerification,
+)
+from parsel.selector import XPathVerificationRecord
 from parsel.selector import (
     _NOT_SET,
     CannotRemoveElementWithoutParent,
@@ -762,6 +771,47 @@ class TestSelector:
         assert x1.xpath(".").extract() == ["big"]
         assert x1.xpath(".//text()").extract() == []
 
+    def test_scalar_xpath_self_selection(self) -> None:
+        """number()/boolean()/string() scalars keep their value through a
+        second xpath(".") and are not queried for child elements."""
+        r = self.sscls(
+            text="<root><item><qty>0</qty></item><item><note/></item></root>",
+            type="xml",
+        )
+
+        zero = r.xpath("number(//item[1]/qty)")
+        assert zero[0].root == 0.0
+        # get() keeps the historical string serialization.
+        assert zero.get() == "0.0"
+        assert zero.xpath(".").get() == "0.0"
+        assert zero.xpath(".//item").getall() == []
+
+        not_a_number = r.xpath("number(//item[2]/qty)")
+        assert math.isnan(not_a_number[0].root)
+        assert math.isnan(not_a_number.xpath(".")[0].root)
+        # The historical string serialization is still available.
+        assert not_a_number.get() == "nan"
+        assert not_a_number.xpath(".//qty").getall() == []
+
+        false_result = r.xpath("boolean(//item[2]/qty)")
+        assert false_result[0].root is False
+        assert false_result.xpath(".")[0].root is False
+        assert false_result.get() == "0"
+        assert false_result.xpath("./child").getall() == []
+
+        string_result = r.xpath("string(//item[1]/qty)")
+        assert string_result.get() == "0"
+        assert string_result.xpath(".").get() == "0"
+        assert string_result.xpath("./qty").getall() == []
+
+    def test_scalar_xpath_getall(self) -> None:
+        r = self.sscls(text="<root><a>1</a><a>2</a></root>", type="xml")
+        assert r.xpath("number(//a)").getall() == ["1.0"]
+        assert r.xpath("boolean(//a)").getall() == ["1"]
+        assert r.xpath("string(//a)").getall() == ["1"]
+        # getall() keeps one entry per string hit.
+        assert r.xpath("//a/text()").getall() == ["1", "2"]
+
     def test_select_on_text_nodes(self) -> None:
         r = self.sscls(text="<div><b>Options:</b>opt1</div><div><b>Other</b>opt2</div>")
         x1 = r.xpath(
@@ -1474,6 +1524,342 @@ class TestSelectorBytes(TestSelector):
 
 class TestExsltBytes(TestExslt):
     sscls = SelectorBytesInput  # type: ignore[assignment]
+
+
+class TestXPathVerification:
+    ns1 = "http://example.com/ns1"
+    ns2 = "http://example.com/ns2"
+
+    # Two shipments share the display name "same"; the second lives in a
+    # different namespace and has no items. The first shipment matches two
+    # items: one with a quantity of 0 (and an empty-text field), and one
+    # without any quantity at all.
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<catalog xmlns="{ns1}" xmlns:alt="{ns2}">
+  <shipment name="same">
+    <item><qty>0</qty><note></note></item>
+    <item><note>no quantity</note></item>
+  </shipment>
+  <alt:shipment name="same"></alt:shipment>
+</catalog>"""
+
+    def _selector(self) -> Selector:
+        return Selector(text=self.xml, type="xml")
+
+    def _shipments(self, selector: Selector) -> SelectorList[Selector]:
+        return selector.xpath(
+            "//n1:shipment | //alt:shipment",
+            namespaces={"n1": self.ns1, "alt": self.ns2},
+        )
+
+    def _rules(self) -> list[XPathRule]:
+        return [
+            XPathRule("n1:item", namespaces={"n1": self.ns1}, name="items"),
+            XPathRule(
+                "string(n1:note)", namespaces={"n1": self.ns1}, name="note_text"
+            ),
+            XPathRule(
+                "string(n1:qty)", namespaces={"n1": self.ns1}, name="qty_string"
+            ),
+            XPathRule(
+                "number(n1:qty)", namespaces={"n1": self.ns1}, name="qty_number"
+            ),
+            XPathRule(
+                "boolean(n1:qty)", namespaces={"n1": self.ns1}, name="has_qty"
+            ),
+        ]
+
+    def _records(
+        self, verification: XPathVerification, name: str
+    ) -> list[XPathVerificationRecord]:
+        return [
+            record
+            for record in verification.records
+            if record["rule_name"] == name
+        ]
+
+    def test_parents_keep_identity_and_order(self) -> None:
+        """Two shipments share a display name but live in different
+        namespaces, and verification keeps them in document order."""
+        verification = self._shipments(self._selector()).verify_xpath(self._rules())
+
+        assert len(verification.by_parent) == 2
+        first_parent, second_parent = verification.by_parent
+        assert first_parent[0]["parent_position"] == 0
+        assert second_parent[0]["parent_position"] == 1
+        # The actual parent element is serialized on every record.
+        assert first_parent[0]["parent"].startswith("<shipment")
+        assert second_parent[0]["parent"].startswith("<alt:shipment")
+        # Flat records follow parent order without reordering empty slots.
+        positions = [record["parent_position"] for record in verification.records]
+        assert positions == sorted(positions)
+
+    def test_multiple_node_hits_then_scalar_rules(self) -> None:
+        """One parent first matches two items, then string/number/boolean
+        scalar rules run for each of them."""
+        verification = self._shipments(self._selector()).verify_xpath(self._rules())
+        first_parent = verification.by_parent[0]
+
+        items = [record for record in first_parent if record["rule_name"] == "items"]
+        assert len(items) == 2
+        assert all(record["type"] == "element" for record in items)
+        assert all(record["previous_type"] is None for record in items)
+        assert all(record["value"].startswith("<item") for record in items)
+
+        notes = [
+            r
+            for r in self._records(verification, "note_text")
+            if r["parent_position"] == 0
+        ]
+        # The note field exists but has no text on the first item.
+        assert [r["value"] for r in notes] == ["", "no quantity"]
+        assert all(r["type"] == "string" for r in notes)
+
+        strings = [
+            r
+            for r in self._records(verification, "qty_string")
+            if r["parent_position"] == 0
+        ]
+        # The string "0" from the first item, an empty string from the item
+        # whose quantity node is missing entirely.
+        assert [r["value"] for r in strings] == ["0", ""]
+        assert [r["type"] for r in strings] == ["string", "string"]
+        # The previous rule (note_text) produced strings.
+        assert all(r["previous_type"] == "string" for r in strings)
+        assert all(r["matched"] for r in strings)
+
+        numbers = [
+            r
+            for r in self._records(verification, "qty_number")
+            if r["parent_position"] == 0
+        ]
+        # Numeric 0 for the quantity-0 item, NaN for the item without a qty.
+        assert numbers[0]["value"] == 0.0
+        assert math.isnan(numbers[1]["value"])
+        assert [r["type"] for r in numbers] == ["number", "number"]
+        assert all(r["previous_type"] == "string" for r in numbers)
+        # number() on a missing node is NaN, still a scalar hit.
+        assert all(r["matched"] for r in numbers)
+
+        booleans = [
+            r
+            for r in self._records(verification, "has_qty")
+            if r["parent_position"] == 0
+        ]
+        # The qty node exists for the first item, not for the second.
+        assert [r["value"] for r in booleans] == [True, False]
+        assert all(r["type"] == "boolean" for r in booleans)
+        assert all(r["previous_type"] == "number" for r in booleans)
+        # boolean() false is a scalar hit, not a miss.
+        assert all(r["matched"] for r in booleans)
+
+    def test_miss_keeps_position_without_borrowing(self) -> None:
+        """A rule that matches nothing emits an empty record for that chain,
+        never borrowing a value from a same-named sibling, and the chain stays
+        in its original position for later rules."""
+        selector = self._selector()
+        rules = [
+            XPathRule("n1:item", namespaces={"n1": self.ns1}, name="items"),
+            XPathRule("n1:qty", namespaces={"n1": self.ns1}, name="qty_node"),
+        ]
+        verification = self._shipments(selector).verify_xpath(rules)
+        first_parent = verification.by_parent[0]
+
+        qty_records = [r for r in first_parent if r["rule_name"] == "qty_node"]
+        # One qty element plus one miss for the item without a quantity.
+        assert len(qty_records) == 2
+        hit, miss = qty_records
+        assert hit["matched"] is True and hit["value"].startswith("<qty")
+        assert miss["matched"] is False
+        assert miss["type"] is None
+        assert miss["value"] is None
+        assert miss["parent_position"] == 0
+        assert miss["previous_type"] == "element"
+        # The miss keeps the second position instead of being removed.
+        assert first_parent.index(miss) == len(first_parent) - 1
+
+    def test_empty_parent_first_rule_miss_keeps_later_slots(self) -> None:
+        """The second shipment has no item: the first rule misses but later
+        scalar rules still run and occupy slots for that parent."""
+        verification = self._shipments(self._selector()).verify_xpath(self._rules())
+        second_parent = verification.by_parent[1]
+
+        first_rule = second_parent[0]
+        assert first_rule["rule_name"] == "items"
+        assert first_rule["matched"] is False
+        assert first_rule["parent_position"] == 1
+
+        later_names = [r["rule_name"] for r in second_parent[1:]]
+        assert later_names == [
+            "note_text",
+            "qty_string",
+            "qty_number",
+            "has_qty",
+        ]
+        note_rule, string_rule, number_rule, boolean_rule = second_parent[1:]
+        assert note_rule["matched"] is True and note_rule["value"] == ""
+        assert string_rule["matched"] is True and string_rule["value"] == ""
+        assert number_rule["matched"] is True and math.isnan(number_rule["value"])
+        assert boolean_rule["matched"] is True and boolean_rule["value"] is False
+
+    def test_json_output_marks_nan_explicitly(self) -> None:
+        """NaN is an explicit JSON result, never swallowed or merged with a
+        miss; misses are null with matched=false."""
+        verification = self._shipments(self._selector()).verify_xpath(self._rules())
+        payload = json.loads(verification.to_json())
+
+        assert [entry["parent_position"] for entry in payload] == [0, 1]
+        all_results = [r for entry in payload for r in entry["results"]]
+        nan_results = [r for r in all_results if r["value"] == {"nan": True}]
+        assert nan_results and all(r["matched"] is True for r in nan_results)
+        miss_results = [r for r in all_results if r["matched"] is False]
+        assert miss_results and all(r["value"] is None for r in miss_results)
+
+        # Raw records still hold the float NaN, the JSON view is separate.
+        raw_numbers = self._records(verification, "qty_number")
+        raw_nan = [
+            r["value"]
+            for r in raw_numbers
+            if isinstance(r["value"], float) and math.isnan(r["value"])
+        ]
+        assert raw_nan
+        # A raw NaN float cannot be emitted with strict JSON encoding, while
+        # the verification JSON view replaces it with the explicit marker.
+        with pytest.raises(ValueError, match="Out of range float values"):
+            json.dumps(raw_nan, allow_nan=False)
+
+    def test_adhoc_prefixes_and_plain_string_rules(self) -> None:
+        """Temporary prefixes are scoped to a rule, and plain query strings
+        are accepted as rules using the selector's own namespaces."""
+        selector = self._selector()
+        selector.register_namespace("n1", self.ns1)
+        rules = [
+            "n1:item",
+            XPathRule("n1:qty", namespaces={"n1": self.ns1}, name="qty"),
+        ]
+        verification = self._shipments(selector).verify_xpath(rules)
+
+        # The plain string rule takes the query as its default name.
+        assert verification.rules[0].name == "n1:item"
+        assert self._records(verification, "n1:item")
+        qty_records = [
+            r
+            for r in self._records(verification, "qty")
+            if r["parent_position"] == 0
+        ]
+        # One qty hit and one miss for the item without a quantity.
+        assert len(qty_records) == 2
+        assert [r["matched"] for r in qty_records] == [True, False]
+
+        # An ad-hoc prefix unknown to the selector still works inside a rule.
+        other = self._selector()
+        adhoc = self._shipments(other).verify_xpath(
+            [XPathRule("alt:item", namespaces={"alt": self.ns2})]
+        )
+        # The other namespace defines no item, so the rule misses cleanly.
+        assert adhoc.records and all(not r["matched"] for r in adhoc.records)
+
+    def test_flat_xpath_keeps_legacy_behavior(self) -> None:
+        """Without per-parent verification, plain xpath() stays a flat list
+        that drops empty matches and serializes scalars as strings."""
+        selector = self._selector()
+        shipments = self._shipments(selector)
+
+        # Only the single existing qty element survives the flat node list.
+        flat_qty = shipments.xpath(
+            "n1:item/n1:qty", namespaces={"n1": self.ns1}
+        ).getall()
+        assert len(flat_qty) == 1
+        assert flat_qty[0].startswith("<qty")
+
+        # Scalar flat lists use the historical string serialization.
+        flat_numbers = selector.xpath(
+            "number(//n1:item[1]/n1:qty)", namespaces={"n1": self.ns1}
+        )
+        assert flat_numbers.getall() == ["0.0"]
+        # The second item has no qty node, so boolean() is false but still
+        # produces one flat entry rather than disappearing.
+        flat_boolean = selector.xpath(
+            "boolean(//n1:item[2]/n1:qty)", namespaces={"n1": self.ns1}
+        )
+        assert flat_boolean.getall() == ["0"]
+
+    def test_mixed_scalar_kinds_in_one_run(self) -> None:
+        """A single verification mixes a temporary prefix, the string "0",
+        the numeric 0, and a boolean false, while keeping per-parent order."""
+        # Temporary "tmp" prefix exists only inside the rules.
+        rules = [
+            XPathRule("tmp:item", namespaces={"tmp": self.ns1}, name="items"),
+            XPathRule(
+                "string(tmp:qty)", namespaces={"tmp": self.ns1}, name="as_string"
+            ),
+            XPathRule(
+                "number(tmp:qty)", namespaces={"tmp": self.ns1}, name="as_number"
+            ),
+            XPathRule(
+                "boolean(tmp:qty)", namespaces={"tmp": self.ns1}, name="as_boolean"
+            ),
+        ]
+        selector = self._selector()
+        verification = self._shipments(selector).verify_xpath(rules)
+        # The temporary prefix never leaks onto the selector's namespaces.
+        assert "tmp" not in selector.namespaces
+        first_parent = [
+            r for r in verification.records if r["parent_position"] == 0
+        ]
+
+        strings = [r for r in first_parent if r["rule_name"] == "as_string"]
+        numbers = [r for r in first_parent if r["rule_name"] == "as_number"]
+        booleans = [r for r in first_parent if r["rule_name"] == "as_boolean"]
+
+        # Two items in the first shipment: one with a quantity, one without.
+        assert [r["matched"] for r in strings] == [True, True]
+        # String "0" and the numeric 0 come from the quantity-0 item.
+        assert strings[0]["value"] == "0" and strings[0]["type"] == "string"
+        assert numbers[0]["value"] == 0.0 and numbers[0]["type"] == "number"
+        # The item without a quantity yields NaN and a boolean false, both hits.
+        assert math.isnan(numbers[1]["value"]) and numbers[1]["matched"]
+        assert booleans[1]["value"] is False and booleans[1]["matched"]
+        # Rules stay grouped inside the first parent, in original order.
+        rule_order = [r["rule"] for r in first_parent]
+        assert rule_order == sorted(rule_order)
+
+    def test_parents_must_wrap_elements(self) -> None:
+        selector = Selector(
+            text="<root><item><qty>0</qty></item></root>", type="xml"
+        )
+        text_nodes = selector.xpath("//item/qty/text()")
+        assert text_nodes  # sanity check: the text node really was selected
+        with pytest.raises(TypeError, match="Verification parents must wrap"):
+            text_nodes.verify_xpath(["."])
+
+    def test_empty_rules_and_missing_parents(self) -> None:
+        selector = Selector(text="<root><a/></root>", type="xml")
+
+        # No rules: each parent still appears with an empty result list.
+        empty = selector.xpath("//a").verify_xpath([])
+        assert empty.jsonable() == [
+            {"parent_position": 0, "parent": "<a/>", "results": []}
+        ]
+        assert empty.parents == ["<a/>"]
+
+        # No matching parents: everything is empty without an error.
+        missing = selector.xpath("//missing").verify_xpath(["."])
+        assert missing.records == []
+        assert missing.by_parent == []
+        assert missing.jsonable() == []
+
+    def test_rule_default_name_and_repr(self) -> None:
+        rule = XPathRule("item")
+        assert rule.name == "item"
+        assert repr(rule) == "XPathRule(query='item', name='item')"
+        named = XPathRule("item", name="line_items")
+        assert named.name == "line_items"
+        # Namespace mappings are copied, not shared.
+        namespaces = {"n1": self.ns1}
+        scoped = XPathRule("n1:item", namespaces=namespaces)
+        namespaces["n1"] = "changed"
+        assert scoped.namespaces == {"n1": self.ns1}
 
 
 def test_repeated_queries_do_not_leak_memory() -> None:
