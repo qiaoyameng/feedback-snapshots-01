@@ -74,6 +74,8 @@ SUPPORTED_VERSIONS = {
 def _open_resource(
     url_file_stream_or_string,
     result,
+    etag=None,
+    modified=None,
 ):
     """URL, filename, or string --> stream
 
@@ -82,6 +84,17 @@ def _open_resource(
     and deal with it in a uniform manner.  Returned object is guaranteed
     to have all the basic stdio read methods (read, readline, readlines).
     Just .close() the object when you're done with it.
+
+    If the ``etag`` argument is supplied, it is used as the value of an
+    ``If-None-Match`` request header.
+
+    If the ``modified`` argument is supplied, it may be a string, a
+    :class:`time.struct_time` 9-tuple, or a :class:`datetime.datetime`.
+    It is reformatted into an RFC 1123-compliant date (in GMT) and used
+    as the value of an ``If-Modified-Since`` request header.
+
+    Conditional headers are only sent to the URL they were supplied for;
+    they are not replayed across HTTP redirects to other URLs.
 
     :return: A seekable, readable file object.
     """
@@ -114,7 +127,7 @@ def _open_resource(
         "https",
     )
     if looks_like_url:
-        data = http.get(url_file_stream_or_string, result)
+        data = http.get(url_file_stream_or_string, result, etag, modified)
         return io.BytesIO(data)
 
     # try to open with native open function (if url_file_stream_or_string is a filename)
@@ -154,6 +167,8 @@ def parse(
     resolve_relative_uris: bool | None = None,
     sanitize_html: bool | None = None,
     optimistic_encoding_detection: bool | None = None,
+    etag: str | bytes | None = None,
+    modified=None,
 ) -> FeedParserDict:
     """Parse a feed from a URL, file, stream, or string.
 
@@ -188,6 +203,18 @@ def parse(
         (uses less memory, but the wrong encoding may be detected in rare cases).
         Defaults to the value of
         :data:`feedparser.OPTIMISTIC_ENCODING_DETECTION`, which is ``True``.
+    :param etag:
+        The ``ETag`` of a previously downloaded representation of the URL.
+        It is sent as the ``If-None-Match`` request header.
+    :param modified:
+        The ``Last-Modified`` value of a previously downloaded representation
+        of the URL. It may be a string, a :class:`time.struct_time` 9-tuple,
+        or a :class:`datetime.datetime`. It is sent as the
+        ``If-Modified-Since`` request header.
+
+        ``etag`` and ``modified`` are only sent when the address passed in
+        ``url_file_stream_or_string`` is the same address that produced them.
+        They are not sent again after a redirect to a different URL.
 
     """
 
@@ -202,6 +229,8 @@ def parse(
         file = _open_resource(
             url_file_stream_or_string,
             result,
+            etag=etag,
+            modified=modified,
         )
     except urllib.error.URLError as error:
         result.update(

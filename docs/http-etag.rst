@@ -68,6 +68,26 @@ Using Last-Modified headers to reduce bandwidth
 Clients should support both ETag and Last-Modified headers, as some servers support one but not the other.
 
 
+Conditional requests and redirects
+----------------------------------
+
+The ``etag`` and ``modified`` values describe a specific representation
+of a specific address.  feedparser only sends them to the address that
+was passed to :func:`feedparser.parse`; they are not replayed to a new
+address that a redirect points at.
+
+After following a redirect, check ``d.status`` for the status of the
+original address (for example, ``301`` for a permanent move) and ``d.href``
+for the final address.  The ``d.redirect_chain`` result key lists each
+hop with its URL, status code, and response headers, and ``d.final_status``
+contains the status code of the final response.
+
+A conditional request may legitimately return a ``304`` response without
+repeating the ETag or Last-Modified header.  In that case feedparser can
+only tell you that the representation did not change; if your application
+no longer has the saved representation, issue an unconditional request.
+
+
 .. important::
 
     If you do not support ETag and Last-Modified headers, you will repeatedly
@@ -78,12 +98,9 @@ Clients should support both ETag and Last-Modified headers, as some servers supp
 
 .. note::
 
-    You can control the behaviour of :abbr:`HTTP (Hypertext Transfer Protocol)`
-    caches between your application and the origin server by using the
-    ``request_headers`` parameter.  For example, you may want to send
-    ``Cache-control: max-age=60`` to make the caches revalidate against the
-    origin server unless their cached copy is less than a minute old.  Again,
-    this should be used with consideration.
+    :func:`feedparser.parse` only accepts ``etag`` and ``modified``
+    for URL input.  Conditional request behaviour for files, file-like
+    objects, and in-memory strings is unchanged.
 
 
 .. seealso::
