@@ -1,0 +1,315 @@
+{
+  "version": 1,
+  "saved_at": 1796630700.0,
+  "seats_per_tick": 2,
+  "specs": [
+    {
+      "id": "alpha-empty",
+      "name": "Alpha \u00b7 \u5408\u6cd5\u7a7a feed",
+      "url": "http://empty.test/feed.xml",
+      "site": "empty.test",
+      "interval": 1800.0,
+      "cooldown": 900.0,
+      "initial_due": 1796630400.0,
+      "description": "Complete legal Atom feed with zero entries."
+    },
+    {
+      "id": "beta-broken",
+      "name": "Beta \u00b7 \u5934\u90e8\u540e\u4e2d\u65ad",
+      "url": "http://broken.test/feed.xml",
+      "site": "broken.test",
+      "interval": 1800.0,
+      "cooldown": 900.0,
+      "initial_due": 1796630400.0,
+      "description": "First response cuts the body after full headers."
+    },
+    {
+      "id": "gamma-pending",
+      "name": "Gamma \u00b7 \u672a\u53d6\u5f97\u5e2d\u4f4d",
+      "url": "http://pending.test/feed.xml",
+      "site": "pending.test",
+      "interval": 1800.0,
+      "cooldown": 900.0,
+      "initial_due": 1796630400.0,
+      "description": "No tick seat in the first session; never sent."
+    }
+  ],
+  "sites": {
+    "empty.test": {
+      "site": "empty.test",
+      "budget_limit": 6,
+      "budget_remaining": 4,
+      "cooldown_until": 0.0,
+      "calls": 2
+    },
+    "broken.test": {
+      "site": "broken.test",
+      "budget_limit": 6,
+      "budget_remaining": 3,
+      "cooldown_until": 0.0,
+      "calls": 3
+    },
+    "pending.test": {
+      "site": "pending.test",
+      "budget_limit": 6,
+      "budget_remaining": 4,
+      "cooldown_until": 0.0,
+      "calls": 2
+    }
+  },
+  "subscriptions": [
+    {
+      "id": "alpha-empty",
+      "url": "http://empty.test/feed.xml",
+      "site": "empty.test",
+      "interval": 1800.0,
+      "cooldown": 900.0,
+      "status": "confirmed_empty",
+      "next_due": 1796634000.0,
+      "attempts": 2,
+      "confirmed_empty_runs": 2,
+      "last_ts": 1796632200.0,
+      "last_outcome": "confirmed_empty",
+      "last_bozo": false,
+      "last_entries": 0,
+      "last_version": "atom10",
+      "last_status": 200,
+      "last_error_type": null,
+      "last_error": null
+    },
+    {
+      "id": "beta-broken",
+      "url": "http://broken.test/feed.xml",
+      "site": "broken.test",
+      "interval": 1800.0,
+      "cooldown": 900.0,
+      "status": "ok_with_entries",
+      "next_due": 1796634900.0,
+      "attempts": 3,
+      "confirmed_empty_runs": 0,
+      "last_ts": 1796633100.0,
+      "last_outcome": "feed_ok",
+      "last_bozo": false,
+      "last_entries": 2,
+      "last_version": "atom10",
+      "last_status": 200,
+      "last_error_type": null,
+      "last_error": null
+    },
+    {
+      "id": "gamma-pending",
+      "url": "http://pending.test/feed.xml",
+      "site": "pending.test",
+      "interval": 1800.0,
+      "cooldown": 900.0,
+      "status": "ok_with_entries",
+      "next_due": 1796634300.0,
+      "attempts": 2,
+      "confirmed_empty_runs": 0,
+      "last_ts": 1796632500.0,
+      "last_outcome": "feed_ok",
+      "last_bozo": false,
+      "last_entries": 1,
+      "last_version": "atom10",
+      "last_status": 200,
+      "last_error_type": null,
+      "last_error": null
+    }
+  ],
+  "budget_entries": [
+    {
+      "seq": 1,
+      "ts": 1796630400.0,
+      "site": "empty.test",
+      "subscription_id": "alpha-empty",
+      "attempt": 1,
+      "delta": -1,
+      "balance_after": 5,
+      "reason": "dispatch attempt 1"
+    },
+    {
+      "seq": 2,
+      "ts": 1796630400.0,
+      "site": "broken.test",
+      "subscription_id": "beta-broken",
+      "attempt": 1,
+      "delta": -1,
+      "balance_after": 5,
+      "reason": "dispatch attempt 1"
+    },
+    {
+      "seq": 3,
+      "ts": 1796630700.0,
+      "site": "pending.test",
+      "subscription_id": "gamma-pending",
+      "attempt": 1,
+      "delta": -1,
+      "balance_after": 5,
+      "reason": "dispatch attempt 1"
+    },
+    {
+      "seq": 4,
+      "ts": 1796631300.0,
+      "site": "broken.test",
+      "subscription_id": "beta-broken",
+      "attempt": 2,
+      "delta": -1,
+      "balance_after": 4,
+      "reason": "dispatch attempt 2"
+    },
+    {
+      "seq": 5,
+      "ts": 1796632200.0,
+      "site": "empty.test",
+      "subscription_id": "alpha-empty",
+      "attempt": 2,
+      "delta": -1,
+      "balance_after": 4,
+      "reason": "dispatch attempt 2"
+    },
+    {
+      "seq": 6,
+      "ts": 1796632500.0,
+      "site": "pending.test",
+      "subscription_id": "gamma-pending",
+      "attempt": 2,
+      "delta": -1,
+      "balance_after": 4,
+      "reason": "dispatch attempt 2"
+    },
+    {
+      "seq": 7,
+      "ts": 1796633100.0,
+      "site": "broken.test",
+      "subscription_id": "beta-broken",
+      "attempt": 3,
+      "delta": -1,
+      "balance_after": 3,
+      "reason": "dispatch attempt 3"
+    }
+  ],
+  "calls": [
+    {
+      "seq": 1,
+      "ts": 1796630400.0,
+      "subscription_id": "alpha-empty",
+      "site": "empty.test",
+      "url": "http://empty.test/feed.xml",
+      "attempt": 1,
+      "outcome": "confirmed_empty",
+      "bozo": false,
+      "entries": 0,
+      "version": "atom10",
+      "status": 200,
+      "error_type": null,
+      "error": null,
+      "quota_charged": true
+    },
+    {
+      "seq": 2,
+      "ts": 1796630400.0,
+      "subscription_id": "beta-broken",
+      "site": "broken.test",
+      "url": "http://broken.test/feed.xml",
+      "attempt": 1,
+      "outcome": "interrupted",
+      "bozo": true,
+      "entries": 0,
+      "version": null,
+      "status": null,
+      "error_type": "ChunkedEncodingError",
+      "error": "('Connection broken: IncompleteRead(167 bytes read, 501 more expected)', IncompleteRead(167 bytes read, 501 more expected))",
+      "quota_charged": true
+    },
+    {
+      "seq": 3,
+      "ts": 1796630700.0,
+      "subscription_id": "gamma-pending",
+      "site": "pending.test",
+      "url": "http://pending.test/feed.xml",
+      "attempt": 1,
+      "outcome": "feed_ok",
+      "bozo": false,
+      "entries": 1,
+      "version": "atom10",
+      "status": 200,
+      "error_type": null,
+      "error": null,
+      "quota_charged": true
+    },
+    {
+      "seq": 4,
+      "ts": 1796631300.0,
+      "subscription_id": "beta-broken",
+      "site": "broken.test",
+      "url": "http://broken.test/feed.xml",
+      "attempt": 2,
+      "outcome": "feed_ok",
+      "bozo": false,
+      "entries": 2,
+      "version": "atom10",
+      "status": 200,
+      "error_type": null,
+      "error": null,
+      "quota_charged": true
+    },
+    {
+      "seq": 5,
+      "ts": 1796632200.0,
+      "subscription_id": "alpha-empty",
+      "site": "empty.test",
+      "url": "http://empty.test/feed.xml",
+      "attempt": 2,
+      "outcome": "confirmed_empty",
+      "bozo": false,
+      "entries": 0,
+      "version": "atom10",
+      "status": 200,
+      "error_type": null,
+      "error": null,
+      "quota_charged": true
+    },
+    {
+      "seq": 6,
+      "ts": 1796632500.0,
+      "subscription_id": "gamma-pending",
+      "site": "pending.test",
+      "url": "http://pending.test/feed.xml",
+      "attempt": 2,
+      "outcome": "feed_ok",
+      "bozo": false,
+      "entries": 1,
+      "version": "atom10",
+      "status": 200,
+      "error_type": null,
+      "error": null,
+      "quota_charged": true
+    },
+    {
+      "seq": 7,
+      "ts": 1796633100.0,
+      "subscription_id": "beta-broken",
+      "site": "broken.test",
+      "url": "http://broken.test/feed.xml",
+      "attempt": 3,
+      "outcome": "feed_ok",
+      "bozo": false,
+      "entries": 2,
+      "version": "atom10",
+      "status": 200,
+      "error_type": null,
+      "error": null,
+      "quota_charged": true
+    }
+  ],
+  "skips": [
+    {
+      "seq": 1,
+      "ts": 1796630400.0,
+      "subscription_id": "gamma-pending",
+      "site": "pending.test",
+      "reason": "no_seat",
+      "detail": "tick seats exhausted (2 per tick)"
+    }
+  ]
+}
