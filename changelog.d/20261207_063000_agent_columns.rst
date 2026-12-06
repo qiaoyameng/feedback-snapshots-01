@@ -1,0 +1,9 @@
+Added
+-----
+
+*   Add :mod:`feedparser.columns`, a provenance-aware, revision-based catalog
+    of the column (category) associations that feedparser reports.  It keeps
+    the feed, entry, and source levels and the namespace of each category,
+    recomputes only records that rely on the feed's default column, preserves
+    explicit filings when the default changes, and keeps older revisions
+    queryable.

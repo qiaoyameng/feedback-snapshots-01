@@ -1,0 +1,29 @@
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Supplier Atom - revision 1</title>
+  <link href="https://example.com/atom" rel="alternate"/>
+  <entry>
+    <id>story-explicit</id>
+    <title>Explicitly filed story</title>
+    <category term="News" scheme="https://example.com/topics"/>
+  </entry>
+  <entry>
+    <id>story-late</id>
+    <title>Story waiting for its column</title>
+  </entry>
+  <entry>
+    <id>story-source</id>
+    <title>Story with a source topic</title>
+    <source>
+      <category term="Wire" scheme="https://example.com/topics"/>
+    </source>
+  </entry>
+  <entry>
+    <id>story-duplicate</id>
+    <title>Duplicated story (explicit)</title>
+    <category term="News" scheme="https://example.com/topics"/>
+  </entry>
+  <entry>
+    <id>story-duplicate</id>
+    <title>Duplicated story (default)</title>
+  </entry>
+</feed>

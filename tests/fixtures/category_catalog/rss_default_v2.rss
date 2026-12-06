@@ -1,0 +1,15 @@
+<rss version="2.0">
+  <channel>
+    <title>Supplier RSS - revision 2</title>
+    <link>https://example.com/news</link>
+    <category domain="https://example.com/topics">World</category>
+    <item>
+      <guid isPermaLink="false">story-1</guid>
+      <title>Story one</title>
+    </item>
+    <item>
+      <guid isPermaLink="false">story-2</guid>
+      <title>Story two</title>
+    </item>
+  </channel>
+</rss>
