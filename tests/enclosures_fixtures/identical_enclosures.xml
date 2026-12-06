@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Two visually identical enclosure links (same href/length/type) placed at
+  different positions, with ordinary alternate/comment links between them.
+  Both enclosures must be returned in order as distinct result objects.
+-->
+<rss version="2.0">
+  <channel>
+    <title>相同附件 · 不同位置</title>
+    <link>https://podcast.example/</link>
+    <item>
+      <title>重复附件位置核对</title>
+      <link>https://podcast.example/episodes/dup</link>
+      <enclosure
+        url="https://cdn.podcast.example/ep12/same-clip.mp3"
+        length="123456"
+        type="audio/mpeg"/>
+      <link rel="alternate" href="https://podcast.example/episodes/dup/chapter-1"/>
+      <link rel="comments" href="https://podcast.example/episodes/dup/comments"/>
+      <enclosure
+        url="https://cdn.podcast.example/ep12/same-clip.mp3"
+        length="123456"
+        type="audio/mpeg"/>
+      <link rel="related" href="https://podcast.example/episodes/related/ep11"/>
+    </item>
+  </channel>
+</rss>

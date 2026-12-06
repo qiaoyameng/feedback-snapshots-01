@@ -19,6 +19,15 @@ as a list.
 - /atom10:feed/atom10:entry/atom10:link[@rel="enclosure"]
 - /rss/channel/item/enclosure
 
+Each access to ``entries[i].enclosures`` returns a fresh list of independent
+:class:`~feedparser.util.FeedParserDict` objects in the order of the current
+``rel="enclosure"`` links in ``entries[i].links``; the links are scanned only
+when the links state changes (appends, replacement of ``links``, or in-place
+``rel`` edits, including on a link shared by multiple entries).  Adding
+attributes to a returned enclosure is safe receiver-side annotation and never
+modifies the source links or a later read.  Two enclosure links with identical
+fields at different positions are returned as separate objects.
+
 
 .. _reference.entry.enclosures.href:
 

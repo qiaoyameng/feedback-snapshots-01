@@ -28,6 +28,61 @@
 import warnings
 
 
+# Monotonic revision counter for explicit mutations of ``FeedParserDict``
+# instances.  The enclosure cache uses it to notice in-place ``rel`` edits
+# to shared mutable link objects without re-walking every link on each read.
+_feedparser_dict_revision = 0
+
+
+def _bump_feedparser_dict_revision():
+    global _feedparser_dict_revision
+    _feedparser_dict_revision += 1
+    return _feedparser_dict_revision
+
+
+def _scan_enclosure_links(links):
+    """Snapshot the ``rel="enclosure"`` links in *links*.
+
+    The links are walked in their actual order and each matching link is
+    copied into a tuple of ``(name, value)`` pairs with the ``rel`` entry
+    removed.  The returned snapshots are plain data so that every call to
+    :attr:`FeedParserDict.enclosures` can materialize fresh, independent
+    result objects.  This is the only place the links sequence is scanned.
+    """
+
+    snapshots = []
+    for link in links:
+        if link["rel"] == "enclosure":
+            snapshots.append(
+                tuple((name, value) for name, value in link.items() if name != "rel")
+            )
+    return tuple(snapshots)
+
+
+class _EnclosuresCache:
+    """Cached enclosure field snapshots for one entry's ``links``."""
+
+    __slots__ = ("links", "length", "dict_revision", "snapshots")
+
+    def __init__(self, links, snapshots):
+        self.links = links
+        self.length = len(links)
+        self.dict_revision = _feedparser_dict_revision
+        self.snapshots = snapshots
+
+    def is_current(self, links):
+        # O(1) fast path: a stable links sequence (same object, same length,
+        # and no explicit FeedParserDict mutation anywhere) needs no scan.
+        return (
+            self.links is links
+            and len(links) == self.length
+            and _feedparser_dict_revision == self.dict_revision
+        )
+
+    def materialize(self):
+        return [FeedParserDict(pairs) for pairs in self.snapshots]
+
+
 class FeedParserDict(dict):
     keymap = {
         "channel": "feed",
@@ -59,13 +114,7 @@ class FeedParserDict(dict):
             except IndexError:
                 raise KeyError("object doesn't have key 'category'")
         elif key == "enclosures":
-            return [
-                FeedParserDict(
-                    [(name, value) for (name, value) in link.items() if name != "rel"]
-                )
-                for link in dict.__getitem__(self, "links")
-                if link["rel"] == "enclosure"
-            ]
+            return self._get_enclosures()
         elif key == "license":
             for link in dict.__getitem__(self, "links"):
                 if link["rel"] == "license" and "href" in link:
@@ -113,6 +162,25 @@ class FeedParserDict(dict):
                 return dict.__getitem__(self, realkey)
         return dict.__getitem__(self, key)
 
+    def _get_enclosures(self):
+        """Return fresh enclosure objects for the current ``links`` state.
+
+        The links are scanned only when the cached snapshot is stale: a
+        different links sequence, a changed length (append/replace/clear),
+        or an in-place mutation of a tracked ``FeedParserDict`` link (such as
+        a shared link whose ``rel`` is changed) forces a rescan.  Every call
+        materializes new objects from the cached field snapshots, so caller
+        annotations on returned enclosures never write back to ``links`` or
+        leak into a later read.
+        """
+
+        links = dict.__getitem__(self, "links")
+        cache = self.__dict__.get("_fp_enclosures_cache")
+        if cache is None or not cache.is_current(links):
+            cache = _EnclosuresCache(links, _scan_enclosure_links(links))
+            self.__dict__["_fp_enclosures_cache"] = cache
+        return cache.materialize()
+
     def __contains__(self, key):
         if key in ("updated", "updated_parsed"):
             # Temporarily help developers out by keeping the old
@@ -138,10 +206,15 @@ class FeedParserDict(dict):
             return default
 
     def __setitem__(self, key, value):
+        _bump_feedparser_dict_revision()
         key = self.keymap.get(key, key)
         if isinstance(key, list):
             key = key[0]
         return dict.__setitem__(self, key, value)
+
+    def __delitem__(self, key):
+        _bump_feedparser_dict_revision()
+        return dict.__delitem__(self, key)
 
     def __getattr__(self, key):
         # __getattribute__() is called first; this will be called

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Fixed RSS 2.0 sample for the enclosures cache scenario.
+  Roles in one episode:
+    - <link>                       : alternate show/episode page (ordinary link)
+    - first <enclosure>             : 试听 / preview (30 s trailer)
+    - second <enclosure>          : 正片 / full feature (shared source link)
+    - <comments>                   : comment page URL (entry-level string)
+-->
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/DTDs/PodCast-1.0.dtd">
+  <channel>
+    <title>GSB 播客 · RSS 订阅视图</title>
+    <link>https://podcast.example/</link>
+    <description>试听、正片与 alternate 链接的缓存小样（RSS）</description>
+    <language>zh-CN</language>
+    <itunes:author>GSB 播客接收员</itunes:author>
+    <item>
+      <title>第 12 期：附件读取缓存（RSS 视图）</title>
+      <link>https://podcast.example/episodes/ep12-rss</link>
+      <comments>https://podcast.example/episodes/ep12-rss/comments</comments>
+      <description>反复读取 enclosures 时的共同开销优化。</description>
+      <pubDate>Sun, 07 Dec 2026 09:00:00 +0800</pubDate>
+      <enclosure
+        url="https://cdn.podcast.example/ep12/preview-30s.mp3"
+        length="480000"
+        type="audio/mpeg"/>
+      <enclosure
+        url="https://cdn.podcast.example/ep12/main-feature.mp3"
+        length="104857600"
+        type="audio/mpeg"/>
+      <itunes:duration>01:02:30</itunes:duration>
+    </item>
+  </channel>
+</rss>
