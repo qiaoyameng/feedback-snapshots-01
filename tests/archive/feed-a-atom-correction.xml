@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:fparchive="urn:feedparser:archive:1">
+  <title>Supplier feed (Atom)</title>
+  <id>https://example.org/feed/atom</id>
+  <updated>2026-11-02T10:00:00Z</updated>
+  <entry>
+    <id>a1</id>
+    <title>A: corrected</title>
+    <link rel="alternate" href="https://example.org/articles/shared"/>
+    <published>2026-11-02T10:00:00Z</published>
+    <updated>2026-11-02T10:00:00Z</updated>
+    <fparchive:generation>1</fparchive:generation>
+    <fparchive:revision>2</fparchive:revision>
+    <content type="text">Corrected body of A.</content>
+  </entry>
+</feed>

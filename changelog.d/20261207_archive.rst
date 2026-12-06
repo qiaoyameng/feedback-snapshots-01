@@ -1,0 +1,6 @@
+Added
+-----
+
+*   Add a replayable archive that merges entries only by signed supplier
+    identity, keeps every observed revision, and applies supplier-signed
+    retractions without treating an absent item as proof.

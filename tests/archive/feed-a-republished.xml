@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:fparchive="urn:feedparser:archive:1">
+  <channel>
+    <title>Supplier feed (RSS)</title>
+    <link>https://example.org/feed/rss</link>
+    <item>
+      <guid isPermaLink="false">r3</guid>
+      <link>https://example.org/articles/shared</link>
+      <title>A: republished</title>
+      <pubDate>Tue, 01 Dec 2026 12:00:00 GMT</pubDate>
+      <fparchive:generation>2</fparchive:generation>
+      <fparchive:revision>3</fparchive:revision>
+      <description>Republished body of A.</description>
+    </item>
+  </channel>
+</rss>
