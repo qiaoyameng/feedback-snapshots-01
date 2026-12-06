@@ -35,7 +35,14 @@ import xml.sax.saxutils
 from .html import _cp1252
 from .namespaces import _base, cc, dc, georss, itunes, mediarss, psc
 from .sanitizer import HTMLSanitizer, sanitize_html
-from .urls import _urljoin, make_safe_absolute_uri, resolve_relative_uris
+from .urls import (
+    _urljoin,
+    fold_base,
+    has_relative_uri_references,
+    make_safe_absolute_uri,
+    resolve_relative_uris,
+    resolve_reference,
+)
 from .util import FeedParserDict
 
 email_pattern = re.compile(
@@ -200,6 +207,10 @@ class XMLParserMixin(
         self.elementstack = []
         self.basestack = []
         self.langstack = []
+        self.langdeclstack = []
+        self.basedeclstack = []
+        self.base_origin = "none"
+        self.contentdepth = None
         self.svgOK = 0
         self.title_depth = -1
         self.depth = 0
@@ -249,6 +260,28 @@ class XMLParserMixin(
             if tag in ("feed", "rss", "rdf:RDF"):
                 self.feeddata["language"] = lang.replace("_", "-")
         self.lang = lang
+        self._last_unresolved_markup = None
+
+        base_literal = attrs_d.get("xml:base", attrs_d.get("base"))
+        if isinstance(base_literal, bytes):
+            base_literal = base_literal.decode(self.encoding, "ignore")
+        base_literal = (base_literal or "").strip()
+        base_source = "attribute" if base_literal else None
+        if base_literal:
+            self.basedeclstack.append((base_literal, base_source))
+        else:
+            self.basedeclstack.append(None)
+
+        lang_literal = attrs_d.get("xml:lang", attrs_d.get("lang"))
+        if isinstance(lang_literal, bytes):
+            lang_literal = lang_literal.decode(self.encoding, "ignore")
+        if lang_literal is None:
+            self.langdeclstack.append(None)
+        else:
+            # An explicitly blank xml:lang clears the language for this
+            # element and its children, so it is still a declaration.
+            self.langdeclstack.append((lang_literal.strip(), "attribute"))
+
         self.basestack.append(self.baseuri)
         self.langstack.append(lang)
 
@@ -356,8 +389,17 @@ class XMLParserMixin(
                 self.baseuri = self.basestack[-1]
         if self.langstack:
             self.langstack.pop()
-            if self.langstack:  # and (self.langstack[-1] is not None):
+            # Restore the parent scope even when it has no language; otherwise
+            # the next sibling would keep the language of the element that
+            # just ended.
+            if self.langstack:
                 self.lang = self.langstack[-1]
+            else:
+                self.lang = None
+        if self.basedeclstack:
+            self.basedeclstack.pop()
+        if self.langdeclstack:
+            self.langdeclstack.pop()
 
         self.depth -= 1
 
@@ -464,6 +506,101 @@ class XMLParserMixin(
     def resolve_uri(self, uri):
         return _urljoin(self.baseuri or "", uri)
 
+    def set_response_base(self, base, source, literal, origin):
+        """Record the response-level base used by the feed."""
+
+        self.base_root = (base or "", source or "none", literal or "", origin or "none")
+        self.base_origin = origin or "none"
+        self.base_language = self.lang
+        self.baseuri = base or ""
+        self.basestack.append(self.baseuri)
+        self.basedeclstack.append(None)
+        self.langstack.append(self.lang)
+        self.langdeclstack.append(None)
+
+    def _content_base_evidence(self, depth=None):
+        """Return the base evidence for the content element at *depth*."""
+
+        root_base, root_source, root_literal, root_origin = getattr(
+            self, "base_root", ("", "none", "", "none")
+        )
+        declarations = [
+            declaration[0]
+            for declaration in self.basedeclstack[:depth + 1]
+            if declaration is not None
+        ]
+        folded = fold_base(
+            root_base, [(declaration, "attribute") for declaration in declarations]
+        )
+        base, base_source, base_literal, base_origin = folded
+        if not base and base_source == "response" and root_literal:
+            base_literal = root_literal
+        return FeedParserDict(
+            base=base or None,
+            base_source=base_source,
+            base_literal=base_literal or None,
+            base_origin=base_origin,
+            base_pending=not bool(base),
+            base_declarations=declarations,
+        )
+
+    def _content_language_evidence(self, depth=None):
+        """Return the inherited language and its declaration source."""
+
+        root_language = getattr(self, "base_language", None)
+        language = root_language
+        source = "response" if root_language else "none"
+        declarations = [
+            declaration
+            for declaration in self.langdeclstack[:depth + 1]
+            if declaration is not None
+        ]
+        if declarations:
+            language = declarations[-1][0] or None
+            source = "attribute"
+        return language, source
+
+    def _build_content_detail(self, value, depth=None):
+        detail = copy.deepcopy(self.contentparams)
+        detail["value"] = value
+        if depth is None:
+            depth = self.contentdepth
+        if depth is None:
+            depth = self.depth
+        evidence = self._content_base_evidence(depth)
+        language, language_source = self._content_language_evidence(depth)
+        if language:
+            language = language.replace("_", "-")
+        detail["language"] = language
+        detail["language_source"] = language_source
+        detail["base"] = evidence["base"]
+        detail["base_source"] = evidence["base_source"]
+        detail["base_literal"] = evidence["base_literal"]
+        detail["base_origin"] = evidence["base_origin"]
+        detail["base_pending"] = evidence["base_pending"]
+        detail["base_declarations"] = list(evidence["base_declarations"])
+        is_htmlish = (
+            self.map_content_type(detail.get("type", "text/html")) in self.html_types
+        )
+        detail["resolve_relative_uris"] = bool(self.resolve_relative_uris)
+        detail["has_unresolved_references"] = bool(
+            is_htmlish and has_relative_uri_references(detail["value"])
+        )
+        if is_htmlish:
+            if detail["has_unresolved_references"]:
+                detail["unresolved_value"] = detail["value"]
+            else:
+                detail["unresolved_value"] = getattr(
+                    self, "_last_unresolved_markup", None
+                )
+        detail["references_resolved"] = bool(
+            is_htmlish
+            and self.resolve_relative_uris
+            and not evidence["base_pending"]
+            and not detail["has_unresolved_references"]
+        )
+        return detail
+
     @staticmethod
     def decode_entities(element, data):
         return data
@@ -568,12 +705,15 @@ class XMLParserMixin(
         # resolve relative URIs within embedded markup
         if is_htmlish and self.resolve_relative_uris:
             if element in self.can_contain_relative_uris:
+                self._last_unresolved_markup = output
                 output = resolve_relative_uris(
                     output,
                     self.baseuri,
                     self.encoding,
                     self.contentparams.get("type", "text/html"),
                 )
+        else:
+            self._last_unresolved_markup = None
 
         # sanitize embedded markup
         if is_htmlish and self.sanitize_html:
@@ -611,8 +751,9 @@ class XMLParserMixin(
         if self.inentry and not self.insource:
             if element == "content":
                 self.entries[-1].setdefault(element, [])
-                contentparams = copy.deepcopy(self.contentparams)
-                contentparams["value"] = output
+                contentparams = self._build_content_detail(output)
+                if self.contentparams.get("src"):
+                    self._finalize_content_src(contentparams)
                 self.entries[-1][element].append(contentparams)
             elif element == "link":
                 if not self.inimage:
@@ -635,8 +776,7 @@ class XMLParserMixin(
                     self.property_depth_map[self.entries[-1]][element] = self.depth
                     self.entries[-1][element] = output
                 if self.incontent:
-                    contentparams = copy.deepcopy(self.contentparams)
-                    contentparams["value"] = output
+                    contentparams = self._build_content_detail(output)
                     self.entries[-1][element + "_detail"] = contentparams
         elif (
             self.infeed or self.insource
@@ -651,15 +791,43 @@ class XMLParserMixin(
                 context[element] = output
                 context["links"][-1]["href"] = output
             elif self.incontent:
-                contentparams = copy.deepcopy(self.contentparams)
-                contentparams["value"] = output
+                contentparams = self._build_content_detail(output)
                 context[element + "_detail"] = contentparams
         return output
+
+    def _finalize_content_src(self, contentparams):
+        """Resolve an external content item's ``src`` and record its evidence."""
+
+        literal = (self.contentparams.get("src") or "").strip()
+        source_depth = self.contentparams.get("src_depth")
+        if source_depth is None:
+            source_depth = self.contentdepth
+        if source_depth is None:
+            source_depth = self.depth
+        evidence = self._content_base_evidence(source_depth)
+        contentparams["base"] = evidence["base"]
+        contentparams["base_source"] = evidence["base_source"]
+        contentparams["base_literal"] = evidence["base_literal"]
+        contentparams["base_origin"] = evidence["base_origin"]
+        contentparams["base_pending"] = evidence["base_pending"]
+        resolved, reference_state = resolve_reference(
+            evidence["base"], literal, self.resolve_relative_uris
+        )
+        contentparams["src"] = resolved
+        contentparams["src_literal"] = literal
+        contentparams["src_source"] = reference_state
+        contentparams["src_base"] = evidence["base"]
+        contentparams["src_base_source"] = evidence["base_source"]
+        contentparams["src_pending"] = reference_state == "pending"
+        contentparams["src_resolve_enabled"] = bool(self.resolve_relative_uris)
+        contentparams.pop("src_depth", None)
 
     def push_content(self, tag, attrs_d, default_content_type, expecting_text):
         self.incontent += 1
         if self.lang:
             self.lang = self.lang.replace("_", "-")
+        if self.contentdepth is None:
+            self.contentdepth = self.depth
         self.contentparams = FeedParserDict(
             {
                 "type": self.map_content_type(
@@ -675,6 +843,8 @@ class XMLParserMixin(
     def pop_content(self, tag):
         value = self.pop(tag)
         self.incontent -= 1
+        if self.incontent == 0:
+            self.contentdepth = None
         self.contentparams.clear()
         return value
 

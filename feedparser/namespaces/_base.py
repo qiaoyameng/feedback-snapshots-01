@@ -29,7 +29,7 @@
 import copy
 
 from ..datetimes import _parse_date
-from ..urls import make_safe_absolute_uri
+from ..urls import is_absolute_uri, make_safe_absolute_uri
 from ..util import FeedParserDict
 
 
@@ -360,7 +360,16 @@ class Namespace:
         context = self._get_context()
         attrs_d = self._enforce_href(attrs_d)
         if "href" in attrs_d:
-            attrs_d["href"] = self.resolve_uri(attrs_d["href"])
+            href_literal = attrs_d["href"]
+            href_response_dependent = bool(
+                self.base_origin in ("response", "content-location", "none")
+                and not is_absolute_uri(href_literal)
+            )
+            if href_response_dependent:
+                attrs_d["href_literal"] = href_literal
+                attrs_d["href_response_dependent"] = True
+                attrs_d["resolve_relative_uris"] = bool(self.resolve_relative_uris)
+            attrs_d["href"] = self.resolve_uri(href_literal)
         if (
             attrs_d.get("rel") == "alternate"
             and self.map_content_type(attrs_d.get("type")) in self.html_types
@@ -509,6 +518,7 @@ class Namespace:
         src = attrs_d.get("src")
         if src:
             self.contentparams["src"] = src
+            self.contentparams["src_depth"] = self.contentdepth
         self.push("content", 1)
 
     def _start_body(self, attrs_d):

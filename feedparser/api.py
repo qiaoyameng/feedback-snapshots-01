@@ -32,7 +32,7 @@ import urllib.parse
 import xml.sax
 from typing import IO
 
-from . import http
+from . import http, urls
 from .encodings import MissingEncoding, convert_file_to_utf8
 from .html import BaseHTMLProcessor
 from .mixin import XMLParserMixin
@@ -154,6 +154,7 @@ def parse(
     resolve_relative_uris: bool | None = None,
     sanitize_html: bool | None = None,
     optimistic_encoding_detection: bool | None = None,
+    response_url: str | None = None,
 ) -> FeedParserDict:
     """Parse a feed from a URL, file, stream, or string.
 
@@ -188,6 +189,11 @@ def parse(
         (uses less memory, but the wrong encoding may be detected in rare cases).
         Defaults to the value of
         :data:`feedparser.OPTIMISTIC_ENCODING_DETECTION`, which is ``True``.
+    :param response_url:
+        The response URL to treat as the feed's own address.  This is
+        normally taken from a request made by feedparser, but may be supplied
+        when parsing recorded HTTP responses or the same original bytes so that
+        a relative ``Content-Location`` can be resolved.
 
     """
 
@@ -222,6 +228,9 @@ def parse(
 
     # overwrite existing headers using response_headers
     result["headers"].update(response_headers or {})
+
+    if response_url:
+        result["href"] = response_url
 
     try:
         _parse_file_inplace(
@@ -285,10 +294,8 @@ def _parse_file_inplace(
     # Ensure that baseuri is an absolute URI using an acceptable URI scheme.
     contentloc = result["headers"].get("content-location", "")
     href = result.get("href", "")
-    baseuri = (
-        make_safe_absolute_uri(href, contentloc)
-        or make_safe_absolute_uri(contentloc)
-        or href
+    baseuri, base_source, base_literal, base_origin = urls.get_response_base(
+        href, contentloc
     )
 
     baselang = result["headers"].get("content-language", None)
@@ -305,6 +312,7 @@ def _parse_file_inplace(
         feed_parser = StrictFeedParser(baseuri, baselang, "utf-8")
         feed_parser.resolve_relative_uris = resolve_relative_uris
         feed_parser.sanitize_html = sanitize_html
+        feed_parser.set_response_base(baseuri, base_source, base_literal, base_origin)
         saxparser = xml.sax.make_parser(PREFERRED_XML_PARSERS)
         saxparser.setFeature(xml.sax.handler.feature_namespaces, 1)
         try:
@@ -336,6 +344,7 @@ def _parse_file_inplace(
         feed_parser = LooseFeedParser(baseuri, baselang, "utf-8", entities)
         feed_parser.resolve_relative_uris = resolve_relative_uris
         feed_parser.sanitize_html = sanitize_html
+        feed_parser.set_response_base(baseuri, base_source, base_literal, base_origin)
 
         # If an encoding was detected, use it; otherwise, assume utf-8 and do your best.
         # Will raise io.UnsupportedOperation if the underlying file is not seekable.
@@ -370,6 +379,11 @@ def _parse_file_inplace(
     result["feed"] = feed_parser.feeddata
     result["entries"] = feed_parser.entries
     result["version"] = result["version"] or feed_parser.version
+    result["base"] = baseuri or None
+    result["base_source"] = base_source
+    result["base_literal"] = base_literal or None
+    result["base_origin"] = base_origin
+    result["base_pending"] = not bool(baseuri)
     if isinstance(feed_parser, JSONParser):
         result["namespaces"] = {}
     else:

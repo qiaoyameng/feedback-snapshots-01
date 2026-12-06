@@ -26,6 +26,7 @@
 # POSSIBILITY OF SUCH DAMAGE."""
 
 from .api import parse
+from .archive import reopen
 from .datetimes import registerDateHandler
 from .exceptions import (
     CharacterEncodingOverride,
@@ -52,6 +53,7 @@ OPTIMISTIC_ENCODING_DETECTION = 1
 
 __all__ = (
     "parse",
+    "reopen",
     "registerDateHandler",
     "FeedParserDict",
     "FeedparserError",
