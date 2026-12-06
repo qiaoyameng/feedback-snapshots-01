@@ -1,0 +1,13 @@
+{
+    "__TEST__": "Description: JSON Feed date_modified maps to updated Expect: not bozo and entries[0]['published'] == '2024-01-02T00:00:00Z' and entries[0]['updated'] == '2024-01-03T00:00:00Z' and 'updated' in entries[0] and entries[0].get_explicit('updated') == '2024-01-03T00:00:00Z' -->",
+    "version": "https://jsonfeed.org/version/1.1",
+    "title": "JSON date fields",
+    "items": [
+        {
+            "id": "date-1",
+            "title": "Date fields",
+            "date_published": "2024-01-02T00:00:00Z",
+            "date_modified": "2024-01-03T00:00:00Z"
+        }
+    ]
+}

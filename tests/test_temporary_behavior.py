@@ -41,3 +41,24 @@ def test_issue_328_fallback_behavior():
     assert d["updated"] == "pub string"
     assert d["updated_parsed"] == "pub tuple"
     warnings.resetwarnings()
+
+
+def test_get_explicit_skips_deprecated_fallback():
+    """`get_explicit()` must not hide a published-only entry behind `updated`."""
+
+    d = feedparser.util.FeedParserDict()
+    d["published"] = "pub string"
+    d["published_parsed"] = "pub tuple"
+
+    with pytest.warns(DeprecationWarning):
+        assert d["updated"] == "pub string"
+    with pytest.warns(DeprecationWarning):
+        assert d.get("updated") == "pub string"
+    assert d.get_explicit("updated") is None
+    assert d.get_explicit("updated_parsed") is None
+    assert d.get_explicit("published") == "pub string"
+
+    d["updated"] = "upd string"
+    d["updated_parsed"] = "upd tuple"
+    assert d.get_explicit("updated") == "upd string"
+    assert d.get_explicit("updated_parsed") == "upd tuple"

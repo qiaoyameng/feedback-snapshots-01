@@ -99,7 +99,7 @@ class JSONParser:
         if "date_published" in e:
             entry["published"] = e["date_published"]
             entry["published_parsed"] = _parse_date(e["date_published"])
-        if "date_updated" in e:
+        if "date_modified" in e:
             entry["updated"] = e["date_modified"]
             entry["updated_parsed"] = _parse_date(e["date_modified"])
 

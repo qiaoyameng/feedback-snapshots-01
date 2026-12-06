@@ -130,12 +130,31 @@ class FeedParserDict(dict):
     def get(self, key, default=None):
         """
         :return: A :class:`FeedParserDict`.
+
+        This keeps the historical ``updated``/``updated_parsed`` fallback
+        behavior for existing consumers.  Use :meth:`get_explicit` when the
+        difference between a declared update and a ``published`` fallback
+        matters.
         """
 
         try:
             return self.__getitem__(key, _stacklevel=3)
         except KeyError:
             return default
+
+    def get_explicit(self, key, default=None):
+        """
+        :return: The value actually present for *key*, or *default*.
+
+        Unlike :meth:`get`, this never applies the deprecated
+        ``updated``/``updated_parsed`` fallback.  It lets callers tell a
+        vendor-declared update apart from a ``published`` date that merely
+        happened to be read through ``updated``.
+        """
+
+        if key in ("updated", "updated_parsed"):
+            return dict.get(self, key, default)
+        return self.get(key, default)
 
     def __setitem__(self, key, value):
         key = self.keymap.get(key, key)

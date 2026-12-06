@@ -26,6 +26,12 @@ This element is :ref:`parsed as a date <advanced.date>` and stored in
     This mapping is temporary and will be removed in a future version of
     feedparser.
 
+    To tell a real update apart from this fallback, test for the key
+    directly (``'updated' in entries[i]``), or use
+    ``entries[i].get_explicit('updated')``.  ``get()`` continues to return
+    the fallback value for backward compatibility, while
+    ``get_explicit()`` returns only a value the feed actually declared.
+
 .. rubric:: Comes from
 
 * /atom03:feed/atom03:entry/atom03:modified
