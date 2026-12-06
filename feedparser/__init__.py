@@ -34,6 +34,7 @@ from .exceptions import (
     NonXMLContentType,
     UndeclaredNamespace,
 )
+from .handoff import ColumnHandoff
 from .util import FeedParserDict
 
 # If you want feedparser to automatically resolve all relative URIs, set this
@@ -53,6 +54,7 @@ OPTIMISTIC_ENCODING_DETECTION = 1
 __all__ = (
     "parse",
     "registerDateHandler",
+    "ColumnHandoff",
     "FeedParserDict",
     "FeedparserError",
     "CharacterEncodingOverride",
