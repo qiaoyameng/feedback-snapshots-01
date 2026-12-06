@@ -526,6 +526,59 @@ Use it to extract just the first matching string::
     >>> selector.xpath('//a[contains(@href, "image")]/text()').re_first(r'Name:\s*(.*)')
     'My image 1 '
 
+Batch extraction with cached serialization
+-------------------------------------------
+
+When a large catalog is queried by selecting many nodes and then applying
+several regular expressions to each node's serialized markup (reading
+attributes and raw text), every ``Selector.re()`` call serializes the node
+again, once per rule and per verification round.
+:class:`~parsel.batch.BatchReader` is an opt-in batch entry that keeps the
+exact ``re``/``re_first`` grouping and ``replace_entities`` rules of the
+single-item calls -- both paths use :func:`~parsel.utils.extract_regex` and
+the same serialization as :meth:`Selector.get` -- while serializing each
+underlying lxml node at most once and reusing the text across rules and
+re-checks:
+
+.. code:: python
+
+    from parsel import Selector
+    from parsel.batch import BatchReader, BatchRule
+
+    xml = """<delivery><catalog id="A">
+      <point code="P001"><name>Alpha &amp; Co</name><code>P001</code></point>
+      <point code="P002"><name>Beta</name><code>P002</code></point>
+    </catalog></delivery>"""
+    sel = Selector(text=xml, type="xml")
+    points = sel.xpath("//point")
+    batch = BatchReader(points, labels=["CAT-A/P001", "CAT-A/P002"])
+
+    assert batch.re(r'<point[^>]*code="([^"]+)"') == ["P001", "P002"]
+    assert batch.re_first(r"<code>(P\d+)</code>") == "P001"
+
+    report = batch.read_rules([
+        BatchRule("code", r"<code>([^<]+)</code>"),
+        BatchRule("name", r"<name>(.*?)</name>"),
+        BatchRule("raw_name", r"<name>(.*?)</name>", replace_entities=False),
+    ])
+    assert report["code"] == ["P001", "P002"]
+    assert [match.value for match in report.evidence("code")] == ["P001", "P002"]
+    assert batch.stats().native_serializations == 2
+
+The batch keeps its cache between calls, so an already issued batch can be
+re-checked after the tree is corrected. Cache entries are validated with a
+structural signature: after ``Selector.drop()`` removes a lower node or
+``Selector.remove_namespaces()`` strips a subtree prefix (or after any
+direct lxml edit), only nodes whose serialized representation changed are
+re-serialized; stable nodes and unaffected catalogs on the same tree keep
+their cached results. Several selectors pointing at the same lxml node share
+one serialization, while two distinct nodes whose markup happens to be
+identical remain separate evidence records with their own source labels
+and positions. ``BatchReader.stats()`` reports ``native_serializations`` and
+``cache_hits``; a shared :class:`~parsel.batch.NodeTextCache` can be passed
+to multiple readers. Existing single ``Selector`` and ``SelectorList`` calls
+do not need any batch configuration.
+
 .. _topics-selectors-relative-xpaths:
 
 Working with relative XPaths

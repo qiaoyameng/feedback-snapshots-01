@@ -3,6 +3,21 @@
 History
 -------
 
+Unreleased
+~~~~~~~~~~
+
+* Added ``parsel.batch.BatchReader`` (with ``BatchRule``, ``BatchMatch``,
+  ``BatchReport`` and ``NodeTextCache``), an opt-in batch extraction entry
+  for applying multiple regex rules to many selected nodes. It keeps the
+  ``re``/``re_first`` grouping and ``replace_entities`` behavior of the
+  native per-selector calls, serializes each underlying lxml node once per
+  cache generation (sharing serialization between selectors that point at
+  the same node), and revalidates cached text with a structural signature so
+  that ``Selector.drop()``, ``Selector.remove_namespaces()`` or direct tree
+  edits only trigger re-serialization of affected nodes. ``BatchMatch``
+  records keep the source selector, node and markup evidence, preserving
+  per-catalog source and order even when distinct nodes serialize identically.
+
 1.12.1 (2026-09-28)
 ~~~~~~~~~~~~~~~~~~~
 

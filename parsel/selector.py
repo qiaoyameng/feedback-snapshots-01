@@ -449,6 +449,29 @@ def _get_root_type(root: Any, *, input_type: str | None) -> str:
     return input_type or "json"
 
 
+def serialize_selector_root(root: Any, type_: str) -> Any:
+    """Serialize a Selector root using the same rules as :meth:`Selector.get`.
+
+    Shared by the single-item API and the batch extraction entry so that the
+    cached node text is always the exact native serialization.
+    """
+    if type_ in ("text", "json"):
+        return root
+    try:
+        return etree.tostring(
+            root,
+            method=_ctgroup[type_]["_tostring_method"],
+            encoding="unicode",
+            with_tail=False,
+        )
+    except (AttributeError, TypeError):
+        if root is True:
+            return "1"
+        if root is False:
+            return "0"
+        return str(root)
+
+
 def _is_json_document(data: Any) -> bool:
     """Return whether *data* is a JSON object or array.
 
@@ -889,21 +912,7 @@ class Selector:
 
         For HTML and XML, the result is always a string.
         """
-        if self.type in ("text", "json"):
-            return self.root
-        try:
-            return etree.tostring(
-                self.root,
-                method=_ctgroup[self.type]["_tostring_method"],
-                encoding="unicode",
-                with_tail=False,
-            )
-        except (AttributeError, TypeError):
-            if self.root is True:
-                return "1"
-            if self.root is False:
-                return "0"
-            return str(self.root)
+        return serialize_selector_root(self.root, self.type)
 
     extract = get
 

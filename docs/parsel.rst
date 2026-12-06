@@ -21,6 +21,15 @@ parsel.selector
     :show-inheritance:
 
 
+parsel.batch
+------------
+
+.. automodule:: parsel.batch
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
+
 parsel.utils
 ------------
 
