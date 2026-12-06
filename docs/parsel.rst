@@ -28,3 +28,12 @@ parsel.utils
     :members:
     :undoc-members:
     :show-inheritance:
+
+
+parsel.catalog_import
+---------------------
+
+.. automodule:: parsel.catalog_import
+    :members:
+    :undoc-members:
+    :show-inheritance:

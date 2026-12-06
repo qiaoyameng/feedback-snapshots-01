@@ -3,6 +3,18 @@
 History
 -------
 
+1.13.0 (unreleased)
+~~~~~~~~~~~~~~~~~~~
+
+* Added :mod:`parsel.catalog_import`, a local catalog-import entry point that
+  reads supplier old editions, batch catalogs, and reconciliation pages
+  through explicit Parsel node selections. It joins provisional locations to
+  official numbers only when every part of the claim is re-read from its
+  original page, keeps an append-only attribution ledger with reproducible
+  revision cutoffs, and treats duplicate deliveries and late supplements as
+  repeated evidence rather than new joins. Same-order signature conflicts hold
+  only the affected official group.
+
 1.12.1 (2026-09-28)
 ~~~~~~~~~~~~~~~~~~~
 

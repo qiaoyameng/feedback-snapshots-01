@@ -1077,6 +1077,24 @@ Command-Line Interface Tools
 tool that provides an interactive shell that allows applying Parsel selectors
 to a remote URL or a local file.
 
+The :mod:`parsel.catalog_import` module is a local, dependency-free entry point
+for a supplier catalog reconciliation. It reads old-edition rows, batch rows,
+and reconciliation steps through explicit Parsel node selections::
+
+    python -m parsel.catalog_import \
+        --old old-1.html --batch batch-1.html \
+        --reconciliation acknowledgement-1.html \
+        --report old --edition OLD-1
+
+A join is accepted only after the claim's old location and batch location are
+re-read from the original pages. Equal descriptions and row positions are not
+evidence on their own. The ledger is append-only, so a withdrawal is a new
+revision that supersedes the previous join, and ``--cutoff`` reproduces the
+old-edition report as it stood before that withdrawal. Duplicate deliveries add
+no new join and no row history is discarded. When two signatures of the same
+order send different variants to one official number, only that group is held;
+other complete article groups still publish.
+
 
 .. _selector-examples-html:
 
