@@ -1,0 +1,76 @@
+{
+  "artifacts": {
+    "catalog__gb18030__ns-v1.xml": {
+      "bytes": 1643,
+      "sha256": "908886cf9ea991c557395180b7939c1ffbb6d4b081f48f865a80c6701fb9fc26"
+    },
+    "catalog__utf-8__ns-v1.xml": {
+      "bytes": 1699,
+      "sha256": "f2a87aca37197d17cfa6a42c9e03fee009ee32223b0403ec4f824628ffdd63f0"
+    },
+    "catalog__utf-8__ns-v2.xml": {
+      "bytes": 1699,
+      "sha256": "de5604bb4145aa4d9d86f1b0d8e417b4b4475a4074d73f37bdf8488a57651ba9"
+    },
+    "chunk__P-1001.xml": {
+      "bytes": 479,
+      "sha256": "d6f1858ea1a9d8b31bf537511b80f70ec43976dd9b40cd5f9c676ba1e396ee6f"
+    },
+    "chunk__P-1002.xml": {
+      "bytes": 345,
+      "sha256": "dbf5190878c16269ada71eae0669fce5a3785aa3cfb5c348df7e4f859bd23dae"
+    }
+  },
+  "generator": "tests/nested_catalog_fixtures.py",
+  "label": "补货",
+  "pairs": {
+    "deletion_order": "driven by test_nested_fragment_import.py parametrization",
+    "encoding": [
+      {
+        "encoding": "utf-8",
+        "file": "catalog__utf-8__ns-v1.xml"
+      },
+      {
+        "encoding": "gb18030",
+        "file": "catalog__gb18030__ns-v1.xml"
+      }
+    ],
+    "namespace": [
+      {
+        "file": "catalog__utf-8__ns-v1.xml",
+        "namespace_uri": "urn:gsb:catalog:2026"
+      },
+      {
+        "file": "catalog__utf-8__ns-v2.xml",
+        "namespace_uri": "urn:gsb:catalog:2027"
+      }
+    ]
+  },
+  "products": [
+    {
+      "attr_text": "属性中的HTML甲",
+      "empty_item_code": "ITM-EMPTY-A1",
+      "has_empty_subitem": true,
+      "label": "补货",
+      "position": 1,
+      "rich_texts": [
+        "补货提醒",
+        "加急"
+      ],
+      "sku": "P-1001"
+    },
+    {
+      "attr_text": "属性中的HTML乙",
+      "empty_item_code": null,
+      "has_empty_subitem": false,
+      "label": "补货",
+      "position": 2,
+      "rich_texts": [
+        "补货提醒",
+        "常规"
+      ],
+      "sku": "P-1002"
+    }
+  ],
+  "restock_namespace": "urn:gsb:restock:2026"
+}

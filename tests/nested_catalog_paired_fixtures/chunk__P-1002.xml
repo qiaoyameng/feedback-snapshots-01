@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<r:restock xmlns:r="urn:gsb:restock:2026" sku="P-1002" kind="replenishment" data-html="&lt;em&gt;属性中的HTML乙&lt;/em&gt;">
+  <r:title>补货</r:title>
+  <r:summary>&lt;strong&gt;补货提醒&lt;/strong&gt;&lt;span class=&quot;tag&quot;&gt;常规&lt;/span&gt;</r:summary>
+    <r:slots/>
+</r:restock>

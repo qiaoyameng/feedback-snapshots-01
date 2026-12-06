@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="GB18030"?><cat:catalog xmlns:cat="urn:gsb:catalog:2026" batch="GSB-1109" generator="nested_catalog_fixtures"><cat:product sku="P-1001" position="1" note-html="&lt;b&gt;外层属性中的转义HTML甲&lt;/b&gt;"><cat:name>补货商品甲</cat:name><cat:title>补货</cat:title><cat:chunk sku="P-1001" fragment-encoding="UTF-8">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;r:restock xmlns:r="urn:gsb:restock:2026" sku="P-1001" kind="replenishment" data-html="&amp;lt;em&amp;gt;属性中的HTML甲&amp;lt;/em&amp;gt;" empty-item-code="ITM-EMPTY-A1"&gt;
+  &lt;r:title&gt;补货&lt;/r:title&gt;
+  &lt;r:summary&gt;&amp;lt;strong&amp;gt;补货提醒&amp;lt;/strong&amp;gt;&amp;lt;span class=&amp;quot;tag&amp;quot;&amp;gt;加急&amp;lt;/span&amp;gt;&lt;/r:summary&gt;
+    &lt;r:slots&gt;
+      &lt;r:slot id="slot-1"&gt;
+        &lt;r:item code="ITM-EMPTY-A1"&gt;&lt;/r:item&gt;
+      &lt;/r:slot&gt;
+    &lt;/r:slots&gt;
+&lt;/r:restock&gt;
+</cat:chunk></cat:product><cat:product sku="P-1002" position="2" note-html="&lt;b&gt;外层属性中的转义HTML乙&lt;/b&gt;"><cat:name>补货商品乙</cat:name><cat:title>补货</cat:title><cat:chunk sku="P-1002" fragment-encoding="UTF-8">&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;r:restock xmlns:r="urn:gsb:restock:2026" sku="P-1002" kind="replenishment" data-html="&amp;lt;em&amp;gt;属性中的HTML乙&amp;lt;/em&amp;gt;"&gt;
+  &lt;r:title&gt;补货&lt;/r:title&gt;
+  &lt;r:summary&gt;&amp;lt;strong&amp;gt;补货提醒&amp;lt;/strong&amp;gt;&amp;lt;span class=&amp;quot;tag&amp;quot;&amp;gt;常规&amp;lt;/span&amp;gt;&lt;/r:summary&gt;
+    &lt;r:slots/&gt;
+&lt;/r:restock&gt;
+</cat:chunk></cat:product></cat:catalog>

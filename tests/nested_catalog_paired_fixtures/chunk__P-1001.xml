@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<r:restock xmlns:r="urn:gsb:restock:2026" sku="P-1001" kind="replenishment" data-html="&lt;em&gt;属性中的HTML甲&lt;/em&gt;" empty-item-code="ITM-EMPTY-A1">
+  <r:title>补货</r:title>
+  <r:summary>&lt;strong&gt;补货提醒&lt;/strong&gt;&lt;span class=&quot;tag&quot;&gt;加急&lt;/span&gt;</r:summary>
+    <r:slots>
+      <r:slot id="slot-1">
+        <r:item code="ITM-EMPTY-A1"></r:item>
+      </r:slot>
+    </r:slots>
+</r:restock>
