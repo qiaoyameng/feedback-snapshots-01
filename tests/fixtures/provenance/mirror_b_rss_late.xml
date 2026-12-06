@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Provenance fixture: RSS 2.0 response from mirror B.
+  Independent channel signature via managingEditor and an explicit item
+  author. The two mirror B fixtures differ by exactly one byte sequence:
+  the item author contact address. Line counts and display names match.
+-->
+<rss version="2.0">
+  <channel>
+    <title>Mirror B dispatch feed</title>
+    <link>http://mirror-b.org/</link>
+    <description>Second supplier mirror</description>
+    <managingEditor>Mirror B Channel (channel@mirror-b.org)</managingEditor>
+    <item>
+      <title>First wire item</title>
+      <link>http://mirror-b.org/b/post/1</link>
+      <guid>tag:mirror-b,2026:one</guid>
+      <author>Sam Doe (sam@late-b.org)</author>
+      <description><![CDATA[Body from mirror B]]></description>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Provenance fixture: a response that cannot survive strict XML parsing.
+  The unescaped ampersands make the SAX driver fail, so feedparser must fall
+  back to the loose parser. The entry still carries an explicit author so the
+  parse-incomplete receipt can be inspected instead of collapsing to empty.
+-->
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en-US">
+  <title>Loose wire & dispatch feed</title>
+  <id>tag:loose,2026:feed</id>
+  <updated>2026-01-04T00:00:00Z</updated>
+  <author>
+    <name>Loose Channel</name>
+    <email>channel@loose.org</email>
+  </author>
+  <entry xml:lang="de">
+    <title>Draft & notes</title>
+    <id>tag:loose,2026:one</id>
+    <link rel="alternate" type="text/html" href="/loose/post/1"/>
+    <author>
+      <name>Sam Doe</name>
+      <email>sam@loose.org</email>
+    </author>
+    <content type="text">Recovered despite the raw & ampersands</content>
+  </entry>
+</feed>

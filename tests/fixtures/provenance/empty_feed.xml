@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Provenance fixture: legal but empty Atom 1.0 feed.
+  Well-formed and complete, with zero entries. The fetch receipt must classify
+  this as a legal empty feed rather than as a fetch or parse failure.
+-->
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en-US">
+  <title>Empty dispatch feed</title>
+  <id>tag:empty,2026:feed</id>
+  <updated>2026-01-03T00:00:00Z</updated>
+</feed>

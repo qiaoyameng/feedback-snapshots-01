@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Provenance fixture: supplier mirror A, Atom 1.0.
+  Served by tests/test_fetch_provenance.py after a temporary redirect.
+  - independent feed-level channel signature
+  - one entry with an explicit author and an atom:source author
+  - two entry contributors sharing a display name but using distinct contacts
+  - a relative entry link that must resolve against the final redirect address
+-->
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en-US">
+  <title>Mirror A dispatch feed</title>
+  <id>tag:mirror-a,2026:feed</id>
+  <updated>2026-01-01T00:00:00Z</updated>
+  <author>
+    <name>Mirror A Channel</name>
+    <email>channel@mirror-a.org</email>
+  </author>
+  <entry xml:lang="fr">
+    <title>Premier billet</title>
+    <id>tag:mirror-a,2026:one</id>
+    <updated>2026-01-02T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="post/1"/>
+    <author>
+      <name>Sam Doe</name>
+      <email>sam@mirror-a.org</email>
+      <uri>http://mirror-a.org/about/sam</uri>
+    </author>
+    <contributor>
+      <name>Jamie Roe</name>
+      <email>jamie@mirror-a.org</email>
+    </contributor>
+    <contributor>
+      <name>Jamie Roe</name>
+      <email>jamie@partner.net</email>
+    </contributor>
+    <source>
+      <title>Original wire feed</title>
+      <id>tag:origin,2026:feed</id>
+      <updated>2025-12-31T00:00:00Z</updated>
+      <author>
+        <name>Source Desk</name>
+        <email>desk@origin.org</email>
+      </author>
+    </source>
+    <content type="text">Bonjour le monde</content>
+  </entry>
+</feed>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Provenance fixture: outer-author diff against mirror_a_atom.xml.
+  Only the feed-level default author declaration changes. Every line, the
+  entry author, contributors and source stay identical so a regression that
+  promotes the channel identity into an explicit entry author stands out.
+-->
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en-US">
+  <title>Mirror A dispatch feed</title>
+  <id>tag:mirror-a,2026:feed</id>
+  <updated>2026-01-01T00:00:00Z</updated>
+  <author>
+    <name>Mirror A Channel Renamed</name>
+    <email>channel-renamed@mirror-a.org</email>
+  </author>
+  <entry xml:lang="fr">
+    <title>Premier billet</title>
+    <id>tag:mirror-a,2026:one</id>
+    <updated>2026-01-02T00:00:00Z</updated>
+    <link rel="alternate" type="text/html" href="post/1"/>
+    <author>
+      <name>Sam Doe</name>
+      <email>sam@mirror-a.org</email>
+      <uri>http://mirror-a.org/about/sam</uri>
+    </author>
+    <contributor>
+      <name>Jamie Roe</name>
+      <email>jamie@mirror-a.org</email>
+    </contributor>
+    <contributor>
+      <name>Jamie Roe</name>
+      <email>jamie@partner.net</email>
+    </contributor>
+    <source>
+      <title>Original wire feed</title>
+      <id>tag:origin,2026:feed</id>
+      <updated>2025-12-31T00:00:00Z</updated>
+      <author>
+        <name>Source Desk</name>
+        <email>desk@origin.org</email>
+      </author>
+    </source>
+    <content type="text">Bonjour le monde</content>
+  </entry>
+</feed>
