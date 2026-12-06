@@ -1,0 +1,7 @@
+== GSB1109-PERSONAL-62813 replay ==
+dispatched tasks: ['T-v2-A2-p3']
+missing before late (v2): ['A-0101..A-0120']
+late batch: A2 p3 A-0101..A-0120
+tasks after late: []
+invariants passed: 11/11
+report: /Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62813/workspace/replay/output/replay-report.md

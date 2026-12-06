@@ -1,0 +1,1569 @@
+{
+  "question_id": "GSB1109-PERSONAL-62813",
+  "replay_now": "2026-12-07T03:10:00+08:00",
+  "inputs": {
+    "fixtures_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62813/workspace/replay/fixtures",
+    "ledger_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62813/workspace/replay/fixtures/state/ledger.json",
+    "v1_index_url": "https://catalog.gsb62813.test/v1/index.html",
+    "v2_index_url": "https://catalog.gsb62813.test/v2/index.html",
+    "late_url": "https://catalog.gsb62813.test/v2/A2/page-3.html",
+    "parser": "parsel.Selector (parsel 1.12.1)",
+    "offline": true
+  },
+  "indexes": {
+    "v1": {
+      "catalog": "v1",
+      "source_url": "https://catalog.gsb62813.test/v1/index.html",
+      "title": "地区索引（旧版目录 v1 · 改版前）",
+      "regions": [
+        {
+          "catalog": "v1",
+          "region": "A",
+          "position": 0,
+          "link_text": "A 区",
+          "href": "https://catalog.gsb62813.test/v1/A/page-1.html",
+          "range_start": "A-0001",
+          "range_end": "A-0120",
+          "pages": 2,
+          "page_size": 60
+        },
+        {
+          "catalog": "v1",
+          "region": "B",
+          "position": 1,
+          "link_text": "B 区（旧地址）",
+          "href": "https://catalog-old.gsb62813.test/regions/B/pages/page-1.html",
+          "range_start": "B-0001",
+          "range_end": "B-0048",
+          "pages": 2,
+          "page_size": 24
+        }
+      ]
+    },
+    "v2": {
+      "catalog": "v2",
+      "source_url": "https://catalog.gsb62813.test/v2/index.html",
+      "title": "地区索引（新版目录 v2 · A 拆分 / B 换址）",
+      "regions": [
+        {
+          "catalog": "v2",
+          "region": "A1",
+          "position": 0,
+          "link_text": "A1 区（原 A 区前段，链接位置与旧 A 相同）",
+          "href": "https://catalog.gsb62813.test/v2/A1/page-1.html",
+          "range_start": "A-0001",
+          "range_end": "A-0060",
+          "pages": 2,
+          "page_size": 30
+        },
+        {
+          "catalog": "v2",
+          "region": "A2",
+          "position": 1,
+          "link_text": "A2 区（原 A 区后段）",
+          "href": "https://catalog.gsb62813.test/v2/A2/page-1.html",
+          "range_start": "A-0061",
+          "range_end": "A-0120",
+          "pages": 3,
+          "page_size": 20
+        },
+        {
+          "catalog": "v2",
+          "region": "B",
+          "position": 2,
+          "link_text": "B 区（新地址）",
+          "href": "https://catalog.gsb62813.test/v2/B/page-1.html",
+          "range_start": "B-0001",
+          "range_end": "B-0048",
+          "pages": 2,
+          "page_size": 24
+        }
+      ]
+    }
+  },
+  "receipt_verification": [
+    {
+      "receipt_id": "rcpt-v1-A-p1",
+      "url": "https://catalog.gsb62813.test/v1/A/page-1.html",
+      "page_identity": "v1/A#p1/2",
+      "row_count": 60,
+      "ids_match_receipt": true,
+      "hash_self_verified": true
+    },
+    {
+      "receipt_id": "rcpt-v1-B-old-p1",
+      "url": "https://catalog-old.gsb62813.test/regions/B/pages/page-1.html",
+      "page_identity": "v1/B#p1/2",
+      "row_count": 24,
+      "ids_match_receipt": true,
+      "hash_self_verified": true
+    },
+    {
+      "receipt_id": "rcpt-v1-B-old-p2",
+      "url": "https://catalog-old.gsb62813.test/regions/B/pages/page-2.html",
+      "page_identity": "v1/B#p2/2",
+      "row_count": 24,
+      "ids_match_receipt": true,
+      "hash_self_verified": true
+    },
+    {
+      "receipt_id": "rcpt-v2-A2-p1",
+      "url": "https://catalog.gsb62813.test/v2/A2/page-1.html",
+      "page_identity": "v2/A2#p1/3",
+      "row_count": 20,
+      "ids_match_receipt": true,
+      "hash_self_verified": true
+    },
+    {
+      "receipt_id": "rcpt-v2-A2-p2",
+      "url": "https://catalog.gsb62813.test/v2/A2/page-2.html",
+      "page_identity": "v2/A2#p2/3",
+      "row_count": 20,
+      "ids_match_receipt": true,
+      "hash_self_verified": true
+    }
+  ],
+  "lineage": {
+    "splits": [
+      {
+        "old_catalog": "v1",
+        "old_region": "A",
+        "old_range": "A-0001..A-0120",
+        "disjoint": true,
+        "partition_exact": true,
+        "children": [
+          {
+            "catalog": "v2",
+            "region": "A1",
+            "range_start": "A-0001",
+            "range_end": "A-0060",
+            "pages": 2,
+            "page_size": 30,
+            "href": "https://catalog.gsb62813.test/v2/A1/page-1.html"
+          },
+          {
+            "catalog": "v2",
+            "region": "A2",
+            "range_start": "A-0061",
+            "range_end": "A-0120",
+            "pages": 3,
+            "page_size": 20,
+            "href": "https://catalog.gsb62813.test/v2/A2/page-1.html"
+          }
+        ]
+      }
+    ],
+    "moves": [
+      {
+        "old_catalog": "v1",
+        "old_region": "B",
+        "new_catalog": "v2",
+        "new_region": "B",
+        "range_start": "B-0001",
+        "range_end": "B-0048",
+        "old_first_url": "https://catalog-old.gsb62813.test/regions/B/pages/page-1.html",
+        "new_first_url": "https://catalog.gsb62813.test/v2/B/page-1.html",
+        "url_changed": true
+      }
+    ]
+  },
+  "content_equivalence": {
+    "A_split": {
+      "identical": true,
+      "old_count": 120,
+      "new_count": 120
+    },
+    "B_move": {
+      "identical": true,
+      "count": 48
+    }
+  },
+  "plan_before_late": {
+    "name": "range_and_content_reconciliation",
+    "decisions": [
+      {
+        "catalog": "v2",
+        "region": "A1",
+        "page": 1,
+        "url": "https://catalog.gsb62813.test/v2/A1/page-1.html",
+        "expected_range": "A-0001..A-0030",
+        "status": "covered_reconciled_split",
+        "evidence": "声明范围 A-0001..A-0060 是旧版 v1/A 范围 A-0001..A-0120 的拆分分片；本页 30 条记录已在库，旧账来源 rcpt-v1-A-p1(v1/A#p1)，按声明分区范围与旧目录对账承接，不重新下载",
+        "task_id": null
+      },
+      {
+        "catalog": "v2",
+        "region": "A1",
+        "page": 2,
+        "url": "https://catalog.gsb62813.test/v2/A1/page-2.html",
+        "expected_range": "A-0031..A-0060",
+        "status": "covered_reconciled_split",
+        "evidence": "声明范围 A-0001..A-0060 是旧版 v1/A 范围 A-0001..A-0120 的拆分分片；本页 30 条记录已在库，旧账来源 rcpt-v1-A-p1(v1/A#p1)，按声明分区范围与旧目录对账承接，不重新下载",
+        "task_id": null
+      },
+      {
+        "catalog": "v2",
+        "region": "A2",
+        "page": 1,
+        "url": "https://catalog.gsb62813.test/v2/A2/page-1.html",
+        "expected_range": "A-0061..A-0080",
+        "status": "covered_receipt",
+        "evidence": "本地回执 rcpt-v2-A2-p1 已收 20 条，ID 序列与 A2 第 1 页声明分页完全一致",
+        "task_id": null
+      },
+      {
+        "catalog": "v2",
+        "region": "A2",
+        "page": 2,
+        "url": "https://catalog.gsb62813.test/v2/A2/page-2.html",
+        "expected_range": "A-0081..A-0100",
+        "status": "covered_receipt",
+        "evidence": "本地回执 rcpt-v2-A2-p2 已收 20 条，ID 序列与 A2 第 2 页声明分页完全一致",
+        "task_id": null
+      },
+      {
+        "catalog": "v2",
+        "region": "A2",
+        "page": 3,
+        "url": "https://catalog.gsb62813.test/v2/A2/page-3.html",
+        "expected_range": "A-0101..A-0120",
+        "status": "dispatch",
+        "evidence": "新索引声明 A2 第 3/3 页范围 A-0101..A-0120 共 20 条；本地仓库缺少 20 条（A-0101..A-0120），无任何回执覆盖，必须重新发出下载任务",
+        "task_id": "T-v2-A2-p3"
+      },
+      {
+        "catalog": "v2",
+        "region": "B",
+        "page": 1,
+        "url": "https://catalog.gsb62813.test/v2/B/page-1.html",
+        "expected_range": "B-0001..B-0024",
+        "status": "covered_alias_move",
+        "evidence": "区域 B 仅更换地址：旧地址 https://catalog-old.gsb62813.test/regions/B/pages/page-1.html 与新地址 https://catalog.gsb62813.test/v2/B/page-1.html 指向同一声明范围 B-0001..B-0048；本页 24 条记录已在库，来源 rcpt-v1-B-old-p1(v1/B#p1)，换址不构成内容变化，登记地址别名后承接",
+        "task_id": null
+      },
+      {
+        "catalog": "v2",
+        "region": "B",
+        "page": 2,
+        "url": "https://catalog.gsb62813.test/v2/B/page-2.html",
+        "expected_range": "B-0025..B-0048",
+        "status": "covered_alias_move",
+        "evidence": "区域 B 仅更换地址：旧地址 https://catalog-old.gsb62813.test/regions/B/pages/page-1.html 与新地址 https://catalog.gsb62813.test/v2/B/page-1.html 指向同一声明范围 B-0001..B-0048；本页 24 条记录已在库，来源 rcpt-v1-B-old-p2(v1/B#p2)，换址不构成内容变化，登记地址别名后承接",
+        "task_id": null
+      }
+    ],
+    "tasks": [
+      {
+        "task_id": "T-v2-A2-p3",
+        "catalog": "v2",
+        "region": "A2",
+        "page": 3,
+        "total_pages": 3,
+        "url": "https://catalog.gsb62813.test/v2/A2/page-3.html",
+        "expected_range": "A-0101..A-0120",
+        "expected_ids": [
+          "A-0101",
+          "A-0102",
+          "A-0103",
+          "A-0104",
+          "A-0105",
+          "A-0106",
+          "A-0107",
+          "A-0108",
+          "A-0109",
+          "A-0110",
+          "A-0111",
+          "A-0112",
+          "A-0113",
+          "A-0114",
+          "A-0115",
+          "A-0116",
+          "A-0117",
+          "A-0118",
+          "A-0119",
+          "A-0120"
+        ],
+        "reason": "新索引声明 A2 第 3/3 页范围 A-0101..A-0120 共 20 条；本地仓库缺少 20 条（A-0101..A-0120），无任何回执覆盖，必须重新发出下载任务"
+      }
+    ]
+  },
+  "naive_plans": {
+    "position": {
+      "name": "naive_link_position",
+      "decisions": [
+        {
+          "catalog": "v2",
+          "region": "A1",
+          "page": 1,
+          "url": "https://catalog.gsb62813.test/v2/A1/page-1.html",
+          "expected_range": "A-0001..A-0030",
+          "status": "covered_position_reuse",
+          "evidence": "新链接位于列表第 0 位，与旧版 A （旧声明范围 A-0001..A-0120）位置相同；按链接位置直接复用缩小前覆盖，跳过本页",
+          "task_id": null
+        },
+        {
+          "catalog": "v2",
+          "region": "A1",
+          "page": 2,
+          "url": "https://catalog.gsb62813.test/v2/A1/page-2.html",
+          "expected_range": "A-0031..A-0060",
+          "status": "covered_position_reuse",
+          "evidence": "新链接位于列表第 0 位，与旧版 A （旧声明范围 A-0001..A-0120）位置相同；按链接位置直接复用缩小前覆盖，跳过本页",
+          "task_id": null
+        },
+        {
+          "catalog": "v2",
+          "region": "A2",
+          "page": 1,
+          "url": "https://catalog.gsb62813.test/v2/A2/page-1.html",
+          "expected_range": "A-0061..A-0080",
+          "status": "covered_position_reuse",
+          "evidence": "新链接位于列表第 1 位，与旧版 B （旧声明范围 B-0001..B-0048）位置相同；按链接位置直接复用缩小前覆盖，跳过本页",
+          "task_id": null
+        },
+        {
+          "catalog": "v2",
+          "region": "A2",
+          "page": 2,
+          "url": "https://catalog.gsb62813.test/v2/A2/page-2.html",
+          "expected_range": "A-0081..A-0100",
+          "status": "covered_position_reuse",
+          "evidence": "新链接位于列表第 1 位，与旧版 B （旧声明范围 B-0001..B-0048）位置相同；按链接位置直接复用缩小前覆盖，跳过本页",
+          "task_id": null
+        },
+        {
+          "catalog": "v2",
+          "region": "A2",
+          "page": 3,
+          "url": "https://catalog.gsb62813.test/v2/A2/page-3.html",
+          "expected_range": "A-0101..A-0120",
+          "status": "covered_position_reuse",
+          "evidence": "新链接位于列表第 1 位，与旧版 B （旧声明范围 B-0001..B-0048）位置相同；按链接位置直接复用缩小前覆盖，跳过本页",
+          "task_id": null
+        },
+        {
+          "catalog": "v2",
+          "region": "B",
+          "page": 1,
+          "url": "https://catalog.gsb62813.test/v2/B/page-1.html",
+          "expected_range": "B-0001..B-0024",
+          "status": "dispatch_position_new",
+          "evidence": "新索引第 2 个链接在旧索引同位置不存在，按全新区域派发",
+          "task_id": "NAIVE-POS-B-p1"
+        },
+        {
+          "catalog": "v2",
+          "region": "B",
+          "page": 2,
+          "url": "https://catalog.gsb62813.test/v2/B/page-2.html",
+          "expected_range": "B-0025..B-0048",
+          "status": "dispatch_position_new",
+          "evidence": "新索引第 2 个链接在旧索引同位置不存在，按全新区域派发",
+          "task_id": "NAIVE-POS-B-p2"
+        }
+      ],
+      "tasks": [
+        {
+          "task_id": "NAIVE-POS-B-p1",
+          "catalog": "v2",
+          "region": "B",
+          "page": 1,
+          "total_pages": 2,
+          "url": "https://catalog.gsb62813.test/v2/B/page-1.html",
+          "expected_range": "B-0001..B-0024",
+          "expected_ids": [
+            "B-0001",
+            "B-0002",
+            "B-0003",
+            "B-0004",
+            "B-0005",
+            "B-0006",
+            "B-0007",
+            "B-0008",
+            "B-0009",
+            "B-0010",
+            "B-0011",
+            "B-0012",
+            "B-0013",
+            "B-0014",
+            "B-0015",
+            "B-0016",
+            "B-0017",
+            "B-0018",
+            "B-0019",
+            "B-0020",
+            "B-0021",
+            "B-0022",
+            "B-0023",
+            "B-0024"
+          ],
+          "reason": "新索引第 2 个链接在旧索引同位置不存在，按全新区域派发"
+        },
+        {
+          "task_id": "NAIVE-POS-B-p2",
+          "catalog": "v2",
+          "region": "B",
+          "page": 2,
+          "total_pages": 2,
+          "url": "https://catalog.gsb62813.test/v2/B/page-2.html",
+          "expected_range": "B-0025..B-0048",
+          "expected_ids": [
+            "B-0025",
+            "B-0026",
+            "B-0027",
+            "B-0028",
+            "B-0029",
+            "B-0030",
+            "B-0031",
+            "B-0032",
+            "B-0033",
+            "B-0034",
+            "B-0035",
+            "B-0036",
+            "B-0037",
+            "B-0038",
+            "B-0039",
+            "B-0040",
+            "B-0041",
+            "B-0042",
+            "B-0043",
+            "B-0044",
+            "B-0045",
+            "B-0046",
+            "B-0047",
+            "B-0048"
+          ],
+          "reason": "新索引第 2 个链接在旧索引同位置不存在，按全新区域派发"
+        }
+      ]
+    },
+    "url": {
+      "name": "naive_url_identity",
+      "decisions": [
+        {
+          "catalog": "v2",
+          "region": "A1",
+          "page": 1,
+          "url": "https://catalog.gsb62813.test/v2/A1/page-1.html",
+          "expected_range": "A-0001..A-0030",
+          "status": "dispatch_url_unknown",
+          "evidence": "新地址未出现在任何历史回执 URL 中，按新内容重新派发",
+          "task_id": "NAIVE-URL-A1-p1"
+        },
+        {
+          "catalog": "v2",
+          "region": "A1",
+          "page": 2,
+          "url": "https://catalog.gsb62813.test/v2/A1/page-2.html",
+          "expected_range": "A-0031..A-0060",
+          "status": "dispatch_url_unknown",
+          "evidence": "新地址未出现在任何历史回执 URL 中，按新内容重新派发",
+          "task_id": "NAIVE-URL-A1-p2"
+        },
+        {
+          "catalog": "v2",
+          "region": "A2",
+          "page": 1,
+          "url": "https://catalog.gsb62813.test/v2/A2/page-1.html",
+          "expected_range": "A-0061..A-0080",
+          "status": "covered_same_url",
+          "evidence": "回执中存在完全相同的 URL，按 URL 身份跳过",
+          "task_id": null
+        },
+        {
+          "catalog": "v2",
+          "region": "A2",
+          "page": 2,
+          "url": "https://catalog.gsb62813.test/v2/A2/page-2.html",
+          "expected_range": "A-0081..A-0100",
+          "status": "covered_same_url",
+          "evidence": "回执中存在完全相同的 URL，按 URL 身份跳过",
+          "task_id": null
+        },
+        {
+          "catalog": "v2",
+          "region": "A2",
+          "page": 3,
+          "url": "https://catalog.gsb62813.test/v2/A2/page-3.html",
+          "expected_range": "A-0101..A-0120",
+          "status": "dispatch_url_unknown",
+          "evidence": "新地址未出现在任何历史回执 URL 中，按新内容重新派发",
+          "task_id": "NAIVE-URL-A2-p3"
+        },
+        {
+          "catalog": "v2",
+          "region": "B",
+          "page": 1,
+          "url": "https://catalog.gsb62813.test/v2/B/page-1.html",
+          "expected_range": "B-0001..B-0024",
+          "status": "dispatch_url_unknown",
+          "evidence": "新地址未出现在任何历史回执 URL 中，按新内容重新派发",
+          "task_id": "NAIVE-URL-B-p1"
+        },
+        {
+          "catalog": "v2",
+          "region": "B",
+          "page": 2,
+          "url": "https://catalog.gsb62813.test/v2/B/page-2.html",
+          "expected_range": "B-0025..B-0048",
+          "status": "dispatch_url_unknown",
+          "evidence": "新地址未出现在任何历史回执 URL 中，按新内容重新派发",
+          "task_id": "NAIVE-URL-B-p2"
+        }
+      ],
+      "tasks": [
+        {
+          "task_id": "NAIVE-URL-A1-p1",
+          "catalog": "v2",
+          "region": "A1",
+          "page": 1,
+          "total_pages": 2,
+          "url": "https://catalog.gsb62813.test/v2/A1/page-1.html",
+          "expected_range": "A-0001..A-0030",
+          "expected_ids": [
+            "A-0001",
+            "A-0002",
+            "A-0003",
+            "A-0004",
+            "A-0005",
+            "A-0006",
+            "A-0007",
+            "A-0008",
+            "A-0009",
+            "A-0010",
+            "A-0011",
+            "A-0012",
+            "A-0013",
+            "A-0014",
+            "A-0015",
+            "A-0016",
+            "A-0017",
+            "A-0018",
+            "A-0019",
+            "A-0020",
+            "A-0021",
+            "A-0022",
+            "A-0023",
+            "A-0024",
+            "A-0025",
+            "A-0026",
+            "A-0027",
+            "A-0028",
+            "A-0029",
+            "A-0030"
+          ],
+          "reason": "新地址未出现在任何历史回执 URL 中，按新内容重新派发"
+        },
+        {
+          "task_id": "NAIVE-URL-A1-p2",
+          "catalog": "v2",
+          "region": "A1",
+          "page": 2,
+          "total_pages": 2,
+          "url": "https://catalog.gsb62813.test/v2/A1/page-2.html",
+          "expected_range": "A-0031..A-0060",
+          "expected_ids": [
+            "A-0031",
+            "A-0032",
+            "A-0033",
+            "A-0034",
+            "A-0035",
+            "A-0036",
+            "A-0037",
+            "A-0038",
+            "A-0039",
+            "A-0040",
+            "A-0041",
+            "A-0042",
+            "A-0043",
+            "A-0044",
+            "A-0045",
+            "A-0046",
+            "A-0047",
+            "A-0048",
+            "A-0049",
+            "A-0050",
+            "A-0051",
+            "A-0052",
+            "A-0053",
+            "A-0054",
+            "A-0055",
+            "A-0056",
+            "A-0057",
+            "A-0058",
+            "A-0059",
+            "A-0060"
+          ],
+          "reason": "新地址未出现在任何历史回执 URL 中，按新内容重新派发"
+        },
+        {
+          "task_id": "NAIVE-URL-A2-p3",
+          "catalog": "v2",
+          "region": "A2",
+          "page": 3,
+          "total_pages": 3,
+          "url": "https://catalog.gsb62813.test/v2/A2/page-3.html",
+          "expected_range": "A-0101..A-0120",
+          "expected_ids": [
+            "A-0101",
+            "A-0102",
+            "A-0103",
+            "A-0104",
+            "A-0105",
+            "A-0106",
+            "A-0107",
+            "A-0108",
+            "A-0109",
+            "A-0110",
+            "A-0111",
+            "A-0112",
+            "A-0113",
+            "A-0114",
+            "A-0115",
+            "A-0116",
+            "A-0117",
+            "A-0118",
+            "A-0119",
+            "A-0120"
+          ],
+          "reason": "新地址未出现在任何历史回执 URL 中，按新内容重新派发"
+        },
+        {
+          "task_id": "NAIVE-URL-B-p1",
+          "catalog": "v2",
+          "region": "B",
+          "page": 1,
+          "total_pages": 2,
+          "url": "https://catalog.gsb62813.test/v2/B/page-1.html",
+          "expected_range": "B-0001..B-0024",
+          "expected_ids": [
+            "B-0001",
+            "B-0002",
+            "B-0003",
+            "B-0004",
+            "B-0005",
+            "B-0006",
+            "B-0007",
+            "B-0008",
+            "B-0009",
+            "B-0010",
+            "B-0011",
+            "B-0012",
+            "B-0013",
+            "B-0014",
+            "B-0015",
+            "B-0016",
+            "B-0017",
+            "B-0018",
+            "B-0019",
+            "B-0020",
+            "B-0021",
+            "B-0022",
+            "B-0023",
+            "B-0024"
+          ],
+          "reason": "新地址未出现在任何历史回执 URL 中，按新内容重新派发"
+        },
+        {
+          "task_id": "NAIVE-URL-B-p2",
+          "catalog": "v2",
+          "region": "B",
+          "page": 2,
+          "total_pages": 2,
+          "url": "https://catalog.gsb62813.test/v2/B/page-2.html",
+          "expected_range": "B-0025..B-0048",
+          "expected_ids": [
+            "B-0025",
+            "B-0026",
+            "B-0027",
+            "B-0028",
+            "B-0029",
+            "B-0030",
+            "B-0031",
+            "B-0032",
+            "B-0033",
+            "B-0034",
+            "B-0035",
+            "B-0036",
+            "B-0037",
+            "B-0038",
+            "B-0039",
+            "B-0040",
+            "B-0041",
+            "B-0042",
+            "B-0043",
+            "B-0044",
+            "B-0045",
+            "B-0046",
+            "B-0047",
+            "B-0048"
+          ],
+          "reason": "新地址未出现在任何历史回执 URL 中，按新内容重新派发"
+        }
+      ]
+    }
+  },
+  "redispatched_tasks": [
+    {
+      "task_id": "T-v2-A2-p3",
+      "catalog": "v2",
+      "region": "A2",
+      "page": 3,
+      "total_pages": 3,
+      "url": "https://catalog.gsb62813.test/v2/A2/page-3.html",
+      "expected_range": "A-0101..A-0120",
+      "expected_ids": [
+        "A-0101",
+        "A-0102",
+        "A-0103",
+        "A-0104",
+        "A-0105",
+        "A-0106",
+        "A-0107",
+        "A-0108",
+        "A-0109",
+        "A-0110",
+        "A-0111",
+        "A-0112",
+        "A-0113",
+        "A-0114",
+        "A-0115",
+        "A-0116",
+        "A-0117",
+        "A-0118",
+        "A-0119",
+        "A-0120"
+      ],
+      "reason": "新索引声明 A2 第 3/3 页范围 A-0101..A-0120 共 20 条；本地仓库缺少 20 条（A-0101..A-0120），无任何回执覆盖，必须重新发出下载任务"
+    }
+  ],
+  "dispatch": {
+    "dispatched": [
+      {
+        "task_id": "T-v2-A2-p3",
+        "catalog": "v2",
+        "region": "A2",
+        "page": 3,
+        "total_pages": 3,
+        "url": "https://catalog.gsb62813.test/v2/A2/page-3.html",
+        "expected_range": "A-0101..A-0120",
+        "expected_ids": [
+          "A-0101",
+          "A-0102",
+          "A-0103",
+          "A-0104",
+          "A-0105",
+          "A-0106",
+          "A-0107",
+          "A-0108",
+          "A-0109",
+          "A-0110",
+          "A-0111",
+          "A-0112",
+          "A-0113",
+          "A-0114",
+          "A-0115",
+          "A-0116",
+          "A-0117",
+          "A-0118",
+          "A-0119",
+          "A-0120"
+        ],
+        "reason": "新索引声明 A2 第 3/3 页范围 A-0101..A-0120 共 20 条；本地仓库缺少 20 条（A-0101..A-0120），无任何回执覆盖，必须重新发出下载任务"
+      }
+    ],
+    "late_request_ids": [
+      "late-req-01"
+    ],
+    "late_flush_count": 1
+  },
+  "missing_before_late": {
+    "new_catalog": [
+      {
+        "task_id": "T-v2-A2-p3",
+        "catalog": "v2",
+        "region": "A2",
+        "page": 3,
+        "total_pages": 3,
+        "url": "https://catalog.gsb62813.test/v2/A2/page-3.html",
+        "expected_range": "A-0101..A-0120",
+        "expected_ids": [
+          "A-0101",
+          "A-0102",
+          "A-0103",
+          "A-0104",
+          "A-0105",
+          "A-0106",
+          "A-0107",
+          "A-0108",
+          "A-0109",
+          "A-0110",
+          "A-0111",
+          "A-0112",
+          "A-0113",
+          "A-0114",
+          "A-0115",
+          "A-0116",
+          "A-0117",
+          "A-0118",
+          "A-0119",
+          "A-0120"
+        ],
+        "reason": "新索引声明 A2 第 3/3 页范围 A-0101..A-0120 共 20 条；本地仓库缺少 20 条（A-0101..A-0120），无任何回执覆盖，必须重新发出下载任务"
+      }
+    ],
+    "old_catalog": [
+      {
+        "catalog": "v1",
+        "region": "A",
+        "page": 2,
+        "expected_range": "A-0061..A-0120",
+        "expected_ids": [
+          "A-0061",
+          "A-0062",
+          "A-0063",
+          "A-0064",
+          "A-0065",
+          "A-0066",
+          "A-0067",
+          "A-0068",
+          "A-0069",
+          "A-0070",
+          "A-0071",
+          "A-0072",
+          "A-0073",
+          "A-0074",
+          "A-0075",
+          "A-0076",
+          "A-0077",
+          "A-0078",
+          "A-0079",
+          "A-0080",
+          "A-0081",
+          "A-0082",
+          "A-0083",
+          "A-0084",
+          "A-0085",
+          "A-0086",
+          "A-0087",
+          "A-0088",
+          "A-0089",
+          "A-0090",
+          "A-0091",
+          "A-0092",
+          "A-0093",
+          "A-0094",
+          "A-0095",
+          "A-0096",
+          "A-0097",
+          "A-0098",
+          "A-0099",
+          "A-0100",
+          "A-0101",
+          "A-0102",
+          "A-0103",
+          "A-0104",
+          "A-0105",
+          "A-0106",
+          "A-0107",
+          "A-0108",
+          "A-0109",
+          "A-0110",
+          "A-0111",
+          "A-0112",
+          "A-0113",
+          "A-0114",
+          "A-0115",
+          "A-0116",
+          "A-0117",
+          "A-0118",
+          "A-0119",
+          "A-0120"
+        ],
+        "direct_receipt_id": null,
+        "cross_coverage": [
+          {
+            "receipt_id": "rcpt-v2-A2-p1",
+            "account": "v2/A2#p1",
+            "held": "A-0061..A-0080",
+            "held_count": "20"
+          },
+          {
+            "receipt_id": "rcpt-v2-A2-p2",
+            "account": "v2/A2#p2",
+            "held": "A-0081..A-0100",
+            "held_count": "20"
+          }
+        ],
+        "missing_ids": [
+          "A-0101",
+          "A-0102",
+          "A-0103",
+          "A-0104",
+          "A-0105",
+          "A-0106",
+          "A-0107",
+          "A-0108",
+          "A-0109",
+          "A-0110",
+          "A-0111",
+          "A-0112",
+          "A-0113",
+          "A-0114",
+          "A-0115",
+          "A-0116",
+          "A-0117",
+          "A-0118",
+          "A-0119",
+          "A-0120"
+        ],
+        "missing_range": "A-0101..A-0120"
+      }
+    ]
+  },
+  "late_response": {
+    "task_id": "T-v2-A2-p3",
+    "request_id": "late-req-01",
+    "url": "https://catalog.gsb62813.test/v2/A2/page-3.html",
+    "page_catalog": "v2",
+    "page_region": "A2",
+    "page_page": 3,
+    "page_total": 3,
+    "record_ids": [
+      "A-0101",
+      "A-0102",
+      "A-0103",
+      "A-0104",
+      "A-0105",
+      "A-0106",
+      "A-0107",
+      "A-0108",
+      "A-0109",
+      "A-0110",
+      "A-0111",
+      "A-0112",
+      "A-0113",
+      "A-0114",
+      "A-0115",
+      "A-0116",
+      "A-0117",
+      "A-0118",
+      "A-0119",
+      "A-0120"
+    ],
+    "sha_verified": true,
+    "ingested_records": 20,
+    "receipt_id": "rcpt-v2-A2-p3-late",
+    "arrival_order": "after_planning_snapshot"
+  },
+  "idempotency": {
+    "second_ingest_created_records": 0,
+    "duplicate_receipt_skipped": true
+  },
+  "attribution": [
+    {
+      "ledger": "新版账册 v2（new catalog）",
+      "account": "v2/A2#p3",
+      "binding": "direct_page_receipt（末页迟到响应的直接回执）",
+      "receipt_id": "rcpt-v2-A2-p3-late",
+      "batch_range": "A-0101..A-0120",
+      "count": 20,
+      "within_declared_range": true,
+      "reasonable": true,
+      "note": "迟到响应自身的 pager 声明 A2 第 3/3 页，行序列等于新索引声明的 A2 第 3 页范围；A2 三页至此齐备（A-0061..A-0120）。"
+    },
+    {
+      "ledger": "旧版账册 v1（old catalog，已发布旧目录仍可对账）",
+      "account": "v1/A#p2",
+      "binding": "cross_version_range_attribution（拆分映射 + 稳定记录号 + 内容指纹）",
+      "receipt_id": "rcpt-v2-A2-p3-late",
+      "batch_range": "A-0101..A-0120",
+      "count": 20,
+      "within_declared_range": true,
+      "reasonable": true,
+      "via": "声明范围拆分：v1/A = A-0001..A-0120 精确划分为 v2/A1 = A-0001..A-0060 与 v2/A2 = A-0061..A-0120；迟到批次 A-0101..A-0120 落在旧 A 第 2 页声明范围 A-0061..A-0120 的尾段。",
+      "old_page_direct_receipt": null,
+      "old_page_coverage_after": [
+        {
+          "receipt_id": "rcpt-v2-A2-p1",
+          "account": "v2/A2#p1",
+          "held": "A-0061..A-0080",
+          "held_count": "20"
+        },
+        {
+          "receipt_id": "rcpt-v2-A2-p2",
+          "account": "v2/A2#p2",
+          "held": "A-0081..A-0100",
+          "held_count": "20"
+        },
+        {
+          "receipt_id": "rcpt-v2-A2-p3-late",
+          "account": "v2/A2#p3",
+          "held": "A-0101..A-0120",
+          "held_count": "20"
+        }
+      ],
+      "old_page_missing_after": [],
+      "reason": "迟到的 20 条记录号全部属于旧目录 A 第 2 页声明范围的尾段 A-0101..A-0120，且冻结的旧版 A 第 2 页与新版 A2 全部页面的 record_id/sha256 等价已验证，因此该迟到结果能在旧账 v1/A#p2 上按范围获得合理归属；它与新账 v2/A2#p3 是同一批物理记录（仓库按记录号去重，只入库一次），两版账各记一条归属绑定，不产生重复数据，也不需要重取旧地址页面。"
+    }
+  ],
+  "plan_after_late": {
+    "name": "range_and_content_reconciliation",
+    "decisions": [
+      {
+        "catalog": "v2",
+        "region": "A1",
+        "page": 1,
+        "url": "https://catalog.gsb62813.test/v2/A1/page-1.html",
+        "expected_range": "A-0001..A-0030",
+        "status": "covered_reconciled_split",
+        "evidence": "声明范围 A-0001..A-0060 是旧版 v1/A 范围 A-0001..A-0120 的拆分分片；本页 30 条记录已在库，旧账来源 rcpt-v1-A-p1(v1/A#p1)，按声明分区范围与旧目录对账承接，不重新下载",
+        "task_id": null
+      },
+      {
+        "catalog": "v2",
+        "region": "A1",
+        "page": 2,
+        "url": "https://catalog.gsb62813.test/v2/A1/page-2.html",
+        "expected_range": "A-0031..A-0060",
+        "status": "covered_reconciled_split",
+        "evidence": "声明范围 A-0001..A-0060 是旧版 v1/A 范围 A-0001..A-0120 的拆分分片；本页 30 条记录已在库，旧账来源 rcpt-v1-A-p1(v1/A#p1)，按声明分区范围与旧目录对账承接，不重新下载",
+        "task_id": null
+      },
+      {
+        "catalog": "v2",
+        "region": "A2",
+        "page": 1,
+        "url": "https://catalog.gsb62813.test/v2/A2/page-1.html",
+        "expected_range": "A-0061..A-0080",
+        "status": "covered_receipt",
+        "evidence": "本地回执 rcpt-v2-A2-p1 已收 20 条，ID 序列与 A2 第 1 页声明分页完全一致",
+        "task_id": null
+      },
+      {
+        "catalog": "v2",
+        "region": "A2",
+        "page": 2,
+        "url": "https://catalog.gsb62813.test/v2/A2/page-2.html",
+        "expected_range": "A-0081..A-0100",
+        "status": "covered_receipt",
+        "evidence": "本地回执 rcpt-v2-A2-p2 已收 20 条，ID 序列与 A2 第 2 页声明分页完全一致",
+        "task_id": null
+      },
+      {
+        "catalog": "v2",
+        "region": "A2",
+        "page": 3,
+        "url": "https://catalog.gsb62813.test/v2/A2/page-3.html",
+        "expected_range": "A-0101..A-0120",
+        "status": "covered_receipt",
+        "evidence": "本地回执 rcpt-v2-A2-p3-late 已收 20 条，ID 序列与 A2 第 3 页声明分页完全一致",
+        "task_id": null
+      },
+      {
+        "catalog": "v2",
+        "region": "B",
+        "page": 1,
+        "url": "https://catalog.gsb62813.test/v2/B/page-1.html",
+        "expected_range": "B-0001..B-0024",
+        "status": "covered_alias_move",
+        "evidence": "区域 B 仅更换地址：旧地址 https://catalog-old.gsb62813.test/regions/B/pages/page-1.html 与新地址 https://catalog.gsb62813.test/v2/B/page-1.html 指向同一声明范围 B-0001..B-0048；本页 24 条记录已在库，来源 rcpt-v1-B-old-p1(v1/B#p1)，换址不构成内容变化，登记地址别名后承接",
+        "task_id": null
+      },
+      {
+        "catalog": "v2",
+        "region": "B",
+        "page": 2,
+        "url": "https://catalog.gsb62813.test/v2/B/page-2.html",
+        "expected_range": "B-0025..B-0048",
+        "status": "covered_alias_move",
+        "evidence": "区域 B 仅更换地址：旧地址 https://catalog-old.gsb62813.test/regions/B/pages/page-1.html 与新地址 https://catalog.gsb62813.test/v2/B/page-1.html 指向同一声明范围 B-0001..B-0048；本页 24 条记录已在库，来源 rcpt-v1-B-old-p2(v1/B#p2)，换址不构成内容变化，登记地址别名后承接",
+        "task_id": null
+      }
+    ],
+    "tasks": []
+  },
+  "old_account_after": [
+    {
+      "catalog": "v1",
+      "region": "A",
+      "page": 1,
+      "expected_range": "A-0001..A-0060",
+      "expected_ids": [
+        "A-0001",
+        "A-0002",
+        "A-0003",
+        "A-0004",
+        "A-0005",
+        "A-0006",
+        "A-0007",
+        "A-0008",
+        "A-0009",
+        "A-0010",
+        "A-0011",
+        "A-0012",
+        "A-0013",
+        "A-0014",
+        "A-0015",
+        "A-0016",
+        "A-0017",
+        "A-0018",
+        "A-0019",
+        "A-0020",
+        "A-0021",
+        "A-0022",
+        "A-0023",
+        "A-0024",
+        "A-0025",
+        "A-0026",
+        "A-0027",
+        "A-0028",
+        "A-0029",
+        "A-0030",
+        "A-0031",
+        "A-0032",
+        "A-0033",
+        "A-0034",
+        "A-0035",
+        "A-0036",
+        "A-0037",
+        "A-0038",
+        "A-0039",
+        "A-0040",
+        "A-0041",
+        "A-0042",
+        "A-0043",
+        "A-0044",
+        "A-0045",
+        "A-0046",
+        "A-0047",
+        "A-0048",
+        "A-0049",
+        "A-0050",
+        "A-0051",
+        "A-0052",
+        "A-0053",
+        "A-0054",
+        "A-0055",
+        "A-0056",
+        "A-0057",
+        "A-0058",
+        "A-0059",
+        "A-0060"
+      ],
+      "direct_receipt_id": "rcpt-v1-A-p1",
+      "cross_coverage": [
+        {
+          "receipt_id": "rcpt-v1-A-p1",
+          "account": "v1/A#p1",
+          "held": "A-0001..A-0060",
+          "held_count": "60"
+        }
+      ],
+      "missing_ids": [],
+      "missing_range": ""
+    },
+    {
+      "catalog": "v1",
+      "region": "A",
+      "page": 2,
+      "expected_range": "A-0061..A-0120",
+      "expected_ids": [
+        "A-0061",
+        "A-0062",
+        "A-0063",
+        "A-0064",
+        "A-0065",
+        "A-0066",
+        "A-0067",
+        "A-0068",
+        "A-0069",
+        "A-0070",
+        "A-0071",
+        "A-0072",
+        "A-0073",
+        "A-0074",
+        "A-0075",
+        "A-0076",
+        "A-0077",
+        "A-0078",
+        "A-0079",
+        "A-0080",
+        "A-0081",
+        "A-0082",
+        "A-0083",
+        "A-0084",
+        "A-0085",
+        "A-0086",
+        "A-0087",
+        "A-0088",
+        "A-0089",
+        "A-0090",
+        "A-0091",
+        "A-0092",
+        "A-0093",
+        "A-0094",
+        "A-0095",
+        "A-0096",
+        "A-0097",
+        "A-0098",
+        "A-0099",
+        "A-0100",
+        "A-0101",
+        "A-0102",
+        "A-0103",
+        "A-0104",
+        "A-0105",
+        "A-0106",
+        "A-0107",
+        "A-0108",
+        "A-0109",
+        "A-0110",
+        "A-0111",
+        "A-0112",
+        "A-0113",
+        "A-0114",
+        "A-0115",
+        "A-0116",
+        "A-0117",
+        "A-0118",
+        "A-0119",
+        "A-0120"
+      ],
+      "direct_receipt_id": null,
+      "cross_coverage": [
+        {
+          "receipt_id": "rcpt-v2-A2-p1",
+          "account": "v2/A2#p1",
+          "held": "A-0061..A-0080",
+          "held_count": "20"
+        },
+        {
+          "receipt_id": "rcpt-v2-A2-p2",
+          "account": "v2/A2#p2",
+          "held": "A-0081..A-0100",
+          "held_count": "20"
+        },
+        {
+          "receipt_id": "rcpt-v2-A2-p3-late",
+          "account": "v2/A2#p3",
+          "held": "A-0101..A-0120",
+          "held_count": "20"
+        }
+      ],
+      "missing_ids": [],
+      "missing_range": ""
+    },
+    {
+      "catalog": "v1",
+      "region": "B",
+      "page": 1,
+      "expected_range": "B-0001..B-0024",
+      "expected_ids": [
+        "B-0001",
+        "B-0002",
+        "B-0003",
+        "B-0004",
+        "B-0005",
+        "B-0006",
+        "B-0007",
+        "B-0008",
+        "B-0009",
+        "B-0010",
+        "B-0011",
+        "B-0012",
+        "B-0013",
+        "B-0014",
+        "B-0015",
+        "B-0016",
+        "B-0017",
+        "B-0018",
+        "B-0019",
+        "B-0020",
+        "B-0021",
+        "B-0022",
+        "B-0023",
+        "B-0024"
+      ],
+      "direct_receipt_id": "rcpt-v1-B-old-p1",
+      "cross_coverage": [
+        {
+          "receipt_id": "rcpt-v1-B-old-p1",
+          "account": "v1/B#p1",
+          "held": "B-0001..B-0024",
+          "held_count": "24"
+        }
+      ],
+      "missing_ids": [],
+      "missing_range": ""
+    },
+    {
+      "catalog": "v1",
+      "region": "B",
+      "page": 2,
+      "expected_range": "B-0025..B-0048",
+      "expected_ids": [
+        "B-0025",
+        "B-0026",
+        "B-0027",
+        "B-0028",
+        "B-0029",
+        "B-0030",
+        "B-0031",
+        "B-0032",
+        "B-0033",
+        "B-0034",
+        "B-0035",
+        "B-0036",
+        "B-0037",
+        "B-0038",
+        "B-0039",
+        "B-0040",
+        "B-0041",
+        "B-0042",
+        "B-0043",
+        "B-0044",
+        "B-0045",
+        "B-0046",
+        "B-0047",
+        "B-0048"
+      ],
+      "direct_receipt_id": "rcpt-v1-B-old-p2",
+      "cross_coverage": [
+        {
+          "receipt_id": "rcpt-v1-B-old-p2",
+          "account": "v1/B#p2",
+          "held": "B-0025..B-0048",
+          "held_count": "24"
+        }
+      ],
+      "missing_ids": [],
+      "missing_range": ""
+    }
+  ],
+  "invariants": [
+    {
+      "name": "parsel_reads_both_indexes",
+      "passed": true,
+      "detail": "v1 读到 A/B 两个声明分区，v2 读到 A1/A2/B 三个声明分区"
+    },
+    {
+      "name": "a_split_is_exact_disjoint_partition",
+      "passed": true,
+      "detail": "A-0001..A-0120 = A1(A-0001..A-0060) ⊔ A2(A-0061..A-0120)"
+    },
+    {
+      "name": "a_split_content_fingerprints_identical",
+      "passed": true,
+      "detail": "新旧 A 系 120 个记录 ID 的 sha256 全部一致"
+    },
+    {
+      "name": "b_move_is_address_only",
+      "passed": true,
+      "detail": "B 旧地址 catalog-old.gsb62813.test/regions/B/... 与新地址 /v2/B/... 不同；48 条记录指纹一致"
+    },
+    {
+      "name": "correct_plan_dispatches_only_a2_last_page",
+      "passed": true,
+      "detail": "正确策略的任务集恰为 [T-v2-A2-p3]，范围 A-0101..A-0120"
+    },
+    {
+      "name": "late_page_identity_and_hash",
+      "passed": true,
+      "detail": "迟到响应是 A2 第 3/3 页，20 行 ID 序列匹配，页面 data-sha256 自校验通过"
+    },
+    {
+      "name": "late_batch_has_dual_range_membership",
+      "passed": true,
+      "detail": "迟到批次同时属于 v2/A2#p3 声明页与 v1/A#p2 声明范围尾段"
+    },
+    {
+      "name": "post_late_no_missing_ranges",
+      "passed": true,
+      "detail": "迟到入库后新账零待发任务，旧账各页记录级缺口为空"
+    },
+    {
+      "name": "late_ingest_is_idempotent",
+      "passed": true,
+      "detail": "重复处理同一迟到响应不新增记录、不重复追加回执"
+    },
+    {
+      "name": "naive_position_plan_misses_a2",
+      "passed": true,
+      "detail": "位置策略把 A2 错配到旧 B 位而跳过，反把换址的 B 当新区派发 2 条"
+    },
+    {
+      "name": "naive_url_plan_over_dispatches",
+      "passed": true,
+      "detail": "URL 身份策略误发 A1 两页与 B 两页，共 5 条（正确仅 1 条）"
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "phase": "setup",
+      "event": "replay_started",
+      "fixtures_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62813/workspace/replay/fixtures",
+      "ledger": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62813/workspace/replay/fixtures/state/ledger.json"
+    },
+    {
+      "seq": 2,
+      "phase": "parse_index",
+      "event": "parsel_read_both_indexes",
+      "parser": "parsel.Selector",
+      "v1_regions": [
+        "A",
+        "B"
+      ],
+      "v2_regions": [
+        "A1",
+        "A2",
+        "B"
+      ]
+    },
+    {
+      "seq": 3,
+      "phase": "verify_ledger",
+      "event": "all_receipts_match_frozen_pages",
+      "checks": [
+        {
+          "receipt_id": "rcpt-v1-A-p1",
+          "url": "https://catalog.gsb62813.test/v1/A/page-1.html",
+          "page_identity": "v1/A#p1/2",
+          "row_count": 60,
+          "ids_match_receipt": true,
+          "hash_self_verified": true
+        },
+        {
+          "receipt_id": "rcpt-v1-B-old-p1",
+          "url": "https://catalog-old.gsb62813.test/regions/B/pages/page-1.html",
+          "page_identity": "v1/B#p1/2",
+          "row_count": 24,
+          "ids_match_receipt": true,
+          "hash_self_verified": true
+        },
+        {
+          "receipt_id": "rcpt-v1-B-old-p2",
+          "url": "https://catalog-old.gsb62813.test/regions/B/pages/page-2.html",
+          "page_identity": "v1/B#p2/2",
+          "row_count": 24,
+          "ids_match_receipt": true,
+          "hash_self_verified": true
+        },
+        {
+          "receipt_id": "rcpt-v2-A2-p1",
+          "url": "https://catalog.gsb62813.test/v2/A2/page-1.html",
+          "page_identity": "v2/A2#p1/3",
+          "row_count": 20,
+          "ids_match_receipt": true,
+          "hash_self_verified": true
+        },
+        {
+          "receipt_id": "rcpt-v2-A2-p2",
+          "url": "https://catalog.gsb62813.test/v2/A2/page-2.html",
+          "page_identity": "v2/A2#p2/3",
+          "row_count": 20,
+          "ids_match_receipt": true,
+          "hash_self_verified": true
+        }
+      ]
+    },
+    {
+      "seq": 4,
+      "phase": "content_equivalence",
+      "event": "split_and_move_content_verified",
+      "a_records": 120,
+      "b_records": 48
+    },
+    {
+      "seq": 5,
+      "phase": "plan",
+      "event": "correct_plan_built",
+      "dispatch_task_ids": [
+        "T-v2-A2-p3"
+      ],
+      "suppressed": 6
+    },
+    {
+      "seq": 6,
+      "phase": "dispatch",
+      "event": "task_dispatched_but_response_held_late",
+      "task_id": "T-v2-A2-p3",
+      "url": "https://catalog.gsb62813.test/v2/A2/page-3.html",
+      "request_id": "late-req-01"
+    },
+    {
+      "seq": 7,
+      "phase": "late_arrival",
+      "event": "last_page_response_arrived_late",
+      "request_id": "late-req-01",
+      "url": "https://catalog.gsb62813.test/v2/A2/page-3.html",
+      "record_count": 20
+    },
+    {
+      "seq": 8,
+      "phase": "ingest",
+      "event": "late_batch_ingested_idempotency_checked",
+      "created_records": 20,
+      "second_ingest_created": 0,
+      "duplicate_receipt_skipped": true
+    },
+    {
+      "seq": 9,
+      "phase": "attribution",
+      "event": "late_batch_dual_ledger_attributed",
+      "attribution": [
+        {
+          "ledger": "新版账册 v2（new catalog）",
+          "account": "v2/A2#p3",
+          "binding": "direct_page_receipt（末页迟到响应的直接回执）",
+          "receipt_id": "rcpt-v2-A2-p3-late",
+          "batch_range": "A-0101..A-0120",
+          "count": 20,
+          "within_declared_range": true,
+          "reasonable": true,
+          "note": "迟到响应自身的 pager 声明 A2 第 3/3 页，行序列等于新索引声明的 A2 第 3 页范围；A2 三页至此齐备（A-0061..A-0120）。"
+        },
+        {
+          "ledger": "旧版账册 v1（old catalog，已发布旧目录仍可对账）",
+          "account": "v1/A#p2",
+          "binding": "cross_version_range_attribution（拆分映射 + 稳定记录号 + 内容指纹）",
+          "receipt_id": "rcpt-v2-A2-p3-late",
+          "batch_range": "A-0101..A-0120",
+          "count": 20,
+          "within_declared_range": true,
+          "reasonable": true,
+          "via": "声明范围拆分：v1/A = A-0001..A-0120 精确划分为 v2/A1 = A-0001..A-0060 与 v2/A2 = A-0061..A-0120；迟到批次 A-0101..A-0120 落在旧 A 第 2 页声明范围 A-0061..A-0120 的尾段。",
+          "old_page_direct_receipt": null,
+          "old_page_coverage_after": [
+            {
+              "receipt_id": "rcpt-v2-A2-p1",
+              "account": "v2/A2#p1",
+              "held": "A-0061..A-0080",
+              "held_count": "20"
+            },
+            {
+              "receipt_id": "rcpt-v2-A2-p2",
+              "account": "v2/A2#p2",
+              "held": "A-0081..A-0100",
+              "held_count": "20"
+            },
+            {
+              "receipt_id": "rcpt-v2-A2-p3-late",
+              "account": "v2/A2#p3",
+              "held": "A-0101..A-0120",
+              "held_count": "20"
+            }
+          ],
+          "old_page_missing_after": [],
+          "reason": "迟到的 20 条记录号全部属于旧目录 A 第 2 页声明范围的尾段 A-0101..A-0120，且冻结的旧版 A 第 2 页与新版 A2 全部页面的 record_id/sha256 等价已验证，因此该迟到结果能在旧账 v1/A#p2 上按范围获得合理归属；它与新账 v2/A2#p3 是同一批物理记录（仓库按记录号去重，只入库一次），两版账各记一条归属绑定，不产生重复数据，也不需要重取旧地址页面。"
+        }
+      ]
+    }
+  ],
+  "conclusion": {
+    "redispatched_summary": "仅 1 条：T-v2-A2-p3（新版 A2 末页第 3/3 页，https://catalog.gsb62813.test/v2/A2/page-3.html，范围 A-0101..A-0120，20 条）；A1 由旧 A 记录按旧目录对账承接，A2 前两页已有回执，B 换址同内容只登记别名。",
+    "missing_after_summary": "迟到末页入库并双账归属后，新版 v2 全部声明分页齐备（0 条待发）；旧版 v1 账按声明范围的记录级缺口也为 0（A-0061..A-0100 来自 A2 前两页回执，A-0101..A-0120 来自迟到末页）。",
+    "attribution_verdict": "合理：迟到批次在新账直接归属 v2/A2#p3 完成 A2；在旧账经 A=A1⊔A2 的声明拆分映射与稳定记录号/指纹归属 v1/A#p2 尾段；物理记录只入库一次，两版账各有归属绑定且幂等。"
+  }
+}
