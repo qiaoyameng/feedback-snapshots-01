@@ -1,0 +1,4609 @@
+{
+  "replay_schema": "catalog-migration-replay/1",
+  "run_id": "20261206T200050Z-fbfcac",
+  "created_at": "2026-12-06T20:00:50.169424+00:00",
+  "manifest_schema": "catalog-migration-manifest/1",
+  "manifest_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62814/workspace/migration/manifest.json",
+  "records_root": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62814/workspace/migration",
+  "environment": {
+    "python": "3.12.13",
+    "python_executable": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62814/workspace/.venv/bin/python",
+    "parsel_version": "1.12.1",
+    "parsel_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62814/workspace/parsel/__init__.py",
+    "jmespath": "1.1.0",
+    "jsonpath_backends": [
+      {
+        "name": "jsonpath-rfc9535",
+        "module": "jsonpath_rfc9535",
+        "mode": "rfc9535",
+        "available": false,
+        "version": null
+      },
+      {
+        "name": "python-jsonpath",
+        "module": "jsonpath",
+        "mode": "strict-rfc9535",
+        "available": true,
+        "version": "2.0.2"
+      }
+    ]
+  },
+  "backend_selection": "auto",
+  "ran_backends": [
+    "python-jsonpath"
+  ],
+  "all_jsonpath_backends": [
+    {
+      "name": "jsonpath-rfc9535",
+      "module": "jsonpath_rfc9535",
+      "mode": "rfc9535",
+      "available": false,
+      "version": null
+    },
+    {
+      "name": "python-jsonpath",
+      "module": "jsonpath",
+      "mode": "strict-rfc9535",
+      "available": true,
+      "version": "2.0.2"
+    }
+  ],
+  "configs": [
+    {
+      "config_id": "CAT-CORE-001",
+      "title": "商品主档标量与标签字段（JSON 响应直取）",
+      "record": "records/catalog_core.json",
+      "source_kind": "json",
+      "receiver": "explicit_null_clears",
+      "migration_round": 1,
+      "review_note": "字段均为父记录上必然存在的成员，无 null/缺键歧义；查询只使用 RFC 9535 公共子集（点号成员、[*] 通配），两后端语义一致。clearance_price 的 null/缺键陷阱见 CAT-CLEAR-TRAP-002，不在本配置迁移范围。",
+      "parent": {
+        "key": "product_id",
+        "label": "商品父记录对照字段（与被抽取成员同处一个父记录）",
+        "jmes_collection": "products",
+        "jsonpath_collection": "$.products[*]"
+      },
+      "fragment": null,
+      "field_reports": [
+        {
+          "field": "product_id",
+          "scope": "document_projection",
+          "old_query": "products[*].product_id",
+          "new_query": "$.products[*].product_id",
+          "relative_old": "product_id",
+          "relative_new": "$.product_id",
+          "null_sensitive": false,
+          "old": {
+            "engine": "jmespath",
+            "backend": "jmespath",
+            "version": "1.1.0",
+            "transport": "direct-library",
+            "values": [
+              "P-1001",
+              "P-1002",
+              "P-1003",
+              "P-1004"
+            ],
+            "node_count": 4,
+            "error": null
+          },
+          "new_by_backend": {
+            "python-jsonpath": {
+              "engine": "jsonpath",
+              "backend": "python-jsonpath",
+              "version": "2.0.2",
+              "transport": "direct-library",
+              "values": [
+                "P-1001",
+                "P-1002",
+                "P-1003",
+                "P-1004"
+              ],
+              "node_count": 4,
+              "error": null
+            }
+          },
+          "parsel_crosscheck": {
+            "ran": true,
+            "backend": "python-jsonpath",
+            "version": "2.0.2",
+            "values": [
+              "P-1001",
+              "P-1002",
+              "P-1003",
+              "P-1004"
+            ],
+            "node_count": 4,
+            "error": null,
+            "matches_direct_backend": true
+          },
+          "flat_checks": {
+            "python-jsonpath": {
+              "values_match": true,
+              "types_match": true,
+              "order_match": true,
+              "counts_match": true
+            }
+          },
+          "keyed_value_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "keyed_type_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "null_semantics_match": null,
+          "checks": {
+            "flat_values_match": true,
+            "keyed_values_match": true,
+            "null_semantics_match": true,
+            "reattach_safe": true,
+            "parsel_fidelity": true,
+            "parsel_ran": true
+          },
+          "reasons": [],
+          "equivalent": true,
+          "rows": [
+            {
+              "parent_key": "P-1001",
+              "source": {
+                "present": true,
+                "value": "P-1001",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "product_id",
+                "raw_value": "P-1001",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.product_id",
+                  "match_count": 1,
+                  "field_value": "P-1001",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-1002",
+              "source": {
+                "present": true,
+                "value": "P-1002",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "product_id",
+                "raw_value": "P-1002",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.product_id",
+                  "match_count": 1,
+                  "field_value": "P-1002",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-1003",
+              "source": {
+                "present": true,
+                "value": "P-1003",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "product_id",
+                "raw_value": "P-1003",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.product_id",
+                  "match_count": 1,
+                  "field_value": "P-1003",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-1004",
+              "source": {
+                "present": true,
+                "value": "P-1004",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "product_id",
+                "raw_value": "P-1004",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.product_id",
+                  "match_count": 1,
+                  "field_value": "P-1004",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            }
+          ],
+          "naive_reattach": {
+            "old_jmespath": [
+              {
+                "position": 0,
+                "parent_key": "P-1001",
+                "attributed_value": "P-1001"
+              },
+              {
+                "position": 1,
+                "parent_key": "P-1002",
+                "attributed_value": "P-1002"
+              },
+              {
+                "position": 2,
+                "parent_key": "P-1003",
+                "attributed_value": "P-1003"
+              },
+              {
+                "position": 3,
+                "parent_key": "P-1004",
+                "attributed_value": "P-1004"
+              }
+            ],
+            "new_jsonpath": {
+              "python-jsonpath": [
+                {
+                  "position": 0,
+                  "parent_key": "P-1001",
+                  "attributed_value": "P-1001"
+                },
+                {
+                  "position": 1,
+                  "parent_key": "P-1002",
+                  "attributed_value": "P-1002"
+                },
+                {
+                  "position": 2,
+                  "parent_key": "P-1003",
+                  "attributed_value": "P-1003"
+                },
+                {
+                  "position": 3,
+                  "parent_key": "P-1004",
+                  "attributed_value": "P-1004"
+                }
+              ]
+            }
+          },
+          "misroutes": {
+            "old_jmespath": [],
+            "new_jsonpath": {
+              "python-jsonpath": []
+            }
+          },
+          "null_analysis": null
+        },
+        {
+          "field": "price",
+          "scope": "document_projection",
+          "old_query": "products[*].price",
+          "new_query": "$.products[*].price",
+          "relative_old": "price",
+          "relative_new": "$.price",
+          "null_sensitive": false,
+          "old": {
+            "engine": "jmespath",
+            "backend": "jmespath",
+            "version": "1.1.0",
+            "transport": "direct-library",
+            "values": [
+              0,
+              49.5,
+              12,
+              0
+            ],
+            "node_count": 4,
+            "error": null
+          },
+          "new_by_backend": {
+            "python-jsonpath": {
+              "engine": "jsonpath",
+              "backend": "python-jsonpath",
+              "version": "2.0.2",
+              "transport": "direct-library",
+              "values": [
+                0,
+                49.5,
+                12,
+                0
+              ],
+              "node_count": 4,
+              "error": null
+            }
+          },
+          "parsel_crosscheck": {
+            "ran": true,
+            "backend": "python-jsonpath",
+            "version": "2.0.2",
+            "values": [
+              0,
+              49.5,
+              12,
+              0
+            ],
+            "node_count": 4,
+            "error": null,
+            "matches_direct_backend": true
+          },
+          "flat_checks": {
+            "python-jsonpath": {
+              "values_match": true,
+              "types_match": true,
+              "order_match": true,
+              "counts_match": true
+            }
+          },
+          "keyed_value_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "keyed_type_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "null_semantics_match": null,
+          "checks": {
+            "flat_values_match": true,
+            "keyed_values_match": true,
+            "null_semantics_match": true,
+            "reattach_safe": true,
+            "parsel_fidelity": true,
+            "parsel_ran": true
+          },
+          "reasons": [],
+          "equivalent": true,
+          "rows": [
+            {
+              "parent_key": "P-1001",
+              "source": {
+                "present": true,
+                "value": 0,
+                "type": "int",
+                "state": "value:int",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "price",
+                "raw_value": 0,
+                "type": "int",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.price",
+                  "match_count": 1,
+                  "field_value": 0,
+                  "type": "int",
+                  "state": "value:int",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-1002",
+              "source": {
+                "present": true,
+                "value": 49.5,
+                "type": "float",
+                "state": "value:float",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "price",
+                "raw_value": 49.5,
+                "type": "float",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.price",
+                  "match_count": 1,
+                  "field_value": 49.5,
+                  "type": "float",
+                  "state": "value:float",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-1003",
+              "source": {
+                "present": true,
+                "value": 12,
+                "type": "int",
+                "state": "value:int",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "price",
+                "raw_value": 12,
+                "type": "int",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.price",
+                  "match_count": 1,
+                  "field_value": 12,
+                  "type": "int",
+                  "state": "value:int",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-1004",
+              "source": {
+                "present": true,
+                "value": 0,
+                "type": "int",
+                "state": "value:int",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "price",
+                "raw_value": 0,
+                "type": "int",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.price",
+                  "match_count": 1,
+                  "field_value": 0,
+                  "type": "int",
+                  "state": "value:int",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            }
+          ],
+          "naive_reattach": {
+            "old_jmespath": [
+              {
+                "position": 0,
+                "parent_key": "P-1001",
+                "attributed_value": 0
+              },
+              {
+                "position": 1,
+                "parent_key": "P-1002",
+                "attributed_value": 49.5
+              },
+              {
+                "position": 2,
+                "parent_key": "P-1003",
+                "attributed_value": 12
+              },
+              {
+                "position": 3,
+                "parent_key": "P-1004",
+                "attributed_value": 0
+              }
+            ],
+            "new_jsonpath": {
+              "python-jsonpath": [
+                {
+                  "position": 0,
+                  "parent_key": "P-1001",
+                  "attributed_value": 0
+                },
+                {
+                  "position": 1,
+                  "parent_key": "P-1002",
+                  "attributed_value": 49.5
+                },
+                {
+                  "position": 2,
+                  "parent_key": "P-1003",
+                  "attributed_value": 12
+                },
+                {
+                  "position": 3,
+                  "parent_key": "P-1004",
+                  "attributed_value": 0
+                }
+              ]
+            }
+          },
+          "misroutes": {
+            "old_jmespath": [],
+            "new_jsonpath": {
+              "python-jsonpath": []
+            }
+          },
+          "null_analysis": null
+        },
+        {
+          "field": "is_active",
+          "scope": "document_projection",
+          "old_query": "products[*].is_active",
+          "new_query": "$.products[*].is_active",
+          "relative_old": "is_active",
+          "relative_new": "$.is_active",
+          "null_sensitive": false,
+          "old": {
+            "engine": "jmespath",
+            "backend": "jmespath",
+            "version": "1.1.0",
+            "transport": "direct-library",
+            "values": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "node_count": 4,
+            "error": null
+          },
+          "new_by_backend": {
+            "python-jsonpath": {
+              "engine": "jsonpath",
+              "backend": "python-jsonpath",
+              "version": "2.0.2",
+              "transport": "direct-library",
+              "values": [
+                false,
+                true,
+                true,
+                true
+              ],
+              "node_count": 4,
+              "error": null
+            }
+          },
+          "parsel_crosscheck": {
+            "ran": true,
+            "backend": "python-jsonpath",
+            "version": "2.0.2",
+            "values": [
+              false,
+              true,
+              true,
+              true
+            ],
+            "node_count": 4,
+            "error": null,
+            "matches_direct_backend": true
+          },
+          "flat_checks": {
+            "python-jsonpath": {
+              "values_match": true,
+              "types_match": true,
+              "order_match": true,
+              "counts_match": true
+            }
+          },
+          "keyed_value_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "keyed_type_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "null_semantics_match": null,
+          "checks": {
+            "flat_values_match": true,
+            "keyed_values_match": true,
+            "null_semantics_match": true,
+            "reattach_safe": true,
+            "parsel_fidelity": true,
+            "parsel_ran": true
+          },
+          "reasons": [],
+          "equivalent": true,
+          "rows": [
+            {
+              "parent_key": "P-1001",
+              "source": {
+                "present": true,
+                "value": false,
+                "type": "bool",
+                "state": "value:bool",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "is_active",
+                "raw_value": false,
+                "type": "bool",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.is_active",
+                  "match_count": 1,
+                  "field_value": false,
+                  "type": "bool",
+                  "state": "value:bool",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-1002",
+              "source": {
+                "present": true,
+                "value": true,
+                "type": "bool",
+                "state": "value:bool",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "is_active",
+                "raw_value": true,
+                "type": "bool",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.is_active",
+                  "match_count": 1,
+                  "field_value": true,
+                  "type": "bool",
+                  "state": "value:bool",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-1003",
+              "source": {
+                "present": true,
+                "value": true,
+                "type": "bool",
+                "state": "value:bool",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "is_active",
+                "raw_value": true,
+                "type": "bool",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.is_active",
+                  "match_count": 1,
+                  "field_value": true,
+                  "type": "bool",
+                  "state": "value:bool",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-1004",
+              "source": {
+                "present": true,
+                "value": true,
+                "type": "bool",
+                "state": "value:bool",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "is_active",
+                "raw_value": true,
+                "type": "bool",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.is_active",
+                  "match_count": 1,
+                  "field_value": true,
+                  "type": "bool",
+                  "state": "value:bool",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            }
+          ],
+          "naive_reattach": {
+            "old_jmespath": [
+              {
+                "position": 0,
+                "parent_key": "P-1001",
+                "attributed_value": false
+              },
+              {
+                "position": 1,
+                "parent_key": "P-1002",
+                "attributed_value": true
+              },
+              {
+                "position": 2,
+                "parent_key": "P-1003",
+                "attributed_value": true
+              },
+              {
+                "position": 3,
+                "parent_key": "P-1004",
+                "attributed_value": true
+              }
+            ],
+            "new_jsonpath": {
+              "python-jsonpath": [
+                {
+                  "position": 0,
+                  "parent_key": "P-1001",
+                  "attributed_value": false
+                },
+                {
+                  "position": 1,
+                  "parent_key": "P-1002",
+                  "attributed_value": true
+                },
+                {
+                  "position": 2,
+                  "parent_key": "P-1003",
+                  "attributed_value": true
+                },
+                {
+                  "position": 3,
+                  "parent_key": "P-1004",
+                  "attributed_value": true
+                }
+              ]
+            }
+          },
+          "misroutes": {
+            "old_jmespath": [],
+            "new_jsonpath": {
+              "python-jsonpath": []
+            }
+          },
+          "null_analysis": null
+        },
+        {
+          "field": "tags",
+          "scope": "document_projection",
+          "old_query": "products[*].tags",
+          "new_query": "$.products[*].tags",
+          "relative_old": "tags",
+          "relative_new": "$.tags",
+          "null_sensitive": false,
+          "old": {
+            "engine": "jmespath",
+            "backend": "jmespath",
+            "version": "1.1.0",
+            "transport": "direct-library",
+            "values": [
+              [
+                "home",
+                "sale"
+              ],
+              [
+                "bag",
+                "sale",
+                "sale"
+              ],
+              [
+                "kitchen"
+              ],
+              [
+                "collector",
+                "gift",
+                "gift"
+              ]
+            ],
+            "node_count": 4,
+            "error": null
+          },
+          "new_by_backend": {
+            "python-jsonpath": {
+              "engine": "jsonpath",
+              "backend": "python-jsonpath",
+              "version": "2.0.2",
+              "transport": "direct-library",
+              "values": [
+                [
+                  "home",
+                  "sale"
+                ],
+                [
+                  "bag",
+                  "sale",
+                  "sale"
+                ],
+                [
+                  "kitchen"
+                ],
+                [
+                  "collector",
+                  "gift",
+                  "gift"
+                ]
+              ],
+              "node_count": 4,
+              "error": null
+            }
+          },
+          "parsel_crosscheck": {
+            "ran": true,
+            "backend": "python-jsonpath",
+            "version": "2.0.2",
+            "values": [
+              [
+                "home",
+                "sale"
+              ],
+              [
+                "bag",
+                "sale",
+                "sale"
+              ],
+              [
+                "kitchen"
+              ],
+              [
+                "collector",
+                "gift",
+                "gift"
+              ]
+            ],
+            "node_count": 4,
+            "error": null,
+            "matches_direct_backend": true
+          },
+          "flat_checks": {
+            "python-jsonpath": {
+              "values_match": true,
+              "types_match": true,
+              "order_match": true,
+              "counts_match": true
+            }
+          },
+          "keyed_value_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "keyed_type_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "null_semantics_match": null,
+          "checks": {
+            "flat_values_match": true,
+            "keyed_values_match": true,
+            "null_semantics_match": true,
+            "reattach_safe": true,
+            "parsel_fidelity": true,
+            "parsel_ran": true
+          },
+          "reasons": [],
+          "equivalent": true,
+          "rows": [
+            {
+              "parent_key": "P-1001",
+              "source": {
+                "present": true,
+                "value": [
+                  "home",
+                  "sale"
+                ],
+                "type": "array",
+                "state": "value:array",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "tags",
+                "raw_value": [
+                  "home",
+                  "sale"
+                ],
+                "type": "array",
+                "parsel_node_count": 2,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.tags",
+                  "match_count": 1,
+                  "field_value": [
+                    "home",
+                    "sale"
+                  ],
+                  "type": "array",
+                  "state": "value:array",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-1002",
+              "source": {
+                "present": true,
+                "value": [
+                  "bag",
+                  "sale",
+                  "sale"
+                ],
+                "type": "array",
+                "state": "value:array",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "tags",
+                "raw_value": [
+                  "bag",
+                  "sale",
+                  "sale"
+                ],
+                "type": "array",
+                "parsel_node_count": 3,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.tags",
+                  "match_count": 1,
+                  "field_value": [
+                    "bag",
+                    "sale",
+                    "sale"
+                  ],
+                  "type": "array",
+                  "state": "value:array",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-1003",
+              "source": {
+                "present": true,
+                "value": [
+                  "kitchen"
+                ],
+                "type": "array",
+                "state": "value:array",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "tags",
+                "raw_value": [
+                  "kitchen"
+                ],
+                "type": "array",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.tags",
+                  "match_count": 1,
+                  "field_value": [
+                    "kitchen"
+                  ],
+                  "type": "array",
+                  "state": "value:array",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-1004",
+              "source": {
+                "present": true,
+                "value": [
+                  "collector",
+                  "gift",
+                  "gift"
+                ],
+                "type": "array",
+                "state": "value:array",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "tags",
+                "raw_value": [
+                  "collector",
+                  "gift",
+                  "gift"
+                ],
+                "type": "array",
+                "parsel_node_count": 3,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.tags",
+                  "match_count": 1,
+                  "field_value": [
+                    "collector",
+                    "gift",
+                    "gift"
+                  ],
+                  "type": "array",
+                  "state": "value:array",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            }
+          ],
+          "naive_reattach": {
+            "old_jmespath": [
+              {
+                "position": 0,
+                "parent_key": "P-1001",
+                "attributed_value": [
+                  "home",
+                  "sale"
+                ]
+              },
+              {
+                "position": 1,
+                "parent_key": "P-1002",
+                "attributed_value": [
+                  "bag",
+                  "sale",
+                  "sale"
+                ]
+              },
+              {
+                "position": 2,
+                "parent_key": "P-1003",
+                "attributed_value": [
+                  "kitchen"
+                ]
+              },
+              {
+                "position": 3,
+                "parent_key": "P-1004",
+                "attributed_value": [
+                  "collector",
+                  "gift",
+                  "gift"
+                ]
+              }
+            ],
+            "new_jsonpath": {
+              "python-jsonpath": [
+                {
+                  "position": 0,
+                  "parent_key": "P-1001",
+                  "attributed_value": [
+                    "home",
+                    "sale"
+                  ]
+                },
+                {
+                  "position": 1,
+                  "parent_key": "P-1002",
+                  "attributed_value": [
+                    "bag",
+                    "sale",
+                    "sale"
+                  ]
+                },
+                {
+                  "position": 2,
+                  "parent_key": "P-1003",
+                  "attributed_value": [
+                    "kitchen"
+                  ]
+                },
+                {
+                  "position": 3,
+                  "parent_key": "P-1004",
+                  "attributed_value": [
+                    "collector",
+                    "gift",
+                    "gift"
+                  ]
+                }
+              ]
+            }
+          },
+          "misroutes": {
+            "old_jmespath": [],
+            "new_jsonpath": {
+              "python-jsonpath": []
+            }
+          },
+          "null_analysis": null
+        }
+      ],
+      "decision": {
+        "config_id": "CAT-CORE-001",
+        "decision": "migrate_new_jsonpath",
+        "query_version_in_production": "jsonpath",
+        "blocking_reasons": [],
+        "field_decisions": [
+          {
+            "field": "product_id",
+            "equivalent_on_ran_backends": true,
+            "reasons": [],
+            "backend_matrix": {
+              "python-jsonpath": {
+                "ran": true,
+                "version": "2.0.2",
+                "values_match_old": true,
+                "types_match_old": true,
+                "order_match_old": true,
+                "counts_match_old": true,
+                "error": null
+              },
+              "jsonpath-rfc9535": {
+                "ran": false,
+                "available": false,
+                "common_subset_static_equivalence": true,
+                "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+              }
+            }
+          },
+          {
+            "field": "price",
+            "equivalent_on_ran_backends": true,
+            "reasons": [],
+            "backend_matrix": {
+              "python-jsonpath": {
+                "ran": true,
+                "version": "2.0.2",
+                "values_match_old": true,
+                "types_match_old": true,
+                "order_match_old": true,
+                "counts_match_old": true,
+                "error": null
+              },
+              "jsonpath-rfc9535": {
+                "ran": false,
+                "available": false,
+                "common_subset_static_equivalence": true,
+                "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+              }
+            }
+          },
+          {
+            "field": "is_active",
+            "equivalent_on_ran_backends": true,
+            "reasons": [],
+            "backend_matrix": {
+              "python-jsonpath": {
+                "ran": true,
+                "version": "2.0.2",
+                "values_match_old": true,
+                "types_match_old": true,
+                "order_match_old": true,
+                "counts_match_old": true,
+                "error": null
+              },
+              "jsonpath-rfc9535": {
+                "ran": false,
+                "available": false,
+                "common_subset_static_equivalence": true,
+                "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+              }
+            }
+          },
+          {
+            "field": "tags",
+            "equivalent_on_ran_backends": true,
+            "reasons": [],
+            "backend_matrix": {
+              "python-jsonpath": {
+                "ran": true,
+                "version": "2.0.2",
+                "values_match_old": true,
+                "types_match_old": true,
+                "order_match_old": true,
+                "counts_match_old": true,
+                "error": null
+              },
+              "jsonpath-rfc9535": {
+                "ran": false,
+                "available": false,
+                "common_subset_static_equivalence": true,
+                "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+              }
+            }
+          }
+        ],
+        "ran_backends": [
+          "python-jsonpath"
+        ],
+        "available_backends": [
+          "python-jsonpath"
+        ],
+        "policy": "atomic retain: one deviating field keeps the whole config on the old JMESPath queries; other verified configs remain eligible to migrate"
+      }
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "title": "商品页 HTML 转义文本节点中的内嵌 JSON",
+      "record": "records/catalog_escaped.html",
+      "source_kind": "html_embedded_json",
+      "receiver": "explicit_null_clears",
+      "migration_round": 1,
+      "review_note": "旧流程为 Parsel XPath 取文本节点后接 JMESPath；新流程为同一文本节点解析内嵌 JSON 后接 JSONPath。片段选择与解码是比对前提。",
+      "parent": {
+        "key": "product_id",
+        "label": "内嵌 JSON 中商品父记录对照字段",
+        "jmes_collection": "products",
+        "jsonpath_collection": "$.products[*]"
+      },
+      "fragment": {
+        "xpath": "//div[@id='embedded-catalog']/text()",
+        "fragment_index": 0,
+        "decode": "lxml/parsel 文本节点实体会解码（&quot; -> \"，&lt; -> <，&amp; -> &）",
+        "raw_escape_marker": true,
+        "selected_preview": "{\"feed\":\"catalog-html-escaped\",\"batch_id\":\"B-20261207-HTML\",\"products\":[{\"product_id\":\"P-5001\",\"name\":\"回声蓝牙音箱\",\"price\":0,\"is_active\":false,\"tags\":[\"audio\",\"sale\",\"sale\"],\"description\":\"<strong>清仓</strong> & 包邮\"},{\"product_id\":\"P-5002\",\"name",
+        "parsed_feed": "catalog-html-escaped",
+        "parsed_product_ids": [
+          "P-5001",
+          "P-5002",
+          "P-5003"
+        ],
+        "decoy_results": {
+          "//div[@id='decoy-catalog']/text()": [
+            "{\"feed\": \"decoy-escaped\", \"products\": [{\"product_id\": \"P-DECOY-ESCAPED\", \"name\": \"诱饵商品\", \"price\": 999}]}"
+          ],
+          "//script[@id='inline-decoy']/text()": [
+            "{\"feed\": \"decoy-script\", \"products\": [{\"product_id\": \"P-SCRIPT-DECOY\", \"name\": \"脚本诱饵\", \"price\": 888}]}"
+          ]
+        }
+      },
+      "field_reports": [
+        {
+          "field": "product_id",
+          "scope": "document_projection",
+          "old_query": "products[*].product_id",
+          "new_query": "$.products[*].product_id",
+          "relative_old": "product_id",
+          "relative_new": "$.product_id",
+          "null_sensitive": false,
+          "old": {
+            "engine": "jmespath",
+            "backend": "jmespath",
+            "version": "1.1.0",
+            "transport": "direct-library",
+            "values": [
+              "P-5001",
+              "P-5002",
+              "P-5003"
+            ],
+            "node_count": 3,
+            "error": null
+          },
+          "new_by_backend": {
+            "python-jsonpath": {
+              "engine": "jsonpath",
+              "backend": "python-jsonpath",
+              "version": "2.0.2",
+              "transport": "direct-library",
+              "values": [
+                "P-5001",
+                "P-5002",
+                "P-5003"
+              ],
+              "node_count": 3,
+              "error": null
+            }
+          },
+          "parsel_crosscheck": {
+            "ran": true,
+            "backend": "python-jsonpath",
+            "version": "2.0.2",
+            "values": [
+              "P-5001",
+              "P-5002",
+              "P-5003"
+            ],
+            "node_count": 3,
+            "error": null,
+            "matches_direct_backend": true
+          },
+          "flat_checks": {
+            "python-jsonpath": {
+              "values_match": true,
+              "types_match": true,
+              "order_match": true,
+              "counts_match": true
+            }
+          },
+          "keyed_value_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "keyed_type_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "null_semantics_match": null,
+          "checks": {
+            "flat_values_match": true,
+            "keyed_values_match": true,
+            "null_semantics_match": true,
+            "reattach_safe": true,
+            "parsel_fidelity": true,
+            "parsel_ran": true
+          },
+          "reasons": [],
+          "equivalent": true,
+          "rows": [
+            {
+              "parent_key": "P-5001",
+              "source": {
+                "present": true,
+                "value": "P-5001",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "product_id",
+                "raw_value": "P-5001",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.product_id",
+                  "match_count": 1,
+                  "field_value": "P-5001",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-5002",
+              "source": {
+                "present": true,
+                "value": "P-5002",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "product_id",
+                "raw_value": "P-5002",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.product_id",
+                  "match_count": 1,
+                  "field_value": "P-5002",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-5003",
+              "source": {
+                "present": true,
+                "value": "P-5003",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "product_id",
+                "raw_value": "P-5003",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.product_id",
+                  "match_count": 1,
+                  "field_value": "P-5003",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            }
+          ],
+          "naive_reattach": {
+            "old_jmespath": [
+              {
+                "position": 0,
+                "parent_key": "P-5001",
+                "attributed_value": "P-5001"
+              },
+              {
+                "position": 1,
+                "parent_key": "P-5002",
+                "attributed_value": "P-5002"
+              },
+              {
+                "position": 2,
+                "parent_key": "P-5003",
+                "attributed_value": "P-5003"
+              }
+            ],
+            "new_jsonpath": {
+              "python-jsonpath": [
+                {
+                  "position": 0,
+                  "parent_key": "P-5001",
+                  "attributed_value": "P-5001"
+                },
+                {
+                  "position": 1,
+                  "parent_key": "P-5002",
+                  "attributed_value": "P-5002"
+                },
+                {
+                  "position": 2,
+                  "parent_key": "P-5003",
+                  "attributed_value": "P-5003"
+                }
+              ]
+            }
+          },
+          "misroutes": {
+            "old_jmespath": [],
+            "new_jsonpath": {
+              "python-jsonpath": []
+            }
+          },
+          "null_analysis": null
+        },
+        {
+          "field": "name",
+          "scope": "document_projection",
+          "old_query": "products[*].name",
+          "new_query": "$.products[*].name",
+          "relative_old": "name",
+          "relative_new": "$.name",
+          "null_sensitive": false,
+          "old": {
+            "engine": "jmespath",
+            "backend": "jmespath",
+            "version": "1.1.0",
+            "transport": "direct-library",
+            "values": [
+              "回声蓝牙音箱",
+              "羊毛混纺围巾",
+              "黄铜书签套装"
+            ],
+            "node_count": 3,
+            "error": null
+          },
+          "new_by_backend": {
+            "python-jsonpath": {
+              "engine": "jsonpath",
+              "backend": "python-jsonpath",
+              "version": "2.0.2",
+              "transport": "direct-library",
+              "values": [
+                "回声蓝牙音箱",
+                "羊毛混纺围巾",
+                "黄铜书签套装"
+              ],
+              "node_count": 3,
+              "error": null
+            }
+          },
+          "parsel_crosscheck": {
+            "ran": true,
+            "backend": "python-jsonpath",
+            "version": "2.0.2",
+            "values": [
+              "回声蓝牙音箱",
+              "羊毛混纺围巾",
+              "黄铜书签套装"
+            ],
+            "node_count": 3,
+            "error": null,
+            "matches_direct_backend": true
+          },
+          "flat_checks": {
+            "python-jsonpath": {
+              "values_match": true,
+              "types_match": true,
+              "order_match": true,
+              "counts_match": true
+            }
+          },
+          "keyed_value_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "keyed_type_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "null_semantics_match": null,
+          "checks": {
+            "flat_values_match": true,
+            "keyed_values_match": true,
+            "null_semantics_match": true,
+            "reattach_safe": true,
+            "parsel_fidelity": true,
+            "parsel_ran": true
+          },
+          "reasons": [],
+          "equivalent": true,
+          "rows": [
+            {
+              "parent_key": "P-5001",
+              "source": {
+                "present": true,
+                "value": "回声蓝牙音箱",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "name",
+                "raw_value": "回声蓝牙音箱",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.name",
+                  "match_count": 1,
+                  "field_value": "回声蓝牙音箱",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-5002",
+              "source": {
+                "present": true,
+                "value": "羊毛混纺围巾",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "name",
+                "raw_value": "羊毛混纺围巾",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.name",
+                  "match_count": 1,
+                  "field_value": "羊毛混纺围巾",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-5003",
+              "source": {
+                "present": true,
+                "value": "黄铜书签套装",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "name",
+                "raw_value": "黄铜书签套装",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.name",
+                  "match_count": 1,
+                  "field_value": "黄铜书签套装",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            }
+          ],
+          "naive_reattach": {
+            "old_jmespath": [
+              {
+                "position": 0,
+                "parent_key": "P-5001",
+                "attributed_value": "回声蓝牙音箱"
+              },
+              {
+                "position": 1,
+                "parent_key": "P-5002",
+                "attributed_value": "羊毛混纺围巾"
+              },
+              {
+                "position": 2,
+                "parent_key": "P-5003",
+                "attributed_value": "黄铜书签套装"
+              }
+            ],
+            "new_jsonpath": {
+              "python-jsonpath": [
+                {
+                  "position": 0,
+                  "parent_key": "P-5001",
+                  "attributed_value": "回声蓝牙音箱"
+                },
+                {
+                  "position": 1,
+                  "parent_key": "P-5002",
+                  "attributed_value": "羊毛混纺围巾"
+                },
+                {
+                  "position": 2,
+                  "parent_key": "P-5003",
+                  "attributed_value": "黄铜书签套装"
+                }
+              ]
+            }
+          },
+          "misroutes": {
+            "old_jmespath": [],
+            "new_jsonpath": {
+              "python-jsonpath": []
+            }
+          },
+          "null_analysis": null
+        },
+        {
+          "field": "price",
+          "scope": "document_projection",
+          "old_query": "products[*].price",
+          "new_query": "$.products[*].price",
+          "relative_old": "price",
+          "relative_new": "$.price",
+          "null_sensitive": false,
+          "old": {
+            "engine": "jmespath",
+            "backend": "jmespath",
+            "version": "1.1.0",
+            "transport": "direct-library",
+            "values": [
+              0,
+              129.9,
+              25
+            ],
+            "node_count": 3,
+            "error": null
+          },
+          "new_by_backend": {
+            "python-jsonpath": {
+              "engine": "jsonpath",
+              "backend": "python-jsonpath",
+              "version": "2.0.2",
+              "transport": "direct-library",
+              "values": [
+                0,
+                129.9,
+                25
+              ],
+              "node_count": 3,
+              "error": null
+            }
+          },
+          "parsel_crosscheck": {
+            "ran": true,
+            "backend": "python-jsonpath",
+            "version": "2.0.2",
+            "values": [
+              0,
+              129.9,
+              25
+            ],
+            "node_count": 3,
+            "error": null,
+            "matches_direct_backend": true
+          },
+          "flat_checks": {
+            "python-jsonpath": {
+              "values_match": true,
+              "types_match": true,
+              "order_match": true,
+              "counts_match": true
+            }
+          },
+          "keyed_value_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "keyed_type_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "null_semantics_match": null,
+          "checks": {
+            "flat_values_match": true,
+            "keyed_values_match": true,
+            "null_semantics_match": true,
+            "reattach_safe": true,
+            "parsel_fidelity": true,
+            "parsel_ran": true
+          },
+          "reasons": [],
+          "equivalent": true,
+          "rows": [
+            {
+              "parent_key": "P-5001",
+              "source": {
+                "present": true,
+                "value": 0,
+                "type": "int",
+                "state": "value:int",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "price",
+                "raw_value": 0,
+                "type": "int",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.price",
+                  "match_count": 1,
+                  "field_value": 0,
+                  "type": "int",
+                  "state": "value:int",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-5002",
+              "source": {
+                "present": true,
+                "value": 129.9,
+                "type": "float",
+                "state": "value:float",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "price",
+                "raw_value": 129.9,
+                "type": "float",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.price",
+                  "match_count": 1,
+                  "field_value": 129.9,
+                  "type": "float",
+                  "state": "value:float",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-5003",
+              "source": {
+                "present": true,
+                "value": 25,
+                "type": "int",
+                "state": "value:int",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "price",
+                "raw_value": 25,
+                "type": "int",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.price",
+                  "match_count": 1,
+                  "field_value": 25,
+                  "type": "int",
+                  "state": "value:int",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            }
+          ],
+          "naive_reattach": {
+            "old_jmespath": [
+              {
+                "position": 0,
+                "parent_key": "P-5001",
+                "attributed_value": 0
+              },
+              {
+                "position": 1,
+                "parent_key": "P-5002",
+                "attributed_value": 129.9
+              },
+              {
+                "position": 2,
+                "parent_key": "P-5003",
+                "attributed_value": 25
+              }
+            ],
+            "new_jsonpath": {
+              "python-jsonpath": [
+                {
+                  "position": 0,
+                  "parent_key": "P-5001",
+                  "attributed_value": 0
+                },
+                {
+                  "position": 1,
+                  "parent_key": "P-5002",
+                  "attributed_value": 129.9
+                },
+                {
+                  "position": 2,
+                  "parent_key": "P-5003",
+                  "attributed_value": 25
+                }
+              ]
+            }
+          },
+          "misroutes": {
+            "old_jmespath": [],
+            "new_jsonpath": {
+              "python-jsonpath": []
+            }
+          },
+          "null_analysis": null
+        },
+        {
+          "field": "is_active",
+          "scope": "document_projection",
+          "old_query": "products[*].is_active",
+          "new_query": "$.products[*].is_active",
+          "relative_old": "is_active",
+          "relative_new": "$.is_active",
+          "null_sensitive": false,
+          "old": {
+            "engine": "jmespath",
+            "backend": "jmespath",
+            "version": "1.1.0",
+            "transport": "direct-library",
+            "values": [
+              false,
+              true,
+              true
+            ],
+            "node_count": 3,
+            "error": null
+          },
+          "new_by_backend": {
+            "python-jsonpath": {
+              "engine": "jsonpath",
+              "backend": "python-jsonpath",
+              "version": "2.0.2",
+              "transport": "direct-library",
+              "values": [
+                false,
+                true,
+                true
+              ],
+              "node_count": 3,
+              "error": null
+            }
+          },
+          "parsel_crosscheck": {
+            "ran": true,
+            "backend": "python-jsonpath",
+            "version": "2.0.2",
+            "values": [
+              false,
+              true,
+              true
+            ],
+            "node_count": 3,
+            "error": null,
+            "matches_direct_backend": true
+          },
+          "flat_checks": {
+            "python-jsonpath": {
+              "values_match": true,
+              "types_match": true,
+              "order_match": true,
+              "counts_match": true
+            }
+          },
+          "keyed_value_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "keyed_type_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "null_semantics_match": null,
+          "checks": {
+            "flat_values_match": true,
+            "keyed_values_match": true,
+            "null_semantics_match": true,
+            "reattach_safe": true,
+            "parsel_fidelity": true,
+            "parsel_ran": true
+          },
+          "reasons": [],
+          "equivalent": true,
+          "rows": [
+            {
+              "parent_key": "P-5001",
+              "source": {
+                "present": true,
+                "value": false,
+                "type": "bool",
+                "state": "value:bool",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "is_active",
+                "raw_value": false,
+                "type": "bool",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.is_active",
+                  "match_count": 1,
+                  "field_value": false,
+                  "type": "bool",
+                  "state": "value:bool",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-5002",
+              "source": {
+                "present": true,
+                "value": true,
+                "type": "bool",
+                "state": "value:bool",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "is_active",
+                "raw_value": true,
+                "type": "bool",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.is_active",
+                  "match_count": 1,
+                  "field_value": true,
+                  "type": "bool",
+                  "state": "value:bool",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-5003",
+              "source": {
+                "present": true,
+                "value": true,
+                "type": "bool",
+                "state": "value:bool",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "is_active",
+                "raw_value": true,
+                "type": "bool",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.is_active",
+                  "match_count": 1,
+                  "field_value": true,
+                  "type": "bool",
+                  "state": "value:bool",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            }
+          ],
+          "naive_reattach": {
+            "old_jmespath": [
+              {
+                "position": 0,
+                "parent_key": "P-5001",
+                "attributed_value": false
+              },
+              {
+                "position": 1,
+                "parent_key": "P-5002",
+                "attributed_value": true
+              },
+              {
+                "position": 2,
+                "parent_key": "P-5003",
+                "attributed_value": true
+              }
+            ],
+            "new_jsonpath": {
+              "python-jsonpath": [
+                {
+                  "position": 0,
+                  "parent_key": "P-5001",
+                  "attributed_value": false
+                },
+                {
+                  "position": 1,
+                  "parent_key": "P-5002",
+                  "attributed_value": true
+                },
+                {
+                  "position": 2,
+                  "parent_key": "P-5003",
+                  "attributed_value": true
+                }
+              ]
+            }
+          },
+          "misroutes": {
+            "old_jmespath": [],
+            "new_jsonpath": {
+              "python-jsonpath": []
+            }
+          },
+          "null_analysis": null
+        },
+        {
+          "field": "tags",
+          "scope": "document_projection",
+          "old_query": "products[*].tags",
+          "new_query": "$.products[*].tags",
+          "relative_old": "tags",
+          "relative_new": "$.tags",
+          "null_sensitive": false,
+          "old": {
+            "engine": "jmespath",
+            "backend": "jmespath",
+            "version": "1.1.0",
+            "transport": "direct-library",
+            "values": [
+              [
+                "audio",
+                "sale",
+                "sale"
+              ],
+              [
+                "apparel",
+                "winter"
+              ],
+              [
+                "stationery",
+                "gift",
+                "gift"
+              ]
+            ],
+            "node_count": 3,
+            "error": null
+          },
+          "new_by_backend": {
+            "python-jsonpath": {
+              "engine": "jsonpath",
+              "backend": "python-jsonpath",
+              "version": "2.0.2",
+              "transport": "direct-library",
+              "values": [
+                [
+                  "audio",
+                  "sale",
+                  "sale"
+                ],
+                [
+                  "apparel",
+                  "winter"
+                ],
+                [
+                  "stationery",
+                  "gift",
+                  "gift"
+                ]
+              ],
+              "node_count": 3,
+              "error": null
+            }
+          },
+          "parsel_crosscheck": {
+            "ran": true,
+            "backend": "python-jsonpath",
+            "version": "2.0.2",
+            "values": [
+              [
+                "audio",
+                "sale",
+                "sale"
+              ],
+              [
+                "apparel",
+                "winter"
+              ],
+              [
+                "stationery",
+                "gift",
+                "gift"
+              ]
+            ],
+            "node_count": 3,
+            "error": null,
+            "matches_direct_backend": true
+          },
+          "flat_checks": {
+            "python-jsonpath": {
+              "values_match": true,
+              "types_match": true,
+              "order_match": true,
+              "counts_match": true
+            }
+          },
+          "keyed_value_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "keyed_type_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "null_semantics_match": null,
+          "checks": {
+            "flat_values_match": true,
+            "keyed_values_match": true,
+            "null_semantics_match": true,
+            "reattach_safe": true,
+            "parsel_fidelity": true,
+            "parsel_ran": true
+          },
+          "reasons": [],
+          "equivalent": true,
+          "rows": [
+            {
+              "parent_key": "P-5001",
+              "source": {
+                "present": true,
+                "value": [
+                  "audio",
+                  "sale",
+                  "sale"
+                ],
+                "type": "array",
+                "state": "value:array",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "tags",
+                "raw_value": [
+                  "audio",
+                  "sale",
+                  "sale"
+                ],
+                "type": "array",
+                "parsel_node_count": 3,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.tags",
+                  "match_count": 1,
+                  "field_value": [
+                    "audio",
+                    "sale",
+                    "sale"
+                  ],
+                  "type": "array",
+                  "state": "value:array",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-5002",
+              "source": {
+                "present": true,
+                "value": [
+                  "apparel",
+                  "winter"
+                ],
+                "type": "array",
+                "state": "value:array",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "tags",
+                "raw_value": [
+                  "apparel",
+                  "winter"
+                ],
+                "type": "array",
+                "parsel_node_count": 2,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.tags",
+                  "match_count": 1,
+                  "field_value": [
+                    "apparel",
+                    "winter"
+                  ],
+                  "type": "array",
+                  "state": "value:array",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-5003",
+              "source": {
+                "present": true,
+                "value": [
+                  "stationery",
+                  "gift",
+                  "gift"
+                ],
+                "type": "array",
+                "state": "value:array",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "tags",
+                "raw_value": [
+                  "stationery",
+                  "gift",
+                  "gift"
+                ],
+                "type": "array",
+                "parsel_node_count": 3,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.tags",
+                  "match_count": 1,
+                  "field_value": [
+                    "stationery",
+                    "gift",
+                    "gift"
+                  ],
+                  "type": "array",
+                  "state": "value:array",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            }
+          ],
+          "naive_reattach": {
+            "old_jmespath": [
+              {
+                "position": 0,
+                "parent_key": "P-5001",
+                "attributed_value": [
+                  "audio",
+                  "sale",
+                  "sale"
+                ]
+              },
+              {
+                "position": 1,
+                "parent_key": "P-5002",
+                "attributed_value": [
+                  "apparel",
+                  "winter"
+                ]
+              },
+              {
+                "position": 2,
+                "parent_key": "P-5003",
+                "attributed_value": [
+                  "stationery",
+                  "gift",
+                  "gift"
+                ]
+              }
+            ],
+            "new_jsonpath": {
+              "python-jsonpath": [
+                {
+                  "position": 0,
+                  "parent_key": "P-5001",
+                  "attributed_value": [
+                    "audio",
+                    "sale",
+                    "sale"
+                  ]
+                },
+                {
+                  "position": 1,
+                  "parent_key": "P-5002",
+                  "attributed_value": [
+                    "apparel",
+                    "winter"
+                  ]
+                },
+                {
+                  "position": 2,
+                  "parent_key": "P-5003",
+                  "attributed_value": [
+                    "stationery",
+                    "gift",
+                    "gift"
+                  ]
+                }
+              ]
+            }
+          },
+          "misroutes": {
+            "old_jmespath": [],
+            "new_jsonpath": {
+              "python-jsonpath": []
+            }
+          },
+          "null_analysis": null
+        },
+        {
+          "field": "description",
+          "scope": "document_projection",
+          "old_query": "products[*].description",
+          "new_query": "$.products[*].description",
+          "relative_old": "description",
+          "relative_new": "$.description",
+          "null_sensitive": false,
+          "old": {
+            "engine": "jmespath",
+            "backend": "jmespath",
+            "version": "1.1.0",
+            "transport": "direct-library",
+            "values": [
+              "<strong>清仓</strong> & 包邮",
+              "<em>手工</em>织造，含 30% 羊毛",
+              "刻字服务 <b>免费</b>"
+            ],
+            "node_count": 3,
+            "error": null
+          },
+          "new_by_backend": {
+            "python-jsonpath": {
+              "engine": "jsonpath",
+              "backend": "python-jsonpath",
+              "version": "2.0.2",
+              "transport": "direct-library",
+              "values": [
+                "<strong>清仓</strong> & 包邮",
+                "<em>手工</em>织造，含 30% 羊毛",
+                "刻字服务 <b>免费</b>"
+              ],
+              "node_count": 3,
+              "error": null
+            }
+          },
+          "parsel_crosscheck": {
+            "ran": true,
+            "backend": "python-jsonpath",
+            "version": "2.0.2",
+            "values": [
+              "<strong>清仓</strong> & 包邮",
+              "<em>手工</em>织造，含 30% 羊毛",
+              "刻字服务 <b>免费</b>"
+            ],
+            "node_count": 3,
+            "error": null,
+            "matches_direct_backend": true
+          },
+          "flat_checks": {
+            "python-jsonpath": {
+              "values_match": true,
+              "types_match": true,
+              "order_match": true,
+              "counts_match": true
+            }
+          },
+          "keyed_value_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "keyed_type_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "null_semantics_match": null,
+          "checks": {
+            "flat_values_match": true,
+            "keyed_values_match": true,
+            "null_semantics_match": true,
+            "reattach_safe": true,
+            "parsel_fidelity": true,
+            "parsel_ran": true
+          },
+          "reasons": [],
+          "equivalent": true,
+          "rows": [
+            {
+              "parent_key": "P-5001",
+              "source": {
+                "present": true,
+                "value": "<strong>清仓</strong> & 包邮",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "description",
+                "raw_value": "<strong>清仓</strong> & 包邮",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.description",
+                  "match_count": 1,
+                  "field_value": "<strong>清仓</strong> & 包邮",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-5002",
+              "source": {
+                "present": true,
+                "value": "<em>手工</em>织造，含 30% 羊毛",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "description",
+                "raw_value": "<em>手工</em>织造，含 30% 羊毛",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.description",
+                  "match_count": 1,
+                  "field_value": "<em>手工</em>织造，含 30% 羊毛",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-5003",
+              "source": {
+                "present": true,
+                "value": "刻字服务 <b>免费</b>",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "description",
+                "raw_value": "刻字服务 <b>免费</b>",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.description",
+                  "match_count": 1,
+                  "field_value": "刻字服务 <b>免费</b>",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            }
+          ],
+          "naive_reattach": {
+            "old_jmespath": [
+              {
+                "position": 0,
+                "parent_key": "P-5001",
+                "attributed_value": "<strong>清仓</strong> & 包邮"
+              },
+              {
+                "position": 1,
+                "parent_key": "P-5002",
+                "attributed_value": "<em>手工</em>织造，含 30% 羊毛"
+              },
+              {
+                "position": 2,
+                "parent_key": "P-5003",
+                "attributed_value": "刻字服务 <b>免费</b>"
+              }
+            ],
+            "new_jsonpath": {
+              "python-jsonpath": [
+                {
+                  "position": 0,
+                  "parent_key": "P-5001",
+                  "attributed_value": "<strong>清仓</strong> & 包邮"
+                },
+                {
+                  "position": 1,
+                  "parent_key": "P-5002",
+                  "attributed_value": "<em>手工</em>织造，含 30% 羊毛"
+                },
+                {
+                  "position": 2,
+                  "parent_key": "P-5003",
+                  "attributed_value": "刻字服务 <b>免费</b>"
+                }
+              ]
+            }
+          },
+          "misroutes": {
+            "old_jmespath": [],
+            "new_jsonpath": {
+              "python-jsonpath": []
+            }
+          },
+          "null_analysis": null
+        }
+      ],
+      "decision": {
+        "config_id": "CAT-HTML-ESC-003",
+        "decision": "migrate_new_jsonpath",
+        "query_version_in_production": "jsonpath",
+        "blocking_reasons": [],
+        "field_decisions": [
+          {
+            "field": "product_id",
+            "equivalent_on_ran_backends": true,
+            "reasons": [],
+            "backend_matrix": {
+              "python-jsonpath": {
+                "ran": true,
+                "version": "2.0.2",
+                "values_match_old": true,
+                "types_match_old": true,
+                "order_match_old": true,
+                "counts_match_old": true,
+                "error": null
+              },
+              "jsonpath-rfc9535": {
+                "ran": false,
+                "available": false,
+                "common_subset_static_equivalence": true,
+                "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+              }
+            }
+          },
+          {
+            "field": "name",
+            "equivalent_on_ran_backends": true,
+            "reasons": [],
+            "backend_matrix": {
+              "python-jsonpath": {
+                "ran": true,
+                "version": "2.0.2",
+                "values_match_old": true,
+                "types_match_old": true,
+                "order_match_old": true,
+                "counts_match_old": true,
+                "error": null
+              },
+              "jsonpath-rfc9535": {
+                "ran": false,
+                "available": false,
+                "common_subset_static_equivalence": true,
+                "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+              }
+            }
+          },
+          {
+            "field": "price",
+            "equivalent_on_ran_backends": true,
+            "reasons": [],
+            "backend_matrix": {
+              "python-jsonpath": {
+                "ran": true,
+                "version": "2.0.2",
+                "values_match_old": true,
+                "types_match_old": true,
+                "order_match_old": true,
+                "counts_match_old": true,
+                "error": null
+              },
+              "jsonpath-rfc9535": {
+                "ran": false,
+                "available": false,
+                "common_subset_static_equivalence": true,
+                "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+              }
+            }
+          },
+          {
+            "field": "is_active",
+            "equivalent_on_ran_backends": true,
+            "reasons": [],
+            "backend_matrix": {
+              "python-jsonpath": {
+                "ran": true,
+                "version": "2.0.2",
+                "values_match_old": true,
+                "types_match_old": true,
+                "order_match_old": true,
+                "counts_match_old": true,
+                "error": null
+              },
+              "jsonpath-rfc9535": {
+                "ran": false,
+                "available": false,
+                "common_subset_static_equivalence": true,
+                "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+              }
+            }
+          },
+          {
+            "field": "tags",
+            "equivalent_on_ran_backends": true,
+            "reasons": [],
+            "backend_matrix": {
+              "python-jsonpath": {
+                "ran": true,
+                "version": "2.0.2",
+                "values_match_old": true,
+                "types_match_old": true,
+                "order_match_old": true,
+                "counts_match_old": true,
+                "error": null
+              },
+              "jsonpath-rfc9535": {
+                "ran": false,
+                "available": false,
+                "common_subset_static_equivalence": true,
+                "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+              }
+            }
+          },
+          {
+            "field": "description",
+            "equivalent_on_ran_backends": true,
+            "reasons": [],
+            "backend_matrix": {
+              "python-jsonpath": {
+                "ran": true,
+                "version": "2.0.2",
+                "values_match_old": true,
+                "types_match_old": true,
+                "order_match_old": true,
+                "counts_match_old": true,
+                "error": null
+              },
+              "jsonpath-rfc9535": {
+                "ran": false,
+                "available": false,
+                "common_subset_static_equivalence": true,
+                "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+              }
+            }
+          }
+        ],
+        "ran_backends": [
+          "python-jsonpath"
+        ],
+        "available_backends": [
+          "python-jsonpath"
+        ],
+        "policy": "atomic retain: one deviating field keeps the whole config on the old JMESPath queries; other verified configs remain eligible to migrate"
+      }
+    },
+    {
+      "config_id": "CAT-CLEAR-TRAP-002",
+      "title": "清仓价扁平投影的父记录配回陷阱（暂留旧版）",
+      "record": "records/catalog_trap.json",
+      "source_kind": "json",
+      "receiver": "explicit_null_clears",
+      "migration_round": 2,
+      "review_note": "本轮回放预期判定 retained_old：扁平投影节点数/位置不能作为配回依据；需先改为父记录内相对查询并与接收库空值契约联调，再进入下一轮迁移。",
+      "parent": {
+        "key": "product_id",
+        "label": "商品父记录对照字段",
+        "jmes_collection": "products",
+        "jsonpath_collection": "$.products[*]"
+      },
+      "fragment": null,
+      "field_reports": [
+        {
+          "field": "product_id",
+          "scope": "document_projection",
+          "old_query": "products[*].product_id",
+          "new_query": "$.products[*].product_id",
+          "relative_old": "product_id",
+          "relative_new": "$.product_id",
+          "null_sensitive": false,
+          "old": {
+            "engine": "jmespath",
+            "backend": "jmespath",
+            "version": "1.1.0",
+            "transport": "direct-library",
+            "values": [
+              "P-2001",
+              "P-2002",
+              "P-2003",
+              "P-2004",
+              "P-2005"
+            ],
+            "node_count": 5,
+            "error": null
+          },
+          "new_by_backend": {
+            "python-jsonpath": {
+              "engine": "jsonpath",
+              "backend": "python-jsonpath",
+              "version": "2.0.2",
+              "transport": "direct-library",
+              "values": [
+                "P-2001",
+                "P-2002",
+                "P-2003",
+                "P-2004",
+                "P-2005"
+              ],
+              "node_count": 5,
+              "error": null
+            }
+          },
+          "parsel_crosscheck": {
+            "ran": true,
+            "backend": "python-jsonpath",
+            "version": "2.0.2",
+            "values": [
+              "P-2001",
+              "P-2002",
+              "P-2003",
+              "P-2004",
+              "P-2005"
+            ],
+            "node_count": 5,
+            "error": null,
+            "matches_direct_backend": true
+          },
+          "flat_checks": {
+            "python-jsonpath": {
+              "values_match": true,
+              "types_match": true,
+              "order_match": true,
+              "counts_match": true
+            }
+          },
+          "keyed_value_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "keyed_type_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "null_semantics_match": null,
+          "checks": {
+            "flat_values_match": true,
+            "keyed_values_match": true,
+            "null_semantics_match": true,
+            "reattach_safe": true,
+            "parsel_fidelity": true,
+            "parsel_ran": true
+          },
+          "reasons": [],
+          "equivalent": true,
+          "rows": [
+            {
+              "parent_key": "P-2001",
+              "source": {
+                "present": true,
+                "value": "P-2001",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "product_id",
+                "raw_value": "P-2001",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.product_id",
+                  "match_count": 1,
+                  "field_value": "P-2001",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-2002",
+              "source": {
+                "present": true,
+                "value": "P-2002",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "product_id",
+                "raw_value": "P-2002",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.product_id",
+                  "match_count": 1,
+                  "field_value": "P-2002",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-2003",
+              "source": {
+                "present": true,
+                "value": "P-2003",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "product_id",
+                "raw_value": "P-2003",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.product_id",
+                  "match_count": 1,
+                  "field_value": "P-2003",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-2004",
+              "source": {
+                "present": true,
+                "value": "P-2004",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "product_id",
+                "raw_value": "P-2004",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.product_id",
+                  "match_count": 1,
+                  "field_value": "P-2004",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-2005",
+              "source": {
+                "present": true,
+                "value": "P-2005",
+                "type": "string",
+                "state": "value:string",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "product_id",
+                "raw_value": "P-2005",
+                "type": "string",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.product_id",
+                  "match_count": 1,
+                  "field_value": "P-2005",
+                  "type": "string",
+                  "state": "value:string",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            }
+          ],
+          "naive_reattach": {
+            "old_jmespath": [
+              {
+                "position": 0,
+                "parent_key": "P-2001",
+                "attributed_value": "P-2001"
+              },
+              {
+                "position": 1,
+                "parent_key": "P-2002",
+                "attributed_value": "P-2002"
+              },
+              {
+                "position": 2,
+                "parent_key": "P-2003",
+                "attributed_value": "P-2003"
+              },
+              {
+                "position": 3,
+                "parent_key": "P-2004",
+                "attributed_value": "P-2004"
+              },
+              {
+                "position": 4,
+                "parent_key": "P-2005",
+                "attributed_value": "P-2005"
+              }
+            ],
+            "new_jsonpath": {
+              "python-jsonpath": [
+                {
+                  "position": 0,
+                  "parent_key": "P-2001",
+                  "attributed_value": "P-2001"
+                },
+                {
+                  "position": 1,
+                  "parent_key": "P-2002",
+                  "attributed_value": "P-2002"
+                },
+                {
+                  "position": 2,
+                  "parent_key": "P-2003",
+                  "attributed_value": "P-2003"
+                },
+                {
+                  "position": 3,
+                  "parent_key": "P-2004",
+                  "attributed_value": "P-2004"
+                },
+                {
+                  "position": 4,
+                  "parent_key": "P-2005",
+                  "attributed_value": "P-2005"
+                }
+              ]
+            }
+          },
+          "misroutes": {
+            "old_jmespath": [],
+            "new_jsonpath": {
+              "python-jsonpath": []
+            }
+          },
+          "null_analysis": null
+        },
+        {
+          "field": "clearance_price",
+          "scope": "document_projection",
+          "old_query": "products[*].clearance_price",
+          "new_query": "$.products[*].clearance_price",
+          "relative_old": "clearance_price",
+          "relative_new": "$.clearance_price",
+          "null_sensitive": true,
+          "old": {
+            "engine": "jmespath",
+            "backend": "jmespath",
+            "version": "1.1.0",
+            "transport": "direct-library",
+            "values": [
+              100,
+              100,
+              0
+            ],
+            "node_count": 3,
+            "error": null
+          },
+          "new_by_backend": {
+            "python-jsonpath": {
+              "engine": "jsonpath",
+              "backend": "python-jsonpath",
+              "version": "2.0.2",
+              "transport": "direct-library",
+              "values": [
+                100,
+                null,
+                100,
+                0
+              ],
+              "node_count": 4,
+              "error": null
+            }
+          },
+          "parsel_crosscheck": {
+            "ran": true,
+            "backend": "python-jsonpath",
+            "version": "2.0.2",
+            "values": [
+              100,
+              null,
+              100,
+              0
+            ],
+            "node_count": 4,
+            "error": null,
+            "matches_direct_backend": true
+          },
+          "flat_checks": {
+            "python-jsonpath": {
+              "values_match": false,
+              "types_match": false,
+              "order_match": false,
+              "counts_match": false
+            }
+          },
+          "keyed_value_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "keyed_type_match_by_backend": {
+            "python-jsonpath": true
+          },
+          "null_semantics_match": false,
+          "checks": {
+            "flat_values_match": false,
+            "keyed_values_match": true,
+            "null_semantics_match": false,
+            "reattach_safe": false,
+            "parsel_fidelity": true,
+            "parsel_ran": true
+          },
+          "reasons": [
+            "null_semantics_drift",
+            "parent_reattach_hazard",
+            "type_drift",
+            "value_drift"
+          ],
+          "equivalent": false,
+          "rows": [
+            {
+              "parent_key": "P-2001",
+              "source": {
+                "present": true,
+                "value": 100,
+                "type": "int",
+                "state": "value:int",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "clearance_price",
+                "raw_value": 100,
+                "type": "int",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.clearance_price",
+                  "match_count": 1,
+                  "field_value": 100,
+                  "type": "int",
+                  "state": "value:int",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-2002",
+              "source": {
+                "present": true,
+                "value": null,
+                "type": "null",
+                "state": "null",
+                "receiver_action": "clear"
+              },
+              "old_jmespath": {
+                "relative_query": "clearance_price",
+                "raw_value": null,
+                "type": "null-or-absent",
+                "parsel_node_count": 0,
+                "published_action": "preserve"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.clearance_price",
+                  "match_count": 1,
+                  "field_value": null,
+                  "type": "null",
+                  "state": "null",
+                  "published_action": "clear",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-2003",
+              "source": {
+                "present": true,
+                "value": 100,
+                "type": "int",
+                "state": "value:int",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "clearance_price",
+                "raw_value": 100,
+                "type": "int",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.clearance_price",
+                  "match_count": 1,
+                  "field_value": 100,
+                  "type": "int",
+                  "state": "value:int",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-2004",
+              "source": {
+                "present": false,
+                "value": null,
+                "type": "absent",
+                "state": "absent",
+                "receiver_action": "preserve"
+              },
+              "old_jmespath": {
+                "relative_query": "clearance_price",
+                "raw_value": null,
+                "type": "null-or-absent",
+                "parsel_node_count": 0,
+                "published_action": "preserve"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.clearance_price",
+                  "match_count": 0,
+                  "field_value": null,
+                  "type": "absent",
+                  "state": "absent",
+                  "published_action": "preserve",
+                  "error": null
+                }
+              }
+            },
+            {
+              "parent_key": "P-2005",
+              "source": {
+                "present": true,
+                "value": 0,
+                "type": "int",
+                "state": "value:int",
+                "receiver_action": "set"
+              },
+              "old_jmespath": {
+                "relative_query": "clearance_price",
+                "raw_value": 0,
+                "type": "int",
+                "parsel_node_count": 1,
+                "published_action": "set"
+              },
+              "new_jsonpath": {
+                "python-jsonpath": {
+                  "relative_query": "$.clearance_price",
+                  "match_count": 1,
+                  "field_value": 0,
+                  "type": "int",
+                  "state": "value:int",
+                  "published_action": "set",
+                  "error": null
+                }
+              }
+            }
+          ],
+          "naive_reattach": {
+            "old_jmespath": [
+              {
+                "position": 0,
+                "parent_key": "P-2001",
+                "attributed_value": 100
+              },
+              {
+                "position": 1,
+                "parent_key": "P-2002",
+                "attributed_value": 100
+              },
+              {
+                "position": 2,
+                "parent_key": "P-2003",
+                "attributed_value": 0
+              }
+            ],
+            "new_jsonpath": {
+              "python-jsonpath": [
+                {
+                  "position": 0,
+                  "parent_key": "P-2001",
+                  "attributed_value": 100
+                },
+                {
+                  "position": 1,
+                  "parent_key": "P-2002",
+                  "attributed_value": null
+                },
+                {
+                  "position": 2,
+                  "parent_key": "P-2003",
+                  "attributed_value": 100
+                },
+                {
+                  "position": 3,
+                  "parent_key": "P-2004",
+                  "attributed_value": 0
+                }
+              ]
+            }
+          },
+          "misroutes": {
+            "old_jmespath": [
+              {
+                "parent_key": "P-2002",
+                "naive_value": 100,
+                "truth_state": "null",
+                "truth_action": "clear",
+                "kind": "clear_masked_or_rerouted"
+              },
+              {
+                "parent_key": "P-2003",
+                "naive_value": 0,
+                "truth_value": 100,
+                "truth_state": "value:int",
+                "truth_action": "set",
+                "kind": "value_crossed_parents"
+              }
+            ],
+            "new_jsonpath": {
+              "python-jsonpath": [
+                {
+                  "parent_key": "P-2004",
+                  "naive_value": 0,
+                  "truth_state": "absent",
+                  "truth_action": "preserve",
+                  "kind": "value_landed_on_missing_parent"
+                }
+              ]
+            }
+          },
+          "null_analysis": [
+            {
+              "parent_key": "P-2001",
+              "source_state": "value:int",
+              "truth_action": "set",
+              "old_raw": 100,
+              "old_action": "set",
+              "new_backend": "python-jsonpath",
+              "new_state": "value:int",
+              "new_action": "set",
+              "semantic_match": true
+            },
+            {
+              "parent_key": "P-2002",
+              "source_state": "null",
+              "truth_action": "clear",
+              "old_raw": null,
+              "old_action": "preserve",
+              "new_backend": "python-jsonpath",
+              "new_state": "null",
+              "new_action": "clear",
+              "semantic_match": false
+            },
+            {
+              "parent_key": "P-2003",
+              "source_state": "value:int",
+              "truth_action": "set",
+              "old_raw": 100,
+              "old_action": "set",
+              "new_backend": "python-jsonpath",
+              "new_state": "value:int",
+              "new_action": "set",
+              "semantic_match": true
+            },
+            {
+              "parent_key": "P-2004",
+              "source_state": "absent",
+              "truth_action": "preserve",
+              "old_raw": null,
+              "old_action": "preserve",
+              "new_backend": "python-jsonpath",
+              "new_state": "absent",
+              "new_action": "preserve",
+              "semantic_match": true
+            },
+            {
+              "parent_key": "P-2005",
+              "source_state": "value:int",
+              "truth_action": "set",
+              "old_raw": 0,
+              "old_action": "set",
+              "new_backend": "python-jsonpath",
+              "new_state": "value:int",
+              "new_action": "set",
+              "semantic_match": true
+            }
+          ]
+        }
+      ],
+      "decision": {
+        "config_id": "CAT-CLEAR-TRAP-002",
+        "decision": "retain_old_jmespath",
+        "query_version_in_production": "jmespath",
+        "blocking_reasons": [
+          {
+            "field": "clearance_price",
+            "reason": "null_semantics_drift",
+            "detail": "explicit null vs missing-key semantics differ"
+          },
+          {
+            "field": "clearance_price",
+            "reason": "parent_reattach_hazard",
+            "detail": "positional flat-projection reattachment misroutes values"
+          },
+          {
+            "field": "clearance_price",
+            "reason": "type_drift",
+            "detail": "value types differ (e.g. 0 vs false, int vs float)"
+          },
+          {
+            "field": "clearance_price",
+            "reason": "value_drift",
+            "detail": "flat/keyed values differ between JMESPath and JSONPath"
+          }
+        ],
+        "field_decisions": [
+          {
+            "field": "product_id",
+            "equivalent_on_ran_backends": true,
+            "reasons": [],
+            "backend_matrix": {
+              "python-jsonpath": {
+                "ran": true,
+                "version": "2.0.2",
+                "values_match_old": true,
+                "types_match_old": true,
+                "order_match_old": true,
+                "counts_match_old": true,
+                "error": null
+              },
+              "jsonpath-rfc9535": {
+                "ran": false,
+                "available": false,
+                "common_subset_static_equivalence": true,
+                "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+              }
+            }
+          },
+          {
+            "field": "clearance_price",
+            "equivalent_on_ran_backends": false,
+            "reasons": [
+              "null_semantics_drift",
+              "parent_reattach_hazard",
+              "type_drift",
+              "value_drift"
+            ],
+            "backend_matrix": {
+              "python-jsonpath": {
+                "ran": true,
+                "version": "2.0.2",
+                "values_match_old": false,
+                "types_match_old": false,
+                "order_match_old": false,
+                "counts_match_old": false,
+                "error": null
+              },
+              "jsonpath-rfc9535": {
+                "ran": false,
+                "available": false,
+                "common_subset_static_equivalence": true,
+                "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+              }
+            }
+          }
+        ],
+        "ran_backends": [
+          "python-jsonpath"
+        ],
+        "available_backends": [
+          "python-jsonpath"
+        ],
+        "policy": "atomic retain: one deviating field keeps the whole config on the old JMESPath queries; other verified configs remain eligible to migrate"
+      }
+    },
+    {
+      "config_id": "CAT-FILTER-NULL-004",
+      "title": "按空值过滤待清空商品的成员查询（暂留旧版）",
+      "record": "records/catalog_trap.json",
+      "source_kind": "json",
+      "receiver": "explicit_null_clears",
+      "migration_round": 2,
+      "review_note": "本轮回放预期判定 retained_old：空值过滤的成员语义在 JMESPath 与 JSONPath 间不一致；需与接收库确认应以显式 null 为准后，改用 JSONPath 过滤并补跨后端复核。",
+      "parent": {
+        "key": "product_id",
+        "label": "商品父记录对照字段",
+        "jmes_collection": "products",
+        "jsonpath_collection": "$.products[*]"
+      },
+      "fragment": null,
+      "field_reports": [
+        {
+          "field": "null_clear_candidates",
+          "scope": "document_filter",
+          "old_query": "products[?clearance_price == null].product_id",
+          "new_query": "$.products[?(@.clearance_price == null)].product_id",
+          "old": {
+            "engine": "jmespath",
+            "backend": "jmespath",
+            "version": "1.1.0",
+            "transport": "direct-library",
+            "values": [
+              "P-2002",
+              "P-2004"
+            ],
+            "node_count": 2,
+            "error": null
+          },
+          "new_by_backend": {
+            "python-jsonpath": {
+              "engine": "jsonpath",
+              "backend": "python-jsonpath",
+              "version": "2.0.2",
+              "transport": "direct-library",
+              "values": [
+                "P-2002"
+              ],
+              "node_count": 1,
+              "error": null
+            }
+          },
+          "parsel_crosscheck": {
+            "ran": true,
+            "backend": "python-jsonpath",
+            "version": "2.0.2",
+            "values": [
+              "P-2002"
+            ],
+            "node_count": 1,
+            "error": null,
+            "matches_direct_backend": true
+          },
+          "flat_checks": {
+            "python-jsonpath": {
+              "values_match": false,
+              "types_match": false,
+              "order_match": false,
+              "counts_match": false
+            }
+          },
+          "checks": {
+            "flat_values_match": false,
+            "keyed_values_match": false,
+            "null_semantics_match": false,
+            "reattach_safe": true,
+            "parsel_fidelity": true,
+            "parsel_ran": true
+          },
+          "reasons": [
+            "filter_membership_drift",
+            "parent_attribution_mismatch"
+          ],
+          "equivalent": false,
+          "rows": [],
+          "naive_reattach": [],
+          "misroutes": [],
+          "null_analysis": null
+        }
+      ],
+      "decision": {
+        "config_id": "CAT-FILTER-NULL-004",
+        "decision": "retain_old_jmespath",
+        "query_version_in_production": "jmespath",
+        "blocking_reasons": [
+          {
+            "field": "null_clear_candidates",
+            "reason": "filter_membership_drift",
+            "detail": "filter-selected member set differs"
+          },
+          {
+            "field": "null_clear_candidates",
+            "reason": "parent_attribution_mismatch",
+            "detail": "parent-key attribution or membership differs"
+          }
+        ],
+        "field_decisions": [
+          {
+            "field": "null_clear_candidates",
+            "equivalent_on_ran_backends": false,
+            "reasons": [
+              "filter_membership_drift",
+              "parent_attribution_mismatch"
+            ],
+            "backend_matrix": {
+              "python-jsonpath": {
+                "ran": true,
+                "version": "2.0.2",
+                "values_match_old": false,
+                "types_match_old": false,
+                "order_match_old": false,
+                "counts_match_old": false,
+                "error": null
+              },
+              "jsonpath-rfc9535": {
+                "ran": false,
+                "available": false,
+                "common_subset_static_equivalence": false,
+                "assessment": "not executed and query uses non-core syntax; cross-backend equivalence must be proven with both backends before migration"
+              }
+            }
+          }
+        ],
+        "ran_backends": [
+          "python-jsonpath"
+        ],
+        "available_backends": [
+          "python-jsonpath"
+        ],
+        "policy": "atomic retain: one deviating field keeps the whole config on the old JMESPath queries; other verified configs remain eligible to migrate"
+      }
+    }
+  ],
+  "edge_matrix": {
+    "record": "records/edge_cases.json",
+    "record_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62814/workspace/migration/records/edge_cases.json",
+    "item_count": 5,
+    "backend_names": [
+      "python-jsonpath"
+    ],
+    "cases": [
+      {
+        "case": "zero",
+        "description": "真实 0 值必须作为值保留，不得被当作缺列或空",
+        "old_query": "items[*].count",
+        "new_query": "$.items[*].count",
+        "old": {
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "node_count": 5,
+          "types": [
+            "int",
+            "int",
+            "int",
+            "int",
+            "int"
+          ],
+          "error": null,
+          "version": "1.1.0"
+        },
+        "new_by_backend": {
+          "python-jsonpath": {
+            "values": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "node_count": 5,
+            "types": [
+              "int",
+              "int",
+              "int",
+              "int",
+              "int"
+            ],
+            "error": null,
+            "version": "2.0.2"
+          }
+        },
+        "assertions": {
+          "python-jsonpath_matches_expected": true,
+          "old_matches_expected": true
+        }
+      },
+      {
+        "case": "false",
+        "description": "真实 false 必须保留且类型为 bool，不得与 0 混淆",
+        "old_query": "items[*].flag",
+        "new_query": "$.items[*].flag",
+        "old": {
+          "values": [
+            true,
+            false,
+            true,
+            true,
+            false
+          ],
+          "node_count": 5,
+          "types": [
+            "bool",
+            "bool",
+            "bool",
+            "bool",
+            "bool"
+          ],
+          "error": null,
+          "version": "1.1.0"
+        },
+        "new_by_backend": {
+          "python-jsonpath": {
+            "values": [
+              true,
+              false,
+              true,
+              true,
+              false
+            ],
+            "node_count": 5,
+            "types": [
+              "bool",
+              "bool",
+              "bool",
+              "bool",
+              "bool"
+            ],
+            "error": null,
+            "version": "2.0.2"
+          }
+        },
+        "assertions": {
+          "python-jsonpath_matches_expected": true,
+          "old_matches_expected": true
+        }
+      },
+      {
+        "case": "explicit_null",
+        "description": "显式 null：JMESPath 扁平投影丢弃 null 结果；JSONPath 保留一个 null 节点",
+        "old_query": "items[*].cleared_column",
+        "new_query": "$.items[*].cleared_column",
+        "old": {
+          "values": [],
+          "node_count": 0,
+          "types": [],
+          "error": null,
+          "version": "1.1.0"
+        },
+        "new_by_backend": {
+          "python-jsonpath": {
+            "values": [
+              null
+            ],
+            "node_count": 1,
+            "types": [
+              "null"
+            ],
+            "error": null,
+            "version": "2.0.2"
+          }
+        },
+        "assertions": {
+          "python-jsonpath_matches_expected": true,
+          "old_matches_expected": true
+        },
+        "semantic_note": "old JMESPath projection collapses explicit null to no result; new JSONPath emits one null node that the explicit-null-clears receiver can act on"
+      },
+      {
+        "case": "missing_key",
+        "description": "缺键：两种查询都不产生节点/结果，与显式 null 不同",
+        "old_query": "items[*].absent_column",
+        "new_query": "$.items[*].absent_column",
+        "old": {
+          "values": [],
+          "node_count": 0,
+          "types": [],
+          "error": null,
+          "version": "1.1.0"
+        },
+        "new_by_backend": {
+          "python-jsonpath": {
+            "values": [],
+            "node_count": 0,
+            "types": [],
+            "error": null,
+            "version": "2.0.2"
+          }
+        },
+        "assertions": {
+          "python-jsonpath_matches_expected": true,
+          "old_matches_expected": true
+        }
+      },
+      {
+        "case": "duplicate_array_values",
+        "description": "数组内重复值（sale 多次）必须保留次数与顺序",
+        "old_query": "items[*].tags",
+        "new_query": "$.items[*].tags",
+        "old": {
+          "values": [
+            [
+              "zero",
+              "keep"
+            ],
+            [
+              "bool",
+              "keep"
+            ],
+            [
+              "null",
+              "clear"
+            ],
+            [
+              "missing",
+              "preserve"
+            ],
+            [
+              "sale",
+              "sale",
+              "new",
+              "sale"
+            ]
+          ],
+          "node_count": 5,
+          "types": [
+            "array",
+            "array",
+            "array",
+            "array",
+            "array"
+          ],
+          "error": null,
+          "version": "1.1.0"
+        },
+        "new_by_backend": {
+          "python-jsonpath": {
+            "values": [
+              [
+                "zero",
+                "keep"
+              ],
+              [
+                "bool",
+                "keep"
+              ],
+              [
+                "null",
+                "clear"
+              ],
+              [
+                "missing",
+                "preserve"
+              ],
+              [
+                "sale",
+                "sale",
+                "new",
+                "sale"
+              ]
+            ],
+            "node_count": 5,
+            "types": [
+              "array",
+              "array",
+              "array",
+              "array",
+              "array"
+            ],
+            "error": null,
+            "version": "2.0.2"
+          }
+        },
+        "assertions": {
+          "python-jsonpath_duplicates_preserved": true
+        },
+        "duplicate_check": {
+          "item_id": "E-05",
+          "tags": [
+            "sale",
+            "sale",
+            "new",
+            "sale"
+          ],
+          "sale_count": 3,
+          "order_preserved": true
+        }
+      }
+    ]
+  },
+  "snapshot": {
+    "snapshot_schema": "catalog-migration-published-snapshot/1",
+    "run_id": "20261206T200050Z-fbfcac",
+    "created_at": "2026-12-06T20:00:50.169424+00:00",
+    "manifest_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62814/workspace/migration/manifest.json",
+    "manifest_sha256": "e4f2d5e2ddb94b1c5b514dd8cda01d7f1e7061141658c318ceb2eff115a9dc5a",
+    "record_sha256": {
+      "records/catalog_core.json": "c455eef2e6cdd5917bb2431a611de8e03056ac9782644283e29313eafcc1682f",
+      "records/catalog_escaped.html": "ec91481017c9366218f8c452e5aad3bf2315c2a5708ac08797b0dd7691cef55e",
+      "records/catalog_trap.json": "0d038f99a39cbf8dbb35949561963456c9993919e6a01bb878b4b87808e8ded8"
+    },
+    "environment": {
+      "python": "3.12.13",
+      "python_executable": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62814/workspace/.venv/bin/python",
+      "parsel_version": "1.12.1",
+      "parsel_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62814/workspace/parsel/__init__.py",
+      "jmespath": "1.1.0",
+      "jsonpath_backends": [
+        {
+          "name": "jsonpath-rfc9535",
+          "module": "jsonpath_rfc9535",
+          "mode": "rfc9535",
+          "available": false,
+          "version": null
+        },
+        {
+          "name": "python-jsonpath",
+          "module": "jsonpath",
+          "mode": "strict-rfc9535",
+          "available": true,
+          "version": "2.0.2"
+        }
+      ]
+    },
+    "entry_count": 45,
+    "entries": [
+      {
+        "config_id": "CAT-CLEAR-TRAP-002",
+        "field": "clearance_price",
+        "scope": "parent_scoped",
+        "parent_key": "P-2001",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].clearance_price",
+        "relative_query": "clearance_price",
+        "action": "set",
+        "published_value": 100,
+        "raw_old_result": 100
+      },
+      {
+        "config_id": "CAT-CLEAR-TRAP-002",
+        "field": "clearance_price",
+        "scope": "parent_scoped",
+        "parent_key": "P-2002",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].clearance_price",
+        "relative_query": "clearance_price",
+        "action": "preserve",
+        "published_value": null,
+        "raw_old_result": null
+      },
+      {
+        "config_id": "CAT-CLEAR-TRAP-002",
+        "field": "clearance_price",
+        "scope": "parent_scoped",
+        "parent_key": "P-2003",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].clearance_price",
+        "relative_query": "clearance_price",
+        "action": "set",
+        "published_value": 100,
+        "raw_old_result": 100
+      },
+      {
+        "config_id": "CAT-CLEAR-TRAP-002",
+        "field": "clearance_price",
+        "scope": "parent_scoped",
+        "parent_key": "P-2004",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].clearance_price",
+        "relative_query": "clearance_price",
+        "action": "preserve",
+        "published_value": null,
+        "raw_old_result": null
+      },
+      {
+        "config_id": "CAT-CLEAR-TRAP-002",
+        "field": "clearance_price",
+        "scope": "parent_scoped",
+        "parent_key": "P-2005",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].clearance_price",
+        "relative_query": "clearance_price",
+        "action": "set",
+        "published_value": 0,
+        "raw_old_result": 0
+      },
+      {
+        "config_id": "CAT-CLEAR-TRAP-002",
+        "field": "product_id",
+        "scope": "parent_scoped",
+        "parent_key": "P-2001",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].product_id",
+        "relative_query": "product_id",
+        "action": "set",
+        "published_value": "P-2001",
+        "raw_old_result": "P-2001"
+      },
+      {
+        "config_id": "CAT-CLEAR-TRAP-002",
+        "field": "product_id",
+        "scope": "parent_scoped",
+        "parent_key": "P-2002",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].product_id",
+        "relative_query": "product_id",
+        "action": "set",
+        "published_value": "P-2002",
+        "raw_old_result": "P-2002"
+      },
+      {
+        "config_id": "CAT-CLEAR-TRAP-002",
+        "field": "product_id",
+        "scope": "parent_scoped",
+        "parent_key": "P-2003",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].product_id",
+        "relative_query": "product_id",
+        "action": "set",
+        "published_value": "P-2003",
+        "raw_old_result": "P-2003"
+      },
+      {
+        "config_id": "CAT-CLEAR-TRAP-002",
+        "field": "product_id",
+        "scope": "parent_scoped",
+        "parent_key": "P-2004",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].product_id",
+        "relative_query": "product_id",
+        "action": "set",
+        "published_value": "P-2004",
+        "raw_old_result": "P-2004"
+      },
+      {
+        "config_id": "CAT-CLEAR-TRAP-002",
+        "field": "product_id",
+        "scope": "parent_scoped",
+        "parent_key": "P-2005",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].product_id",
+        "relative_query": "product_id",
+        "action": "set",
+        "published_value": "P-2005",
+        "raw_old_result": "P-2005"
+      },
+      {
+        "config_id": "CAT-CORE-001",
+        "field": "is_active",
+        "scope": "parent_scoped",
+        "parent_key": "P-1001",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].is_active",
+        "relative_query": "is_active",
+        "action": "set",
+        "published_value": false,
+        "raw_old_result": false
+      },
+      {
+        "config_id": "CAT-CORE-001",
+        "field": "is_active",
+        "scope": "parent_scoped",
+        "parent_key": "P-1002",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].is_active",
+        "relative_query": "is_active",
+        "action": "set",
+        "published_value": true,
+        "raw_old_result": true
+      },
+      {
+        "config_id": "CAT-CORE-001",
+        "field": "is_active",
+        "scope": "parent_scoped",
+        "parent_key": "P-1003",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].is_active",
+        "relative_query": "is_active",
+        "action": "set",
+        "published_value": true,
+        "raw_old_result": true
+      },
+      {
+        "config_id": "CAT-CORE-001",
+        "field": "is_active",
+        "scope": "parent_scoped",
+        "parent_key": "P-1004",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].is_active",
+        "relative_query": "is_active",
+        "action": "set",
+        "published_value": true,
+        "raw_old_result": true
+      },
+      {
+        "config_id": "CAT-CORE-001",
+        "field": "price",
+        "scope": "parent_scoped",
+        "parent_key": "P-1001",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].price",
+        "relative_query": "price",
+        "action": "set",
+        "published_value": 0,
+        "raw_old_result": 0
+      },
+      {
+        "config_id": "CAT-CORE-001",
+        "field": "price",
+        "scope": "parent_scoped",
+        "parent_key": "P-1002",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].price",
+        "relative_query": "price",
+        "action": "set",
+        "published_value": 49.5,
+        "raw_old_result": 49.5
+      },
+      {
+        "config_id": "CAT-CORE-001",
+        "field": "price",
+        "scope": "parent_scoped",
+        "parent_key": "P-1003",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].price",
+        "relative_query": "price",
+        "action": "set",
+        "published_value": 12,
+        "raw_old_result": 12
+      },
+      {
+        "config_id": "CAT-CORE-001",
+        "field": "price",
+        "scope": "parent_scoped",
+        "parent_key": "P-1004",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].price",
+        "relative_query": "price",
+        "action": "set",
+        "published_value": 0,
+        "raw_old_result": 0
+      },
+      {
+        "config_id": "CAT-CORE-001",
+        "field": "product_id",
+        "scope": "parent_scoped",
+        "parent_key": "P-1001",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].product_id",
+        "relative_query": "product_id",
+        "action": "set",
+        "published_value": "P-1001",
+        "raw_old_result": "P-1001"
+      },
+      {
+        "config_id": "CAT-CORE-001",
+        "field": "product_id",
+        "scope": "parent_scoped",
+        "parent_key": "P-1002",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].product_id",
+        "relative_query": "product_id",
+        "action": "set",
+        "published_value": "P-1002",
+        "raw_old_result": "P-1002"
+      },
+      {
+        "config_id": "CAT-CORE-001",
+        "field": "product_id",
+        "scope": "parent_scoped",
+        "parent_key": "P-1003",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].product_id",
+        "relative_query": "product_id",
+        "action": "set",
+        "published_value": "P-1003",
+        "raw_old_result": "P-1003"
+      },
+      {
+        "config_id": "CAT-CORE-001",
+        "field": "product_id",
+        "scope": "parent_scoped",
+        "parent_key": "P-1004",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].product_id",
+        "relative_query": "product_id",
+        "action": "set",
+        "published_value": "P-1004",
+        "raw_old_result": "P-1004"
+      },
+      {
+        "config_id": "CAT-CORE-001",
+        "field": "tags",
+        "scope": "parent_scoped",
+        "parent_key": "P-1001",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].tags",
+        "relative_query": "tags",
+        "action": "set",
+        "published_value": [
+          "home",
+          "sale"
+        ],
+        "raw_old_result": [
+          "home",
+          "sale"
+        ]
+      },
+      {
+        "config_id": "CAT-CORE-001",
+        "field": "tags",
+        "scope": "parent_scoped",
+        "parent_key": "P-1002",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].tags",
+        "relative_query": "tags",
+        "action": "set",
+        "published_value": [
+          "bag",
+          "sale",
+          "sale"
+        ],
+        "raw_old_result": [
+          "bag",
+          "sale",
+          "sale"
+        ]
+      },
+      {
+        "config_id": "CAT-CORE-001",
+        "field": "tags",
+        "scope": "parent_scoped",
+        "parent_key": "P-1003",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].tags",
+        "relative_query": "tags",
+        "action": "set",
+        "published_value": [
+          "kitchen"
+        ],
+        "raw_old_result": [
+          "kitchen"
+        ]
+      },
+      {
+        "config_id": "CAT-CORE-001",
+        "field": "tags",
+        "scope": "parent_scoped",
+        "parent_key": "P-1004",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].tags",
+        "relative_query": "tags",
+        "action": "set",
+        "published_value": [
+          "collector",
+          "gift",
+          "gift"
+        ],
+        "raw_old_result": [
+          "collector",
+          "gift",
+          "gift"
+        ]
+      },
+      {
+        "config_id": "CAT-FILTER-NULL-004",
+        "field": "null_clear_candidates",
+        "scope": "document_filter",
+        "parent_key": null,
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[?clearance_price == null].product_id",
+        "action": "set",
+        "value": [
+          "P-2002",
+          "P-2004"
+        ]
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "description",
+        "scope": "parent_scoped",
+        "parent_key": "P-5001",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].description",
+        "relative_query": "description",
+        "action": "set",
+        "published_value": "<strong>清仓</strong> & 包邮",
+        "raw_old_result": "<strong>清仓</strong> & 包邮"
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "description",
+        "scope": "parent_scoped",
+        "parent_key": "P-5002",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].description",
+        "relative_query": "description",
+        "action": "set",
+        "published_value": "<em>手工</em>织造，含 30% 羊毛",
+        "raw_old_result": "<em>手工</em>织造，含 30% 羊毛"
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "description",
+        "scope": "parent_scoped",
+        "parent_key": "P-5003",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].description",
+        "relative_query": "description",
+        "action": "set",
+        "published_value": "刻字服务 <b>免费</b>",
+        "raw_old_result": "刻字服务 <b>免费</b>"
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "is_active",
+        "scope": "parent_scoped",
+        "parent_key": "P-5001",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].is_active",
+        "relative_query": "is_active",
+        "action": "set",
+        "published_value": false,
+        "raw_old_result": false
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "is_active",
+        "scope": "parent_scoped",
+        "parent_key": "P-5002",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].is_active",
+        "relative_query": "is_active",
+        "action": "set",
+        "published_value": true,
+        "raw_old_result": true
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "is_active",
+        "scope": "parent_scoped",
+        "parent_key": "P-5003",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].is_active",
+        "relative_query": "is_active",
+        "action": "set",
+        "published_value": true,
+        "raw_old_result": true
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "name",
+        "scope": "parent_scoped",
+        "parent_key": "P-5001",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].name",
+        "relative_query": "name",
+        "action": "set",
+        "published_value": "回声蓝牙音箱",
+        "raw_old_result": "回声蓝牙音箱"
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "name",
+        "scope": "parent_scoped",
+        "parent_key": "P-5002",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].name",
+        "relative_query": "name",
+        "action": "set",
+        "published_value": "羊毛混纺围巾",
+        "raw_old_result": "羊毛混纺围巾"
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "name",
+        "scope": "parent_scoped",
+        "parent_key": "P-5003",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].name",
+        "relative_query": "name",
+        "action": "set",
+        "published_value": "黄铜书签套装",
+        "raw_old_result": "黄铜书签套装"
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "price",
+        "scope": "parent_scoped",
+        "parent_key": "P-5001",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].price",
+        "relative_query": "price",
+        "action": "set",
+        "published_value": 0,
+        "raw_old_result": 0
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "price",
+        "scope": "parent_scoped",
+        "parent_key": "P-5002",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].price",
+        "relative_query": "price",
+        "action": "set",
+        "published_value": 129.9,
+        "raw_old_result": 129.9
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "price",
+        "scope": "parent_scoped",
+        "parent_key": "P-5003",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].price",
+        "relative_query": "price",
+        "action": "set",
+        "published_value": 25,
+        "raw_old_result": 25
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "product_id",
+        "scope": "parent_scoped",
+        "parent_key": "P-5001",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].product_id",
+        "relative_query": "product_id",
+        "action": "set",
+        "published_value": "P-5001",
+        "raw_old_result": "P-5001"
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "product_id",
+        "scope": "parent_scoped",
+        "parent_key": "P-5002",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].product_id",
+        "relative_query": "product_id",
+        "action": "set",
+        "published_value": "P-5002",
+        "raw_old_result": "P-5002"
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "product_id",
+        "scope": "parent_scoped",
+        "parent_key": "P-5003",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].product_id",
+        "relative_query": "product_id",
+        "action": "set",
+        "published_value": "P-5003",
+        "raw_old_result": "P-5003"
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "tags",
+        "scope": "parent_scoped",
+        "parent_key": "P-5001",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].tags",
+        "relative_query": "tags",
+        "action": "set",
+        "published_value": [
+          "audio",
+          "sale",
+          "sale"
+        ],
+        "raw_old_result": [
+          "audio",
+          "sale",
+          "sale"
+        ]
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "tags",
+        "scope": "parent_scoped",
+        "parent_key": "P-5002",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].tags",
+        "relative_query": "tags",
+        "action": "set",
+        "published_value": [
+          "apparel",
+          "winter"
+        ],
+        "raw_old_result": [
+          "apparel",
+          "winter"
+        ]
+      },
+      {
+        "config_id": "CAT-HTML-ESC-003",
+        "field": "tags",
+        "scope": "parent_scoped",
+        "parent_key": "P-5003",
+        "query_version": "jmespath",
+        "backend": "jmespath-1.1.0",
+        "old_query": "products[*].tags",
+        "relative_query": "tags",
+        "action": "set",
+        "published_value": [
+          "stationery",
+          "gift",
+          "gift"
+        ],
+        "raw_old_result": [
+          "stationery",
+          "gift",
+          "gift"
+        ]
+      }
+    ]
+  },
+  "snapshot_verify": {
+    "ok": true,
+    "snapshot_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62814/workspace/migration/reports/published-old-snapshot.json",
+    "manifest_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62814/workspace/migration/manifest.json",
+    "entry_count": 45,
+    "mismatch_count": 0,
+    "mismatches": []
+  },
+  "summary": {
+    "migrated": [
+      "CAT-CORE-001",
+      "CAT-HTML-ESC-003"
+    ],
+    "retained": [
+      "CAT-CLEAR-TRAP-002",
+      "CAT-FILTER-NULL-004"
+    ],
+    "total_configs": 4,
+    "snapshot_verified": true
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "feed": "catalog-clearance-trap",
+  "batch_id": "B-20261207-TRAP",
+  "note": "父记录配回陷阱样本：显式 null 清空、缺键保留、0 与跨父重复值同时出现。扁平投影按位置配回会把清空/取值落到相邻商品。",
+  "products": [
+    {
+      "product_id": "P-2001",
+      "name": "铜制烛台",
+      "clearance_price": 100,
+      "tags": ["decor", "duplicate"]
+    },
+    {
+      "product_id": "P-2002",
+      "name": "玻璃花瓶",
+      "clearance_price": null,
+      "tags": ["decor", "clear"]
+    },
+    {
+      "product_id": "P-2003",
+      "name": "亚麻桌布",
+      "clearance_price": 100,
+      "tags": ["textile", "duplicate"]
+    },
+    {
+      "product_id": "P-2004",
+      "name": "手工陶碗",
+      "tags": ["kitchen", "preserve"]
+    },
+    {
+      "product_id": "P-2005",
+      "name": "铸铁茶壶",
+      "clearance_price": 0,
+      "tags": ["kitchen", "zero"]
+    }
+  ]
+}

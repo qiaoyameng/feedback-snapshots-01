@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>目录商品页（内嵌 JSON 样本）</title>
+  <meta name="description" content="catalog page fixture">
+</head>
+<body>
+  <header><h1>目录入库回放样本页</h1></header>
+  <main>
+    <section id="catalog-section">
+      <h2>今日商品</h2>
+      <p class="hint">页面在普通文本节点中内嵌了 HTML 转义后的 JSON，需要先定位正确片段再解析。</p>
+      <div id="embedded-catalog" class="embedded-json" data-feed="catalog-html-escaped">{&quot;feed&quot;:&quot;catalog-html-escaped&quot;,&quot;batch_id&quot;:&quot;B-20261207-HTML&quot;,&quot;products&quot;:[{&quot;product_id&quot;:&quot;P-5001&quot;,&quot;name&quot;:&quot;回声蓝牙音箱&quot;,&quot;price&quot;:0,&quot;is_active&quot;:false,&quot;tags&quot;:[&quot;audio&quot;,&quot;sale&quot;,&quot;sale&quot;],&quot;description&quot;:&quot;&lt;strong&gt;清仓&lt;/strong&gt; &amp; 包邮&quot;},{&quot;product_id&quot;:&quot;P-5002&quot;,&quot;name&quot;:&quot;羊毛混纺围巾&quot;,&quot;price&quot;:129.9,&quot;is_active&quot;:true,&quot;tags&quot;:[&quot;apparel&quot;,&quot;winter&quot;],&quot;description&quot;:&quot;&lt;em&gt;手工&lt;/em&gt;织造，含 30% 羊毛&quot;},{&quot;product_id&quot;:&quot;P-5003&quot;,&quot;name&quot;:&quot;黄铜书签套装&quot;,&quot;price&quot;:25,&quot;is_active&quot;:true,&quot;tags&quot;:[&quot;stationery&quot;,&quot;gift&quot;,&quot;gift&quot;],&quot;description&quot;:&quot;刻字服务 &lt;b&gt;免费&lt;/b&gt;&quot;}]}</div>
+      <div id="decoy-catalog" class="embedded-json decoy">{&quot;feed&quot;: &quot;decoy-escaped&quot;, &quot;products&quot;: [{&quot;product_id&quot;: &quot;P-DECOY-ESCAPED&quot;, &quot;name&quot;: &quot;诱饵商品&quot;, &quot;price&quot;: 999}]}</div>
+      <script type="application/json" id="inline-decoy">{"feed": "decoy-script", "products": [{"product_id": "P-SCRIPT-DECOY", "name": "脚本诱饵", "price": 888}]}</script>
+    </section>
+  </main>
+  <footer>workspace migration fixture - not a real page</footer>
+</body>
+</html>

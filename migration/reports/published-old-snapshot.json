@@ -1,0 +1,672 @@
+{
+  "snapshot_schema": "catalog-migration-published-snapshot/1",
+  "run_id": "20261206T200050Z-fbfcac",
+  "created_at": "2026-12-06T20:00:50.169424+00:00",
+  "manifest_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62814/workspace/migration/manifest.json",
+  "manifest_sha256": "e4f2d5e2ddb94b1c5b514dd8cda01d7f1e7061141658c318ceb2eff115a9dc5a",
+  "record_sha256": {
+    "records/catalog_core.json": "c455eef2e6cdd5917bb2431a611de8e03056ac9782644283e29313eafcc1682f",
+    "records/catalog_escaped.html": "ec91481017c9366218f8c452e5aad3bf2315c2a5708ac08797b0dd7691cef55e",
+    "records/catalog_trap.json": "0d038f99a39cbf8dbb35949561963456c9993919e6a01bb878b4b87808e8ded8"
+  },
+  "environment": {
+    "python": "3.12.13",
+    "python_executable": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62814/workspace/.venv/bin/python",
+    "parsel_version": "1.12.1",
+    "parsel_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261207/control/questions/GSB1109-PERSONAL-62814/workspace/parsel/__init__.py",
+    "jmespath": "1.1.0",
+    "jsonpath_backends": [
+      {
+        "name": "jsonpath-rfc9535",
+        "module": "jsonpath_rfc9535",
+        "mode": "rfc9535",
+        "available": false,
+        "version": null
+      },
+      {
+        "name": "python-jsonpath",
+        "module": "jsonpath",
+        "mode": "strict-rfc9535",
+        "available": true,
+        "version": "2.0.2"
+      }
+    ]
+  },
+  "entry_count": 45,
+  "entries": [
+    {
+      "config_id": "CAT-CLEAR-TRAP-002",
+      "field": "clearance_price",
+      "scope": "parent_scoped",
+      "parent_key": "P-2001",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].clearance_price",
+      "relative_query": "clearance_price",
+      "action": "set",
+      "published_value": 100,
+      "raw_old_result": 100
+    },
+    {
+      "config_id": "CAT-CLEAR-TRAP-002",
+      "field": "clearance_price",
+      "scope": "parent_scoped",
+      "parent_key": "P-2002",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].clearance_price",
+      "relative_query": "clearance_price",
+      "action": "preserve",
+      "published_value": null,
+      "raw_old_result": null
+    },
+    {
+      "config_id": "CAT-CLEAR-TRAP-002",
+      "field": "clearance_price",
+      "scope": "parent_scoped",
+      "parent_key": "P-2003",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].clearance_price",
+      "relative_query": "clearance_price",
+      "action": "set",
+      "published_value": 100,
+      "raw_old_result": 100
+    },
+    {
+      "config_id": "CAT-CLEAR-TRAP-002",
+      "field": "clearance_price",
+      "scope": "parent_scoped",
+      "parent_key": "P-2004",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].clearance_price",
+      "relative_query": "clearance_price",
+      "action": "preserve",
+      "published_value": null,
+      "raw_old_result": null
+    },
+    {
+      "config_id": "CAT-CLEAR-TRAP-002",
+      "field": "clearance_price",
+      "scope": "parent_scoped",
+      "parent_key": "P-2005",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].clearance_price",
+      "relative_query": "clearance_price",
+      "action": "set",
+      "published_value": 0,
+      "raw_old_result": 0
+    },
+    {
+      "config_id": "CAT-CLEAR-TRAP-002",
+      "field": "product_id",
+      "scope": "parent_scoped",
+      "parent_key": "P-2001",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].product_id",
+      "relative_query": "product_id",
+      "action": "set",
+      "published_value": "P-2001",
+      "raw_old_result": "P-2001"
+    },
+    {
+      "config_id": "CAT-CLEAR-TRAP-002",
+      "field": "product_id",
+      "scope": "parent_scoped",
+      "parent_key": "P-2002",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].product_id",
+      "relative_query": "product_id",
+      "action": "set",
+      "published_value": "P-2002",
+      "raw_old_result": "P-2002"
+    },
+    {
+      "config_id": "CAT-CLEAR-TRAP-002",
+      "field": "product_id",
+      "scope": "parent_scoped",
+      "parent_key": "P-2003",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].product_id",
+      "relative_query": "product_id",
+      "action": "set",
+      "published_value": "P-2003",
+      "raw_old_result": "P-2003"
+    },
+    {
+      "config_id": "CAT-CLEAR-TRAP-002",
+      "field": "product_id",
+      "scope": "parent_scoped",
+      "parent_key": "P-2004",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].product_id",
+      "relative_query": "product_id",
+      "action": "set",
+      "published_value": "P-2004",
+      "raw_old_result": "P-2004"
+    },
+    {
+      "config_id": "CAT-CLEAR-TRAP-002",
+      "field": "product_id",
+      "scope": "parent_scoped",
+      "parent_key": "P-2005",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].product_id",
+      "relative_query": "product_id",
+      "action": "set",
+      "published_value": "P-2005",
+      "raw_old_result": "P-2005"
+    },
+    {
+      "config_id": "CAT-CORE-001",
+      "field": "is_active",
+      "scope": "parent_scoped",
+      "parent_key": "P-1001",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].is_active",
+      "relative_query": "is_active",
+      "action": "set",
+      "published_value": false,
+      "raw_old_result": false
+    },
+    {
+      "config_id": "CAT-CORE-001",
+      "field": "is_active",
+      "scope": "parent_scoped",
+      "parent_key": "P-1002",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].is_active",
+      "relative_query": "is_active",
+      "action": "set",
+      "published_value": true,
+      "raw_old_result": true
+    },
+    {
+      "config_id": "CAT-CORE-001",
+      "field": "is_active",
+      "scope": "parent_scoped",
+      "parent_key": "P-1003",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].is_active",
+      "relative_query": "is_active",
+      "action": "set",
+      "published_value": true,
+      "raw_old_result": true
+    },
+    {
+      "config_id": "CAT-CORE-001",
+      "field": "is_active",
+      "scope": "parent_scoped",
+      "parent_key": "P-1004",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].is_active",
+      "relative_query": "is_active",
+      "action": "set",
+      "published_value": true,
+      "raw_old_result": true
+    },
+    {
+      "config_id": "CAT-CORE-001",
+      "field": "price",
+      "scope": "parent_scoped",
+      "parent_key": "P-1001",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].price",
+      "relative_query": "price",
+      "action": "set",
+      "published_value": 0,
+      "raw_old_result": 0
+    },
+    {
+      "config_id": "CAT-CORE-001",
+      "field": "price",
+      "scope": "parent_scoped",
+      "parent_key": "P-1002",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].price",
+      "relative_query": "price",
+      "action": "set",
+      "published_value": 49.5,
+      "raw_old_result": 49.5
+    },
+    {
+      "config_id": "CAT-CORE-001",
+      "field": "price",
+      "scope": "parent_scoped",
+      "parent_key": "P-1003",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].price",
+      "relative_query": "price",
+      "action": "set",
+      "published_value": 12,
+      "raw_old_result": 12
+    },
+    {
+      "config_id": "CAT-CORE-001",
+      "field": "price",
+      "scope": "parent_scoped",
+      "parent_key": "P-1004",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].price",
+      "relative_query": "price",
+      "action": "set",
+      "published_value": 0,
+      "raw_old_result": 0
+    },
+    {
+      "config_id": "CAT-CORE-001",
+      "field": "product_id",
+      "scope": "parent_scoped",
+      "parent_key": "P-1001",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].product_id",
+      "relative_query": "product_id",
+      "action": "set",
+      "published_value": "P-1001",
+      "raw_old_result": "P-1001"
+    },
+    {
+      "config_id": "CAT-CORE-001",
+      "field": "product_id",
+      "scope": "parent_scoped",
+      "parent_key": "P-1002",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].product_id",
+      "relative_query": "product_id",
+      "action": "set",
+      "published_value": "P-1002",
+      "raw_old_result": "P-1002"
+    },
+    {
+      "config_id": "CAT-CORE-001",
+      "field": "product_id",
+      "scope": "parent_scoped",
+      "parent_key": "P-1003",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].product_id",
+      "relative_query": "product_id",
+      "action": "set",
+      "published_value": "P-1003",
+      "raw_old_result": "P-1003"
+    },
+    {
+      "config_id": "CAT-CORE-001",
+      "field": "product_id",
+      "scope": "parent_scoped",
+      "parent_key": "P-1004",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].product_id",
+      "relative_query": "product_id",
+      "action": "set",
+      "published_value": "P-1004",
+      "raw_old_result": "P-1004"
+    },
+    {
+      "config_id": "CAT-CORE-001",
+      "field": "tags",
+      "scope": "parent_scoped",
+      "parent_key": "P-1001",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].tags",
+      "relative_query": "tags",
+      "action": "set",
+      "published_value": [
+        "home",
+        "sale"
+      ],
+      "raw_old_result": [
+        "home",
+        "sale"
+      ]
+    },
+    {
+      "config_id": "CAT-CORE-001",
+      "field": "tags",
+      "scope": "parent_scoped",
+      "parent_key": "P-1002",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].tags",
+      "relative_query": "tags",
+      "action": "set",
+      "published_value": [
+        "bag",
+        "sale",
+        "sale"
+      ],
+      "raw_old_result": [
+        "bag",
+        "sale",
+        "sale"
+      ]
+    },
+    {
+      "config_id": "CAT-CORE-001",
+      "field": "tags",
+      "scope": "parent_scoped",
+      "parent_key": "P-1003",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].tags",
+      "relative_query": "tags",
+      "action": "set",
+      "published_value": [
+        "kitchen"
+      ],
+      "raw_old_result": [
+        "kitchen"
+      ]
+    },
+    {
+      "config_id": "CAT-CORE-001",
+      "field": "tags",
+      "scope": "parent_scoped",
+      "parent_key": "P-1004",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].tags",
+      "relative_query": "tags",
+      "action": "set",
+      "published_value": [
+        "collector",
+        "gift",
+        "gift"
+      ],
+      "raw_old_result": [
+        "collector",
+        "gift",
+        "gift"
+      ]
+    },
+    {
+      "config_id": "CAT-FILTER-NULL-004",
+      "field": "null_clear_candidates",
+      "scope": "document_filter",
+      "parent_key": null,
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[?clearance_price == null].product_id",
+      "action": "set",
+      "value": [
+        "P-2002",
+        "P-2004"
+      ]
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "description",
+      "scope": "parent_scoped",
+      "parent_key": "P-5001",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].description",
+      "relative_query": "description",
+      "action": "set",
+      "published_value": "<strong>清仓</strong> & 包邮",
+      "raw_old_result": "<strong>清仓</strong> & 包邮"
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "description",
+      "scope": "parent_scoped",
+      "parent_key": "P-5002",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].description",
+      "relative_query": "description",
+      "action": "set",
+      "published_value": "<em>手工</em>织造，含 30% 羊毛",
+      "raw_old_result": "<em>手工</em>织造，含 30% 羊毛"
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "description",
+      "scope": "parent_scoped",
+      "parent_key": "P-5003",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].description",
+      "relative_query": "description",
+      "action": "set",
+      "published_value": "刻字服务 <b>免费</b>",
+      "raw_old_result": "刻字服务 <b>免费</b>"
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "is_active",
+      "scope": "parent_scoped",
+      "parent_key": "P-5001",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].is_active",
+      "relative_query": "is_active",
+      "action": "set",
+      "published_value": false,
+      "raw_old_result": false
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "is_active",
+      "scope": "parent_scoped",
+      "parent_key": "P-5002",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].is_active",
+      "relative_query": "is_active",
+      "action": "set",
+      "published_value": true,
+      "raw_old_result": true
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "is_active",
+      "scope": "parent_scoped",
+      "parent_key": "P-5003",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].is_active",
+      "relative_query": "is_active",
+      "action": "set",
+      "published_value": true,
+      "raw_old_result": true
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "name",
+      "scope": "parent_scoped",
+      "parent_key": "P-5001",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].name",
+      "relative_query": "name",
+      "action": "set",
+      "published_value": "回声蓝牙音箱",
+      "raw_old_result": "回声蓝牙音箱"
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "name",
+      "scope": "parent_scoped",
+      "parent_key": "P-5002",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].name",
+      "relative_query": "name",
+      "action": "set",
+      "published_value": "羊毛混纺围巾",
+      "raw_old_result": "羊毛混纺围巾"
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "name",
+      "scope": "parent_scoped",
+      "parent_key": "P-5003",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].name",
+      "relative_query": "name",
+      "action": "set",
+      "published_value": "黄铜书签套装",
+      "raw_old_result": "黄铜书签套装"
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "price",
+      "scope": "parent_scoped",
+      "parent_key": "P-5001",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].price",
+      "relative_query": "price",
+      "action": "set",
+      "published_value": 0,
+      "raw_old_result": 0
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "price",
+      "scope": "parent_scoped",
+      "parent_key": "P-5002",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].price",
+      "relative_query": "price",
+      "action": "set",
+      "published_value": 129.9,
+      "raw_old_result": 129.9
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "price",
+      "scope": "parent_scoped",
+      "parent_key": "P-5003",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].price",
+      "relative_query": "price",
+      "action": "set",
+      "published_value": 25,
+      "raw_old_result": 25
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "product_id",
+      "scope": "parent_scoped",
+      "parent_key": "P-5001",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].product_id",
+      "relative_query": "product_id",
+      "action": "set",
+      "published_value": "P-5001",
+      "raw_old_result": "P-5001"
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "product_id",
+      "scope": "parent_scoped",
+      "parent_key": "P-5002",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].product_id",
+      "relative_query": "product_id",
+      "action": "set",
+      "published_value": "P-5002",
+      "raw_old_result": "P-5002"
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "product_id",
+      "scope": "parent_scoped",
+      "parent_key": "P-5003",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].product_id",
+      "relative_query": "product_id",
+      "action": "set",
+      "published_value": "P-5003",
+      "raw_old_result": "P-5003"
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "tags",
+      "scope": "parent_scoped",
+      "parent_key": "P-5001",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].tags",
+      "relative_query": "tags",
+      "action": "set",
+      "published_value": [
+        "audio",
+        "sale",
+        "sale"
+      ],
+      "raw_old_result": [
+        "audio",
+        "sale",
+        "sale"
+      ]
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "tags",
+      "scope": "parent_scoped",
+      "parent_key": "P-5002",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].tags",
+      "relative_query": "tags",
+      "action": "set",
+      "published_value": [
+        "apparel",
+        "winter"
+      ],
+      "raw_old_result": [
+        "apparel",
+        "winter"
+      ]
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "field": "tags",
+      "scope": "parent_scoped",
+      "parent_key": "P-5003",
+      "query_version": "jmespath",
+      "backend": "jmespath-1.1.0",
+      "old_query": "products[*].tags",
+      "relative_query": "tags",
+      "action": "set",
+      "published_value": [
+        "stationery",
+        "gift",
+        "gift"
+      ],
+      "raw_old_result": [
+        "stationery",
+        "gift",
+        "gift"
+      ]
+    }
+  ]
+}

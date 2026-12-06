@@ -1,0 +1,47 @@
+{
+  "feed": "catalog-core",
+  "batch_id": "B-20261207-CORE",
+  "generated_at": "2026-12-07T08:00:00Z",
+  "currency": "CNY",
+  "products": [
+    {
+      "product_id": "P-1001",
+      "name": "陶瓷马克杯",
+      "price": 0,
+      "is_active": false,
+      "in_stock": true,
+      "tags": ["home", "sale"],
+      "clearance_price": 199.0,
+      "sku_count": 2
+    },
+    {
+      "product_id": "P-1002",
+      "name": "帆布托特包",
+      "price": 49.5,
+      "is_active": true,
+      "in_stock": false,
+      "tags": ["bag", "sale", "sale"],
+      "clearance_price": null,
+      "sku_count": 3
+    },
+    {
+      "product_id": "P-1003",
+      "name": "原木勺套装",
+      "price": 12,
+      "is_active": true,
+      "in_stock": true,
+      "tags": ["kitchen"],
+      "sku_count": 1
+    },
+    {
+      "product_id": "P-1004",
+      "name": "限量珐琅徽章",
+      "price": 0,
+      "is_active": true,
+      "in_stock": false,
+      "tags": ["collector", "gift", "gift"],
+      "clearance_price": 0,
+      "sku_count": 1
+    }
+  ]
+}

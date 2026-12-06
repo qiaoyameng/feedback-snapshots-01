@@ -1,0 +1,405 @@
+{
+  "replay_schema": "catalog-migration-replay/1",
+  "run_id": "20261206T200050Z-fbfcac",
+  "created_at": "2026-12-06T20:00:50.169424+00:00",
+  "summary": {
+    "migrated": [
+      "CAT-CORE-001",
+      "CAT-HTML-ESC-003"
+    ],
+    "retained": [
+      "CAT-CLEAR-TRAP-002",
+      "CAT-FILTER-NULL-004"
+    ],
+    "total_configs": 4,
+    "snapshot_verified": true
+  },
+  "decisions": [
+    {
+      "config_id": "CAT-CORE-001",
+      "decision": "migrate_new_jsonpath",
+      "query_version_in_production": "jsonpath",
+      "blocking_reasons": [],
+      "field_decisions": [
+        {
+          "field": "product_id",
+          "equivalent_on_ran_backends": true,
+          "reasons": [],
+          "backend_matrix": {
+            "python-jsonpath": {
+              "ran": true,
+              "version": "2.0.2",
+              "values_match_old": true,
+              "types_match_old": true,
+              "order_match_old": true,
+              "counts_match_old": true,
+              "error": null
+            },
+            "jsonpath-rfc9535": {
+              "ran": false,
+              "available": false,
+              "common_subset_static_equivalence": true,
+              "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+            }
+          }
+        },
+        {
+          "field": "price",
+          "equivalent_on_ran_backends": true,
+          "reasons": [],
+          "backend_matrix": {
+            "python-jsonpath": {
+              "ran": true,
+              "version": "2.0.2",
+              "values_match_old": true,
+              "types_match_old": true,
+              "order_match_old": true,
+              "counts_match_old": true,
+              "error": null
+            },
+            "jsonpath-rfc9535": {
+              "ran": false,
+              "available": false,
+              "common_subset_static_equivalence": true,
+              "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+            }
+          }
+        },
+        {
+          "field": "is_active",
+          "equivalent_on_ran_backends": true,
+          "reasons": [],
+          "backend_matrix": {
+            "python-jsonpath": {
+              "ran": true,
+              "version": "2.0.2",
+              "values_match_old": true,
+              "types_match_old": true,
+              "order_match_old": true,
+              "counts_match_old": true,
+              "error": null
+            },
+            "jsonpath-rfc9535": {
+              "ran": false,
+              "available": false,
+              "common_subset_static_equivalence": true,
+              "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+            }
+          }
+        },
+        {
+          "field": "tags",
+          "equivalent_on_ran_backends": true,
+          "reasons": [],
+          "backend_matrix": {
+            "python-jsonpath": {
+              "ran": true,
+              "version": "2.0.2",
+              "values_match_old": true,
+              "types_match_old": true,
+              "order_match_old": true,
+              "counts_match_old": true,
+              "error": null
+            },
+            "jsonpath-rfc9535": {
+              "ran": false,
+              "available": false,
+              "common_subset_static_equivalence": true,
+              "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+            }
+          }
+        }
+      ],
+      "ran_backends": [
+        "python-jsonpath"
+      ],
+      "available_backends": [
+        "python-jsonpath"
+      ],
+      "policy": "atomic retain: one deviating field keeps the whole config on the old JMESPath queries; other verified configs remain eligible to migrate"
+    },
+    {
+      "config_id": "CAT-HTML-ESC-003",
+      "decision": "migrate_new_jsonpath",
+      "query_version_in_production": "jsonpath",
+      "blocking_reasons": [],
+      "field_decisions": [
+        {
+          "field": "product_id",
+          "equivalent_on_ran_backends": true,
+          "reasons": [],
+          "backend_matrix": {
+            "python-jsonpath": {
+              "ran": true,
+              "version": "2.0.2",
+              "values_match_old": true,
+              "types_match_old": true,
+              "order_match_old": true,
+              "counts_match_old": true,
+              "error": null
+            },
+            "jsonpath-rfc9535": {
+              "ran": false,
+              "available": false,
+              "common_subset_static_equivalence": true,
+              "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+            }
+          }
+        },
+        {
+          "field": "name",
+          "equivalent_on_ran_backends": true,
+          "reasons": [],
+          "backend_matrix": {
+            "python-jsonpath": {
+              "ran": true,
+              "version": "2.0.2",
+              "values_match_old": true,
+              "types_match_old": true,
+              "order_match_old": true,
+              "counts_match_old": true,
+              "error": null
+            },
+            "jsonpath-rfc9535": {
+              "ran": false,
+              "available": false,
+              "common_subset_static_equivalence": true,
+              "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+            }
+          }
+        },
+        {
+          "field": "price",
+          "equivalent_on_ran_backends": true,
+          "reasons": [],
+          "backend_matrix": {
+            "python-jsonpath": {
+              "ran": true,
+              "version": "2.0.2",
+              "values_match_old": true,
+              "types_match_old": true,
+              "order_match_old": true,
+              "counts_match_old": true,
+              "error": null
+            },
+            "jsonpath-rfc9535": {
+              "ran": false,
+              "available": false,
+              "common_subset_static_equivalence": true,
+              "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+            }
+          }
+        },
+        {
+          "field": "is_active",
+          "equivalent_on_ran_backends": true,
+          "reasons": [],
+          "backend_matrix": {
+            "python-jsonpath": {
+              "ran": true,
+              "version": "2.0.2",
+              "values_match_old": true,
+              "types_match_old": true,
+              "order_match_old": true,
+              "counts_match_old": true,
+              "error": null
+            },
+            "jsonpath-rfc9535": {
+              "ran": false,
+              "available": false,
+              "common_subset_static_equivalence": true,
+              "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+            }
+          }
+        },
+        {
+          "field": "tags",
+          "equivalent_on_ran_backends": true,
+          "reasons": [],
+          "backend_matrix": {
+            "python-jsonpath": {
+              "ran": true,
+              "version": "2.0.2",
+              "values_match_old": true,
+              "types_match_old": true,
+              "order_match_old": true,
+              "counts_match_old": true,
+              "error": null
+            },
+            "jsonpath-rfc9535": {
+              "ran": false,
+              "available": false,
+              "common_subset_static_equivalence": true,
+              "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+            }
+          }
+        },
+        {
+          "field": "description",
+          "equivalent_on_ran_backends": true,
+          "reasons": [],
+          "backend_matrix": {
+            "python-jsonpath": {
+              "ran": true,
+              "version": "2.0.2",
+              "values_match_old": true,
+              "types_match_old": true,
+              "order_match_old": true,
+              "counts_match_old": true,
+              "error": null
+            },
+            "jsonpath-rfc9535": {
+              "ran": false,
+              "available": false,
+              "common_subset_static_equivalence": true,
+              "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+            }
+          }
+        }
+      ],
+      "ran_backends": [
+        "python-jsonpath"
+      ],
+      "available_backends": [
+        "python-jsonpath"
+      ],
+      "policy": "atomic retain: one deviating field keeps the whole config on the old JMESPath queries; other verified configs remain eligible to migrate"
+    },
+    {
+      "config_id": "CAT-CLEAR-TRAP-002",
+      "decision": "retain_old_jmespath",
+      "query_version_in_production": "jmespath",
+      "blocking_reasons": [
+        {
+          "field": "clearance_price",
+          "reason": "null_semantics_drift",
+          "detail": "explicit null vs missing-key semantics differ"
+        },
+        {
+          "field": "clearance_price",
+          "reason": "parent_reattach_hazard",
+          "detail": "positional flat-projection reattachment misroutes values"
+        },
+        {
+          "field": "clearance_price",
+          "reason": "type_drift",
+          "detail": "value types differ (e.g. 0 vs false, int vs float)"
+        },
+        {
+          "field": "clearance_price",
+          "reason": "value_drift",
+          "detail": "flat/keyed values differ between JMESPath and JSONPath"
+        }
+      ],
+      "field_decisions": [
+        {
+          "field": "product_id",
+          "equivalent_on_ran_backends": true,
+          "reasons": [],
+          "backend_matrix": {
+            "python-jsonpath": {
+              "ran": true,
+              "version": "2.0.2",
+              "values_match_old": true,
+              "types_match_old": true,
+              "order_match_old": true,
+              "counts_match_old": true,
+              "error": null
+            },
+            "jsonpath-rfc9535": {
+              "ran": false,
+              "available": false,
+              "common_subset_static_equivalence": true,
+              "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+            }
+          }
+        },
+        {
+          "field": "clearance_price",
+          "equivalent_on_ran_backends": false,
+          "reasons": [
+            "null_semantics_drift",
+            "parent_reattach_hazard",
+            "type_drift",
+            "value_drift"
+          ],
+          "backend_matrix": {
+            "python-jsonpath": {
+              "ran": true,
+              "version": "2.0.2",
+              "values_match_old": false,
+              "types_match_old": false,
+              "order_match_old": false,
+              "counts_match_old": false,
+              "error": null
+            },
+            "jsonpath-rfc9535": {
+              "ran": false,
+              "available": false,
+              "common_subset_static_equivalence": true,
+              "assessment": "not executed in this replay runner; query uses only the RFC 9535 core subset (dot members + [*] wildcards), whose value/order/null behavior is identical in both Parsel JSONPath backends"
+            }
+          }
+        }
+      ],
+      "ran_backends": [
+        "python-jsonpath"
+      ],
+      "available_backends": [
+        "python-jsonpath"
+      ],
+      "policy": "atomic retain: one deviating field keeps the whole config on the old JMESPath queries; other verified configs remain eligible to migrate"
+    },
+    {
+      "config_id": "CAT-FILTER-NULL-004",
+      "decision": "retain_old_jmespath",
+      "query_version_in_production": "jmespath",
+      "blocking_reasons": [
+        {
+          "field": "null_clear_candidates",
+          "reason": "filter_membership_drift",
+          "detail": "filter-selected member set differs"
+        },
+        {
+          "field": "null_clear_candidates",
+          "reason": "parent_attribution_mismatch",
+          "detail": "parent-key attribution or membership differs"
+        }
+      ],
+      "field_decisions": [
+        {
+          "field": "null_clear_candidates",
+          "equivalent_on_ran_backends": false,
+          "reasons": [
+            "filter_membership_drift",
+            "parent_attribution_mismatch"
+          ],
+          "backend_matrix": {
+            "python-jsonpath": {
+              "ran": true,
+              "version": "2.0.2",
+              "values_match_old": false,
+              "types_match_old": false,
+              "order_match_old": false,
+              "counts_match_old": false,
+              "error": null
+            },
+            "jsonpath-rfc9535": {
+              "ran": false,
+              "available": false,
+              "common_subset_static_equivalence": false,
+              "assessment": "not executed and query uses non-core syntax; cross-backend equivalence must be proven with both backends before migration"
+            }
+          }
+        }
+      ],
+      "ran_backends": [
+        "python-jsonpath"
+      ],
+      "available_backends": [
+        "python-jsonpath"
+      ],
+      "policy": "atomic retain: one deviating field keeps the whole config on the old JMESPath queries; other verified configs remain eligible to migrate"
+    }
+  ]
+}
