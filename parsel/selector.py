@@ -4,6 +4,7 @@ packages."""
 from __future__ import annotations
 
 import codecs
+import contextvars
 import json
 import re
 import typing
@@ -55,6 +56,17 @@ class CannotDropElementWithoutParent(CannotRemoveElementWithoutParent):
 
 class AbsoluteXPathWarning(UserWarning):
     """Emitted when an absolute XPath is used on a nested selector."""
+
+
+# Set while a ``SelectorList.xpath`` call dispatches the query through the
+# public ``xpath`` method of each member. The list entry emits the single
+# absolute-XPath warning for the whole call (with the call site as its stack
+# location), so the warning check inside ``Selector.xpath`` is skipped for
+# these list-driven calls. The token is always reset, including when a member
+# raises, so a later call never inherits the dispatch state.
+_selectorlist_xpath_dispatch: contextvars.ContextVar[bool] = contextvars.ContextVar(
+    "_selectorlist_xpath_dispatch", default=False
+)
 
 
 class SafeXMLParser(etree.XMLParser):
@@ -239,9 +251,19 @@ class SelectorList(list[_SelectorType]):
             for sel in self:
                 if sel._warn_if_nested(xpath, stacklevel=3):
                     break
-        return self.__class__(
-            flatten([x._xpath(xpath, namespaces, kwargs) for x in self])
-        )
+        token = _selectorlist_xpath_dispatch.set(True)
+        try:
+            # Dispatch through each member's public ``xpath`` so that
+            # subclasses overriding it (prefix handling, variable binding,
+            # nested list queries, ...) run exactly as they do for a
+            # per-member call. The per-member lists are flattened in the
+            # original member order, keeping the result objects each member
+            # produced.
+            return self.__class__(
+                flatten([x.xpath(xpath, namespaces, **kwargs) for x in self])
+            )
+        finally:
+            _selectorlist_xpath_dispatch.reset(token)
 
     def css(self, query: str) -> SelectorList[_SelectorType]:
         """
@@ -743,7 +765,7 @@ class Selector:
 
             selector.xpath('//a[href=$url]', url="http://www.example.com")
         """
-        if query[:1] == "/":
+        if query[:1] == "/" and not _selectorlist_xpath_dispatch.get():
             self._warn_if_nested(query, stacklevel=3)
         return self._xpath(query, namespaces, kwargs)
 
