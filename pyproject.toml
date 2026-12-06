@@ -55,6 +55,9 @@ Source = "https://github.com/scrapy/parsel"
 Tracker = "https://github.com/scrapy/parsel/issues"
 "Release notes" = "https://parsel.readthedocs.io/en/latest/history.html"
 
+[project.scripts]
+parsel-catalog = "parsel.catalog.cli:main"
+
 [tool.hatch.version]
 path = "parsel/__init__.py"
 

@@ -16,6 +16,7 @@ Contents:
    installation
    usage
    xpath-tutorial
+   catalog-offline
    parsel
    history
 

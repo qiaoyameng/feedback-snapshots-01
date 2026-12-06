@@ -3,6 +3,16 @@
 History
 -------
 
+1.12.2 (unreleased)
+~~~~~~~~~~~~~~~~~~~
+
+* Added the :mod:`parsel.catalog` offline collection layer: shared,
+  content-addressed response storage for multiple catalogs, per-catalog
+  successor interpretation with issue pinning, idempotent interruption
+  recovery, concrete cycle/dead/missing-face gaps, completed-list publishing,
+  and local request/manifest/provenance acceptance entry points with a
+  ``parsel-catalog`` command.
+
 1.12.1 (2026-09-28)
 ~~~~~~~~~~~~~~~~~~~
 
