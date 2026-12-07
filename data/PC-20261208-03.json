@@ -1,0 +1,22 @@
+{
+  "batch_no": "PC-20261208-03",
+  "seq": 3,
+  "arrival_order": 3,
+  "title": "日常增量：仅实际携带 reserved 一列，并明确清空 P2 旧预留",
+  "mode": "delta",
+  "manifest_complete": false,
+  "covers": [
+    "P2"
+  ],
+  "rows": {
+    "P2": {
+      "reserved": null
+    }
+  },
+  "clears": {
+    "P2": [
+      "reserved"
+    ]
+  },
+  "source_file": "PC-20261208-03.json"
+}

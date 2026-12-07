@@ -1,0 +1,19 @@
+{
+  "batch_no": "PC-20261208-02",
+  "seq": 2,
+  "arrival_order": 2,
+  "title": "二号分区补报全量（仅覆盖 P2 的半份全量，两列齐全）",
+  "mode": "full",
+  "manifest_complete": false,
+  "covers": [
+    "P2"
+  ],
+  "rows": {
+    "P2": {
+      "quota": 96,
+      "reserved": 24
+    }
+  },
+  "clears": {},
+  "source_file": "PC-20261208-02.json"
+}

@@ -1,0 +1,1260 @@
+{
+  "question_id": "GSB1109-PERSONAL-62850",
+  "baseline_date": "2026-12-08",
+  "environment": {
+    "python": "3.12.13",
+    "sqlite": "3.53.1",
+    "sqlite_utils": "4.2.2",
+    "import_style": "import sqlite_utils / from sqlite_utils import Database（普通导入）"
+  },
+  "rules": [
+    "全量资料必须同时给出额定量 quota 与预留量 reserved；日常增量只写载荷中实际出现的列，或用 clears 明确清空旧预留；缺列与显式清空严格区分。",
+    "采用键为批号版次 seq、实际列、覆盖分区：按批号升序折叠，未覆盖分区不写，载荷缺列不写；物理到达顺序（本例为倒序 03→02→01）不决定采用结果。",
+    "只有 mode=full、manifest_complete 且覆盖分区集合等于已知分区全集的可证齐全全量，才能把缺失列解释为缺省（quota/reserved 缺省 0）；半份全量与增量的缺列保留旧值。",
+    "派生可用量 available = quota - coalesce(reserved, 0) 在 atomic 事务内与父列同版本重算；投影记录父列采用批号，并由 SQL 从 cell_adoption 最新版次逐分区对账。",
+    "三批资料中仅 PC-20261208-03 对 P2 的 reserved 一列执行显式清空；其余批次不产生任何清空。",
+    "重放从主库 batch 落地原始记录重建全新 SQLite 库，业务表指纹必须一致；正序/倒序到达的规范投影签名也必须一致。"
+  ],
+  "known_partitions": [
+    {
+      "code": "P1",
+      "label": "一号分区"
+    },
+    {
+      "code": "P2",
+      "label": "二号分区"
+    }
+  ],
+  "source_material_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62850/workspace/data",
+  "source_files": [
+    "PC-20261208-01.json",
+    "PC-20261208-02.json",
+    "PC-20261208-03.json"
+  ],
+  "reverse_feed": [
+    {
+      "batch_no": "PC-20261208-03",
+      "seq": 3,
+      "arrival_order": 1,
+      "title": "日常增量：仅实际携带 reserved 一列，并明确清空 P2 旧预留",
+      "mode": "delta",
+      "manifest_complete": false,
+      "covers": [
+        "P2"
+      ],
+      "rows": {
+        "P2": {
+          "reserved": null
+        }
+      },
+      "clears": {
+        "P2": [
+          "reserved"
+        ]
+      },
+      "source_file": "PC-20261208-03.json",
+      "actual_columns": {
+        "P2": [
+          "reserved"
+        ]
+      }
+    },
+    {
+      "batch_no": "PC-20261208-02",
+      "seq": 2,
+      "arrival_order": 2,
+      "title": "二号分区补报全量（仅覆盖 P2 的半份全量，两列齐全）",
+      "mode": "full",
+      "manifest_complete": false,
+      "covers": [
+        "P2"
+      ],
+      "rows": {
+        "P2": {
+          "quota": 96,
+          "reserved": 24
+        }
+      },
+      "clears": {},
+      "source_file": "PC-20261208-02.json",
+      "actual_columns": {
+        "P2": [
+          "quota",
+          "reserved"
+        ]
+      }
+    },
+    {
+      "batch_no": "PC-20261208-01",
+      "seq": 1,
+      "arrival_order": 3,
+      "title": "老工位清单全量基线（两分区齐全，额定量+预留量）",
+      "mode": "full",
+      "manifest_complete": true,
+      "covers": [
+        "P1",
+        "P2"
+      ],
+      "rows": {
+        "P1": {
+          "quota": 120,
+          "reserved": 30
+        },
+        "P2": {
+          "quota": 90,
+          "reserved": 20
+        }
+      },
+      "clears": {},
+      "source_file": "PC-20261208-01.json",
+      "actual_columns": {
+        "P1": [
+          "quota",
+          "reserved"
+        ],
+        "P2": [
+          "quota",
+          "reserved"
+        ]
+      }
+    }
+  ],
+  "arrival_trace": [
+    {
+      "arrival_order": 1,
+      "batch": {
+        "batch_no": "PC-20261208-03",
+        "seq": 3,
+        "arrival_order": 1,
+        "title": "日常增量：仅实际携带 reserved 一列，并明确清空 P2 旧预留",
+        "mode": "delta",
+        "manifest_complete": false,
+        "covers": [
+          "P2"
+        ],
+        "rows": {
+          "P2": {
+            "reserved": null
+          }
+        },
+        "clears": {
+          "P2": [
+            "reserved"
+          ]
+        },
+        "source_file": "PC-20261208-03.json"
+      },
+      "rule": {
+        "mode": "delta",
+        "manifest_complete": false,
+        "covers": [
+          "P2"
+        ],
+        "actual_columns": {
+          "P2": [
+            "reserved"
+          ]
+        },
+        "clears": {
+          "P2": [
+            "reserved"
+          ]
+        },
+        "complete_provable": false
+      },
+      "before": {
+        "P1": {
+          "partition": "P1",
+          "quota": null,
+          "reserved": null,
+          "reserved_effective": 0,
+          "available": null,
+          "quota_batch": null,
+          "quota_op": null,
+          "reserved_batch": null,
+          "reserved_op": null,
+          "populated": false,
+          "formula": "可用量待定：缺少额定量父列"
+        },
+        "P2": {
+          "partition": "P2",
+          "quota": null,
+          "reserved": null,
+          "reserved_effective": 0,
+          "available": null,
+          "quota_batch": null,
+          "quota_op": null,
+          "reserved_batch": null,
+          "reserved_op": null,
+          "populated": false,
+          "formula": "可用量待定：缺少额定量父列"
+        }
+      },
+      "after": {
+        "P1": {
+          "partition": "P1",
+          "quota": null,
+          "reserved": null,
+          "reserved_effective": 0,
+          "available": null,
+          "quota_batch": null,
+          "quota_op": null,
+          "reserved_batch": null,
+          "reserved_op": null,
+          "populated": false,
+          "formula": "可用量待定：缺少额定量父列"
+        },
+        "P2": {
+          "partition": "P2",
+          "quota": null,
+          "reserved": null,
+          "reserved_effective": 0,
+          "available": null,
+          "quota_batch": null,
+          "quota_op": null,
+          "reserved_batch": "PC-20261208-03",
+          "reserved_op": "clear",
+          "populated": true,
+          "formula": "可用量待定：缺少额定量父列"
+        }
+      }
+    },
+    {
+      "arrival_order": 2,
+      "batch": {
+        "batch_no": "PC-20261208-02",
+        "seq": 2,
+        "arrival_order": 2,
+        "title": "二号分区补报全量（仅覆盖 P2 的半份全量，两列齐全）",
+        "mode": "full",
+        "manifest_complete": false,
+        "covers": [
+          "P2"
+        ],
+        "rows": {
+          "P2": {
+            "quota": 96,
+            "reserved": 24
+          }
+        },
+        "clears": {},
+        "source_file": "PC-20261208-02.json"
+      },
+      "rule": {
+        "mode": "full",
+        "manifest_complete": false,
+        "covers": [
+          "P2"
+        ],
+        "actual_columns": {
+          "P2": [
+            "quota",
+            "reserved"
+          ]
+        },
+        "clears": {},
+        "complete_provable": false
+      },
+      "before": {
+        "P1": {
+          "partition": "P1",
+          "quota": null,
+          "reserved": null,
+          "reserved_effective": 0,
+          "available": null,
+          "quota_batch": null,
+          "quota_op": null,
+          "reserved_batch": null,
+          "reserved_op": null,
+          "populated": false,
+          "formula": "可用量待定：缺少额定量父列"
+        },
+        "P2": {
+          "partition": "P2",
+          "quota": null,
+          "reserved": null,
+          "reserved_effective": 0,
+          "available": null,
+          "quota_batch": null,
+          "quota_op": null,
+          "reserved_batch": "PC-20261208-03",
+          "reserved_op": "clear",
+          "populated": true,
+          "formula": "可用量待定：缺少额定量父列"
+        }
+      },
+      "after": {
+        "P1": {
+          "partition": "P1",
+          "quota": null,
+          "reserved": null,
+          "reserved_effective": 0,
+          "available": null,
+          "quota_batch": null,
+          "quota_op": null,
+          "reserved_batch": null,
+          "reserved_op": null,
+          "populated": false,
+          "formula": "可用量待定：缺少额定量父列"
+        },
+        "P2": {
+          "partition": "P2",
+          "quota": 96,
+          "reserved": null,
+          "reserved_effective": 0,
+          "available": 96,
+          "quota_batch": "PC-20261208-02",
+          "quota_op": "set",
+          "reserved_batch": "PC-20261208-03",
+          "reserved_op": "clear",
+          "populated": true,
+          "formula": "96 - 0（预留已清空）= 96"
+        }
+      }
+    },
+    {
+      "arrival_order": 3,
+      "batch": {
+        "batch_no": "PC-20261208-01",
+        "seq": 1,
+        "arrival_order": 3,
+        "title": "老工位清单全量基线（两分区齐全，额定量+预留量）",
+        "mode": "full",
+        "manifest_complete": true,
+        "covers": [
+          "P1",
+          "P2"
+        ],
+        "rows": {
+          "P1": {
+            "quota": 120,
+            "reserved": 30
+          },
+          "P2": {
+            "quota": 90,
+            "reserved": 20
+          }
+        },
+        "clears": {},
+        "source_file": "PC-20261208-01.json"
+      },
+      "rule": {
+        "mode": "full",
+        "manifest_complete": true,
+        "covers": [
+          "P1",
+          "P2"
+        ],
+        "actual_columns": {
+          "P1": [
+            "quota",
+            "reserved"
+          ],
+          "P2": [
+            "quota",
+            "reserved"
+          ]
+        },
+        "clears": {},
+        "complete_provable": true
+      },
+      "before": {
+        "P1": {
+          "partition": "P1",
+          "quota": null,
+          "reserved": null,
+          "reserved_effective": 0,
+          "available": null,
+          "quota_batch": null,
+          "quota_op": null,
+          "reserved_batch": null,
+          "reserved_op": null,
+          "populated": false,
+          "formula": "可用量待定：缺少额定量父列"
+        },
+        "P2": {
+          "partition": "P2",
+          "quota": 96,
+          "reserved": null,
+          "reserved_effective": 0,
+          "available": 96,
+          "quota_batch": "PC-20261208-02",
+          "quota_op": "set",
+          "reserved_batch": "PC-20261208-03",
+          "reserved_op": "clear",
+          "populated": true,
+          "formula": "96 - 0（预留已清空）= 96"
+        }
+      },
+      "after": {
+        "P1": {
+          "partition": "P1",
+          "quota": 120,
+          "reserved": 30,
+          "reserved_effective": 30,
+          "available": 90,
+          "quota_batch": "PC-20261208-01",
+          "quota_op": "set",
+          "reserved_batch": "PC-20261208-01",
+          "reserved_op": "set",
+          "populated": true,
+          "formula": "120 - 30 = 90"
+        },
+        "P2": {
+          "partition": "P2",
+          "quota": 96,
+          "reserved": null,
+          "reserved_effective": 0,
+          "available": 96,
+          "quota_batch": "PC-20261208-02",
+          "quota_op": "set",
+          "reserved_batch": "PC-20261208-03",
+          "reserved_op": "clear",
+          "populated": true,
+          "formula": "96 - 0（预留已清空）= 96"
+        }
+      }
+    }
+  ],
+  "adoption_steps": [
+    {
+      "step_no": 1,
+      "batch": {
+        "batch_no": "PC-20261208-01",
+        "seq": 1,
+        "arrival_order": 3,
+        "title": "老工位清单全量基线（两分区齐全，额定量+预留量）",
+        "mode": "full",
+        "manifest_complete": true,
+        "covers": [
+          "P1",
+          "P2"
+        ],
+        "rows": {
+          "P1": {
+            "quota": 120,
+            "reserved": 30
+          },
+          "P2": {
+            "quota": 90,
+            "reserved": 20
+          }
+        },
+        "clears": {},
+        "source_file": "PC-20261208-01.json"
+      },
+      "decisions": [
+        {
+          "batch_no": "PC-20261208-01",
+          "seq": 1,
+          "arrival_order": 3,
+          "partition": "P1",
+          "column_name": "quota",
+          "op": "set",
+          "value": 120,
+          "provenance": "payload"
+        },
+        {
+          "batch_no": "PC-20261208-01",
+          "seq": 1,
+          "arrival_order": 3,
+          "partition": "P1",
+          "column_name": "reserved",
+          "op": "set",
+          "value": 30,
+          "provenance": "payload"
+        },
+        {
+          "batch_no": "PC-20261208-01",
+          "seq": 1,
+          "arrival_order": 3,
+          "partition": "P2",
+          "column_name": "quota",
+          "op": "set",
+          "value": 90,
+          "provenance": "payload"
+        },
+        {
+          "batch_no": "PC-20261208-01",
+          "seq": 1,
+          "arrival_order": 3,
+          "partition": "P2",
+          "column_name": "reserved",
+          "op": "set",
+          "value": 20,
+          "provenance": "payload"
+        }
+      ],
+      "before": {
+        "P1": {
+          "partition": "P1",
+          "quota": null,
+          "reserved": null,
+          "reserved_effective": 0,
+          "available": null,
+          "quota_batch": null,
+          "quota_op": null,
+          "reserved_batch": null,
+          "reserved_op": null,
+          "populated": false,
+          "formula": "可用量待定：缺少额定量父列"
+        },
+        "P2": {
+          "partition": "P2",
+          "quota": null,
+          "reserved": null,
+          "reserved_effective": 0,
+          "available": null,
+          "quota_batch": null,
+          "quota_op": null,
+          "reserved_batch": null,
+          "reserved_op": null,
+          "populated": false,
+          "formula": "可用量待定：缺少额定量父列"
+        }
+      },
+      "after": {
+        "P1": {
+          "partition": "P1",
+          "quota": 120,
+          "reserved": 30,
+          "reserved_effective": 30,
+          "available": 90,
+          "quota_batch": "PC-20261208-01",
+          "quota_op": "set",
+          "reserved_batch": "PC-20261208-01",
+          "reserved_op": "set",
+          "populated": true,
+          "formula": "120 - 30 = 90"
+        },
+        "P2": {
+          "partition": "P2",
+          "quota": 90,
+          "reserved": 20,
+          "reserved_effective": 20,
+          "available": 70,
+          "quota_batch": "PC-20261208-01",
+          "quota_op": "set",
+          "reserved_batch": "PC-20261208-01",
+          "reserved_op": "set",
+          "populated": true,
+          "formula": "90 - 20 = 70"
+        }
+      },
+      "affected": [
+        {
+          "step_no": 1,
+          "batch_no": "PC-20261208-01",
+          "seq": 1,
+          "partition": "P1",
+          "before_available": null,
+          "after_available": 90,
+          "before_formula": "可用量待定：缺少额定量父列",
+          "after_formula": "120 - 30 = 90",
+          "parents_before": "{\"quota\": null, \"reserved\": null, \"reserved_op\": null}",
+          "parents_after": "{\"quota\": \"PC-20261208-01\", \"reserved\": \"PC-20261208-01\", \"reserved_op\": \"set\"}",
+          "calc_type": "available_established",
+          "detail": "本批覆盖 一号分区 并按实际列采用：额定量 —（无版次） -> 120（PC-20261208-01）；预留量 —（无版次） -> 30（PC-20261208-01）；派生可用量同事务重算：None -> 90（120 - 30 = 90）。"
+        },
+        {
+          "step_no": 1,
+          "batch_no": "PC-20261208-01",
+          "seq": 1,
+          "partition": "P2",
+          "before_available": null,
+          "after_available": 70,
+          "before_formula": "可用量待定：缺少额定量父列",
+          "after_formula": "90 - 20 = 70",
+          "parents_before": "{\"quota\": null, \"reserved\": null, \"reserved_op\": null}",
+          "parents_after": "{\"quota\": \"PC-20261208-01\", \"reserved\": \"PC-20261208-01\", \"reserved_op\": \"set\"}",
+          "calc_type": "available_established",
+          "detail": "本批覆盖 二号分区 并按实际列采用：额定量 —（无版次） -> 90（PC-20261208-01）；预留量 —（无版次） -> 20（PC-20261208-01）；派生可用量同事务重算：None -> 70（90 - 20 = 70）。"
+        }
+      ],
+      "checks": [
+        {
+          "partition": "P1",
+          "matched": true,
+          "expected_available": 90,
+          "stored_available": 90,
+          "quota_batch": "PC-20261208-01",
+          "reserved_batch": "PC-20261208-01"
+        },
+        {
+          "partition": "P2",
+          "matched": true,
+          "expected_available": 70,
+          "stored_available": 70,
+          "quota_batch": "PC-20261208-01",
+          "reserved_batch": "PC-20261208-01"
+        }
+      ],
+      "reconciliation": [
+        {
+          "scope": "step-1",
+          "partition": "P1",
+          "quota_value": 120,
+          "reserved_value": 30,
+          "reserved_effective": 30,
+          "available_stored": 90,
+          "available_recomputed": 90,
+          "quota_batch": "PC-20261208-01",
+          "reserved_batch": "PC-20261208-01",
+          "matched": 1,
+          "detail": "[step-1] P1: 父列版本 quota=PC-20261208-01(set,value=120) / reserved=PC-20261208-01(set,value=30)；可用量 投影=90，同版本父列重算=90 -> 对账一致"
+        },
+        {
+          "scope": "step-1",
+          "partition": "P2",
+          "quota_value": 90,
+          "reserved_value": 20,
+          "reserved_effective": 20,
+          "available_stored": 70,
+          "available_recomputed": 70,
+          "quota_batch": "PC-20261208-01",
+          "reserved_batch": "PC-20261208-01",
+          "matched": 1,
+          "detail": "[step-1] P2: 父列版本 quota=PC-20261208-01(set,value=90) / reserved=PC-20261208-01(set,value=20)；可用量 投影=70，同版本父列重算=70 -> 对账一致"
+        }
+      ]
+    },
+    {
+      "step_no": 2,
+      "batch": {
+        "batch_no": "PC-20261208-02",
+        "seq": 2,
+        "arrival_order": 2,
+        "title": "二号分区补报全量（仅覆盖 P2 的半份全量，两列齐全）",
+        "mode": "full",
+        "manifest_complete": false,
+        "covers": [
+          "P2"
+        ],
+        "rows": {
+          "P2": {
+            "quota": 96,
+            "reserved": 24
+          }
+        },
+        "clears": {},
+        "source_file": "PC-20261208-02.json"
+      },
+      "decisions": [
+        {
+          "batch_no": "PC-20261208-02",
+          "seq": 2,
+          "arrival_order": 2,
+          "partition": "P2",
+          "column_name": "quota",
+          "op": "set",
+          "value": 96,
+          "provenance": "payload"
+        },
+        {
+          "batch_no": "PC-20261208-02",
+          "seq": 2,
+          "arrival_order": 2,
+          "partition": "P2",
+          "column_name": "reserved",
+          "op": "set",
+          "value": 24,
+          "provenance": "payload"
+        }
+      ],
+      "before": {
+        "P1": {
+          "partition": "P1",
+          "quota": 120,
+          "reserved": 30,
+          "reserved_effective": 30,
+          "available": 90,
+          "quota_batch": "PC-20261208-01",
+          "quota_op": "set",
+          "reserved_batch": "PC-20261208-01",
+          "reserved_op": "set",
+          "populated": true,
+          "formula": "120 - 30 = 90"
+        },
+        "P2": {
+          "partition": "P2",
+          "quota": 90,
+          "reserved": 20,
+          "reserved_effective": 20,
+          "available": 70,
+          "quota_batch": "PC-20261208-01",
+          "quota_op": "set",
+          "reserved_batch": "PC-20261208-01",
+          "reserved_op": "set",
+          "populated": true,
+          "formula": "90 - 20 = 70"
+        }
+      },
+      "after": {
+        "P1": {
+          "partition": "P1",
+          "quota": 120,
+          "reserved": 30,
+          "reserved_effective": 30,
+          "available": 90,
+          "quota_batch": "PC-20261208-01",
+          "quota_op": "set",
+          "reserved_batch": "PC-20261208-01",
+          "reserved_op": "set",
+          "populated": true,
+          "formula": "120 - 30 = 90"
+        },
+        "P2": {
+          "partition": "P2",
+          "quota": 96,
+          "reserved": 24,
+          "reserved_effective": 24,
+          "available": 72,
+          "quota_batch": "PC-20261208-02",
+          "quota_op": "set",
+          "reserved_batch": "PC-20261208-02",
+          "reserved_op": "set",
+          "populated": true,
+          "formula": "96 - 24 = 72"
+        }
+      },
+      "affected": [
+        {
+          "step_no": 2,
+          "batch_no": "PC-20261208-02",
+          "seq": 2,
+          "partition": "P1",
+          "before_available": 90,
+          "after_available": 90,
+          "before_formula": "120 - 30 = 90",
+          "after_formula": "120 - 30 = 90",
+          "parents_before": "{\"quota\": \"PC-20261208-01\", \"reserved\": \"PC-20261208-01\", \"reserved_op\": \"set\"}",
+          "parents_after": "{\"quota\": \"PC-20261208-01\", \"reserved\": \"PC-20261208-01\", \"reserved_op\": \"set\"}",
+          "calc_type": "untouched",
+          "detail": "一号分区不在本批覆盖分区 ['P2'] 内，父列与可用量均不重算，保持原采用版次。"
+        },
+        {
+          "step_no": 2,
+          "batch_no": "PC-20261208-02",
+          "seq": 2,
+          "partition": "P2",
+          "before_available": 70,
+          "after_available": 72,
+          "before_formula": "90 - 20 = 70",
+          "after_formula": "96 - 24 = 72",
+          "parents_before": "{\"quota\": \"PC-20261208-01\", \"reserved\": \"PC-20261208-01\", \"reserved_op\": \"set\"}",
+          "parents_after": "{\"quota\": \"PC-20261208-02\", \"reserved\": \"PC-20261208-02\", \"reserved_op\": \"set\"}",
+          "calc_type": "available_changed",
+          "detail": "本批覆盖 二号分区 并按实际列采用：额定量 90（PC-20261208-01） -> 96（PC-20261208-02）；预留量 20（PC-20261208-01） -> 24（PC-20261208-02）；派生可用量同事务重算：70 -> 72（96 - 24 = 72）。"
+        }
+      ],
+      "checks": [
+        {
+          "partition": "P1",
+          "matched": true,
+          "expected_available": 90,
+          "stored_available": 90,
+          "quota_batch": "PC-20261208-01",
+          "reserved_batch": "PC-20261208-01"
+        },
+        {
+          "partition": "P2",
+          "matched": true,
+          "expected_available": 72,
+          "stored_available": 72,
+          "quota_batch": "PC-20261208-02",
+          "reserved_batch": "PC-20261208-02"
+        }
+      ],
+      "reconciliation": [
+        {
+          "scope": "step-2",
+          "partition": "P1",
+          "quota_value": 120,
+          "reserved_value": 30,
+          "reserved_effective": 30,
+          "available_stored": 90,
+          "available_recomputed": 90,
+          "quota_batch": "PC-20261208-01",
+          "reserved_batch": "PC-20261208-01",
+          "matched": 1,
+          "detail": "[step-2] P1: 父列版本 quota=PC-20261208-01(set,value=120) / reserved=PC-20261208-01(set,value=30)；可用量 投影=90，同版本父列重算=90 -> 对账一致"
+        },
+        {
+          "scope": "step-2",
+          "partition": "P2",
+          "quota_value": 96,
+          "reserved_value": 24,
+          "reserved_effective": 24,
+          "available_stored": 72,
+          "available_recomputed": 72,
+          "quota_batch": "PC-20261208-02",
+          "reserved_batch": "PC-20261208-02",
+          "matched": 1,
+          "detail": "[step-2] P2: 父列版本 quota=PC-20261208-02(set,value=96) / reserved=PC-20261208-02(set,value=24)；可用量 投影=72，同版本父列重算=72 -> 对账一致"
+        }
+      ]
+    },
+    {
+      "step_no": 3,
+      "batch": {
+        "batch_no": "PC-20261208-03",
+        "seq": 3,
+        "arrival_order": 1,
+        "title": "日常增量：仅实际携带 reserved 一列，并明确清空 P2 旧预留",
+        "mode": "delta",
+        "manifest_complete": false,
+        "covers": [
+          "P2"
+        ],
+        "rows": {
+          "P2": {
+            "reserved": null
+          }
+        },
+        "clears": {
+          "P2": [
+            "reserved"
+          ]
+        },
+        "source_file": "PC-20261208-03.json"
+      },
+      "decisions": [
+        {
+          "batch_no": "PC-20261208-03",
+          "seq": 3,
+          "arrival_order": 1,
+          "partition": "P2",
+          "column_name": "reserved",
+          "op": "clear",
+          "value": null,
+          "provenance": "explicit_clear"
+        }
+      ],
+      "before": {
+        "P1": {
+          "partition": "P1",
+          "quota": 120,
+          "reserved": 30,
+          "reserved_effective": 30,
+          "available": 90,
+          "quota_batch": "PC-20261208-01",
+          "quota_op": "set",
+          "reserved_batch": "PC-20261208-01",
+          "reserved_op": "set",
+          "populated": true,
+          "formula": "120 - 30 = 90"
+        },
+        "P2": {
+          "partition": "P2",
+          "quota": 96,
+          "reserved": 24,
+          "reserved_effective": 24,
+          "available": 72,
+          "quota_batch": "PC-20261208-02",
+          "quota_op": "set",
+          "reserved_batch": "PC-20261208-02",
+          "reserved_op": "set",
+          "populated": true,
+          "formula": "96 - 24 = 72"
+        }
+      },
+      "after": {
+        "P1": {
+          "partition": "P1",
+          "quota": 120,
+          "reserved": 30,
+          "reserved_effective": 30,
+          "available": 90,
+          "quota_batch": "PC-20261208-01",
+          "quota_op": "set",
+          "reserved_batch": "PC-20261208-01",
+          "reserved_op": "set",
+          "populated": true,
+          "formula": "120 - 30 = 90"
+        },
+        "P2": {
+          "partition": "P2",
+          "quota": 96,
+          "reserved": null,
+          "reserved_effective": 0,
+          "available": 96,
+          "quota_batch": "PC-20261208-02",
+          "quota_op": "set",
+          "reserved_batch": "PC-20261208-03",
+          "reserved_op": "clear",
+          "populated": true,
+          "formula": "96 - 0（预留已清空）= 96"
+        }
+      },
+      "affected": [
+        {
+          "step_no": 3,
+          "batch_no": "PC-20261208-03",
+          "seq": 3,
+          "partition": "P1",
+          "before_available": 90,
+          "after_available": 90,
+          "before_formula": "120 - 30 = 90",
+          "after_formula": "120 - 30 = 90",
+          "parents_before": "{\"quota\": \"PC-20261208-01\", \"reserved\": \"PC-20261208-01\", \"reserved_op\": \"set\"}",
+          "parents_after": "{\"quota\": \"PC-20261208-01\", \"reserved\": \"PC-20261208-01\", \"reserved_op\": \"set\"}",
+          "calc_type": "untouched",
+          "detail": "一号分区不在本批覆盖分区 ['P2'] 内，父列与可用量均不重算，保持原采用版次。"
+        },
+        {
+          "step_no": 3,
+          "batch_no": "PC-20261208-03",
+          "seq": 3,
+          "partition": "P2",
+          "before_available": 72,
+          "after_available": 96,
+          "before_formula": "96 - 24 = 72",
+          "after_formula": "96 - 0（预留已清空）= 96",
+          "parents_before": "{\"quota\": \"PC-20261208-02\", \"reserved\": \"PC-20261208-02\", \"reserved_op\": \"set\"}",
+          "parents_after": "{\"quota\": \"PC-20261208-02\", \"reserved\": \"PC-20261208-03\", \"reserved_op\": \"clear\"}",
+          "calc_type": "available_changed",
+          "detail": "本批明确清空 二号分区 的预留量列（PC-20261208-03，op=clear）；预留父列版次切换为 PC-20261208-03，额定量沿用 PC-20261208-02 的 96；可用量按同版本父列重算：72 -> 96（96 - 0（预留已清空）= 96）。"
+        }
+      ],
+      "checks": [
+        {
+          "partition": "P1",
+          "matched": true,
+          "expected_available": 90,
+          "stored_available": 90,
+          "quota_batch": "PC-20261208-01",
+          "reserved_batch": "PC-20261208-01"
+        },
+        {
+          "partition": "P2",
+          "matched": true,
+          "expected_available": 96,
+          "stored_available": 96,
+          "quota_batch": "PC-20261208-02",
+          "reserved_batch": "PC-20261208-03"
+        }
+      ],
+      "reconciliation": [
+        {
+          "scope": "step-3",
+          "partition": "P1",
+          "quota_value": 120,
+          "reserved_value": 30,
+          "reserved_effective": 30,
+          "available_stored": 90,
+          "available_recomputed": 90,
+          "quota_batch": "PC-20261208-01",
+          "reserved_batch": "PC-20261208-01",
+          "matched": 1,
+          "detail": "[step-3] P1: 父列版本 quota=PC-20261208-01(set,value=120) / reserved=PC-20261208-01(set,value=30)；可用量 投影=90，同版本父列重算=90 -> 对账一致"
+        },
+        {
+          "scope": "step-3",
+          "partition": "P2",
+          "quota_value": 96,
+          "reserved_value": null,
+          "reserved_effective": 0,
+          "available_stored": 96,
+          "available_recomputed": 96,
+          "quota_batch": "PC-20261208-02",
+          "reserved_batch": "PC-20261208-03",
+          "matched": 1,
+          "detail": "[step-3] P2: 父列版本 quota=PC-20261208-02(set,value=96) / reserved=PC-20261208-03(clear,value=None)；可用量 投影=96，同版本父列重算=96 -> 对账一致"
+        }
+      ]
+    }
+  ],
+  "cell_versions": [
+    {
+      "batch_no": "PC-20261208-01",
+      "seq": 1,
+      "arrival_order": 3,
+      "partition": "P1",
+      "column_name": "quota",
+      "op": "set",
+      "value": 120,
+      "provenance": "payload"
+    },
+    {
+      "batch_no": "PC-20261208-01",
+      "seq": 1,
+      "arrival_order": 3,
+      "partition": "P1",
+      "column_name": "reserved",
+      "op": "set",
+      "value": 30,
+      "provenance": "payload"
+    },
+    {
+      "batch_no": "PC-20261208-01",
+      "seq": 1,
+      "arrival_order": 3,
+      "partition": "P2",
+      "column_name": "quota",
+      "op": "set",
+      "value": 90,
+      "provenance": "payload"
+    },
+    {
+      "batch_no": "PC-20261208-01",
+      "seq": 1,
+      "arrival_order": 3,
+      "partition": "P2",
+      "column_name": "reserved",
+      "op": "set",
+      "value": 20,
+      "provenance": "payload"
+    },
+    {
+      "batch_no": "PC-20261208-02",
+      "seq": 2,
+      "arrival_order": 2,
+      "partition": "P2",
+      "column_name": "quota",
+      "op": "set",
+      "value": 96,
+      "provenance": "payload"
+    },
+    {
+      "batch_no": "PC-20261208-02",
+      "seq": 2,
+      "arrival_order": 2,
+      "partition": "P2",
+      "column_name": "reserved",
+      "op": "set",
+      "value": 24,
+      "provenance": "payload"
+    },
+    {
+      "batch_no": "PC-20261208-03",
+      "seq": 3,
+      "arrival_order": 1,
+      "partition": "P2",
+      "column_name": "reserved",
+      "op": "clear",
+      "value": null,
+      "provenance": "explicit_clear"
+    }
+  ],
+  "final_state": [
+    {
+      "partition": "P1",
+      "quota": 120,
+      "reserved": 30,
+      "reserved_effective": 30,
+      "available": 90,
+      "quota_batch": "PC-20261208-01",
+      "quota_op": "set",
+      "reserved_batch": "PC-20261208-01",
+      "reserved_op": "set",
+      "populated": true,
+      "formula": "120 - 30 = 90"
+    },
+    {
+      "partition": "P2",
+      "quota": 96,
+      "reserved": null,
+      "reserved_effective": 0,
+      "available": 96,
+      "quota_batch": "PC-20261208-02",
+      "quota_op": "set",
+      "reserved_batch": "PC-20261208-03",
+      "reserved_op": "clear",
+      "populated": true,
+      "formula": "96 - 0（预留已清空）= 96"
+    }
+  ],
+  "reconciliation": {
+    "records": [
+      {
+        "scope": "canonical",
+        "partition": "P1",
+        "quota_value": 120,
+        "reserved_value": 30,
+        "reserved_effective": 30,
+        "available_stored": 90,
+        "available_recomputed": 90,
+        "quota_batch": "PC-20261208-01",
+        "reserved_batch": "PC-20261208-01",
+        "matched": 1,
+        "detail": "P1: 父列版本 quota=PC-20261208-01(set,value=120) / reserved=PC-20261208-01(set,value=30)；可用量 台账存储=90，同版本父列重算=90 -> 对账一致"
+      },
+      {
+        "scope": "canonical",
+        "partition": "P2",
+        "quota_value": 96,
+        "reserved_value": null,
+        "reserved_effective": 0,
+        "available_stored": 96,
+        "available_recomputed": 96,
+        "quota_batch": "PC-20261208-02",
+        "reserved_batch": "PC-20261208-03",
+        "matched": 1,
+        "detail": "P2: 父列版本 quota=PC-20261208-02(set,value=96) / reserved=PC-20261208-03(clear,value=None)；可用量 台账存储=96，同版本父列重算=96 -> 对账一致"
+      }
+    ],
+    "all_matched": true
+  },
+  "order_independence": {
+    "consistent": true,
+    "reverse_signature": "e5664674ad41ac3cef2dee4db859df15baefea12fc07d150fb90d78ccd2efaa4",
+    "chronological_signature": "e5664674ad41ac3cef2dee4db859df15baefea12fc07d150fb90d78ccd2efaa4"
+  },
+  "replay": {
+    "consistent": true,
+    "canonical_fingerprint": "3de902fe6073919ef0feec363f0369b56bde072b01dddbdda4c8e8f662147902",
+    "replay_fingerprint": "3de902fe6073919ef0feec363f0369b56bde072b01dddbdda4c8e8f662147902",
+    "compared_tables": [
+      "batch",
+      "cell_adoption",
+      "partition_state",
+      "adoption_step",
+      "affected_calc",
+      "arrival_snapshot"
+    ],
+    "replay_source": "canonical 库 batch 表落地的原始批次记录"
+  },
+  "buggy_contrast": {
+    "feed": "chronological PC-20261208-01 -> 02 -> 03",
+    "steps": [
+      {
+        "batch_no": "PC-20261208-01",
+        "seq": 1,
+        "mode": "full",
+        "covers": [
+          "P1",
+          "P2"
+        ],
+        "before": {
+          "P1": {
+            "quota": null,
+            "reserved": null,
+            "available": null,
+            "source": null
+          },
+          "P2": {
+            "quota": null,
+            "reserved": null,
+            "available": null,
+            "source": null
+          }
+        },
+        "after": {
+          "P1": {
+            "quota": 120,
+            "reserved": 30,
+            "available": 90,
+            "source": "PC-20261208-01"
+          },
+          "P2": {
+            "quota": 90,
+            "reserved": 20,
+            "available": 70,
+            "source": "PC-20261208-01"
+          }
+        },
+        "notes": [
+          "把本批（覆盖 ['P1', 'P2']）当作分区齐全的全量整表替换；未覆盖分区/缺失列按缺省 0 处理并触发可用量重算。"
+        ]
+      },
+      {
+        "batch_no": "PC-20261208-02",
+        "seq": 2,
+        "mode": "full",
+        "covers": [
+          "P2"
+        ],
+        "before": {
+          "P1": {
+            "quota": 120,
+            "reserved": 30,
+            "available": 90,
+            "source": "PC-20261208-01"
+          },
+          "P2": {
+            "quota": 90,
+            "reserved": 20,
+            "available": 70,
+            "source": "PC-20261208-01"
+          }
+        },
+        "after": {
+          "P1": {
+            "quota": 0,
+            "reserved": 0,
+            "available": 0,
+            "source": "缺省0"
+          },
+          "P2": {
+            "quota": 96,
+            "reserved": 24,
+            "available": 72,
+            "source": "PC-20261208-02"
+          }
+        },
+        "notes": [
+          "把本批（覆盖 ['P2']）当作分区齐全的全量整表替换；未覆盖分区/缺失列按缺省 0 处理并触发可用量重算。"
+        ]
+      },
+      {
+        "batch_no": "PC-20261208-03",
+        "seq": 3,
+        "mode": "delta",
+        "covers": [
+          "P2"
+        ],
+        "before": {
+          "P1": {
+            "quota": 0,
+            "reserved": 0,
+            "available": 0,
+            "source": "缺省0"
+          },
+          "P2": {
+            "quota": 96,
+            "reserved": 24,
+            "available": 72,
+            "source": "PC-20261208-02"
+          }
+        },
+        "after": {
+          "P1": {
+            "quota": 0,
+            "reserved": 0,
+            "available": 0,
+            "source": "缺省0"
+          },
+          "P2": {
+            "quota": 96,
+            "reserved": 0,
+            "available": 96,
+            "source": "PC-20261208-03"
+          }
+        },
+        "notes": [
+          "增量按实际列覆盖；显式清空被直接落成 0。"
+        ]
+      }
+    ],
+    "final": {
+      "P1": {
+        "quota": 0,
+        "reserved": 0,
+        "available": 0,
+        "source": "缺省0"
+      },
+      "P2": {
+        "quota": 96,
+        "reserved": 0,
+        "available": 96,
+        "source": "PC-20261208-03"
+      }
+    }
+  },
+  "artifacts": {
+    "database": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62850/workspace/outputs/workstation_ledger.db",
+    "replay_database": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62850/workspace/outputs/replay_workstation_ledger.db",
+    "report_markdown": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62850/workspace/outputs/report.md",
+    "report_json": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62850/workspace/outputs/report.json"
+  }
+}
