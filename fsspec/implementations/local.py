@@ -6,11 +6,14 @@ import os.path as osp
 import shutil
 import stat
 import tempfile
+from dataclasses import dataclass
 from functools import lru_cache
+from hashlib import sha256
 
 from fsspec.compression import compr
 from fsspec.core import get_compression
-from fsspec.utils import isfilelike, stringify_path
+from fsspec.provenance import ObjectIdentity, Version
+from fsspec.utils import isfilelike, stringify_path, tokenize
 
 from ..spec import AbstractFileSystem
 
@@ -129,6 +132,77 @@ class LocalFileSystem(AbstractFileSystem):
 
     def lexists(self, path, **kwargs):
         return osp.lexists(self._strip_protocol(path))
+
+    def ukey(self, path):
+        """Hash of the file properties, matching the base class contract."""
+        info = self.info(path)
+        return sha256(str(info).encode()).hexdigest()
+
+    def checksum(self, path):
+        info = self.info(path)
+        return tokenize("local", info["ino"], info["mtime"], info["size"])
+
+    def object_identity(self, path, info=None):
+        """Identity of the underlying file, not of its spelling.
+
+        Two mount roots that name the same file (a long path and a directory
+        alias, or two hard links) report the same device/inode here, whatever
+        symlink or relative path led to it.  A path whose stat is ambiguous
+        stays unresolved instead of guessing.
+        """
+        info = info if info is not None else self.info(path)
+        if info.get("type") != "file":
+            return ObjectIdentity("local", None, info.get("name", path))
+        try:
+            target = os.path.realpath(path)
+            stat = os.stat(target)
+        except OSError:
+            return ObjectIdentity("local", None, info.get("name", path))
+        return ObjectIdentity("local", f"{stat.st_dev}:{stat.st_ino}", target)
+
+    def object_version(self, path, info=None):
+        """Version of the file behind ``path`` at this moment."""
+        info = info if info is not None else self.info(path)
+        identity = self.object_identity(path, info)
+        if not identity.resolved:
+            return Version(identity, None, None)
+        try:
+            stat = os.stat(os.path.realpath(path))
+        except OSError:
+            return Version(identity, None, None)
+        token = tokenize("local", identity.token, stat.st_mtime_ns, stat.st_size)
+        return Version(
+            identity,
+            token,
+            LocalVersionPin(
+                identity.locator,
+                stat.st_dev,
+                stat.st_ino,
+                stat.st_mtime_ns,
+                stat.st_size,
+            ),
+        )
+
+    def read_object(self, path, version):
+        """Read the exact version recorded in ``version``.
+
+        The read is an ordinary ``open`` request on the pinned target, so
+        backends and callers that count opens see one request per real read.
+        """
+        pin = version.detail
+        if not isinstance(pin, LocalVersionPin):
+            return self.cat_file(path)
+        if pin.locator is None:
+            raise FileNotFoundError(path)
+        f = self.open(pin.locator, "rb")
+        try:
+            if not pin.matches(os.fstat(f.fileno())):
+                raise ValueError(
+                    f"pinned version of {path!r} no longer matches the file"
+                )
+            return f.read()
+        finally:
+            f.close()
 
     def cp_file(self, path1, path2, **kwargs):
         path1 = self._strip_protocol(path1)
@@ -386,6 +460,41 @@ def get_umask(mask: int = 0o666) -> int:
     value = os.umask(mask)
     os.umask(value)
     return value
+
+
+@dataclass(frozen=True)
+class LocalVersionPin:
+    """A local file version: real target path plus its stat at pin time.
+
+    Reading through the real path, after checking that the stat still
+    describes the pinned version, keeps an old plan on its own object even
+    when the alias that named it now points somewhere else.
+    """
+
+    locator: str | None
+    device: int = 0
+    inode: int = 0
+    mtime_ns: int | None = None
+    size: int | None = None
+
+    def matches(self, stat):
+        return (
+            stat.st_dev == self.device
+            and stat.st_ino == self.inode
+            and (self.mtime_ns is None or stat.st_mtime_ns == self.mtime_ns)
+            and (self.size is None or stat.st_size == self.size)
+        )
+
+    def read(self):
+        path = self.locator
+        if path is None:
+            raise FileNotFoundError("pinned local object has no target path")
+        with open(path, "rb") as f:
+            if not self.matches(os.fstat(f.fileno())):
+                raise ValueError(
+                    f"pinned version of {path!r} no longer matches the file"
+                )
+            return f.read()
 
 
 class LocalFileOpener(io.IOBase):

@@ -4,6 +4,15 @@ from .compression import available_compressions
 from .core import get_fs_token_paths, open, open_files, open_local, url_to_fs
 from .exceptions import FSTimeoutError
 from .mapping import FSMap, get_mapper
+from .provenance import (
+    Mount,
+    ObjectIdentity,
+    Version,
+    cache_plan,
+    plan_reads,
+    read_plan,
+    verify_receipt,
+)
 from .registry import (
     available_protocols,
     filesystem,
@@ -22,6 +31,10 @@ __all__ = [
     "AbstractFileSystem",
     "FSTimeoutError",
     "FSMap",
+    "Mount",
+    "ObjectIdentity",
+    "Version",
+    "cache_plan",
     "filesystem",
     "register_implementation",
     "get_filesystem_class",
@@ -30,6 +43,9 @@ __all__ = [
     "open",
     "open_files",
     "open_local",
+    "plan_reads",
+    "read_plan",
+    "verify_receipt",
     "registry",
     "caching",
     "Callback",

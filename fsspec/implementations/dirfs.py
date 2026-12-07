@@ -307,6 +307,24 @@ class DirFileSystem(AsyncFileSystem, ChainedFileSystem):
     def ukey(self, path):
         return self.fs.ukey(self._join(path))
 
+    def object_identity(self, path, info=None):
+        method = getattr(self.fs, "object_identity", None)
+        if method is None:
+            return None
+        return method(self._join(path), info=info)
+
+    def object_version(self, path, info=None):
+        method = getattr(self.fs, "object_version", None)
+        if method is None:
+            return None
+        return method(self._join(path), info=info)
+
+    def read_object(self, path, version):
+        method = getattr(self.fs, "read_object", None)
+        if method is None:
+            return self.cat_file(path)
+        return method(self._join(path), version)
+
     def checksum(self, path):
         return self.fs.checksum(self._join(path))
 

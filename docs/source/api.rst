@@ -90,6 +90,29 @@ Base Classes
 
 .. autoclass:: fsspec.generic.GenericFileSystem
 
+.. autoclass:: fsspec.provenance.Mount
+   :members:
+
+.. autoclass:: fsspec.provenance.ObjectIdentity
+   :members:
+
+.. autoclass:: fsspec.provenance.Version
+   :members:
+
+.. autoclass:: fsspec.provenance.MountFact
+   :members:
+
+.. autoclass:: fsspec.provenance.ReadPlan
+   :members:
+
+.. autofunction:: fsspec.provenance.plan_reads
+
+.. autofunction:: fsspec.provenance.read_plan
+
+.. autofunction:: fsspec.provenance.cache_plan
+
+.. autofunction:: fsspec.provenance.verify_receipt
+
 .. autofunction:: fsspec.registry.register_implementation
 
 .. autoclass:: fsspec.spec.AbstractBufferedFile

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from errno import ENOTEMPTY
 from io import BytesIO
@@ -9,6 +10,7 @@ from typing import Any
 
 from fsspec import AbstractFileSystem
 from fsspec.implementations.local import LocalFileSystem
+from fsspec.provenance import ObjectIdentity, Version
 from fsspec.utils import stringify_path, tokenize
 
 logger = logging.getLogger("fsspec.memoryfs")
@@ -26,6 +28,9 @@ class MemoryFileSystem(AbstractFileSystem):
     pseudo_dirs = [""]  # shared by default
     protocol = "memory"
     root_marker = "/"
+    # Pinned-version reads take bytes directly from the MemoryFile object,
+    # not through ``open``, so an open-request ledger does not see them.
+    observable_reads = False
 
     def __init__(self, *args, global_store=True, **kwargs):
         """Create a memory filesystem.
@@ -385,6 +390,46 @@ class MemoryFileSystem(AbstractFileSystem):
         except KeyError as e:
             raise FileNotFoundError(path) from e
 
+    def object_identity(self, path, info=None):
+        """Identity of the in-memory entry, not of its name.
+
+        Each store entry is a distinct ``MemoryFile`` object.  Replacing a
+        path with a new object therefore changes the identity even when the
+        new bytes happen to be identical, while the same entry reached
+        through two mounts keeps one identity.
+        """
+        path = self._strip_protocol(path)
+        try:
+            value = self.store[path]
+        except KeyError:
+            return ObjectIdentity("memory", None, path)
+        token = tokenize("memory", id(self.store), id(value))
+        return ObjectIdentity("memory", token, path)
+
+    def object_version(self, path, info=None):
+        """Version of the store entry currently at ``path``."""
+        path = self._strip_protocol(path)
+        identity = self.object_identity(path, info)
+        try:
+            value = self.store[path]
+        except KeyError:
+            return Version(identity, None, None)
+        stamp = value.modified.timestamp()
+        token = tokenize("memory", identity.token, stamp, value.size)
+        return Version(identity, token, MemoryVersionPin(value, stamp, value.size))
+
+    def read_object(self, path, version):
+        """Read the bytes of the pinned store entry, not today's entry.
+
+        The in-memory backing object is read directly: it is the pinned
+        version itself, and reading it is the one real read for this object
+        even if the same path has since been republished.
+        """
+        pin = version.detail
+        if isinstance(pin, MemoryVersionPin):
+            return pin.read()
+        return self.cat_file(path)
+
     def _rm(self, path):
         path = self._strip_protocol(path)
         try:
@@ -435,6 +480,23 @@ class MemoryFileSystem(AbstractFileSystem):
                 continue
             else:
                 self.rmdir(p)
+
+
+@dataclass(frozen=True)
+class MemoryVersionPin:
+    """The store entry object and its state when the version was observed."""
+
+    value: Any
+    modified: float | None = None
+    size: int | None = None
+
+    def read(self):
+        value = self.value
+        if self.modified is not None and value.modified.timestamp() != self.modified:
+            raise ValueError("pinned in-memory object changed after the plan")
+        if self.size is not None and value.size != self.size:
+            raise ValueError("pinned in-memory object changed after the plan")
+        return bytes(value.getbuffer())
 
 
 class MemoryFile(BytesIO):

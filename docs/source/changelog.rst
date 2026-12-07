@@ -6,6 +6,12 @@ Dev
 
 Enhancements
 
+- Add provenance-aware read plans: mounts that resolve to the same underlying
+  object share one real read, mounts with only a matching basename do not, and
+  each plan pins the object version it read so an old plan keeps its own
+  contents after the backend changes.  Local and memory filesystems expose
+  object identity and pinned-version reads.
+
 - List TAR archive descendants from the existing directory cache without
   rescanning the full archive for each directory.
 
