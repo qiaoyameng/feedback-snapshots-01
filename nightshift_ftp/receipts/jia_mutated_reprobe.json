@@ -1,0 +1,117 @@
+{
+   "account" : "nightshift",
+   "banner" : "common-gateway FTP ready (build 2026.12, shared image)\ncapability advertisement follows FEAT; directory behavior per site\n",
+   "coverage" : [
+      {
+         "attempt_order" : [
+            "MLSD",
+            "NLST"
+         ],
+         "covered" : 1,
+         "dir" : "/B",
+         "empty" : 0,
+         "hint_source" : "forced-probe-order",
+         "method" : "NLST",
+         "names" : [
+            "night_batch_B1.csv",
+            "notes_B.txt"
+         ],
+         "reason" : "terminal-226"
+      }
+   ],
+   "feat" : {
+      "code" : 211,
+      "declared_features" : [
+         "UTF8",
+         "EPRT",
+         "EPSV",
+         "PASV",
+         "SIZE",
+         "MDTM",
+         "REST",
+         "MLST",
+         "MLSD"
+      ],
+      "mlsd_declared" : 1
+   },
+   "finished_at" : "2026-12-08T01:13:14",
+   "run_id" : "JIA-M1-REPROBE",
+   "started_at" : "2026-12-08T01:13:14",
+   "steps" : [
+      {
+         "account" : "nightshift",
+         "at" : "2026-12-08T01:13:14",
+         "code" : 230,
+         "command" : "USER/PASS",
+         "message" : "logged in, proceed\n",
+         "phase" : "login",
+         "seq" : 1,
+         "session" : 4,
+         "verdict" : "ok"
+      },
+      {
+         "at" : "2026-12-08T01:13:14",
+         "code" : "211",
+         "command" : "FEAT",
+         "declared_features" : [
+            "UTF8",
+            "EPRT",
+            "EPSV",
+            "PASV",
+            "SIZE",
+            "MDTM",
+            "REST",
+            "MLST",
+            "MLSD"
+         ],
+         "message" : "Features:\n UTF8\n EPRT\n EPSV\n PASV\n SIZE\n MDTM\n REST STREAM\n MLST type*;size*;modify*;\n MLSD\nEnd\n",
+         "mlsd_declared" : 1,
+         "phase" : "capability-negotiation",
+         "seq" : 2,
+         "session" : 4,
+         "verdict" : "ok"
+      },
+      {
+         "arg" : "/B",
+         "at" : "2026-12-08T01:13:14",
+         "code" : "502",
+         "command" : "MLSD",
+         "data" : [],
+         "data_lines" : 0,
+         "message" : "MLSD not allowed on this directory\n",
+         "phase" : "directory-listing",
+         "seq" : 3,
+         "session" : 4,
+         "verdict" : "command-denied"
+      },
+      {
+         "arg" : "/B",
+         "at" : "2026-12-08T01:13:14",
+         "code" : "226",
+         "command" : "NLST",
+         "data" : [
+            "night_batch_B1.csv",
+            "notes_B.txt"
+         ],
+         "data_lines" : 2,
+         "message" : "NLST transfer complete, 2 name line(s)\n",
+         "phase" : "directory-listing-fallback",
+         "seq" : 4,
+         "session" : 4,
+         "verdict" : "ok"
+      },
+      {
+         "at" : "2026-12-08T01:13:14",
+         "code" : "221",
+         "command" : "QUIT",
+         "message" : "bye, session closed\n",
+         "phase" : "teardown",
+         "seq" : 5,
+         "session" : 4,
+         "verdict" : "ok"
+      }
+   ],
+   "transfers" : [],
+   "vendor" : "jia",
+   "verdict" : "ALL_DIRS_COVERED"
+}

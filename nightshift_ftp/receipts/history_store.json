@@ -1,0 +1,32 @@
+{
+   "jia|/A" : {
+      "data_lines" : 0,
+      "dir" : "/A",
+      "empty_listing" : 1,
+      "last_success_at" : "2026-12-08T01:13:14",
+      "last_success_code" : 226,
+      "last_success_method" : "MLSD",
+      "receipt" : "jia_round2.json",
+      "vendor" : "jia"
+   },
+   "jia|/B" : {
+      "data_lines" : 2,
+      "dir" : "/B",
+      "empty_listing" : 0,
+      "last_success_at" : "2026-12-08T01:13:14",
+      "last_success_code" : 226,
+      "last_success_method" : "NLST",
+      "receipt" : "jia_mutated_reprobe.json",
+      "vendor" : "jia"
+   },
+   "yi|/A" : {
+      "data_lines" : 2,
+      "dir" : "/A",
+      "empty_listing" : 0,
+      "last_success_at" : "2026-12-08T01:13:14",
+      "last_success_code" : 226,
+      "last_success_method" : "NLST",
+      "receipt" : "yi_round2.json",
+      "vendor" : "yi"
+   }
+}

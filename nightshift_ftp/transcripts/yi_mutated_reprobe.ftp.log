@@ -1,0 +1,39 @@
+NightShift::FTP::Pair>>> NightShift::FTP::Pair
+NightShift::FTP::Pair>>>   Net::FTP(3.13)
+NightShift::FTP::Pair>>>     Exporter(5.76)
+NightShift::FTP::Pair>>>     Net::Cmd(3.13)
+NightShift::FTP::Pair>>>     IO::Socket::SSL(2.068)
+NightShift::FTP::Pair>>>       IO::Socket::IP(0.41)
+NightShift::FTP::Pair>>>         IO::Socket(1.46)
+NightShift::FTP::Pair>>>           IO::Handle(1.46)
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<< 220-common-gateway FTP ready (build 2026.12, shared image)
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<< 220 capability advertisement follows FEAT; directory behavior per site
+NightShift::FTP::Pair=GLOB(0x763207f5a0)>>> USER nightshift
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<< 331 user nightshift accepted, password required
+NightShift::FTP::Pair=GLOB(0x763207f5a0)>>> PASS ....
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<< 230 logged in, proceed
+NightShift::FTP::Pair=GLOB(0x763207f5a0)>>> TYPE I
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<< 200 Type set to I
+NightShift::FTP::Pair=GLOB(0x763207f5a0)>>> FEAT
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<< 211-Features:
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<<  UTF8
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<<  EPRT
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<<  EPSV
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<<  PASV
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<<  SIZE
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<<  MDTM
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<<  REST STREAM
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<<  MLST type*;size*;modify*;
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<<  MLSD
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<< 211 End
+NightShift::FTP::Pair=GLOB(0x763207f5a0)>>> PASV
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<< 227 Entering Passive Mode (127,0,0,1,35,40)
+NightShift::FTP::Pair=GLOB(0x763207f5a0)>>> MLSD /A
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<< 502 MLSD not allowed on this directory
+NightShift::FTP::Pair=GLOB(0x763207f5a0)>>> PASV
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<< 227 Entering Passive Mode (127,0,0,1,35,40)
+NightShift::FTP::Pair=GLOB(0x763207f5a0)>>> NLST /A
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<< 150 Opening ASCII mode data connection for NLST
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<< 426 Connection closed; transfer aborted, no name list delivered
+NightShift::FTP::Pair=GLOB(0x763207f5a0)>>> QUIT
+NightShift::FTP::Pair=GLOB(0x763207f5a0)<<< 221 bye, session closed

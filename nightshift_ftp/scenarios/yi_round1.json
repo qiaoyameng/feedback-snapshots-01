@@ -1,0 +1,24 @@
+{
+   "banner" : [
+      "220-common-gateway FTP ready (build 2026.12, shared image)",
+      "220 capability advertisement follows FEAT; directory behavior per site"
+   ],
+   "feat" : [
+      "UTF8",
+      "EPRT",
+      "EPSV",
+      "PASV",
+      "SIZE",
+      "MDTM",
+      "REST STREAM",
+      "MLST type*;size*;modify*;",
+      "MLSD"
+   ],
+   "mlsd" : {
+      "/A" : "502"
+   },
+   "nlst" : {
+      "/A" : "ok"
+   },
+   "root" : "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62847/workspace/nightshift_ftp/bin/../fixtures/yi_r1"
+}

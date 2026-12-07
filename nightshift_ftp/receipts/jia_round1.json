@@ -1,0 +1,262 @@
+{
+   "account" : "nightshift",
+   "banner" : "common-gateway FTP ready (build 2026.12, shared image)\ncapability advertisement follows FEAT; directory behavior per site\n",
+   "coverage" : [
+      {
+         "attempt_order" : [
+            "MLSD",
+            "NLST"
+         ],
+         "covered" : 1,
+         "dir" : "/A",
+         "empty" : 0,
+         "hint_source" : "feat-declaration",
+         "method" : "MLSD",
+         "names" : [
+            "night_batch_A1.csv",
+            "notes_A.txt"
+         ],
+         "reason" : "terminal-226"
+      },
+      {
+         "attempt_order" : [
+            "MLSD",
+            "NLST"
+         ],
+         "covered" : 1,
+         "dir" : "/B",
+         "empty" : 0,
+         "hint_source" : "feat-declaration",
+         "method" : "NLST",
+         "names" : [
+            "night_batch_B1.csv",
+            "notes_B.txt"
+         ],
+         "reason" : "terminal-226"
+      }
+   ],
+   "feat" : {
+      "code" : 211,
+      "declared_features" : [
+         "UTF8",
+         "EPRT",
+         "EPSV",
+         "PASV",
+         "SIZE",
+         "MDTM",
+         "REST",
+         "MLST",
+         "MLSD"
+      ],
+      "mlsd_declared" : 1
+   },
+   "finished_at" : "2026-12-08T01:13:14",
+   "run_id" : "JIA-R1",
+   "started_at" : "2026-12-08T01:13:14",
+   "steps" : [
+      {
+         "account" : "nightshift",
+         "at" : "2026-12-08T01:13:14",
+         "code" : 230,
+         "command" : "USER/PASS",
+         "message" : "logged in, proceed\n",
+         "phase" : "login",
+         "seq" : 1,
+         "session" : 1,
+         "verdict" : "ok"
+      },
+      {
+         "at" : "2026-12-08T01:13:14",
+         "code" : "211",
+         "command" : "FEAT",
+         "declared_features" : [
+            "UTF8",
+            "EPRT",
+            "EPSV",
+            "PASV",
+            "SIZE",
+            "MDTM",
+            "REST",
+            "MLST",
+            "MLSD"
+         ],
+         "message" : "Features:\n UTF8\n EPRT\n EPSV\n PASV\n SIZE\n MDTM\n REST STREAM\n MLST type*;size*;modify*;\n MLSD\nEnd\n",
+         "mlsd_declared" : 1,
+         "phase" : "capability-negotiation",
+         "seq" : 2,
+         "session" : 1,
+         "verdict" : "ok"
+      },
+      {
+         "arg" : "/A",
+         "at" : "2026-12-08T01:13:14",
+         "code" : "226",
+         "command" : "MLSD",
+         "data" : [
+            "type=file;size=22;modify=20261208011314; night_batch_A1.csv",
+            "type=file;size=33;modify=20261208011314; notes_A.txt"
+         ],
+         "data_lines" : 2,
+         "message" : "MLSD transfer complete, 2 machine fact line(s)\n",
+         "phase" : "directory-listing",
+         "seq" : 3,
+         "session" : 1,
+         "verdict" : "ok"
+      },
+      {
+         "arg" : "/A/night_batch_A1.csv",
+         "at" : "2026-12-08T01:13:14",
+         "bytes" : 22,
+         "code" : 226,
+         "command" : "RETR",
+         "local_path" : "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62847/workspace/nightshift_ftp/downloads/jia_r1/night_batch_A1.csv",
+         "message" : "RETR transfer complete, 22 byte(s)\n",
+         "phase" : "file-transfer",
+         "seq" : 4,
+         "session" : 1,
+         "sha256" : "007de5b231eb394c0bbcc5d8032adb639d0c1d248415f56ee595f674a1d07764",
+         "verdict" : "ok"
+      },
+      {
+         "arg" : "/A/notes_A.txt",
+         "at" : "2026-12-08T01:13:14",
+         "bytes" : 33,
+         "code" : 226,
+         "command" : "RETR",
+         "local_path" : "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62847/workspace/nightshift_ftp/downloads/jia_r1/notes_A.txt",
+         "message" : "RETR transfer complete, 33 byte(s)\n",
+         "phase" : "file-transfer",
+         "seq" : 5,
+         "session" : 1,
+         "sha256" : "7497ae54654a404d647787c0c1b93df35fa192263408e8024352915463e6c05f",
+         "verdict" : "ok"
+      },
+      {
+         "arg" : "/B",
+         "at" : "2026-12-08T01:13:14",
+         "code" : "426",
+         "command" : "MLSD",
+         "data" : [],
+         "data_lines" : 0,
+         "message" : "Connection closed; transfer aborted, no machine listing delivered\n",
+         "phase" : "directory-listing",
+         "seq" : 6,
+         "session" : 1,
+         "verdict" : "transfer-aborted"
+      },
+      {
+         "arg" : "/B",
+         "at" : "2026-12-08T01:13:14",
+         "code" : "226",
+         "command" : "NLST",
+         "data" : [
+            "night_batch_B1.csv",
+            "notes_B.txt"
+         ],
+         "data_lines" : 2,
+         "message" : "NLST transfer complete, 2 name line(s)\n",
+         "phase" : "directory-listing-fallback",
+         "seq" : 7,
+         "session" : 1,
+         "verdict" : "ok"
+      },
+      {
+         "arg" : "/B/night_batch_B1.csv",
+         "at" : "2026-12-08T01:13:14",
+         "bytes" : 16,
+         "code" : 226,
+         "command" : "RETR",
+         "local_path" : "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62847/workspace/nightshift_ftp/downloads/jia_r1/night_batch_B1.csv",
+         "message" : "RETR transfer complete, 16 byte(s)\n",
+         "phase" : "file-transfer",
+         "seq" : 8,
+         "session" : 1,
+         "sha256" : "f482cc72c6e13b833d2f034f5c485010d3d20a84809202b5d70cadb6c1140583",
+         "verdict" : "ok"
+      },
+      {
+         "arg" : "/B/notes_B.txt",
+         "at" : "2026-12-08T01:13:14",
+         "bytes" : 43,
+         "code" : 226,
+         "command" : "RETR",
+         "local_path" : "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62847/workspace/nightshift_ftp/downloads/jia_r1/notes_B.txt",
+         "message" : "RETR transfer complete, 43 byte(s)\n",
+         "phase" : "file-transfer",
+         "seq" : 9,
+         "session" : 1,
+         "sha256" : "b838f60219079e774e1987eaeead5bf2299e5c9544ee0e8beab5645513854cbc",
+         "verdict" : "ok"
+      },
+      {
+         "at" : "2026-12-08T01:13:14",
+         "code" : "221",
+         "command" : "QUIT",
+         "message" : "bye, session closed\n",
+         "phase" : "teardown",
+         "seq" : 10,
+         "session" : 1,
+         "verdict" : "ok"
+      }
+   ],
+   "transfers" : [
+      {
+         "arg" : "/A/night_batch_A1.csv",
+         "at" : "2026-12-08T01:13:14",
+         "bytes" : 22,
+         "code" : 226,
+         "command" : "RETR",
+         "local_path" : "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62847/workspace/nightshift_ftp/downloads/jia_r1/night_batch_A1.csv",
+         "message" : "RETR transfer complete, 22 byte(s)\n",
+         "phase" : "file-transfer",
+         "seq" : 4,
+         "session" : 1,
+         "sha256" : "007de5b231eb394c0bbcc5d8032adb639d0c1d248415f56ee595f674a1d07764",
+         "verdict" : "ok"
+      },
+      {
+         "arg" : "/A/notes_A.txt",
+         "at" : "2026-12-08T01:13:14",
+         "bytes" : 33,
+         "code" : 226,
+         "command" : "RETR",
+         "local_path" : "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62847/workspace/nightshift_ftp/downloads/jia_r1/notes_A.txt",
+         "message" : "RETR transfer complete, 33 byte(s)\n",
+         "phase" : "file-transfer",
+         "seq" : 5,
+         "session" : 1,
+         "sha256" : "7497ae54654a404d647787c0c1b93df35fa192263408e8024352915463e6c05f",
+         "verdict" : "ok"
+      },
+      {
+         "arg" : "/B/night_batch_B1.csv",
+         "at" : "2026-12-08T01:13:14",
+         "bytes" : 16,
+         "code" : 226,
+         "command" : "RETR",
+         "local_path" : "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62847/workspace/nightshift_ftp/downloads/jia_r1/night_batch_B1.csv",
+         "message" : "RETR transfer complete, 16 byte(s)\n",
+         "phase" : "file-transfer",
+         "seq" : 8,
+         "session" : 1,
+         "sha256" : "f482cc72c6e13b833d2f034f5c485010d3d20a84809202b5d70cadb6c1140583",
+         "verdict" : "ok"
+      },
+      {
+         "arg" : "/B/notes_B.txt",
+         "at" : "2026-12-08T01:13:14",
+         "bytes" : 43,
+         "code" : 226,
+         "command" : "RETR",
+         "local_path" : "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62847/workspace/nightshift_ftp/downloads/jia_r1/notes_B.txt",
+         "message" : "RETR transfer complete, 43 byte(s)\n",
+         "phase" : "file-transfer",
+         "seq" : 9,
+         "session" : 1,
+         "sha256" : "b838f60219079e774e1987eaeead5bf2299e5c9544ee0e8beab5645513854cbc",
+         "verdict" : "ok"
+      }
+   ],
+   "vendor" : "jia",
+   "verdict" : "ALL_DIRS_COVERED"
+}

@@ -1,0 +1,174 @@
+{
+   "account" : "nightshift",
+   "banner" : "common-gateway FTP ready (build 2026.12, shared image)\ncapability advertisement follows FEAT; directory behavior per site\n",
+   "coverage" : [
+      {
+         "attempt_order" : [
+            "MLSD",
+            "NLST"
+         ],
+         "covered" : 1,
+         "dir" : "/A",
+         "empty" : 0,
+         "hint_source" : "feat-declaration",
+         "method" : "NLST",
+         "names" : [
+            "yi_daily_1.csv",
+            "yi_manifest.txt"
+         ],
+         "reason" : "terminal-226"
+      }
+   ],
+   "feat" : {
+      "code" : 211,
+      "declared_features" : [
+         "UTF8",
+         "EPRT",
+         "EPSV",
+         "PASV",
+         "SIZE",
+         "MDTM",
+         "REST",
+         "MLST",
+         "MLSD"
+      ],
+      "mlsd_declared" : 1
+   },
+   "finished_at" : "2026-12-08T01:13:14",
+   "run_id" : "YI-R1",
+   "started_at" : "2026-12-08T01:13:14",
+   "steps" : [
+      {
+         "account" : "nightshift",
+         "at" : "2026-12-08T01:13:14",
+         "code" : 230,
+         "command" : "USER/PASS",
+         "message" : "logged in, proceed\n",
+         "phase" : "login",
+         "seq" : 1,
+         "session" : 1,
+         "verdict" : "ok"
+      },
+      {
+         "at" : "2026-12-08T01:13:14",
+         "code" : "211",
+         "command" : "FEAT",
+         "declared_features" : [
+            "UTF8",
+            "EPRT",
+            "EPSV",
+            "PASV",
+            "SIZE",
+            "MDTM",
+            "REST",
+            "MLST",
+            "MLSD"
+         ],
+         "message" : "Features:\n UTF8\n EPRT\n EPSV\n PASV\n SIZE\n MDTM\n REST STREAM\n MLST type*;size*;modify*;\n MLSD\nEnd\n",
+         "mlsd_declared" : 1,
+         "phase" : "capability-negotiation",
+         "seq" : 2,
+         "session" : 1,
+         "verdict" : "ok"
+      },
+      {
+         "arg" : "/A",
+         "at" : "2026-12-08T01:13:14",
+         "code" : "502",
+         "command" : "MLSD",
+         "data" : [],
+         "data_lines" : 0,
+         "message" : "MLSD not allowed on this directory\n",
+         "phase" : "directory-listing",
+         "seq" : 3,
+         "session" : 1,
+         "verdict" : "command-denied"
+      },
+      {
+         "arg" : "/A",
+         "at" : "2026-12-08T01:13:14",
+         "code" : "226",
+         "command" : "NLST",
+         "data" : [
+            "yi_daily_1.csv",
+            "yi_manifest.txt"
+         ],
+         "data_lines" : 2,
+         "message" : "NLST transfer complete, 2 name line(s)\n",
+         "phase" : "directory-listing-fallback",
+         "seq" : 4,
+         "session" : 1,
+         "verdict" : "ok"
+      },
+      {
+         "arg" : "/A/yi_daily_1.csv",
+         "at" : "2026-12-08T01:13:14",
+         "bytes" : 18,
+         "code" : 226,
+         "command" : "RETR",
+         "local_path" : "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62847/workspace/nightshift_ftp/downloads/yi_r1/yi_daily_1.csv",
+         "message" : "RETR transfer complete, 18 byte(s)\n",
+         "phase" : "file-transfer",
+         "seq" : 5,
+         "session" : 1,
+         "sha256" : "631b05b329a07bfccaa86fea58b2bbe89d4315836aa5bff6b69641c0985d34e7",
+         "verdict" : "ok"
+      },
+      {
+         "arg" : "/A/yi_manifest.txt",
+         "at" : "2026-12-08T01:13:14",
+         "bytes" : 25,
+         "code" : 226,
+         "command" : "RETR",
+         "local_path" : "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62847/workspace/nightshift_ftp/downloads/yi_r1/yi_manifest.txt",
+         "message" : "RETR transfer complete, 25 byte(s)\n",
+         "phase" : "file-transfer",
+         "seq" : 6,
+         "session" : 1,
+         "sha256" : "25fd903ea2c175dcfb18b11cae085d6286ab7b1dab713afea148be7fa0aa38d4",
+         "verdict" : "ok"
+      },
+      {
+         "at" : "2026-12-08T01:13:14",
+         "code" : "221",
+         "command" : "QUIT",
+         "message" : "bye, session closed\n",
+         "phase" : "teardown",
+         "seq" : 7,
+         "session" : 1,
+         "verdict" : "ok"
+      }
+   ],
+   "transfers" : [
+      {
+         "arg" : "/A/yi_daily_1.csv",
+         "at" : "2026-12-08T01:13:14",
+         "bytes" : 18,
+         "code" : 226,
+         "command" : "RETR",
+         "local_path" : "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62847/workspace/nightshift_ftp/downloads/yi_r1/yi_daily_1.csv",
+         "message" : "RETR transfer complete, 18 byte(s)\n",
+         "phase" : "file-transfer",
+         "seq" : 5,
+         "session" : 1,
+         "sha256" : "631b05b329a07bfccaa86fea58b2bbe89d4315836aa5bff6b69641c0985d34e7",
+         "verdict" : "ok"
+      },
+      {
+         "arg" : "/A/yi_manifest.txt",
+         "at" : "2026-12-08T01:13:14",
+         "bytes" : 25,
+         "code" : 226,
+         "command" : "RETR",
+         "local_path" : "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62847/workspace/nightshift_ftp/downloads/yi_r1/yi_manifest.txt",
+         "message" : "RETR transfer complete, 25 byte(s)\n",
+         "phase" : "file-transfer",
+         "seq" : 6,
+         "session" : 1,
+         "sha256" : "25fd903ea2c175dcfb18b11cae085d6286ab7b1dab713afea148be7fa0aa38d4",
+         "verdict" : "ok"
+      }
+   ],
+   "vendor" : "yi",
+   "verdict" : "ALL_DIRS_COVERED"
+}

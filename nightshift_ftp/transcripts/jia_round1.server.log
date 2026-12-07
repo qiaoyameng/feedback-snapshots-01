@@ -1,0 +1,61 @@
+[conn 1] <<< 220-common-gateway FTP ready (build 2026.12, shared image)
+[conn 1] <<< 220 capability advertisement follows FEAT; directory behavior per site
+[conn 1] >>> USER nightshift
+[conn 1] <<< 331 user nightshift accepted, password required
+[conn 1] >>> PASS nightpass
+[conn 1] <<< 230 logged in, proceed
+[conn 1] >>> TYPE I
+[conn 1] <<< 200 Type set to I
+[conn 1] >>> FEAT
+[conn 1] <<< 211-Features:
+[conn 1] <<<  UTF8
+[conn 1] <<<  EPRT
+[conn 1] <<<  EPSV
+[conn 1] <<<  PASV
+[conn 1] <<<  SIZE
+[conn 1] <<<  MDTM
+[conn 1] <<<  REST STREAM
+[conn 1] <<<  MLST type*;size*;modify*;
+[conn 1] <<<  MLSD
+[conn 1] <<< 211 End
+[conn 1] >>> PASV
+[conn 1] <<< 227 Entering Passive Mode (127,0,0,1,35,40)
+[conn 1] >>> MLSD /A
+[conn 1] <<< 150 Opening ASCII mode data connection for MLSD
+[conn 1] DATA type=file;size=22;modify=20261208011314; night_batch_A1.csv
+[conn 1] DATA type=file;size=33;modify=20261208011314; notes_A.txt
+[conn 1] <<< 226 MLSD transfer complete, 2 machine fact line(s)
+[conn 1] >>> PASV
+[conn 1] <<< 227 Entering Passive Mode (127,0,0,1,35,40)
+[conn 1] >>> RETR /A/night_batch_A1.csv
+[conn 1] <<< 150 Opening BINARY mode data connection for /A/night_batch_A1.csv
+[conn 1] <<< 226 RETR transfer complete, 22 byte(s)
+[conn 1] >>> PASV
+[conn 1] <<< 227 Entering Passive Mode (127,0,0,1,35,40)
+[conn 1] >>> RETR /A/notes_A.txt
+[conn 1] <<< 150 Opening BINARY mode data connection for /A/notes_A.txt
+[conn 1] <<< 226 RETR transfer complete, 33 byte(s)
+[conn 1] >>> PASV
+[conn 1] <<< 227 Entering Passive Mode (127,0,0,1,35,40)
+[conn 1] >>> MLSD /B
+[conn 1] <<< 150 Opening ASCII mode data connection for MLSD
+[conn 1] <<< 426 Connection closed; transfer aborted, no machine listing delivered
+[conn 1] >>> PASV
+[conn 1] <<< 227 Entering Passive Mode (127,0,0,1,35,40)
+[conn 1] >>> NLST /B
+[conn 1] <<< 150 Opening ASCII mode data connection for NLST
+[conn 1] DATA night_batch_B1.csv
+[conn 1] DATA notes_B.txt
+[conn 1] <<< 226 NLST transfer complete, 2 name line(s)
+[conn 1] >>> PASV
+[conn 1] <<< 227 Entering Passive Mode (127,0,0,1,35,40)
+[conn 1] >>> RETR /B/night_batch_B1.csv
+[conn 1] <<< 150 Opening BINARY mode data connection for /B/night_batch_B1.csv
+[conn 1] <<< 226 RETR transfer complete, 16 byte(s)
+[conn 1] >>> PASV
+[conn 1] <<< 227 Entering Passive Mode (127,0,0,1,35,40)
+[conn 1] >>> RETR /B/notes_B.txt
+[conn 1] <<< 150 Opening BINARY mode data connection for /B/notes_B.txt
+[conn 1] <<< 226 RETR transfer complete, 43 byte(s)
+[conn 1] >>> QUIT
+[conn 1] <<< 221 bye, session closed

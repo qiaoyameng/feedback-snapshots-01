@@ -1,0 +1,65 @@
+NightShift::FTP::Pair>>> NightShift::FTP::Pair
+NightShift::FTP::Pair>>>   Net::FTP(3.13)
+NightShift::FTP::Pair>>>     Exporter(5.76)
+NightShift::FTP::Pair>>>     Net::Cmd(3.13)
+NightShift::FTP::Pair>>>     IO::Socket::SSL(2.068)
+NightShift::FTP::Pair>>>       IO::Socket::IP(0.41)
+NightShift::FTP::Pair>>>         IO::Socket(1.46)
+NightShift::FTP::Pair>>>           IO::Handle(1.46)
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 220-common-gateway FTP ready (build 2026.12, shared image)
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 220 capability advertisement follows FEAT; directory behavior per site
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> USER nightshift
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 331 user nightshift accepted, password required
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> PASS ....
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 230 logged in, proceed
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> TYPE I
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 200 Type set to I
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> FEAT
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 211-Features:
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<<  UTF8
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<<  EPRT
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<<  EPSV
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<<  PASV
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<<  SIZE
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<<  MDTM
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<<  REST STREAM
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<<  MLST type*;size*;modify*;
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<<  MLSD
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 211 End
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> PASV
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 227 Entering Passive Mode (127,0,0,1,35,40)
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> MLSD /A
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 150 Opening ASCII mode data connection for MLSD
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 226 MLSD transfer complete, 2 machine fact line(s)
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> PASV
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 227 Entering Passive Mode (127,0,0,1,35,40)
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> RETR /A/night_batch_A1.csv
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 150 Opening BINARY mode data connection for /A/night_batch_A1.csv
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 226 RETR transfer complete, 22 byte(s)
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> PASV
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 227 Entering Passive Mode (127,0,0,1,35,40)
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> RETR /A/notes_A.txt
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 150 Opening BINARY mode data connection for /A/notes_A.txt
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 226 RETR transfer complete, 33 byte(s)
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> PASV
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 227 Entering Passive Mode (127,0,0,1,35,40)
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> MLSD /B
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 150 Opening ASCII mode data connection for MLSD
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 426 Connection closed; transfer aborted, no machine listing delivered
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> PASV
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 227 Entering Passive Mode (127,0,0,1,35,40)
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> NLST /B
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 150 Opening ASCII mode data connection for NLST
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 226 NLST transfer complete, 2 name line(s)
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> PASV
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 227 Entering Passive Mode (127,0,0,1,35,40)
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> RETR /B/night_batch_B1.csv
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 150 Opening BINARY mode data connection for /B/night_batch_B1.csv
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 226 RETR transfer complete, 16 byte(s)
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> PASV
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 227 Entering Passive Mode (127,0,0,1,35,40)
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> RETR /B/notes_B.txt
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 150 Opening BINARY mode data connection for /B/notes_B.txt
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 226 RETR transfer complete, 43 byte(s)
+NightShift::FTP::Pair=GLOB(0x77a639df30)>>> QUIT
+NightShift::FTP::Pair=GLOB(0x77a639df30)<<< 221 bye, session closed

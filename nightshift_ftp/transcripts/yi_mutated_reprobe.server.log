@@ -1,0 +1,31 @@
+[conn 1] <<< 220-common-gateway FTP ready (build 2026.12, shared image)
+[conn 1] <<< 220 capability advertisement follows FEAT; directory behavior per site
+[conn 1] >>> USER nightshift
+[conn 1] <<< 331 user nightshift accepted, password required
+[conn 1] >>> PASS nightpass
+[conn 1] <<< 230 logged in, proceed
+[conn 1] >>> TYPE I
+[conn 1] <<< 200 Type set to I
+[conn 1] >>> FEAT
+[conn 1] <<< 211-Features:
+[conn 1] <<<  UTF8
+[conn 1] <<<  EPRT
+[conn 1] <<<  EPSV
+[conn 1] <<<  PASV
+[conn 1] <<<  SIZE
+[conn 1] <<<  MDTM
+[conn 1] <<<  REST STREAM
+[conn 1] <<<  MLST type*;size*;modify*;
+[conn 1] <<<  MLSD
+[conn 1] <<< 211 End
+[conn 1] >>> PASV
+[conn 1] <<< 227 Entering Passive Mode (127,0,0,1,35,40)
+[conn 1] >>> MLSD /A
+[conn 1] <<< 502 MLSD not allowed on this directory
+[conn 1] >>> PASV
+[conn 1] <<< 227 Entering Passive Mode (127,0,0,1,35,40)
+[conn 1] >>> NLST /A
+[conn 1] <<< 150 Opening ASCII mode data connection for NLST
+[conn 1] <<< 426 Connection closed; transfer aborted, no name list delivered
+[conn 1] >>> QUIT
+[conn 1] <<< 221 bye, session closed
