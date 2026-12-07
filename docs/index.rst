@@ -7,6 +7,7 @@
    cli-usage
    api-usage
    api-usage-advanced
+   issues-sync
    api-usage-graphql
    cli-examples
    api-objects
