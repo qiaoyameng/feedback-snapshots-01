@@ -1,0 +1,66 @@
+{
+  "version": "21-report-v1",
+  "job_status": "success",
+  "total_time": 94,
+  "total_count": 4,
+  "success_count": 4,
+  "failed_count": 0,
+  "skipped_count": 0,
+  "error_count": 0,
+  "test_suites": [
+    {
+      "name": "build",
+      "total_time": 44,
+      "total_count": 2,
+      "success_count": 2,
+      "failed_count": 0,
+      "skipped_count": 0,
+      "error_count": 0,
+      "test_cases": [
+        {
+          "status": "success",
+          "name": "windows-build-compile",
+          "classname": "windows.build.Compile",
+          "execution_time": 24.1,
+          "system_output": null,
+          "stack_trace": null
+        },
+        {
+          "status": "success",
+          "name": "windows-build-package",
+          "classname": "windows.build.Package",
+          "execution_time": 19.9,
+          "system_output": null,
+          "stack_trace": null
+        }
+      ]
+    },
+    {
+      "name": "check",
+      "total_time": 50,
+      "total_count": 2,
+      "success_count": 2,
+      "failed_count": 0,
+      "skipped_count": 0,
+      "error_count": 0,
+      "test_cases": [
+        {
+          "status": "success",
+          "name": "windows-check-lint",
+          "classname": "windows.check.Lint",
+          "execution_time": 28.0,
+          "system_output": null,
+          "stack_trace": null
+        },
+        {
+          "status": "success",
+          "name": "windows-check-unit",
+          "classname": "windows.check.Unit",
+          "execution_time": 22.0,
+          "system_output": null,
+          "stack_trace": null
+        }
+      ]
+    }
+  ]
+}

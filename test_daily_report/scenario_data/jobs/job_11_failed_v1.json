@@ -1,0 +1,66 @@
+{
+  "version": "11-report-v1",
+  "job_status": "failed",
+  "total_time": 92,
+  "total_count": 4,
+  "success_count": 3,
+  "failed_count": 1,
+  "skipped_count": 0,
+  "error_count": 0,
+  "test_suites": [
+    {
+      "name": "build",
+      "total_time": 41,
+      "total_count": 2,
+      "success_count": 2,
+      "failed_count": 0,
+      "skipped_count": 0,
+      "error_count": 0,
+      "test_cases": [
+        {
+          "status": "success",
+          "name": "linux-build-compile",
+          "classname": "linux.build.Compile",
+          "execution_time": 21.4,
+          "system_output": null,
+          "stack_trace": null
+        },
+        {
+          "status": "success",
+          "name": "linux-build-package",
+          "classname": "linux.build.Package",
+          "execution_time": 19.6,
+          "system_output": null,
+          "stack_trace": null
+        }
+      ]
+    },
+    {
+      "name": "check",
+      "total_time": 51,
+      "total_count": 2,
+      "success_count": 1,
+      "failed_count": 1,
+      "skipped_count": 0,
+      "error_count": 0,
+      "test_cases": [
+        {
+          "status": "failed",
+          "name": "linux-check-lint",
+          "classname": "linux.check.Lint",
+          "execution_time": 33.2,
+          "system_output": "lint exited with code 1: 3 violations",
+          "stack_trace": "linux/check/lint.sh: line 12: style violation in src/report.py"
+        },
+        {
+          "status": "success",
+          "name": "linux-check-unit",
+          "classname": "linux.check.Unit",
+          "execution_time": 17.8,
+          "system_output": null,
+          "stack_trace": null
+        }
+      ]
+    }
+  ]
+}

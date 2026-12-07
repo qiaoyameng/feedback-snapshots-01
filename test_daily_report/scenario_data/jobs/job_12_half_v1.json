@@ -1,0 +1,50 @@
+{
+  "job_id": 12,
+  "version": "12-artifacts-half-v1",
+  "job_status": "success",
+  "complete": false,
+  "expected_parts": ["build", "check"],
+  "archive_note": "job 12 状态成功，但归档制品只有半份：仅到 check 部分，build 部分缺失",
+  "parts": [
+    {
+      "part": "check",
+      "report": {
+        "total_time": 49,
+        "total_count": 2,
+        "success_count": 2,
+        "failed_count": 0,
+        "skipped_count": 0,
+        "error_count": 0,
+        "test_suites": [
+          {
+            "name": "check",
+            "total_time": 49,
+            "total_count": 2,
+            "success_count": 2,
+            "failed_count": 0,
+            "skipped_count": 0,
+            "error_count": 0,
+            "test_cases": [
+              {
+                "status": "success",
+                "name": "linux-check-lint",
+                "classname": "linux.check.Lint",
+                "execution_time": 27.5,
+                "system_output": null,
+                "stack_trace": null
+              },
+              {
+                "status": "success",
+                "name": "linux-check-unit",
+                "classname": "linux.check.Unit",
+                "execution_time": 21.5,
+                "system_output": null,
+                "stack_trace": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

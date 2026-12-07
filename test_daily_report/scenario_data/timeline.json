@@ -1,0 +1,48 @@
+{
+  "pipeline_id": "pipeline-62835",
+  "description": "测试日报汇报过程的四阶段时间线：T0 首份摘要一过一失败；T1 job12 替代 job11 但制品半份；T2 job12 齐件两平台各一条通过；T3 job11 完整制品迟到并重复投递 job12 同版，与第二项通过的摘要核对；T4 补一条无 job 归属同名明细。",
+  "stages": [
+    {
+      "id": "t0_first_summary",
+      "title": "初始：job11(Linux失败) + job21(Windows通过)，首份摘要一过一失败",
+      "events": [
+        {"type": "index_entry", "entry": {"job_id": 11, "platform": "Linux", "logical_run": "build/check", "replaces": null}},
+        {"type": "index_entry", "entry": {"job_id": 21, "platform": "Windows", "logical_run": "build/check", "replaces": null}},
+        {"type": "job_report", "job_id": 11, "file": "jobs/job_11_failed_v1.json"},
+        {"type": "job_report", "job_id": 21, "file": "jobs/job_21_passed.json"},
+        {"type": "summary", "file": "summaries/summary_1_pass_fail.json"}
+      ]
+    },
+    {
+      "id": "t1_replacement_half",
+      "title": "替代：job12 替代 job11 且成功，但制品只有半份",
+      "events": [
+        {"type": "index_entry", "entry": {"job_id": 12, "platform": "linux", "logical_run": "build/check", "replaces": 11, "expected_parts": ["build", "check"]}},
+        {"type": "job_report", "job_id": 12, "file": "jobs/job_12_half_v1.json"}
+      ]
+    },
+    {
+      "id": "t2_complete",
+      "title": "齐件：job12 制品补齐，两个平台各一条通过",
+      "events": [
+        {"type": "job_report", "job_id": 12, "file": "jobs/job_12_complete_v2.json"}
+      ]
+    },
+    {
+      "id": "t3_late_and_repush",
+      "title": "迟到与重投：job11 完整制品迟到，再投 job12 同版，摘要变为两项通过",
+      "events": [
+        {"type": "job_report", "job_id": 11, "file": "jobs/job_11_complete_late.json"},
+        {"type": "job_report", "job_id": 12, "file": "jobs/job_12_complete_v2.json"},
+        {"type": "summary", "file": "summaries/summary_2_two_passes.json"}
+      ]
+    },
+    {
+      "id": "t4_unattributed",
+      "title": "待核：补一条无 job 归属的同名明细",
+      "events": [
+        {"type": "unattributed", "file": "unattributed_same_name.json"}
+      ]
+    }
+  ]
+}

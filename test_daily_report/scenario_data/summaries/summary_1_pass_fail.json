@@ -1,0 +1,35 @@
+{
+  "total": {
+    "time": 186,
+    "count": 8,
+    "success": 7,
+    "failed": 1,
+    "skipped": 0,
+    "error": 0,
+    "suite_error": null
+  },
+  "test_suites": [
+    {
+      "name": "linux-build-check",
+      "total_time": 92,
+      "total_count": 4,
+      "success_count": 3,
+      "failed_count": 1,
+      "skipped_count": 0,
+      "error_count": 0,
+      "build_ids": [11],
+      "suite_error": null
+    },
+    {
+      "name": "windows-build-check",
+      "total_time": 94,
+      "total_count": 4,
+      "success_count": 4,
+      "failed_count": 0,
+      "skipped_count": 0,
+      "error_count": 0,
+      "build_ids": [21],
+      "suite_error": null
+    }
+  ]
+}

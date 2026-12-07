@@ -1,0 +1,13 @@
+{
+  "description": "补录的一条同名明细：只有套件名与用例名，没有 job ID / 归档归属。它与 job 11、job 12 中的 check/linux-check-lint 同名，但不得据此自动归因，必须单独待核。",
+  "items": [
+    {
+      "suite_name": "check",
+      "case_name": "linux-check-lint",
+      "classname": "linux.check.Lint",
+      "status": "success",
+      "execution_time": 12.3,
+      "source": "manual_inbox"
+    }
+  ]
+}

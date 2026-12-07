@@ -1,0 +1,27 @@
+{
+  "description": "按 job ID 归档的制品索引：明确给出平台、逻辑运行以及替代的 job。job 12 替代 Linux 逻辑运行 build/check 上的 job 11；job 21 对应 Windows 的同一逻辑运行。",
+  "entries": [
+    {
+      "job_id": 11,
+      "platform": "Linux",
+      "logical_run": "build/check",
+      "replaces": null,
+      "note": "Linux build/check 原始执行，失败"
+    },
+    {
+      "job_id": 21,
+      "platform": "Windows",
+      "logical_run": "build/check",
+      "replaces": null,
+      "note": "Windows build/check 执行，通过"
+    },
+    {
+      "job_id": 12,
+      "platform": "linux",
+      "logical_run": "build/check",
+      "replaces": 11,
+      "expected_parts": ["build", "check"],
+      "note": "Linux build/check 的替代执行"
+    }
+  ]
+}

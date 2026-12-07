@@ -1,0 +1,53 @@
+{
+  "job_id": 11,
+  "version": "11-complete-late-v2",
+  "job_status": "failed",
+  "complete": true,
+  "expected_parts": ["build", "check"],
+  "archive_note": "job 11 的完整制品迟到归档：这是被 job 12 替代的旧失败执行，完整内容仍包含 check/linux-check-lint 失败；只应留在 job 11 历史中",
+  "parts": [
+    {
+      "part": "build",
+      "report": {
+        "total_time": 41,
+        "total_count": 2,
+        "success_count": 2,
+        "failed_count": 0,
+        "test_suites": [
+          {
+            "name": "build",
+            "test_cases": [
+              {"status": "success", "name": "linux-build-compile", "classname": "linux.build.Compile", "execution_time": 21.4},
+              {"status": "success", "name": "linux-build-package", "classname": "linux.build.Package", "execution_time": 19.6}
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "part": "check",
+      "report": {
+        "total_time": 51,
+        "total_count": 2,
+        "success_count": 1,
+        "failed_count": 1,
+        "test_suites": [
+          {
+            "name": "check",
+            "test_cases": [
+              {
+                "status": "failed",
+                "name": "linux-check-lint",
+                "classname": "linux.check.Lint",
+                "execution_time": 33.2,
+                "system_output": "lint exited with code 1: 3 violations",
+                "stack_trace": "linux/check/lint.sh: line 12: style violation in src/report.py"
+              },
+              {"status": "success", "name": "linux-check-unit", "classname": "linux.check.Unit", "execution_time": 17.8}
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

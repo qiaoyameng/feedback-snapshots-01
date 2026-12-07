@@ -1,0 +1,90 @@
+{
+  "job_id": 12,
+  "version": "12-artifacts-complete-v2",
+  "job_status": "success",
+  "complete": true,
+  "expected_parts": ["build", "check"],
+  "archive_note": "job 12 齐件：build 与 check 两部分归档齐全，全部用例通过",
+  "parts": [
+    {
+      "part": "build",
+      "report": {
+        "total_time": 40,
+        "total_count": 2,
+        "success_count": 2,
+        "failed_count": 0,
+        "skipped_count": 0,
+        "error_count": 0,
+        "test_suites": [
+          {
+            "name": "build",
+            "total_time": 40,
+            "total_count": 2,
+            "success_count": 2,
+            "failed_count": 0,
+            "skipped_count": 0,
+            "error_count": 0,
+            "test_cases": [
+              {
+                "status": "success",
+                "name": "linux-build-compile",
+                "classname": "linux.build.Compile",
+                "execution_time": 20.8,
+                "system_output": null,
+                "stack_trace": null
+              },
+              {
+                "status": "success",
+                "name": "linux-build-package",
+                "classname": "linux.build.Package",
+                "execution_time": 19.2,
+                "system_output": null,
+                "stack_trace": null
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "part": "check",
+      "report": {
+        "total_time": 48,
+        "total_count": 2,
+        "success_count": 2,
+        "failed_count": 0,
+        "skipped_count": 0,
+        "error_count": 0,
+        "test_suites": [
+          {
+            "name": "check",
+            "total_time": 48,
+            "total_count": 2,
+            "success_count": 2,
+            "failed_count": 0,
+            "skipped_count": 0,
+            "error_count": 0,
+            "test_cases": [
+              {
+                "status": "success",
+                "name": "linux-check-lint",
+                "classname": "linux.check.Lint",
+                "execution_time": 26.9,
+                "system_output": null,
+                "stack_trace": null
+              },
+              {
+                "status": "success",
+                "name": "linux-check-unit",
+                "classname": "linux.check.Unit",
+                "execution_time": 21.1,
+                "system_output": null,
+                "stack_trace": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
