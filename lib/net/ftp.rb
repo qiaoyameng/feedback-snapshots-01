@@ -1563,3 +1563,5 @@ end
 
 # Documentation comments:
 #  - sourced from pickaxe and nutshell, with improvements (hopefully)
+
+require_relative "ftp/freight_archive"
