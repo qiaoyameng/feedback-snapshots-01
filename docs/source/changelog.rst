@@ -6,6 +6,10 @@ Dev
 
 Enhancements
 
+- Read newline-delimited records for several half-open byte ranges at once
+  with ``cat_record_ranges``, consolidating neighbouring requests in the same
+  file while keeping the per-request record ranges and their source.
+
 - List TAR archive descendants from the existing directory cache without
   rescanning the full archive for each directory.
 

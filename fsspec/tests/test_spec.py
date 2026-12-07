@@ -2076,6 +2076,68 @@ def test_cat_ranges_forwards_kwargs():
     assert received == [{"block_size": 42}, {"block_size": 42}]
 
 
+def test_cat_record_ranges_returns_records_and_reads():
+    class RecordingFS(AbstractFileSystem):
+        cachable = False
+        files = {
+            "a": b"one\ntwo\nTHREE\nfour\nfive\nsix",
+            "b": b"alpha\nbeta\ngamma\n",
+        }
+
+        def __init__(self):
+            super().__init__()
+            self.calls = []
+
+        def size(self, path):
+            return len(self.files[path])
+
+        def cat_file(self, path, start=None, end=None, **kwargs):
+            self.calls.append((path, start, end, kwargs))
+            return self.files[path][start:end]
+
+    fs = RecordingFS()
+    result = fs.cat_record_ranges(
+        ["a", "a", "b"],
+        [8, 19, 0],
+        [14, 22, 11],
+        block_size=42,
+    )
+
+    assert result.reads == [("a", 7, 22), ("a", 22, 27), ("b", 0, 11)]
+    assert result[0].ranges == [(8, 14)]
+    assert result[1].ranges == [(19, 24)]
+    assert result[2].ranges == [(0, 6), (6, 11)]
+    assert all(call[3] == {"block_size": 42} for call in fs.calls)
+
+
+def test_cat_record_ranges_async():
+    class AsyncRecordingFS(fsspec.asyn.AsyncFileSystem):
+        cachable = False
+        files = {"a": b"one\ntwo\nTHREE\nfour\nfive\nsix"}
+
+        def __init__(self):
+            super().__init__(asynchronous=True)
+            self.calls = []
+
+        async def _size(self, path):
+            return len(self.files[path])
+
+        async def _cat_file(self, path, start=None, end=None, **kwargs):
+            self.calls.append((path, start, end))
+            return self.files[path][start:end]
+
+    async def run():
+        fs = AsyncRecordingFS()
+        result = await fs._cat_record_ranges(["a", "a"], [(8, 14), (19, 22)])
+        assert result.reads == [("a", 7, 22), ("a", 22, 27)]
+        assert result[0].ranges == [(8, 14)]
+        assert result[1].ranges == [(19, 24)]
+
+    import asyncio
+
+    asyncio.run(run())
+
+
 class UnreadableSubdirFS(AbstractFileSystem):
     """A tree in which the ``locked`` subdirectory cannot be listed."""
 

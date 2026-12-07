@@ -999,6 +999,64 @@ class AbstractFileSystem(metaclass=_Cached):
                     raise
         return out
 
+    def cat_record_ranges(
+        self,
+        paths,
+        starts=None,
+        ends=None,
+        *,
+        delimiter=b"\n",
+        max_gap=64_000,
+        max_block=256_000_000,
+        merge=True,
+        on_error="return",
+        **kwargs,
+    ):
+        """Read newline-delimited records selected by half-open byte requests.
+
+        Records are the byte spans ending with ``delimiter`` (the last one
+        may end at EOF without it). A record belongs to a request when its
+        start byte is inside ``[start, end)``; a record that only overlaps
+        the request, or that lies wholly between two requests, is never
+        reported. Neighbouring requests in the same file may be read together
+        to reduce round trips, but only the selected records are returned.
+
+        Parameters
+        ----------
+        paths, starts, ends:
+            Parallel lists of paths and half-open byte requests, or one path
+            and a list of ``(start, end)`` pairs.
+        delimiter: bytes
+            Record terminator; it is included in the returned record data.
+        max_gap, max_block: int
+            Merge only requests at most ``max_gap`` bytes apart, into reads
+            of at most ``max_block`` bytes.
+        merge: bool
+            Set false to read each request separately.
+        on_error: "return" or "raise"
+            Attach a failed read to its requests, or raise it.
+
+        Returns
+        -------
+        :class:`fsspec.utils.RecordRangeResult`
+            One :class:`~fsspec.utils.RequestRecords` per request in input
+            order, plus the actual ``reads`` performed.
+        """
+        from .utils import read_record_ranges
+
+        return read_record_ranges(
+            self,
+            paths,
+            starts,
+            ends,
+            delimiter=delimiter,
+            max_gap=max_gap,
+            max_block=max_block,
+            merge=merge,
+            on_error=on_error,
+            **kwargs,
+        )
+
     def cat(self, path, recursive=False, on_error="raise", **kwargs):
         """Fetch (potentially multiple) paths' contents
 

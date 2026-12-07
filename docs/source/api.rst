@@ -339,8 +339,17 @@ Utilities
 .. autosummary::
 
    utils.read_block
+   utils.read_record_ranges
+   utils.record_ranges
+   utils.merge_record_ranges
 
 .. autofunction:: fsspec.utils.read_block
+
+.. autofunction:: fsspec.utils.read_record_ranges
+
+.. autofunction:: fsspec.utils.record_ranges
+
+.. autofunction:: fsspec.utils.merge_record_ranges
 
 .. raw:: html
 

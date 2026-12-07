@@ -21,11 +21,14 @@ from fsspec.utils import (
     glob_translate,
     infer_storage_options,
     merge_offset_ranges,
+    merge_record_ranges,
     mirror_from,
     other_paths,
     parse_content_range_header,
     range_response_window,
     read_block,
+    read_record_ranges,
+    record_ranges,
     seek_delimiter,
     setup_logging,
 )
@@ -962,3 +965,240 @@ def test_check_contained(root, path, contained):
     else:
         with pytest.raises(ValueError, match="outside the destination"):
             check_contained(root, [path])
+
+
+class _RecordingFS(fsspec.AbstractFileSystem):
+    """A local stand-in that records every real ``cat_file`` range."""
+
+    protocol = "recording"
+    cachable = False
+
+    def __init__(self, files):
+        super().__init__()
+        self.files = files
+        self.calls = []
+
+    def size(self, path):
+        return len(self.files[path])
+
+    def cat_file(self, path, start=None, end=None, **kwargs):
+        self.calls.append((path, start, end))
+        return self.files[path][start:end]
+
+
+def test_record_ranges_use_start_byte_ownership():
+    records = [(0, 4), (4, 10), (10, 16), (16, 18)]
+    assert record_ranges(records, [(0, 4), (4, 4), (4, 10), (10, 18), (9, 10)]) == [
+        [(0, 4)],
+        [],
+        [(4, 10)],
+        [(10, 16), (16, 18)],
+        [],
+    ]
+
+
+def test_merge_record_ranges_without_max_gap_keeps_requests_apart():
+    records = {"f": [(0, 4), (4, 10), (10, 16), (16, 18)]}
+    assert merge_record_ranges(["f", "f"], [0, 10], [4, 12], records) == (
+        ["f", "f"],
+        [0, 10],
+        [4, 16],
+    )
+
+
+def test_merge_record_ranges_keeps_files_apart():
+    records = {"a": [(0, 4)], "b": [(0, 4)]}
+    assert merge_record_ranges(["a", "b"], [0, 0], [2, 2], records, max_gap=10) == (
+        ["a", "b"],
+        [0, 0],
+        [4, 4],
+    )
+
+
+def test_merge_record_ranges_containing_request_is_one_read():
+    records = {"f": [(0, 4), (4, 10), (10, 16), (16, 18)]}
+    assert merge_record_ranges(["f", "f"], [4, 0], [6, 18], records) == (
+        ["f"],
+        [0],
+        [18],
+    )
+
+
+def test_read_record_ranges_matches_per_request_baseline():
+    files = {
+        "a": b"one\ntwo\nTHREE\nfour\nfive\nsix",
+        "b": b"alpha\nbeta\ngamma\n",
+    }
+    # 0: 0-4, 4: 4-8, 8: 8-14, 14: 14-19, 19: 19-24, 24: 24-27 (no newline at EOF)
+    requests = [
+        ("a", (8, 14)),
+        ("a", (19, 22)),
+        ("a", (8, 22)),
+        ("a", (24, 27)),
+        ("b", (0, 11)),
+    ]
+    paths = [path for path, _ in requests]
+    spans = [span for _, span in requests]
+    fs = _RecordingFS(files)
+    merged = read_record_ranges(fs, paths, spans)
+    merged_calls = list(fs.calls)
+    fs.calls.clear()
+    baseline = read_record_ranges(fs, paths, spans, merge=False)
+
+    assert len(merged_calls) < len(fs.calls)
+    assert merged_calls[:2] == [("a", 7, 27), ("b", 0, 11)]
+    assert all(call[0] != "b" or call[1:] == (0, 11) for call in merged_calls)
+    assert [item.ranges for item in merged] == [item.ranges for item in baseline]
+    assert [item.empty for item in merged] == [item.empty for item in baseline]
+    assert [item.sources for item in merged] == [item.sources for item in baseline]
+    # The unrequested "four\n" record lies between the first two requests and
+    # must not become part of either result, although the merged read covers it.
+    assert merged[0].ranges == [(8, 14)]
+    assert merged[1].ranges == [(19, 24)]
+    assert merged[3].ranges == [(24, 27)]
+    assert merged[3][0].data == b"six"
+    assert merged[4].ranges == [(0, 6), (6, 11)]
+
+
+def test_read_record_ranges_overlap_shares_the_same_record():
+    fs = _RecordingFS({"a": b"aa\nbbbb\ncc\n"})
+    # Starts are 0, 3 and 8. Both requests select the 3-8 record.
+    merged = read_record_ranges(fs, ["a", "a"], [(0, 4), (2, 4)])
+    assert merged[0].ranges == [(0, 3), (3, 8)]
+    assert merged[1].ranges == [(3, 8)]
+    assert merged[0][1] is merged[1][0]
+
+
+def test_read_record_ranges_empty_interval_and_eof_without_newline():
+    fs = _RecordingFS({"a": b"aa\nbb\nlast"})
+    # 0: 0-3, 3: 3-6, 6: 6-10 (no trailing newline)
+    spans = [(0, 0), (4, 4), (6, 10), (10, 20)]
+    merged = read_record_ranges(fs, ["a"] * 4, spans)
+    baseline = read_record_ranges(fs, ["a"] * 4, spans, merge=False)
+    assert [item.ranges for item in merged] == [item.ranges for item in baseline] == [
+        [],
+        [],
+        [(6, 10)],
+        [],
+    ]
+    assert merged[2][0].data == b"last"
+
+
+def test_read_record_ranges_request_starting_inside_long_record_is_empty():
+    fs = _RecordingFS({"a": b"one\n" + b"L" * 20 + b"\nlast"})
+    merged = read_record_ranges(fs, ["a", "a"], [(12, 16), (4, 20)])
+    assert merged[0].empty
+    assert merged[1].ranges == [(4, 25)]
+    assert merged[1][0].data == b"L" * 20 + b"\n"
+
+
+def test_merge_record_ranges_covers_gap_but_keeps_provenance():
+    # Four records, starts 0, 4, 10 and 15. Requests select the first and
+    # last; the two middle records are not selected but sit in the gap.
+    records = {"f": [(0, 4), (4, 10), (10, 15), (15, 20)]}
+    assert merge_record_ranges(["f", "f"], [0, 15], [1, 16], records, max_gap=100) == (
+        ["f"],
+        [0],
+        [20],
+    )
+    assert record_ranges(records["f"], [(0, 1), (15, 16)]) == [
+        [(0, 4)],
+        [(15, 20)],
+    ]
+
+
+def test_merge_record_ranges_respects_max_block():
+    records = {"f": [(0, 4), (4, 10), (10, 15), (15, 20)]}
+    assert merge_record_ranges(
+        ["f", "f"], [0, 15], [1, 16], records, max_gap=100, max_block=16
+    ) == (["f", "f"], [0, 15], [4, 20])
+
+
+def test_merge_record_ranges_empty_requests_are_ignored():
+    records = {"f": [(0, 4)]}
+    assert merge_record_ranges(["f", "f"], [3, 0], [3, 1], records) == (["f"], [0], [4])
+
+
+def test_merge_record_ranges_adjacent_requests_coalesce():
+    records = {"f": [(0, 4), (4, 8), (8, 12)]}
+    assert merge_record_ranges(["f", "f"], [0, 4], [4, 8], records) == (
+        ["f"],
+        [0],
+        [8],
+    )
+
+
+def test_read_record_ranges_unrequested_gap_is_read_not_reported():
+    fs = _RecordingFS({"a": b"aa\nbb\ncc\ndd\n"})
+    # Starts are 0, 3, 6 and 9. Only the first and last records are selected;
+    # the two in between are read as part of the merged span but not reported.
+    merged = read_record_ranges(fs, ["a", "a"], [(0, 1), (9, 10)], max_gap=100)
+    baseline = read_record_ranges(fs, ["a", "a"], [(0, 1), (9, 10)], merge=False)
+    assert merged.reads == [("a", 0, 10), ("a", 10, 12)]
+    assert merged[0].ranges == [(0, 3)]
+    assert merged[1].ranges == [(9, 12)]
+    assert merged[0].ranges == baseline[0].ranges
+    assert merged[1].ranges == baseline[1].ranges
+    assert len(merged.reads) < len(baseline.reads)
+
+
+def test_read_record_ranges_randomised_matches_baseline():
+    rand = random.Random(7)
+    lines = [b"r%d\n" % i for i in range(200)]
+    data = b"".join(lines)
+    fs = _RecordingFS({"a": data})
+    ends = [len(b"".join(lines[: i + 1])) for i in range(len(lines))]
+    offsets = [0] + ends[:-1]
+    for _ in range(50):
+        requests = []
+        for _ in range(rand.randint(1, 6)):
+            start = rand.randrange(len(data))
+            requests.append((start, start + rand.randrange(0, 40)))
+        merged = read_record_ranges(fs, ["a"] * len(requests), requests, max_gap=500)
+        baseline = read_record_ranges(
+            fs, ["a"] * len(requests), requests, merge=False
+        )
+        want = []
+        for start, end in requests:
+            want.append(
+                [
+                    (s, e)
+                    for s, e in zip(offsets, ends)
+                    if start <= s < end
+                ]
+            )
+        assert [item.ranges for item in merged] == want
+        assert [item.ranges for item in baseline] == want
+
+
+def test_read_record_ranges_randomised_two_files_never_merge():
+    rand = random.Random(11)
+    files = {
+        "a": b"".join(b"a%d\n" % i for i in range(100)),
+        "b": b"".join(b"b%d\n" % i for i in range(100)),
+    }
+    fs = _RecordingFS(files)
+    requests = []
+    for _ in range(20):
+        path = rand.choice("ab")
+        start = rand.randrange(len(files[path]))
+        requests.append((path, start, start + rand.randrange(0, 30)))
+    merged = read_record_ranges(
+        fs, [path for path, _, _ in requests], [(s, e) for _, s, e in requests],
+        max_gap=1000,
+    )
+    for read in merged.reads:
+        assert read.path in files
+        assert 0 <= read.start <= read.end <= len(files[read.path])
+    # Every read's recorded source is the path it was made against, and no
+    # read range from one file covers bytes of the other.
+    for path, start, end in fs.calls:
+        assert path in files
+        assert fs.files[path][start:end] is not None
+
+
+def test_read_record_ranges_starting_exactly_at_record_boundary():
+    fs = _RecordingFS({"a": b"aa\nbb\ncc\n"})
+    # 3 is the first byte of "bb\n"; 2 is the newline ending "aa\n".
+    assert [r.ranges for r in read_record_ranges(fs, "a", [(3, 4)])] == [[(3, 6)]]
+    assert [r.ranges for r in read_record_ranges(fs, "a", [(2, 3)])] == [[]]

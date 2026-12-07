@@ -8,6 +8,7 @@ import os
 import re
 import sys
 import tempfile
+from bisect import bisect_left
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from functools import partial
 from hashlib import md5
@@ -643,6 +644,8 @@ def merge_offset_ranges(
     max_gap: int = 0,
     max_block: int | None = None,
     sort: bool = True,
+    *,
+    records: Mapping[str, Sequence[tuple[int, int]]] | None = None,
 ) -> tuple[list[str], list[int], list[int | None]]:
     """Merge adjacent byte-offset ranges when the inter-range
     gap is <= `max_gap`, and when the merged byte range does not
@@ -661,7 +664,26 @@ def merge_offset_ranges(
     within each path. Ranges that break that order still appear in the
     output, as their own range rather than merged, so coverage holds for
     any input order.
+
+    When ``records`` is given, a mapping of path to ascending
+    ``(start, end)`` record ranges, each request is first expanded to the
+    records its start byte selects and the result is merged with
+    :func:`merge_record_ranges`. Gaps containing records that no request
+    selected may still be read, but they are not part of any request's
+    result.
     """
+    if records is not None:
+        if not isinstance(starts, list):
+            starts = [starts] * len(paths)
+        if not isinstance(ends, list):
+            ends = [ends] * len(paths)
+        if len(starts) != len(paths) or len(ends) != len(paths):
+            raise ValueError
+        if any(s is None or e is None for s, e in zip(starts, ends)):
+            raise ValueError("record-aware merging needs explicit starts and ends")
+        return merge_record_ranges(
+            paths, starts, ends, records, max_gap=max_gap, max_block=max_block
+        )
     # Check input
     if not isinstance(paths, list):
         raise TypeError
@@ -745,6 +767,671 @@ def merge_offset_ranges(
             new_ends[-1] = end
 
     return new_paths, new_starts, new_ends
+
+
+class ReadRange(tuple):
+    """A ``(path, start, end)`` byte range of an actual read.
+
+    Tuple-compatible, with the fields also available by name.
+    """
+
+    __slots__ = ()
+
+    def __new__(cls, path, start, end):
+        return tuple.__new__(cls, (path, start, end))
+
+    path = property(lambda self: self[0])
+    start = property(lambda self: self[1])
+    end = property(lambda self: self[2])
+
+    def as_dict(self):
+        return {"path": self.path, "start": self.start, "end": self.end}
+
+
+class Record(tuple):
+    """A ``(path, start, end, data)`` record from a line-delimited file.
+
+    The byte range locates the record in its source file, independently of
+    whichever merged read happened to supply it.
+    """
+
+    __slots__ = ()
+
+    def __new__(cls, path, start, end, data):
+        return tuple.__new__(cls, (path, start, end, data))
+
+    path = property(lambda self: self[0])
+    start = property(lambda self: self[1])
+    end = property(lambda self: self[2])
+    data = property(lambda self: self[3])
+
+    @property
+    def range(self):
+        return self.start, self.end
+
+    def __eq__(self, other):
+        if isinstance(other, (bytes, bytearray)):
+            return self.data == other
+        if isinstance(other, (tuple, list)):
+            return tuple(self) == tuple(other)
+        return NotImplemented
+
+    __hash__ = tuple.__hash__
+
+    def as_dict(self):
+        return {
+            "path": self.path,
+            "start": self.start,
+            "end": self.end,
+            "data": self.data,
+        }
+
+
+class RequestRecords(list):
+    """The records selected by one half-open request range.
+
+    Behaves as a list of :class:`Record`. ``ranges`` are the selected
+    records' byte ranges, ``empty`` says whether none was selected, and
+    ``error`` holds a read exception under ``on_error="return"``.
+    """
+
+    def __init__(self, records=(), *, path, request, error=None):
+        super().__init__(records)
+        self.path = path
+        self.request = request
+        self.error = error
+
+    @property
+    def ranges(self):
+        return [record.range for record in self]
+
+    @property
+    def source(self):
+        return self.path
+
+    @property
+    def sources(self):
+        return [record.path for record in self]
+
+    @property
+    def data(self):
+        return b"".join(record.data for record in self)
+
+    @property
+    def empty(self):
+        return len(self) == 0
+
+    def as_dict(self):
+        return {
+            "path": self.path,
+            "request": self.request,
+            "records": [record.as_dict() for record in self],
+            "ranges": self.ranges,
+            "empty": self.empty,
+            "error": self.error,
+        }
+
+
+class RecordRangeResult(list):
+    """Per-request results, with the actual reads that supplied them.
+
+    A list of :class:`RequestRecords` in input order; ``reads`` lists the
+    consolidated ``(path, start, end)`` calls made underneath.
+    """
+
+    def __init__(self, requests, *, reads=()):
+        super().__init__(requests)
+        self.reads = [ReadRange(*read) for read in reads]
+
+    @property
+    def ranges(self):
+        return [request.ranges for request in self]
+
+    @property
+    def empty(self):
+        return [request.empty for request in self]
+
+    def as_dict(self):
+        return {
+            "reads": [read.as_dict() for read in self.reads],
+            "requests": [request.as_dict() for request in self],
+        }
+
+
+def _record_starts(records) -> list[int]:
+    return [start for start, _ in records]
+
+
+def record_ranges(records, requests):
+    """Select the records whose start byte falls in each half-open request.
+
+    ``records`` is an ascending sequence of ``(start, end)`` record ranges.
+    For each ``(start, end)`` request, return the ranges of the records whose
+    ``start`` is at or after ``start`` and before ``end``. A record that
+    begins before the request but overlaps it does not belong to it; a record
+    that begins at ``end`` does not either. Empty requests return ``[]``.
+    """
+    starts = _record_starts(records)
+    out = []
+    for start, end in requests:
+        if start >= end:
+            out.append([])
+            continue
+        first = bisect_left(starts, start)
+        last = bisect_left(starts, end)
+        out.append(records[first:last])
+    return out
+
+
+def merge_record_ranges(
+    paths: list[str],
+    starts: list[int],
+    ends: list[int],
+    records: Mapping[str, Sequence[tuple[int, int]]],
+    max_gap: int = 0,
+    max_block: int | None = None,
+) -> tuple[list[str], list[int], list[int]]:
+    """Merge half-open requests into reads that end on record boundaries.
+
+    ``records`` maps each path to its ascending ``(start, end)`` record
+    ranges. Each request is expanded to the records its start bytes select;
+    those records' first start and last end define the bytes that must be
+    read. Expanded ranges of the same path are merged when their gap is at
+    most ``max_gap`` and the merged block stays within ``max_block``.
+
+    A gap may contain complete records that no request selected: they can be
+    part of the merged read, but they are never reported as selected records.
+    Only ranges from the same path are merged.
+
+    Returns consolidated ``(paths, starts, ends)``.
+    """
+    if not isinstance(paths, list):
+        raise TypeError
+    if len(starts) != len(paths) or len(ends) != len(paths):
+        raise ValueError
+
+    blocks_by_path: dict[str, list[tuple[int, int]]] = {}
+    for path, start, end in zip(paths, starts, ends):
+        if start >= end:
+            continue
+        selected = record_ranges(records[path], [(start, end)])[0]
+        if selected:
+            blocks_by_path.setdefault(path, []).append(
+                (selected[0][0], selected[-1][1])
+            )
+
+    merged: list[tuple[str, int, int]] = []
+    for path in sorted(blocks_by_path):
+        blocks = sorted(blocks_by_path[path])
+        current_start, current_end = blocks[0]
+        for start, end in blocks[1:]:
+            gap = start - current_end
+            span = max(current_end, end) - current_start
+            if gap <= max_gap and (max_block is None or span <= max_block):
+                current_end = max(current_end, end)
+            else:
+                merged.append((path, current_start, current_end))
+                current_start, current_end = start, end
+        merged.append((path, current_start, current_end))
+
+    return (
+        [path for path, _, _ in merged],
+        [start for _, start, _ in merged],
+        [end for _, _, end in merged],
+    )
+
+
+def _normalise_requests(paths, starts, ends):
+    if isinstance(paths, str):
+        if ends is None:
+            if isinstance(starts, Sequence) and not isinstance(starts, (str, bytes)):
+                requests = [(int(start), int(end)) for start, end in starts]
+                return [paths] * len(requests), requests
+            raise TypeError("give request pairs as starts, or pass starts and ends")
+        starts = [starts] if not isinstance(starts, list) else starts
+        ends = [ends] * len(starts) if not isinstance(ends, list) else ends
+        return [paths] * len(starts), list(zip(starts, ends))
+
+    paths = list(paths)
+    if ends is None:
+        if len(starts) != len(paths):
+            raise ValueError
+        requests = []
+        for request in starts:
+            if not isinstance(request, Sequence) or isinstance(request, (str, bytes)):
+                raise TypeError("starts must be (start, end) pairs when ends is None")
+            requests.append(tuple(request))
+        return paths, requests
+
+    starts = [starts] * len(paths) if not isinstance(starts, list) else list(starts)
+    ends = [ends] * len(paths) if not isinstance(ends, list) else list(ends)
+    if len(starts) != len(paths) or len(ends) != len(paths):
+        raise ValueError
+    return paths, list(zip(starts, ends))
+
+
+def _group_requests(paths, requests, max_gap, max_block, merge):
+    groups = []
+    by_path: dict[str, list[int]] = {}
+    order = []
+    for index, (path, (start, end)) in enumerate(zip(paths, requests)):
+        if start is None or end is None or start >= end:
+            continue
+        if path not in by_path:
+            by_path[path] = []
+            order.append(path)
+        by_path[path].append(index)
+
+    for path in order:
+        indices = sorted(by_path[path], key=lambda i: requests[i])
+        if not merge:
+            groups.extend((path, [index]) for index in indices)
+            continue
+        current = [indices[0]]
+        current_start = requests[indices[0]][0]
+        current_end = requests[indices[0]][1]
+        for index in indices[1:]:
+            start, end = requests[index]
+            gap = start - current_end
+            span = max(current_end, end) - current_start
+            if gap <= max_gap and (max_block is None or span <= max_block):
+                current.append(index)
+                current_end = max(current_end, end)
+            else:
+                groups.append((path, current))
+                current = [index]
+                current_start, current_end = start, end
+        groups.append((path, current))
+    return groups
+
+
+def _parse_record_boundaries(data: bytes, base: int, delimiter: bytes, size):
+    starts = []
+    if base == 0:
+        starts.append(0)
+    # A record starts right after a delimiter. A read beginning part-way
+    # through a record therefore cannot claim its own first byte is a record
+    # start; only delimiters actually present in the data define boundaries.
+    index = data.find(delimiter)
+    while index != -1:
+        start = base + index + len(delimiter)
+        if size is None or start < size:
+            starts.append(start)
+        index = data.find(delimiter, index + len(delimiter))
+    return sorted(set(starts))
+
+
+def _record_end(data, global_start, base, delimiter, size):
+    index = data.find(delimiter, global_start - base)
+    if index != -1:
+        return base + index + len(delimiter)
+    if size is not None:
+        return size
+    return None
+
+
+def _select_records(record_starts, request_start, request_end):
+    first = bisect_left(record_starts, request_start)
+    if request_end is None:
+        last = len(record_starts)
+    else:
+        last = bisect_left(record_starts, request_end)
+    return record_starts[first:last]
+
+
+def _size_of(fs, path):
+    try:
+        return fs.size(path)
+    except Exception:
+        return None
+
+
+def _read_span(fs, path, start, end, reads, kwargs, cache=None):
+    key = (path, start, end)
+    if cache is not None and key in cache:
+        return cache[key]
+    reads.append((path, start, end))
+    data = fs.cat_file(path, start=start, end=end, **kwargs)
+    if cache is not None:
+        cache[key] = data
+    return data
+
+
+def _group_plan(path, indices, requests, sizes, delimiter):
+    """Decide the initial read for a group and whether it can stop at EOF."""
+    starts = [requests[i][0] for i in indices]
+    ends = [requests[i][1] for i in indices]
+    size = sizes.get(path)
+    group_start = min(starts)
+    group_end = max(ends)
+    if group_end is None:
+        group_end = size
+    if group_start is None:
+        group_start = 0
+
+    if (size is not None and group_start >= size) or (
+        group_end is not None and group_start >= group_end
+    ):
+        return None
+    read_start = max(0, group_start - len(delimiter))
+    read_end = group_end
+    if size is not None and read_end is not None:
+        read_end = min(read_end, size)
+    return read_start, read_end
+
+
+def _finish_group(path, indices, requests, size, data, read_start, read_end, delimiter):
+    """Return the final bytes, their offset, and whether any selected record
+    still needs bytes beyond the data."""
+    data_end = read_start + len(data)
+    eof = (read_end is not None and data_end < read_end) or (
+        size is not None and data_end >= size
+    )
+
+    selected = []
+    for index in indices:
+        request_start, request_end = requests[index]
+        selected.extend(
+            _select_records(
+                _parse_record_boundaries(data, read_start, delimiter, size),
+                request_start,
+                request_end,
+            )
+        )
+    needed = None
+    if selected:
+        last_start = max(selected)
+        record_end = _record_end(data, last_start, read_start, delimiter, size)
+        if record_end is None or record_end > data_end:
+            if not eof:
+                needed = last_start
+    return data, read_start, eof, needed
+
+
+def _fetch_group(
+    fs, path, indices, requests, sizes, delimiter, reads, kwargs, cache=None
+):
+    plan = _group_plan(path, indices, requests, sizes, delimiter)
+    size = sizes.get(path)
+    if plan is None:
+        return b"", (requests[indices[0]][0] or 0), True
+    read_start, read_end = plan
+    if read_end is None:
+        data = _read_span(fs, path, read_start, None, reads, kwargs, cache)
+    else:
+        data = _read_span(fs, path, read_start, read_end, reads, kwargs, cache)
+
+    data, read_start, eof, needed = _finish_group(
+        path, indices, requests, size, data, read_start, read_end, delimiter
+    )
+    chunk = max(len(data), 64)
+    while needed is not None:
+        data_end = read_start + len(data)
+        next_end = data_end + chunk
+        if size is not None:
+            next_end = min(size, next_end)
+        if next_end <= data_end:
+            break
+        extra = _read_span(fs, path, data_end, next_end, reads, kwargs, cache)
+        wanted = next_end - data_end
+        if not extra:
+            break
+        data += extra
+        if len(extra) < wanted or (size is not None and data_end + len(extra) >= size):
+            eof = True
+        data, read_start, eof, needed = _finish_group(
+            path, indices, requests, size, data, read_start, next_end, delimiter
+        )
+        if eof:
+            break
+        chunk *= 2
+    return data, read_start, eof
+
+
+async def _fetch_group_async(
+    fs, path, indices, requests, sizes, delimiter, reads, kwargs
+):
+    plan = _group_plan(path, indices, requests, sizes, delimiter)
+    size = sizes.get(path)
+    if plan is None:
+        return b"", (requests[indices[0]][0] or 0), True
+    read_start, read_end = plan
+    reads.append((path, read_start, read_end))
+    if read_end is None:
+        data = await fs._cat_file(path, start=read_start, end=None, **kwargs)
+    else:
+        data = await fs._cat_file(path, start=read_start, end=read_end, **kwargs)
+
+    data, read_start, eof, needed = _finish_group(
+        path, indices, requests, size, data, read_start, read_end, delimiter
+    )
+    chunk = max(len(data), 64)
+    while needed is not None:
+        data_end = read_start + len(data)
+        next_end = data_end + chunk
+        if size is not None:
+            next_end = min(size, next_end)
+        if next_end <= data_end:
+            break
+        reads.append((path, data_end, next_end))
+        extra = await fs._cat_file(path, start=data_end, end=next_end, **kwargs)
+        wanted = next_end - data_end
+        if not extra:
+            break
+        data += extra
+        if len(extra) < wanted or (size is not None and data_end + len(extra) >= size):
+            eof = True
+        data, read_start, eof, needed = _finish_group(
+            path, indices, requests, size, data, read_start, next_end, delimiter
+        )
+        if eof:
+            break
+        chunk *= 2
+    return data, read_start, eof
+
+
+async def read_record_ranges_async(
+    fs,
+    paths,
+    starts=None,
+    ends=None,
+    *,
+    delimiter=b"\n",
+    max_gap: int | None = 64_000,
+    max_block: int | None = 256_000_000,
+    merge: bool = True,
+    on_error: str = "return",
+    **kwargs,
+):
+    """Asynchronous form of :func:`read_record_ranges`.
+
+    Sizes come from ``fs._size`` and reads from ``fs._cat_file``; the record
+    selection and merge rules are identical.
+    """
+    paths, requests = _normalise_requests(paths, starts, ends)
+    sizes = {}
+    for path in dict.fromkeys(paths):
+        try:
+            sizes[path] = await fs._size(path)
+        except Exception:
+            sizes[path] = None
+
+    if not merge:
+        max_gap = 0
+    groups = _group_requests(paths, requests, max_gap, max_block, merge)
+
+    reads: list[tuple[str, int, int]] = []
+    fetched = {}
+    for path, indices in groups:
+        try:
+            fetched[path, tuple(indices)] = await _fetch_group_async(
+                fs, path, indices, requests, sizes, delimiter, reads, kwargs
+            )
+        except Exception as exc:
+            if on_error == "raise":
+                raise
+            fetched[path, tuple(indices)] = (exc, 0, None)
+
+    if on_error == "raise":
+        out = _build_result(paths, requests, groups, sizes, fetched, delimiter)
+    else:
+        errors = {
+            (path, tuple(indices)): item[0]
+            for path, indices in groups
+            for item in [fetched[path, tuple(indices)]]
+            if isinstance(item[0], Exception)
+        }
+        good_groups = [
+            (path, indices)
+            for path, indices in groups
+            if (path, tuple(indices)) not in errors
+        ]
+        out = _build_result(paths, requests, good_groups, sizes, fetched, delimiter)
+        for path, indices in groups:
+            exc = errors.get((path, tuple(indices)))
+            if exc is not None:
+                for index in indices:
+                    out[index] = RequestRecords(
+                        [], path=path, request=requests[index], error=exc
+                    )
+    return RecordRangeResult(out, reads=reads)
+
+
+def _build_result(paths, requests, groups, fs_sizes, fetched, delimiter):
+    cache: dict[tuple[str, int, int], Record] = {}
+    out: list[RequestRecords] = [None] * len(requests)
+    for path, indices in groups:
+        data, base, eof = fetched[path, tuple(indices)]
+        size = fs_sizes.get(path)
+        starts = _parse_record_boundaries(data, base, delimiter, size)
+        for index in indices:
+            request = requests[index]
+            start, end = request
+            selected_starts = _select_records(starts, start, end)
+            records = []
+            for record_start in selected_starts:
+                record_end = _record_end(data, record_start, base, delimiter, size)
+                if record_end is None:
+                    record_end = base + len(data)
+                key = (path, record_start, record_end)
+                if key not in cache:
+                    cache[key] = Record(
+                        path,
+                        record_start,
+                        record_end,
+                        data[record_start - base : record_end - base],
+                    )
+                records.append(cache[key])
+            out[index] = RequestRecords(records, path=path, request=request)
+    for index, request in enumerate(requests):
+        if out[index] is None:
+            out[index] = RequestRecords([], path=paths[index], request=request)
+    return out
+
+
+def read_record_ranges(
+    fs,
+    paths,
+    starts=None,
+    ends=None,
+    *,
+    delimiter: bytes = b"\n",
+    max_gap: int | None = 64_000,
+    max_block: int | None = 256_000_000,
+    merge: bool = True,
+    on_error: str = "return",
+    **kwargs,
+):
+    """Read newline-delimited records selected by half-open byte requests.
+
+    A record belongs to a request when its first byte is inside that request:
+    ``request.start <= record.start < request.end``. A record that merely
+    overlaps the request does not belong to it, and a complete record that
+    falls between two requests is never reported, even when a merged read
+    covers its bytes.
+
+    Neighbouring requests in the same file are merged into fewer underlying
+    ``cat_file`` calls up to ``max_gap`` bytes apart and ``max_block`` bytes
+    long. Reads are extended only to reach record ends (newline or EOF), and
+    each file is read separately.
+
+    Parameters
+    ----------
+    fs: AbstractFileSystem
+        Filesystem whose ``cat_file`` supplies the bytes.
+    paths, starts, ends:
+        Parallel lists, or one path with a list of ``(start, end)`` pairs.
+    delimiter: bytes
+        Record terminator, by default a newline. The terminator is part of
+        the record.
+    merge: bool
+        Set false to fetch each request separately, which gives the
+        per-request baseline for comparison.
+    on_error: "return" or "raise"
+        Whether a failed read is attached to the affected requests or raised.
+
+    Returns
+    -------
+    RecordRangeResult
+        One :class:`RequestRecords` per request, in input order; its
+        ``reads`` attribute lists the actual ``(path, start, end)`` calls.
+    """
+    paths, requests = _normalise_requests(paths, starts, ends)
+    sizes = {}
+    for path in dict.fromkeys(paths):
+        sizes[path] = _size_of(fs, path)
+
+    if not merge:
+        max_gap = 0
+    groups = _group_requests(paths, requests, max_gap, max_block, merge)
+
+    reads: list[tuple[str, int, int]] = []
+    read_cache = {}
+    fetched = {}
+    for path, indices in groups:
+        try:
+            fetched[path, tuple(indices)] = _fetch_group(
+                fs,
+                path,
+                indices,
+                requests,
+                sizes,
+                delimiter,
+                reads,
+                kwargs,
+                None if merge else read_cache,
+            )
+        except Exception as exc:
+            if on_error == "raise":
+                raise
+            fetched[path, tuple(indices)] = (exc, 0, None)
+
+    if on_error == "raise":
+        result = _build_result(paths, requests, groups, sizes, fetched, delimiter)
+    else:
+        out: list[RequestRecords | None] = [None] * len(requests)
+        errors = {}
+        for path, indices in groups:
+            item = fetched[path, tuple(indices)]
+            if isinstance(item[0], Exception):
+                errors[path, tuple(indices)] = item[0]
+        good_groups = [
+            (path, indices)
+            for path, indices in groups
+            if (path, tuple(indices)) not in errors
+        ]
+        out = _build_result(paths, requests, good_groups, sizes, fetched, delimiter)
+        for path, indices in groups:
+            exc = errors.get((path, tuple(indices)))
+            if exc is not None:
+                for index in indices:
+                    out[index] = RequestRecords(
+                        [], path=path, request=requests[index], error=exc
+                    )
+        result = RecordRangeResult(out, reads=reads)
+    if isinstance(result, RecordRangeResult):
+        return result
+    return RecordRangeResult(result, reads=reads)
 
 
 def file_size(filelike: IO[bytes]) -> int:

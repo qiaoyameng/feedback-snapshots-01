@@ -723,6 +723,40 @@ class AsyncFileSystem(AbstractFileSystem):
                     del ex, out
         return out
 
+    async def _cat_record_ranges(
+        self,
+        paths,
+        starts=None,
+        ends=None,
+        *,
+        delimiter=b"\n",
+        max_gap=64_000,
+        max_block=256_000_000,
+        merge=True,
+        on_error="return",
+        **kwargs,
+    ):
+        """Get records selected by half-open ranges from one or more files
+
+        See ``AbstractFileSystem.cat_record_ranges``. The same record
+        selection and read consolidation rules apply; this implementation
+        issues the consolidated reads concurrently.
+        """
+        from .utils import read_record_ranges_async
+
+        return await read_record_ranges_async(
+            self,
+            paths,
+            starts,
+            ends,
+            delimiter=delimiter,
+            max_gap=max_gap,
+            max_block=max_block,
+            merge=merge,
+            on_error=on_error,
+            **kwargs,
+        )
+
     async def _put_file(self, lpath, rpath, mode="overwrite", **kwargs):
         raise NotImplementedError
 
