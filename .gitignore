@@ -6,6 +6,7 @@
 /sequel-*.gem
 /spec/bin-sequel-*
 /spec/spec_config.rb
+/tmp/
 /www/public/*.html
 /www/public/rdoc*
 /www/public/doc*
