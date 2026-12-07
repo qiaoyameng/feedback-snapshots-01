@@ -718,6 +718,211 @@ class FTPTest < Test::Unit::TestCase
     end
   end
 
+  def test_retrbinary_abort_drains_replies_before_next_command
+    commands = []
+    server = create_ftp_server { |sock|
+      sock.print("220 (test_ftp).\r\n")
+      commands.push(sock.gets)
+      sock.print("331 Please specify the password.\r\n")
+      commands.push(sock.gets)
+      sock.print("230 Login successful.\r\n")
+      commands.push(sock.gets)
+      sock.print("200 Switching to Binary mode.\r\n")
+      line = sock.gets
+      commands.push(line)
+      host, port = process_port_or_eprt(sock, line)
+      commands.push(sock.gets)
+      sock.print("150 Opening BINARY mode data connection for foo\r\n")
+      data = TCPSocket.new(host, port)
+      feeder = Thread.start do
+        100.times do
+          data.print("x" * 100)
+          sleep(0.02)
+        end
+      rescue IOError, Errno::EPIPE, Errno::ECONNRESET
+      ensure
+        data.close
+      end
+      commands.push(sock.gets) # ABOR
+      data.close
+      sock.print("426 Connection closed; transfer aborted.\r\n")
+      sleep(0.5)
+      sock.print("226 ABOR command successful.\r\n")
+      commands.push(sock.gets) # PWD must only arrive after recovery
+      sock.print("257 \"/home\" is the current directory.\r\n")
+      feeder.join
+    }
+    begin
+      begin
+        ftp = Net::FTP.new
+        ftp.abort_timeout = 5
+        ftp.connect(SERVER_ADDR, server.port)
+        ftp.login
+        assert_match(/\AUSER /, commands.shift)
+        assert_match(/\APASS /, commands.shift)
+        assert_equal("TYPE I\r\n", commands.shift)
+
+        transfer_error = nil
+        transfer_thread = Thread.start do
+          begin
+            ftp.retrbinary("RETR foo", 100) { |_chunk| }
+          rescue => e
+            transfer_error = e
+          end
+        end
+        sleep(0.3)
+        pwd_result = nil
+        pwd_thread = Thread.start { pwd_result = ftp.pwd }
+        sleep(0.1)
+        abort_response = ftp.abort
+        transfer_thread.join
+        pwd_thread.join
+
+        assert_kind_of(Net::FTPAbortedError, transfer_error)
+        assert_match(/\A426/, abort_response)
+        assert_equal(true, ftp.reusable?)
+        assert_match(/\A(PORT|EPRT) /, commands.shift)
+        assert_equal("RETR foo\r\n", commands.shift)
+        assert_equal("ABOR\r\n", commands.shift)
+        # The next command reads its own reply rather than a stale 226.
+        assert_equal("PWD\r\n", commands.shift)
+        assert_equal("/home", pwd_result)
+        assert_equal(nil, commands.shift)
+      ensure
+        ftp.close if ftp
+      end
+    ensure
+      server.close
+    end
+  end
+
+  def test_retrbinary_receiver_error_keeps_error_and_marks_unusable
+    commands = []
+    server = create_ftp_server { |sock|
+      sock.print("220 (test_ftp).\r\n")
+      commands.push(sock.gets)
+      sock.print("331 Please specify the password.\r\n")
+      commands.push(sock.gets)
+      sock.print("230 Login successful.\r\n")
+      commands.push(sock.gets)
+      sock.print("200 Switching to Binary mode.\r\n")
+      line = sock.gets
+      commands.push(line)
+      host, port = process_port_or_eprt(sock, line)
+      commands.push(sock.gets)
+      sock.print("150 Opening BINARY mode data connection for foo\r\n")
+      data = TCPSocket.new(host, port)
+      data.print("x" * 100)
+      commands.push(sock.gets) # ABOR issued by the recovery logic
+      sleep(3)                  # the server never confirms the end
+      data.close
+    }
+    begin
+      begin
+        ftp = Net::FTP.new
+        ftp.abort_timeout = 1
+        ftp.read_timeout = 1
+        ftp.connect(SERVER_ADDR, server.port)
+        ftp.login
+        assert_match(/\AUSER /, commands.shift)
+        assert_match(/\APASS /, commands.shift)
+        assert_equal("TYPE I\r\n", commands.shift)
+
+        assert_raise(Errno::ENOSPC) do
+          ftp.retrbinary("RETR foo", 100) { raise Errno::ENOSPC }
+        end
+        assert_equal(false, ftp.reusable?)
+        assert_raise(Net::FTPConnectionError) { ftp.pwd }
+        assert_match(/\A(PORT|EPRT) /, commands.shift)
+        assert_equal("RETR foo\r\n", commands.shift)
+        assert_equal("ABOR\r\n", commands.shift)
+      ensure
+        ftp.close if ftp
+      end
+    ensure
+      server.close
+    end
+  end
+
+  def test_retrbinary_followed_by_list_and_size_acknowledged_once
+    commands = []
+    binary_data = (0..0xff).map {|i| i.chr}.join * 4
+    list_lines = [
+      "-rw-r--r-- 1 0 0 1024 Mar 30 11:22 foo",
+      "-rw-r--r-- 1 0 0  512 Mar 30 11:22 bar"
+    ]
+    server = create_ftp_server { |sock|
+      sock.print("220 (test_ftp).\r\n")
+      commands.push(sock.gets)
+      sock.print("331 Please specify the password.\r\n")
+      commands.push(sock.gets)
+      sock.print("230 Login successful.\r\n")
+      commands.push(sock.gets)
+      sock.print("200 Switching to Binary mode.\r\n")
+
+      line = sock.gets
+      commands.push(line)
+      host, port = process_port_or_eprt(sock, line)
+      commands.push(sock.gets)
+      sock.print("150 Opening BINARY mode data connection for foo\r\n")
+      conn = TCPSocket.new(host, port)
+      conn.print(binary_data)
+      conn.shutdown(Socket::SHUT_WR)
+      conn.read
+      conn.close
+      sock.print("226 Transfer complete.\r\n")
+
+      commands.push(sock.gets) # TYPE A
+      line = sock.gets
+      commands.push(line)
+      host, port = process_port_or_eprt(sock, line)
+      commands.push(sock.gets)
+      sock.print("150 Here comes the directory listing.\r\n")
+      conn = TCPSocket.new(host, port)
+      list_lines.each { |l| conn.print(l, "\r\n") }
+      conn.shutdown(Socket::SHUT_WR)
+      conn.read
+      conn.close
+      sock.print("226 Directory send OK.\r\n")
+      commands.push(sock.gets) # TYPE I
+
+      commands.push(sock.gets) # SIZE foo
+      sock.print("213 #{binary_data.bytesize}\r\n")
+    }
+    begin
+      begin
+        ftp = Net::FTP.new
+        ftp.connect(SERVER_ADDR, server.port)
+        ftp.login
+        assert_match(/\AUSER /, commands.shift)
+        assert_match(/\APASS /, commands.shift)
+        assert_equal("TYPE I\r\n", commands.shift)
+
+        received = String.new
+        ftp.retrbinary("RETR foo", 1024) { |chunk| received << chunk }
+        assert_equal(binary_data, received)
+
+        assert_equal(list_lines, ftp.list)
+
+        assert_equal(binary_data.bytesize, ftp.size("foo"))
+        assert_equal("213", ftp.last_response_code)
+
+        assert_match(/\A(PORT|EPRT) /, commands.shift)
+        assert_equal("RETR foo\r\n", commands.shift)
+        assert_equal("TYPE A\r\n", commands.shift)
+        assert_match(/\A(PORT|EPRT) /, commands.shift)
+        assert_equal("LIST\r\n", commands.shift)
+        assert_equal("TYPE I\r\n", commands.shift)
+        assert_equal("SIZE foo\r\n", commands.shift)
+        assert_equal(nil, commands.shift)
+      ensure
+        ftp.close if ftp
+      end
+    ensure
+      server.close
+    end
+  end
+
   def test_getbinaryfile
     commands = []
     binary_data = (0..0xff).map {|i| i.chr}.join * 4 * 3

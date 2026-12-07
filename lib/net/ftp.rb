@@ -33,6 +33,7 @@ module Net
   class FTPPermError < FTPError; end
   class FTPProtoError < FTPError; end
   class FTPConnectionError < FTPError; end
+  class FTPAbortedError < FTPError; end
   # :startdoc:
 
   #
@@ -93,6 +94,10 @@ module Net
     FTP_PORT = 21
     CRLF = "\r\n"
     DEFAULT_BLOCKSIZE = BufferedIO::BUFSIZE
+    # Maximum number of seconds to wait for the final reply of an
+    # interrupted transfer before the control connection is considered
+    # unusable.
+    ABORT_TIMEOUT = 5
     @@default_passive = true
     # :startdoc:
 
@@ -297,6 +302,17 @@ module Net
       @resume = false
       @bare_sock = @sock = NullSocket.new
       @logged_in = false
+      # While a data transfer is in progress the control connection cannot
+      # be used by other commands.  When a transfer fails, the final reply
+      # on the control connection has to be consumed before the connection
+      # may be reused.  A dedicated mutex is used so that another thread can
+      # call #abort while the transferring thread holds the monitor.
+      @transfer_mutex = Mutex.new
+      @transfer_condition = ::ConditionVariable.new
+      @transfer_in_progress = false
+      @transfer_aborted = false
+      @reusable = true
+      @abort_timeout = nil
       @open_timeout = options[:open_timeout]
       @ssl_handshake_timeout = options[:ssl_handshake_timeout]
       @read_timeout = options[:read_timeout] || 60
@@ -343,7 +359,13 @@ module Net
       begin
         yield
       ensure
-        self.binary = oldmode
+        original_error = $!
+        begin
+          self.binary = oldmode
+        rescue StandardError => restore_error
+          # Never let the restoring TYPE command mask the original failure.
+          raise original_error || restore_error
+        end
       end
     end
     private :with_binary
@@ -402,6 +424,7 @@ module Net
     def connect(host, port = FTP_PORT)
       debug_print "connect: #{host}:#{port}"
       synchronize do
+        reset_transfer_state
         @host = host
         @bare_sock = open_socket(host, port)
         if @ssl_context
@@ -522,6 +545,7 @@ module Net
     #
     def sendcmd(cmd)
       synchronize do
+        ensure_command_available
         putline(cmd)
         return getresp
       end
@@ -532,10 +556,241 @@ module Net
     #
     def voidcmd(cmd)
       synchronize do
+        ensure_command_available
         putline(cmd)
         voidresp
       end
     end
+
+    # The maximum number of seconds to wait for the final reply of an
+    # interrupted transfer before the control connection is considered
+    # unusable.  When nil, ABORT_TIMEOUT is used.
+    attr_accessor :abort_timeout
+
+    # Blocks while a data transfer is in progress, then raises if the
+    # control connection was left unusable by the last transfer.
+    def ensure_command_available # :nodoc:
+      wait_for_transfer_completion
+      unless @reusable
+        raise FTPConnectionError,
+              "control connection is not reusable due to a failed transfer"
+      end
+    end
+    private :ensure_command_available
+
+    # Blocks the calling thread until the current data transfer has been
+    # fully wound down and its control replies have been consumed.
+    def wait_for_transfer_completion # :nodoc:
+      @transfer_mutex.synchronize do
+        while @transfer_in_progress
+          @transfer_condition.wait(@transfer_mutex)
+        end
+      end
+    end
+    private :wait_for_transfer_completion
+
+    # Marks the beginning of a data transfer.  Other commands are blocked
+    # until the transfer is finished and its final control reply has been
+    # processed.
+    def begin_transfer # :nodoc:
+      @transfer_mutex.synchronize do
+        @transfer_in_progress = true
+        @transfer_aborted = false
+        @abor_sent = false
+        @abort_response = nil
+      end
+    end
+    private :begin_transfer
+
+    # Resets every transfer-related flag, e.g. when a new control connection
+    # is established after the previous one became unusable.
+    def reset_transfer_state # :nodoc:
+      @transfer_mutex.synchronize do
+        @transfer_in_progress = false
+        @transfer_aborted = false
+        @abor_sent = false
+        @abort_response = nil
+        @reusable = true
+        @transfer_condition.broadcast
+      end
+    end
+    private :reset_transfer_state
+
+    # Reads the final reply of a completed data transfer exactly once and
+    # releases the control connection.
+    #
+    # For an ordinary transfer a 4xx/5xx reply is itself the conclusive
+    # transfer reply: the connection stays reusable and the corresponding
+    # FTP error is raised.  When the transfer was aborted, a 4xx reply (e.g.
+    # 426) only confirms that the data connection was closed, so the possibly
+    # later ABOR confirmation (a 2xx reply) is still consumed before the
+    # transfer reports FTPAbortedError.  Any other failure (timeout, EOF,
+    # malformed reply) triggers interrupted-transfer recovery.
+    def finish_transfer # :nodoc:
+      begin
+        voidresp
+      rescue FTPTempError, FTPPermError
+        record_abort_response(@last_response)
+        if transfer_aborted?
+          settle_aborted_transfer
+          raise FTPAbortedError, @abort_response
+        end
+        complete_transfer(true)
+        raise
+      rescue StandardError => error
+        recover_interrupted_transfer(error)
+        return
+      end
+      resp = @last_response
+      aborted = false
+      @transfer_mutex.synchronize do
+        @abort_response = resp
+        aborted = @transfer_aborted
+        @transfer_in_progress = false
+        @transfer_condition.broadcast
+      end
+      raise FTPAbortedError, resp if aborted
+      resp
+    end
+    private :finish_transfer
+
+    # Returns whether the current transfer was cancelled by #abort.
+    def transfer_aborted? # :nodoc:
+      @transfer_mutex.synchronize { @transfer_aborted }
+    end
+    private :transfer_aborted?
+
+    # Drains the remaining replies of an aborted transfer (the ABOR command
+    # was already sent) and releases the control connection.
+    def settle_aborted_transfer # :nodoc:
+      drain_transfer_responses
+    ensure
+      @transfer_mutex.synchronize do
+        @transfer_in_progress = false
+        @transfer_condition.broadcast
+      end
+    end
+    private :settle_aborted_transfer
+
+    # Marks the current transfer as finished and wakes every thread waiting
+    # for the control connection to become available again.
+    def complete_transfer(reusable) # :nodoc:
+      @transfer_mutex.synchronize do
+        @reusable = reusable
+        @transfer_in_progress = false
+        @transfer_condition.broadcast
+      end
+    end
+    private :complete_transfer
+
+    # Safety net for exceptions that are not recovered (e.g. Interrupt): the
+    # control connection cannot be trusted, so it is marked unusable instead
+    # of leaving the next command waiting forever.
+    def abandon_transfer_if_open # :nodoc:
+      @transfer_mutex.synchronize do
+        if @transfer_in_progress
+          @reusable = false
+          @transfer_in_progress = false
+          @transfer_condition.broadcast
+        end
+      end
+    end
+    private :abandon_transfer_if_open
+
+    # Recovers the control connection after a data transfer was interrupted
+    # by +original_error+.
+    #
+    # An ABOR command is sent (unless the transfer was already aborted), then
+    # every reply belonging to the interrupted transfer is drained.  A 4xx
+    # reply (e.g. 426) only confirms the termination, so a possibly later 2xx
+    # reply is still consumed.  Once a conclusive reply has been received the
+    # control connection is reusable; otherwise, when no conclusive reply
+    # arrives within ABORT_TIMEOUT, the connection stays unusable and no
+    # unread reply is left for the next command.  The original exception is
+    # always re-raised.
+    def recover_interrupted_transfer(original_error) # :nodoc:
+      @transfer_mutex.synchronize do
+        @reusable = false
+        unless @abor_sent
+          @abor_sent = true
+          send_abort_command
+        end
+      end
+      drain_transfer_responses
+    ensure
+      aborted = false
+      response = nil
+      @transfer_mutex.synchronize do
+        aborted = @transfer_aborted
+        response = @abort_response
+        @transfer_in_progress = false
+        @transfer_condition.broadcast
+      end
+      if aborted
+        raise FTPAbortedError,
+              response || original_error.message || "transfer aborted"
+      end
+      raise original_error
+    end
+    private :recover_interrupted_transfer
+
+    # Sends the ABOR command used to cancel an interrupted transfer.  Any
+    # failure means the control connection cannot be trusted.  Must be called
+    # while holding @transfer_mutex.
+    def send_abort_command # :nodoc:
+      begin
+        line = "ABOR" + CRLF
+        debug_print "put: ABOR"
+        @sock.send(line, Socket::MSG_OOB)
+      rescue SystemCallError, IOError
+        @reusable = false
+      end
+    end
+    private :send_abort_command
+
+    # Consumes the replies produced by an interrupted transfer until a
+    # conclusive success reply (2xx) or the bounded wait is reached.
+    def drain_transfer_responses # :nodoc:
+      original_read_timeout = self.read_timeout
+      timeout = @abort_timeout || ABORT_TIMEOUT
+      deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + timeout
+      begin
+        loop do
+          remaining = deadline - Process.clock_gettime(Process::CLOCK_MONOTONIC)
+          break if remaining <= 0
+          self.read_timeout = remaining
+          begin
+            resp = getresp
+          rescue FTPTempError
+            # A 4xx reply (e.g. 426) confirms that the data connection was
+            # closed, but the server may still send a 2xx reply afterwards.
+            record_abort_response(resp)
+            next
+          rescue StandardError
+            # Timeout, EOF or a malformed reply leaves the state of the
+            # control connection undetermined, so it must not be reused.
+            break
+          end
+          record_abort_response(resp)
+          if resp.start_with?("2")
+            @transfer_mutex.synchronize { @reusable = true }
+            break
+          end
+        end
+      ensure
+        self.read_timeout = original_read_timeout
+      end
+    end
+    private :drain_transfer_responses
+
+    # Remembers the first reply seen while aborting so that #abort can
+    # return it.
+    def record_abort_response(resp) # :nodoc:
+      @transfer_mutex.synchronize do
+        @abort_response ||= resp
+      end
+    end
+    private :record_abort_response
 
     # Constructs and send the appropriate PORT (or EPRT) command
     def sendport(host, port) # :nodoc:
@@ -666,18 +921,24 @@ module Net
     def retrbinary(cmd, blocksize, rest_offset = nil) # :yield: data
       synchronize do
         with_binary(true) do
+          conn = transfercmd(cmd, rest_offset)
+          begin_transfer
           begin
-            conn = transfercmd(cmd, rest_offset)
             while data = conn.read(blocksize)
               yield(data)
             end
             conn.shutdown(Socket::SHUT_WR) rescue nil
             conn.read_timeout = 1
             conn.read rescue nil
+          rescue StandardError => error
+            recover_interrupted_transfer(error)
+          else
+            finish_transfer
           ensure
-            conn.close if conn
+            conn.close
+            abandon_transfer_if_open
           end
-          voidresp
+          nil
         end
       end
     end
@@ -691,18 +952,24 @@ module Net
     def retrlines(cmd) # :yield: line
       synchronize do
         with_binary(false) do
+          conn = transfercmd(cmd)
+          begin_transfer
           begin
-            conn = transfercmd(cmd)
             while line = conn.gets
               yield(line.sub(/\r?\n\z/, ""), !line.match(/\n\z/).nil?)
             end
             conn.shutdown(Socket::SHUT_WR) rescue nil
             conn.read_timeout = 1
             conn.read rescue nil
+          rescue StandardError => error
+            recover_interrupted_transfer(error)
+          else
+            finish_transfer
           ensure
-            conn.close if conn
+            conn.close
+            abandon_transfer_if_open
           end
-          voidresp
+          nil
         end
       end
     end
@@ -719,8 +986,9 @@ module Net
       end
       synchronize do
         with_binary(true) do
+          conn = transfercmd(cmd)
+          begin_transfer
           begin
-            conn = transfercmd(cmd)
             while buf = file.read(blocksize)
               conn.write(buf)
               yield(buf) if block_given?
@@ -728,19 +996,20 @@ module Net
             conn.shutdown(Socket::SHUT_WR) rescue nil
             conn.read_timeout = 1
             conn.read rescue nil
+          rescue StandardError => error
+            # The data connection was unexpectedly terminated or the caller
+            # stopped the transfer: settle the control connection before
+            # re-raising the original exception.
+            recover_interrupted_transfer(error)
+          else
+            finish_transfer
           ensure
-            conn.close if conn
+            conn.close
+            abandon_transfer_if_open
           end
-          voidresp
+          nil
         end
       end
-    rescue Errno::EPIPE
-      # EPIPE, in this case, means that the data connection was unexpectedly
-      # terminated.  Rather than just raising EPIPE to the caller, check the
-      # response on the control connection.  If getresp doesn't raise a more
-      # appropriate exception, re-raise the original exception.
-      getresp
-      raise
     end
 
     #
@@ -752,8 +1021,9 @@ module Net
     def storlines(cmd, file) # :yield: line
       synchronize do
         with_binary(false) do
+          conn = transfercmd(cmd)
+          begin_transfer
           begin
-            conn = transfercmd(cmd)
             while buf = file.gets
               if buf[-2, 2] != CRLF
                 buf = buf.chomp + CRLF
@@ -764,19 +1034,19 @@ module Net
             conn.shutdown(Socket::SHUT_WR) rescue nil
             conn.read_timeout = 1
             conn.read rescue nil
+          rescue StandardError => error
+            # The data connection was unexpectedly terminated or the caller
+            # stopped the transfer: settle the control connection before
+            # re-raising the original exception.
+            recover_interrupted_transfer(error)
+          else
+            finish_transfer
           ensure
-            conn.close if conn
+            conn.close
+            abandon_transfer_if_open
           end
-          getresp # The response might be important when connected to a mainframe
         end
       end
-    rescue Errno::EPIPE
-      # EPIPE, in this case, means that the data connection was unexpectedly
-      # terminated.  Rather than just raising EPIPE to the caller, check the
-      # response on the control connection.  If getresp doesn't raise a more
-      # appropriate exception, re-raise the original exception.
-      getresp
-      raise
     end
 
     #
@@ -1280,15 +1550,34 @@ module Net
     #
     # Aborts the previous command (ABOR command).
     #
+    # When a data transfer is in progress (possibly from another thread) the
+    # ABOR command is sent immediately, but this method waits until the
+    # transfer has been wound down: its transfer replies are consumed and the
+    # control connection is reusable again.  The interrupted transfer raises
+    # FTPAbortedError.
+    #
     def abort
-      line = "ABOR" + CRLF
-      debug_print "put: ABOR"
-      @sock.send(line, Socket::MSG_OOB)
-      resp = getmultiline
-      unless ["426", "226", "225"].include?(resp[0, 3])
-        raise FTPProtoError, resp
+      @transfer_mutex.synchronize do
+        unless @transfer_in_progress
+          line = "ABOR" + CRLF
+          debug_print "put: ABOR"
+          @sock.send(line, Socket::MSG_OOB)
+          resp = getmultiline
+          unless ["426", "226", "225"].include?(resp[0, 3])
+            raise FTPProtoError, resp
+          end
+          return resp
+        end
+        @transfer_aborted = true
+        unless @abor_sent
+          @abor_sent = true
+          send_abort_command
+        end
+        while @transfer_in_progress
+          @transfer_condition.wait(@transfer_mutex)
+        end
+        return @abort_response
       end
-      return resp
     end
 
     #
@@ -1412,6 +1701,15 @@ module Net
     #
     def closed?
       @sock == nil or @sock.closed?
+    end
+
+    #
+    # Returns +true+ if the control connection can still be used for new
+    # commands.  It becomes +false+ when an interrupted transfer cannot be
+    # conclusively settled; the connection must then be closed and reopened.
+    #
+    def reusable?
+      @transfer_mutex.synchronize { @reusable }
     end
 
     # handler for response code 227
