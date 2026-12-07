@@ -1,0 +1,24 @@
+{
+  "report_id": "DAILY-2026-12-01",
+  "kind": "daily-report",
+  "date": "2026-12-01",
+  "collected_at": "2026-12-01T18:06:02+08:00",
+  "collector": "daily-collector@ftp-ingest",
+  "path": "daily/2026-12-01/daily_report_2026-12-01.csv",
+  "file": "daily_report_2026-12-01.csv",
+  "encoding": "UTF-8",
+  "columns": [
+    "date",
+    "station",
+    "hour",
+    "kwh"
+  ],
+  "stations": [
+    "S01",
+    "S02",
+    "S03"
+  ],
+  "expected_rows": 72,
+  "bytes": 1588,
+  "sha256": "21cb06bb04953c56ac5b5e8a51cccbf10e1162baf7c524eab2207329e6c690c3"
+}

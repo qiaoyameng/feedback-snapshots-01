@@ -1,0 +1,83 @@
+{
+  "package": "weekly-sealed-list",
+  "week": "2026-W49",
+  "version": 2,
+  "status": "sealed",
+  "completed": true,
+  "sealed_at": "2026-12-07T16:40:00+08:00",
+  "supersedes": 1,
+  "partition_granularity": [
+    "date",
+    "station",
+    "shard"
+  ],
+  "member_count": 3,
+  "withdrawn_dates": [
+    "2026-12-02"
+  ],
+  "change_note": "新版完成版次撤去 2026-12-02 全部周件分区；该日报表回退到采集时落地的原始日报。",
+  "members": [
+    {
+      "path": "w49_v2_2026-12-01_main.csv",
+      "bytes": 1070,
+      "sha256": "ffd235497cc995bb5dbab2a57eb19465ad012fd2e67a90f654496340515fec6a",
+      "rows": 48,
+      "partitions": [
+        {
+          "date": "2026-12-01",
+          "station": "S01",
+          "hours": "00-23",
+          "rows": 24
+        },
+        {
+          "date": "2026-12-01",
+          "station": "S03",
+          "hours": "00-23",
+          "rows": 24
+        }
+      ]
+    },
+    {
+      "path": "w49_v2_2026-12-01_S02_shard1.csv",
+      "bytes": 278,
+      "sha256": "56424c0450f908c6887139becb25f91da467d1f1d7b4f944bed58c9259eea9ca",
+      "rows": 12,
+      "partitions": [
+        {
+          "date": "2026-12-01",
+          "station": "S02",
+          "hours": "00-11",
+          "rows": 12,
+          "shard_index": 1,
+          "shard_count": 2
+        }
+      ]
+    },
+    {
+      "path": "w49_v2_2026-12-01_S02_shard2.csv",
+      "bytes": 284,
+      "sha256": "389a00702a2884060eb40ef3161f5c8b27212b6eb9bad59731672616ce9975da",
+      "rows": 12,
+      "partitions": [
+        {
+          "date": "2026-12-01",
+          "station": "S02",
+          "hours": "12-23",
+          "rows": 12,
+          "shard_index": 2,
+          "shard_count": 2
+        }
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "date": "2026-12-01",
+      "stations": [
+        "S01",
+        "S02",
+        "S03"
+      ]
+    }
+  ]
+}

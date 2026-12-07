@@ -1,0 +1,160 @@
+{
+  "updated_at": "2026-12-08T01:13:36+08:00",
+  "phase": "current_v2",
+  "effective": {
+    "week": "2026-W49",
+    "version": 2,
+    "label": "v2",
+    "pointer": "/weekly/CURRENT",
+    "sealed_at": "2026-12-07T16:40:00+08:00",
+    "path": "/weekly/2026-W49/v2"
+  },
+  "applied": {
+    "2026-11-30": {
+      "source": "daily",
+      "attribution": {
+        "kind": "daily-report",
+        "report_id": "DAILY-2026-11-30",
+        "date": "2026-11-30",
+        "collected_at": "2026-11-30T18:05:07+08:00",
+        "collector": "daily-collector@ftp-ingest",
+        "path": "/daily/2026-11-30/daily_report_2026-11-30.csv",
+        "marker_path": "/daily/2026-11-30/collection.json",
+        "sha256": "e55109798f397d1678b655bad21c29157ffe90c52ae6078de5cb049c6452bff4",
+        "verification": "collection.json 哈希/行数/站点小时覆盖全部通过"
+      },
+      "station_stats": [
+        {
+          "station": "S01",
+          "records": 24,
+          "kwh": 3301
+        },
+        {
+          "station": "S02",
+          "records": 24,
+          "kwh": 2425
+        },
+        {
+          "station": "S03",
+          "records": 24,
+          "kwh": 4015
+        }
+      ],
+      "decided_at": "2026-12-08T01:13:36+08:00"
+    },
+    "2026-12-01": {
+      "source": "weekly",
+      "attribution": {
+        "kind": "weekly-sealed",
+        "week": "2026-W49",
+        "version": 2,
+        "label": "v2",
+        "sealed_at": "2026-12-07T16:40:00+08:00",
+        "package_path": "/weekly/2026-W49/v2",
+        "member_files": [
+          "w49_v2_2026-12-01_main.csv",
+          "w49_v2_2026-12-01_S02_shard1.csv",
+          "w49_v2_2026-12-01_S02_shard2.csv"
+        ],
+        "verification": "sha256/bytes/rows 全部通过，分区小时覆盖完整"
+      },
+      "station_stats": [
+        {
+          "station": "S01",
+          "records": 24,
+          "kwh": 3305
+        },
+        {
+          "station": "S02",
+          "records": 24,
+          "kwh": 2511
+        },
+        {
+          "station": "S03",
+          "records": 24,
+          "kwh": 3978
+        }
+      ],
+      "decided_at": "2026-12-08T01:13:36+08:00"
+    },
+    "2026-12-02": {
+      "source": "daily",
+      "attribution": {
+        "kind": "daily-report",
+        "report_id": "DAILY-2026-12-02",
+        "date": "2026-12-02",
+        "collected_at": "2026-12-02T18:05:41+08:00",
+        "collector": "daily-collector@ftp-ingest",
+        "path": "/daily/2026-12-02/daily_report_2026-12-02.csv",
+        "marker_path": "/daily/2026-12-02/collection.json",
+        "sha256": "ea271c2b6472681e9f29d36412e3f83987002a09f750faf30644758e9254d0a5",
+        "verification": "collection.json 哈希/行数/站点小时覆盖全部通过"
+      },
+      "station_stats": [
+        {
+          "station": "S01",
+          "records": 24,
+          "kwh": 3309
+        },
+        {
+          "station": "S02",
+          "records": 24,
+          "kwh": 2433
+        },
+        {
+          "station": "S03",
+          "records": 24,
+          "kwh": 3941
+        }
+      ],
+      "decided_at": "2026-12-08T01:13:36+08:00"
+    },
+    "2026-12-03": {
+      "source": "daily",
+      "attribution": {
+        "kind": "daily-report",
+        "report_id": "DAILY-2026-12-03",
+        "date": "2026-12-03",
+        "collected_at": "2026-12-03T18:04:55+08:00",
+        "collector": "daily-collector@ftp-ingest",
+        "path": "/daily/2026-12-03/daily_report_2026-12-03.csv",
+        "marker_path": "/daily/2026-12-03/collection.json",
+        "sha256": "f127c5168a06c157e69426b409fa9977cdf0d0c8c1d0d6be1698ab00d4af169e",
+        "verification": "collection.json 哈希/行数/站点小时覆盖全部通过"
+      },
+      "station_stats": [
+        {
+          "station": "S01",
+          "records": 24,
+          "kwh": 3354
+        },
+        {
+          "station": "S02",
+          "records": 24,
+          "kwh": 2396
+        },
+        {
+          "station": "S03",
+          "records": 24,
+          "kwh": 3986
+        }
+      ],
+      "decided_at": "2026-12-08T01:13:36+08:00"
+    }
+  },
+  "events": [
+    {
+      "date": "2026-12-02",
+      "action": "revert_to_daily",
+      "continuity_matches": true,
+      "at": "2026-12-08T01:13:36+08:00"
+    },
+    {
+      "type": "withdrawal_snapshot",
+      "dates": [
+        "2026-12-02"
+      ],
+      "at": "2026-12-08T01:13:36+08:00"
+    }
+  ]
+}

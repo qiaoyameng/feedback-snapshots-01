@@ -1,0 +1,141 @@
+connect: 127.0.0.1:2121
+get: 220 GSB1109-PERSONAL-62848 scenario FTP server ready; root=/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62848/workspace/scenario/ftp_root
+put: USER gsb-demo
+get: 331 Please specify the password for gsb-demo
+put: PASS ***********************
+get: 230 Login successful
+put: TYPE I
+get: 200 Type set to I
+put: TYPE A
+get: 200 Type set to A
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,25)
+put: LIST /
+get: 150 Opening data connection for directory listing
+get: 226 Transfer complete
+put: TYPE I
+get: 200 Type set to I
+put: PWD
+get: 257 "/" is the current directory
+put: TYPE A
+get: 200 Type set to A
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,26)
+put: LIST /weekly
+get: 150 Opening data connection for directory listing
+get: 226 Transfer complete
+put: TYPE I
+get: 200 Type set to I
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,27)
+put: RETR /weekly/CURRENT
+get: 150 Opening BINARY mode data connection for CURRENT (12 bytes)
+get: 226 Transfer complete
+put: TYPE A
+get: 200 Type set to A
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,28)
+put: LIST /weekly/2026-W49
+get: 150 Opening data connection for directory listing
+get: 226 Transfer complete
+put: TYPE I
+get: 200 Type set to I
+put: TYPE A
+get: 200 Type set to A
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,29)
+put: LIST /weekly/2026-W49/v1
+get: 150 Opening data connection for directory listing
+get: 226 Transfer complete
+put: TYPE I
+get: 200 Type set to I
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,30)
+put: RETR /weekly/2026-W49/v1/MANIFEST.json
+get: 150 Opening BINARY mode data connection for MANIFEST.json (2411 bytes)
+get: 226 Transfer complete
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,31)
+put: RETR /weekly/2026-W49/v1/w49_v1_2026-12-01_main.csv
+get: 150 Opening BINARY mode data connection for w49_v1_2026-12-01_main.csv (1070 bytes)
+get: 226 Transfer complete
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,32)
+put: RETR /weekly/2026-W49/v1/w49_v1_2026-12-01_S02_shard1.csv
+get: 150 Opening BINARY mode data connection for w49_v1_2026-12-01_S02_shard1.csv (278 bytes)
+get: 226 Transfer complete
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,33)
+put: RETR /weekly/2026-W49/v1/w49_v1_2026-12-01_S02_shard2.csv
+get: 150 Opening BINARY mode data connection for w49_v1_2026-12-01_S02_shard2.csv (284 bytes)
+get: 226 Transfer complete
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,34)
+put: RETR /weekly/2026-W49/v1/w49_v1_2026-12-02_all.csv
+get: 150 Opening BINARY mode data connection for w49_v1_2026-12-02_all.csv (1588 bytes)
+get: 226 Transfer complete
+put: TYPE A
+get: 200 Type set to A
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,35)
+put: LIST /daily
+get: 150 Opening data connection for directory listing
+get: 226 Transfer complete
+put: TYPE I
+get: 200 Type set to I
+put: TYPE A
+get: 200 Type set to A
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,36)
+put: LIST /daily/2026-11-30
+get: 150 Opening data connection for directory listing
+get: 226 Transfer complete
+put: TYPE I
+get: 200 Type set to I
+put: TYPE A
+get: 200 Type set to A
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,37)
+put: LIST /daily/2026-12-01
+get: 150 Opening data connection for directory listing
+get: 226 Transfer complete
+put: TYPE I
+get: 200 Type set to I
+put: TYPE A
+get: 200 Type set to A
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,38)
+put: LIST /daily/2026-12-02
+get: 150 Opening data connection for directory listing
+get: 226 Transfer complete
+put: TYPE I
+get: 200 Type set to I
+put: TYPE A
+get: 200 Type set to A
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,39)
+put: LIST /daily/2026-12-03
+get: 150 Opening data connection for directory listing
+get: 226 Transfer complete
+put: TYPE I
+get: 200 Type set to I
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,40)
+put: RETR /daily/2026-11-30/collection.json
+get: 150 Opening BINARY mode data connection for collection.json (544 bytes)
+get: 226 Transfer complete
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,41)
+put: RETR /daily/2026-11-30/daily_report_2026-11-30.csv
+get: 150 Opening BINARY mode data connection for daily_report_2026-11-30.csv (1588 bytes)
+get: 226 Transfer complete
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,42)
+put: RETR /daily/2026-12-03/collection.json
+get: 150 Opening BINARY mode data connection for collection.json (544 bytes)
+get: 226 Transfer complete
+put: PASV
+get: 227 Entering Passive Mode (127,0,0,1,121,43)
+put: RETR /daily/2026-12-03/daily_report_2026-12-03.csv
+get: 150 Opening BINARY mode data connection for daily_report_2026-12-03.csv (1587 bytes)
+get: 226 Transfer complete

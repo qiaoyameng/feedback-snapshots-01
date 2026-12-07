@@ -1,0 +1,1301 @@
+{
+  "phase": "current_v2",
+  "transport": "real Net::FTP 0.3.9 over AF_UNIX loopback pair",
+  "ran_at": "2026-12-08T01:13:36+08:00",
+  "finished_at": "2026-12-08T01:13:36+08:00",
+  "pwd_response": "257 \"/\" is the current directory",
+  "root_entries": [
+    "README.txt",
+    "daily",
+    "weekly"
+  ],
+  "pointer": {
+    "path": "/weekly/CURRENT",
+    "content": "2026-W49/v2"
+  },
+  "week": "2026-W49",
+  "versions": [
+    {
+      "label": "v1",
+      "path": "/weekly/2026-W49/v1",
+      "version": 1,
+      "status": "sealed",
+      "completed": true,
+      "sealed_at": "2026-12-06T20:10:00+08:00",
+      "members_match": true,
+      "selected": false,
+      "selection_reason": null,
+      "member_checks": [
+        {
+          "path": "w49_v1_2026-12-01_main.csv",
+          "listed": true,
+          "listed_size": 1070,
+          "manifest_bytes": 1070,
+          "size_match": true
+        },
+        {
+          "path": "w49_v1_2026-12-01_S02_shard1.csv",
+          "listed": true,
+          "listed_size": 278,
+          "manifest_bytes": 278,
+          "size_match": true
+        },
+        {
+          "path": "w49_v1_2026-12-01_S02_shard2.csv",
+          "listed": true,
+          "listed_size": 284,
+          "manifest_bytes": 284,
+          "size_match": true
+        },
+        {
+          "path": "w49_v1_2026-12-02_all.csv",
+          "listed": true,
+          "listed_size": 1588,
+          "manifest_bytes": 1588,
+          "size_match": true
+        }
+      ],
+      "listed_members": [
+        {
+          "name": "MANIFEST.json",
+          "size": 2411
+        },
+        {
+          "name": "w49_v1_2026-12-01_S02_shard1.csv",
+          "size": 278
+        },
+        {
+          "name": "w49_v1_2026-12-01_S02_shard2.csv",
+          "size": 284
+        },
+        {
+          "name": "w49_v1_2026-12-01_main.csv",
+          "size": 1070
+        },
+        {
+          "name": "w49_v1_2026-12-02_all.csv",
+          "size": 1588
+        }
+      ],
+      "manifest_members": [
+        {
+          "path": "w49_v1_2026-12-01_main.csv",
+          "bytes": 1070,
+          "sha256": "ffd235497cc995bb5dbab2a57eb19465ad012fd2e67a90f654496340515fec6a",
+          "rows": 48
+        },
+        {
+          "path": "w49_v1_2026-12-01_S02_shard1.csv",
+          "bytes": 278,
+          "sha256": "56424c0450f908c6887139becb25f91da467d1f1d7b4f944bed58c9259eea9ca",
+          "rows": 12
+        },
+        {
+          "path": "w49_v1_2026-12-01_S02_shard2.csv",
+          "bytes": 284,
+          "sha256": "389a00702a2884060eb40ef3161f5c8b27212b6eb9bad59731672616ce9975da",
+          "rows": 12
+        },
+        {
+          "path": "w49_v1_2026-12-02_all.csv",
+          "bytes": 1588,
+          "sha256": "ea271c2b6472681e9f29d36412e3f83987002a09f750faf30644758e9254d0a5",
+          "rows": 72
+        }
+      ],
+      "coverage_dates": [
+        "2026-12-01",
+        "2026-12-02"
+      ],
+      "withdrawn_dates": [
+
+      ]
+    },
+    {
+      "label": "v2",
+      "path": "/weekly/2026-W49/v2",
+      "version": 2,
+      "status": "sealed",
+      "completed": true,
+      "sealed_at": "2026-12-07T16:40:00+08:00",
+      "members_match": true,
+      "selected": true,
+      "selection_reason": "CURRENT 指针指向 2026-W49/v2，且该版 manifest 标记 status=sealed/completed=true",
+      "member_checks": [
+        {
+          "path": "w49_v2_2026-12-01_main.csv",
+          "listed": true,
+          "listed_size": 1070,
+          "manifest_bytes": 1070,
+          "size_match": true
+        },
+        {
+          "path": "w49_v2_2026-12-01_S02_shard1.csv",
+          "listed": true,
+          "listed_size": 278,
+          "manifest_bytes": 278,
+          "size_match": true
+        },
+        {
+          "path": "w49_v2_2026-12-01_S02_shard2.csv",
+          "listed": true,
+          "listed_size": 284,
+          "manifest_bytes": 284,
+          "size_match": true
+        }
+      ],
+      "listed_members": [
+        {
+          "name": "MANIFEST.json",
+          "size": 1874
+        },
+        {
+          "name": "w49_v2_2026-12-01_S02_shard1.csv",
+          "size": 278
+        },
+        {
+          "name": "w49_v2_2026-12-01_S02_shard2.csv",
+          "size": 284
+        },
+        {
+          "name": "w49_v2_2026-12-01_main.csv",
+          "size": 1070
+        }
+      ],
+      "manifest_members": [
+        {
+          "path": "w49_v2_2026-12-01_main.csv",
+          "bytes": 1070,
+          "sha256": "ffd235497cc995bb5dbab2a57eb19465ad012fd2e67a90f654496340515fec6a",
+          "rows": 48
+        },
+        {
+          "path": "w49_v2_2026-12-01_S02_shard1.csv",
+          "bytes": 278,
+          "sha256": "56424c0450f908c6887139becb25f91da467d1f1d7b4f944bed58c9259eea9ca",
+          "rows": 12
+        },
+        {
+          "path": "w49_v2_2026-12-01_S02_shard2.csv",
+          "bytes": 284,
+          "sha256": "389a00702a2884060eb40ef3161f5c8b27212b6eb9bad59731672616ce9975da",
+          "rows": 12
+        }
+      ],
+      "coverage_dates": [
+        "2026-12-01"
+      ],
+      "withdrawn_dates": [
+        "2026-12-02"
+      ]
+    }
+  ],
+  "effective_version": {
+    "label": "v2",
+    "path": "/weekly/2026-W49/v2",
+    "version": 2,
+    "status": "sealed",
+    "completed": true,
+    "sealed_at": "2026-12-07T16:40:00+08:00",
+    "members_match": true,
+    "selected": true,
+    "selection_reason": "CURRENT 指针指向 2026-W49/v2，且该版 manifest 标记 status=sealed/completed=true",
+    "member_checks": [
+      {
+        "path": "w49_v2_2026-12-01_main.csv",
+        "listed": true,
+        "listed_size": 1070,
+        "manifest_bytes": 1070,
+        "size_match": true
+      },
+      {
+        "path": "w49_v2_2026-12-01_S02_shard1.csv",
+        "listed": true,
+        "listed_size": 278,
+        "manifest_bytes": 278,
+        "size_match": true
+      },
+      {
+        "path": "w49_v2_2026-12-01_S02_shard2.csv",
+        "listed": true,
+        "listed_size": 284,
+        "manifest_bytes": 284,
+        "size_match": true
+      }
+    ],
+    "listed_members": [
+      {
+        "name": "MANIFEST.json",
+        "size": 1874
+      },
+      {
+        "name": "w49_v2_2026-12-01_S02_shard1.csv",
+        "size": 278
+      },
+      {
+        "name": "w49_v2_2026-12-01_S02_shard2.csv",
+        "size": 284
+      },
+      {
+        "name": "w49_v2_2026-12-01_main.csv",
+        "size": 1070
+      }
+    ],
+    "manifest_members": [
+      {
+        "path": "w49_v2_2026-12-01_main.csv",
+        "bytes": 1070,
+        "sha256": "ffd235497cc995bb5dbab2a57eb19465ad012fd2e67a90f654496340515fec6a",
+        "rows": 48
+      },
+      {
+        "path": "w49_v2_2026-12-01_S02_shard1.csv",
+        "bytes": 278,
+        "sha256": "56424c0450f908c6887139becb25f91da467d1f1d7b4f944bed58c9259eea9ca",
+        "rows": 12
+      },
+      {
+        "path": "w49_v2_2026-12-01_S02_shard2.csv",
+        "bytes": 284,
+        "sha256": "389a00702a2884060eb40ef3161f5c8b27212b6eb9bad59731672616ce9975da",
+        "rows": 12
+      }
+    ],
+    "coverage_dates": [
+      "2026-12-01"
+    ],
+    "withdrawn_dates": [
+      "2026-12-02"
+    ]
+  },
+  "weekly_verification": {
+    "effective_label": "v2",
+    "complete_dates": [
+      "2026-12-01"
+    ],
+    "member_reports": [
+      {
+        "path": "w49_v2_2026-12-01_main.csv",
+        "bytes": 1070,
+        "manifest_bytes": 1070,
+        "sha256": "ffd235497cc995bb5dbab2a57eb19465ad012fd2e67a90f654496340515fec6a",
+        "sha_ok": true,
+        "bytes_ok": true,
+        "rows": 48,
+        "manifest_rows": 48,
+        "rows_ok": true,
+        "partitions": [
+          {
+            "date": "2026-12-01",
+            "station": "S01",
+            "hours": "00-23",
+            "rows": 24
+          },
+          {
+            "date": "2026-12-01",
+            "station": "S03",
+            "hours": "00-23",
+            "rows": 24
+          }
+        ]
+      },
+      {
+        "path": "w49_v2_2026-12-01_S02_shard1.csv",
+        "bytes": 278,
+        "manifest_bytes": 278,
+        "sha256": "56424c0450f908c6887139becb25f91da467d1f1d7b4f944bed58c9259eea9ca",
+        "sha_ok": true,
+        "bytes_ok": true,
+        "rows": 12,
+        "manifest_rows": 12,
+        "rows_ok": true,
+        "partitions": [
+          {
+            "date": "2026-12-01",
+            "station": "S02",
+            "hours": "00-11",
+            "rows": 12,
+            "shard_index": 1,
+            "shard_count": 2
+          }
+        ]
+      },
+      {
+        "path": "w49_v2_2026-12-01_S02_shard2.csv",
+        "bytes": 284,
+        "manifest_bytes": 284,
+        "sha256": "389a00702a2884060eb40ef3161f5c8b27212b6eb9bad59731672616ce9975da",
+        "sha_ok": true,
+        "bytes_ok": true,
+        "rows": 12,
+        "manifest_rows": 12,
+        "rows_ok": true,
+        "partitions": [
+          {
+            "date": "2026-12-01",
+            "station": "S02",
+            "hours": "12-23",
+            "rows": 12,
+            "shard_index": 2,
+            "shard_count": 2
+          }
+        ]
+      }
+    ],
+    "station_days": {
+      "2026-12-01": {
+        "S01": {
+          "complete": true,
+          "records": 24,
+          "kwh": 3305,
+          "hours_complete": true,
+          "segments": [
+            {
+              "hours": "00-23",
+              "rows": 24
+            }
+          ],
+          "merged_from": [
+            "w49_v2_2026-12-01_main.csv"
+          ]
+        },
+        "S02": {
+          "complete": true,
+          "records": 24,
+          "kwh": 2511,
+          "hours_complete": true,
+          "segments": [
+            {
+              "shard_index": 1,
+              "shard_count": 2,
+              "hours": "00-11",
+              "rows": 12,
+              "file": "w49_v2_2026-12-01_S02_shard1.csv"
+            },
+            {
+              "shard_index": 2,
+              "shard_count": 2,
+              "hours": "12-23",
+              "rows": 12,
+              "file": "w49_v2_2026-12-01_S02_shard2.csv"
+            }
+          ],
+          "merged_from": [
+            "w49_v2_2026-12-01_S02_shard1.csv",
+            "w49_v2_2026-12-01_S02_shard2.csv"
+          ]
+        },
+        "S03": {
+          "complete": true,
+          "records": 24,
+          "kwh": 3978,
+          "hours_complete": true,
+          "segments": [
+            {
+              "hours": "00-23",
+              "rows": 24
+            }
+          ],
+          "merged_from": [
+            "w49_v2_2026-12-01_main.csv"
+          ]
+        }
+      }
+    }
+  },
+  "daily_verification": {
+    "2026-11-30": {
+      "complete": true,
+      "report_id": "DAILY-2026-11-30",
+      "collected_at": "2026-11-30T18:05:07+08:00",
+      "path": "/daily/2026-11-30/daily_report_2026-11-30.csv",
+      "marker_path": "/daily/2026-11-30/collection.json",
+      "sha256": "e55109798f397d1678b655bad21c29157ffe90c52ae6078de5cb049c6452bff4",
+      "bytes": 1588,
+      "rows": 72,
+      "station_summary": [
+        {
+          "station": "S01",
+          "records": 24,
+          "kwh": 3301
+        },
+        {
+          "station": "S02",
+          "records": 24,
+          "kwh": 2425
+        },
+        {
+          "station": "S03",
+          "records": 24,
+          "kwh": 4015
+        }
+      ],
+      "checks": {
+        "sha_ok": true,
+        "bytes_ok": true,
+        "rows_ok": true,
+        "stations_complete": true
+      }
+    },
+    "2026-12-02": {
+      "complete": true,
+      "report_id": "DAILY-2026-12-02",
+      "collected_at": "2026-12-02T18:05:41+08:00",
+      "path": "/daily/2026-12-02/daily_report_2026-12-02.csv",
+      "marker_path": "/daily/2026-12-02/collection.json",
+      "sha256": "ea271c2b6472681e9f29d36412e3f83987002a09f750faf30644758e9254d0a5",
+      "bytes": 1588,
+      "rows": 72,
+      "station_summary": [
+        {
+          "station": "S01",
+          "records": 24,
+          "kwh": 3309
+        },
+        {
+          "station": "S02",
+          "records": 24,
+          "kwh": 2433
+        },
+        {
+          "station": "S03",
+          "records": 24,
+          "kwh": 3941
+        }
+      ],
+      "checks": {
+        "sha_ok": true,
+        "bytes_ok": true,
+        "rows_ok": true,
+        "stations_complete": true
+      }
+    },
+    "2026-12-03": {
+      "complete": true,
+      "report_id": "DAILY-2026-12-03",
+      "collected_at": "2026-12-03T18:04:55+08:00",
+      "path": "/daily/2026-12-03/daily_report_2026-12-03.csv",
+      "marker_path": "/daily/2026-12-03/collection.json",
+      "sha256": "f127c5168a06c157e69426b409fa9977cdf0d0c8c1d0d6be1698ab00d4af169e",
+      "bytes": 1587,
+      "rows": 72,
+      "station_summary": [
+        {
+          "station": "S01",
+          "records": 24,
+          "kwh": 3354
+        },
+        {
+          "station": "S02",
+          "records": 24,
+          "kwh": 2396
+        },
+        {
+          "station": "S03",
+          "records": 24,
+          "kwh": 3986
+        }
+      ],
+      "checks": {
+        "sha_ok": true,
+        "bytes_ok": true,
+        "rows_ok": true,
+        "stations_complete": true
+      }
+    }
+  },
+  "withdrawal": {
+    "type": "weekly_withdrawal",
+    "detected_at": "2026-12-08T01:13:36+08:00",
+    "prior_effective": {
+      "week": "2026-W49",
+      "version": 1,
+      "label": "v1",
+      "pointer": "/weekly/CURRENT",
+      "sealed_at": "2026-12-06T20:10:00+08:00",
+      "path": "/weekly/2026-W49/v1"
+    },
+    "current_effective": {
+      "label": "v2",
+      "path": "/weekly/2026-W49/v2",
+      "version": 2,
+      "status": "sealed",
+      "completed": true,
+      "sealed_at": "2026-12-07T16:40:00+08:00",
+      "members_match": true,
+      "selected": true,
+      "selection_reason": "CURRENT 指针指向 2026-W49/v2，且该版 manifest 标记 status=sealed/completed=true",
+      "member_checks": [
+        {
+          "path": "w49_v2_2026-12-01_main.csv",
+          "listed": true,
+          "listed_size": 1070,
+          "manifest_bytes": 1070,
+          "size_match": true
+        },
+        {
+          "path": "w49_v2_2026-12-01_S02_shard1.csv",
+          "listed": true,
+          "listed_size": 278,
+          "manifest_bytes": 278,
+          "size_match": true
+        },
+        {
+          "path": "w49_v2_2026-12-01_S02_shard2.csv",
+          "listed": true,
+          "listed_size": 284,
+          "manifest_bytes": 284,
+          "size_match": true
+        }
+      ],
+      "listed_members": [
+        {
+          "name": "MANIFEST.json",
+          "size": 1874
+        },
+        {
+          "name": "w49_v2_2026-12-01_S02_shard1.csv",
+          "size": 278
+        },
+        {
+          "name": "w49_v2_2026-12-01_S02_shard2.csv",
+          "size": 284
+        },
+        {
+          "name": "w49_v2_2026-12-01_main.csv",
+          "size": 1070
+        }
+      ],
+      "manifest_members": [
+        {
+          "path": "w49_v2_2026-12-01_main.csv",
+          "bytes": 1070,
+          "sha256": "ffd235497cc995bb5dbab2a57eb19465ad012fd2e67a90f654496340515fec6a",
+          "rows": 48
+        },
+        {
+          "path": "w49_v2_2026-12-01_S02_shard1.csv",
+          "bytes": 278,
+          "sha256": "56424c0450f908c6887139becb25f91da467d1f1d7b4f944bed58c9259eea9ca",
+          "rows": 12
+        },
+        {
+          "path": "w49_v2_2026-12-01_S02_shard2.csv",
+          "bytes": 284,
+          "sha256": "389a00702a2884060eb40ef3161f5c8b27212b6eb9bad59731672616ce9975da",
+          "rows": 12
+        }
+      ],
+      "coverage_dates": [
+        "2026-12-01"
+      ],
+      "withdrawn_dates": [
+        "2026-12-02"
+      ]
+    },
+    "removed_dates": [
+      "2026-12-02"
+    ],
+    "manifest_removed_dates": [
+      "2026-12-02"
+    ],
+    "v2_withdrawn_declaration": [
+      "2026-12-02"
+    ],
+    "change_note": "新版完成版次撤去 2026-12-02 全部周件分区；该日报表回退到采集时落地的原始日报。",
+    "evidence": {
+      "previous_version_path": "/weekly/2026-W49/v1",
+      "previous_coverage": [
+        "2026-12-01",
+        "2026-12-02"
+      ],
+      "current_coverage": [
+        "2026-12-01"
+      ]
+    },
+    "reversions": [
+      {
+        "date": "2026-12-02",
+        "prior_source": "weekly",
+        "prior_attribution": {
+          "source": "weekly",
+          "attribution": {
+            "kind": "weekly-sealed",
+            "week": "2026-W49",
+            "version": 1,
+            "label": "v1",
+            "sealed_at": "2026-12-06T20:10:00+08:00",
+            "package_path": "/weekly/2026-W49/v1",
+            "member_files": [
+              "w49_v1_2026-12-02_all.csv"
+            ],
+            "verification": "sha256/bytes/rows 全部通过，分区小时覆盖完整"
+          },
+          "station_stats": [
+            {
+              "station": "S01",
+              "records": 24,
+              "kwh": 3309
+            },
+            {
+              "station": "S02",
+              "records": 24,
+              "kwh": 2433
+            },
+            {
+              "station": "S03",
+              "records": 24,
+              "kwh": 3941
+            }
+          ],
+          "decided_at": "2026-12-08T01:13:36+08:00"
+        },
+        "restored_daily": {
+          "kind": "daily-report",
+          "report_id": "DAILY-2026-12-02",
+          "date": "2026-12-02",
+          "collected_at": "2026-12-02T18:05:41+08:00",
+          "collector": "daily-collector@ftp-ingest",
+          "path": "/daily/2026-12-02/daily_report_2026-12-02.csv",
+          "marker_path": "/daily/2026-12-02/collection.json",
+          "sha256": "ea271c2b6472681e9f29d36412e3f83987002a09f750faf30644758e9254d0a5",
+          "verification": "collection.json 哈希/行数/站点小时覆盖全部通过"
+        },
+        "daily_complete": true,
+        "continuity_check": {
+          "matches": true,
+          "prior": {
+            "S01": 3309,
+            "S02": 2433,
+            "S03": 3941
+          },
+          "restored": {
+            "S01": 3309,
+            "S02": 2433,
+            "S03": 3941
+          },
+          "mismatches": [
+
+          ]
+        },
+        "policy": "保留原始日报文件与其采集时统计归属；报表来源由周件 v1 回退到采集当日原日报"
+      }
+    ]
+  },
+  "decisions": [
+    {
+      "date": "2026-11-30",
+      "source": "daily",
+      "reason": "周件替代范围之外（或新版撤回），补取该日原日报缺段",
+      "attribution": {
+        "kind": "daily-report",
+        "report_id": "DAILY-2026-11-30",
+        "date": "2026-11-30",
+        "collected_at": "2026-11-30T18:05:07+08:00",
+        "collector": "daily-collector@ftp-ingest",
+        "path": "/daily/2026-11-30/daily_report_2026-11-30.csv",
+        "marker_path": "/daily/2026-11-30/collection.json",
+        "sha256": "e55109798f397d1678b655bad21c29157ffe90c52ae6078de5cb049c6452bff4",
+        "verification": "collection.json 哈希/行数/站点小时覆盖全部通过"
+      },
+      "station_summary": [
+        {
+          "station": "S01",
+          "records": 24,
+          "kwh": 3301
+        },
+        {
+          "station": "S02",
+          "records": 24,
+          "kwh": 2425
+        },
+        {
+          "station": "S03",
+          "records": 24,
+          "kwh": 4015
+        }
+      ],
+      "decided_at": "2026-12-08T01:13:36+08:00"
+    },
+    {
+      "date": "2026-12-01",
+      "source": "weekly",
+      "reason": "effective weekly version covers every complete station-day partition",
+      "attribution": {
+        "kind": "weekly-sealed",
+        "week": "2026-W49",
+        "version": 2,
+        "label": "v2",
+        "sealed_at": "2026-12-07T16:40:00+08:00",
+        "package_path": "/weekly/2026-W49/v2",
+        "member_files": [
+          "w49_v2_2026-12-01_main.csv",
+          "w49_v2_2026-12-01_S02_shard1.csv",
+          "w49_v2_2026-12-01_S02_shard2.csv"
+        ],
+        "verification": "sha256/bytes/rows 全部通过，分区小时覆盖完整"
+      },
+      "station_summary": {
+        "S01": {
+          "complete": true,
+          "records": 24,
+          "kwh": 3305,
+          "hours_complete": true,
+          "segments": [
+            {
+              "hours": "00-23",
+              "rows": 24
+            }
+          ],
+          "merged_from": [
+            "w49_v2_2026-12-01_main.csv"
+          ]
+        },
+        "S02": {
+          "complete": true,
+          "records": 24,
+          "kwh": 2511,
+          "hours_complete": true,
+          "segments": [
+            {
+              "shard_index": 1,
+              "shard_count": 2,
+              "hours": "00-11",
+              "rows": 12,
+              "file": "w49_v2_2026-12-01_S02_shard1.csv"
+            },
+            {
+              "shard_index": 2,
+              "shard_count": 2,
+              "hours": "12-23",
+              "rows": 12,
+              "file": "w49_v2_2026-12-01_S02_shard2.csv"
+            }
+          ],
+          "merged_from": [
+            "w49_v2_2026-12-01_S02_shard1.csv",
+            "w49_v2_2026-12-01_S02_shard2.csv"
+          ]
+        },
+        "S03": {
+          "complete": true,
+          "records": 24,
+          "kwh": 3978,
+          "hours_complete": true,
+          "segments": [
+            {
+              "hours": "00-23",
+              "rows": 24
+            }
+          ],
+          "merged_from": [
+            "w49_v2_2026-12-01_main.csv"
+          ]
+        }
+      },
+      "decided_at": "2026-12-08T01:13:36+08:00"
+    },
+    {
+      "date": "2026-12-02",
+      "source": "daily",
+      "reason": "周件替代范围之外（或新版撤回），补取该日原日报缺段",
+      "attribution": {
+        "kind": "daily-report",
+        "report_id": "DAILY-2026-12-02",
+        "date": "2026-12-02",
+        "collected_at": "2026-12-02T18:05:41+08:00",
+        "collector": "daily-collector@ftp-ingest",
+        "path": "/daily/2026-12-02/daily_report_2026-12-02.csv",
+        "marker_path": "/daily/2026-12-02/collection.json",
+        "sha256": "ea271c2b6472681e9f29d36412e3f83987002a09f750faf30644758e9254d0a5",
+        "verification": "collection.json 哈希/行数/站点小时覆盖全部通过"
+      },
+      "station_summary": [
+        {
+          "station": "S01",
+          "records": 24,
+          "kwh": 3309
+        },
+        {
+          "station": "S02",
+          "records": 24,
+          "kwh": 2433
+        },
+        {
+          "station": "S03",
+          "records": 24,
+          "kwh": 3941
+        }
+      ],
+      "decided_at": "2026-12-08T01:13:36+08:00"
+    },
+    {
+      "date": "2026-12-03",
+      "source": "daily",
+      "reason": "周件替代范围之外（或新版撤回），补取该日原日报缺段",
+      "attribution": {
+        "kind": "daily-report",
+        "report_id": "DAILY-2026-12-03",
+        "date": "2026-12-03",
+        "collected_at": "2026-12-03T18:04:55+08:00",
+        "collector": "daily-collector@ftp-ingest",
+        "path": "/daily/2026-12-03/daily_report_2026-12-03.csv",
+        "marker_path": "/daily/2026-12-03/collection.json",
+        "sha256": "f127c5168a06c157e69426b409fa9977cdf0d0c8c1d0d6be1698ab00d4af169e",
+        "verification": "collection.json 哈希/行数/站点小时覆盖全部通过"
+      },
+      "station_summary": [
+        {
+          "station": "S01",
+          "records": 24,
+          "kwh": 3354
+        },
+        {
+          "station": "S02",
+          "records": 24,
+          "kwh": 2396
+        },
+        {
+          "station": "S03",
+          "records": 24,
+          "kwh": 3986
+        }
+      ],
+      "decided_at": "2026-12-08T01:13:36+08:00"
+    }
+  ],
+  "stats": [
+    {
+      "date": "2026-11-30",
+      "station": "S01",
+      "station_name": "一号站",
+      "records": 24,
+      "kwh": 3301,
+      "source": "daily:2026-11-30"
+    },
+    {
+      "date": "2026-11-30",
+      "station": "S02",
+      "station_name": "二号站",
+      "records": 24,
+      "kwh": 2425,
+      "source": "daily:2026-11-30"
+    },
+    {
+      "date": "2026-11-30",
+      "station": "S03",
+      "station_name": "三号站",
+      "records": 24,
+      "kwh": 4015,
+      "source": "daily:2026-11-30"
+    },
+    {
+      "date": "2026-12-01",
+      "station": "S01",
+      "station_name": "一号站",
+      "records": 24,
+      "kwh": 3305,
+      "source": "weekly:v2"
+    },
+    {
+      "date": "2026-12-01",
+      "station": "S02",
+      "station_name": "二号站",
+      "records": 24,
+      "kwh": 2511,
+      "source": "weekly:v2"
+    },
+    {
+      "date": "2026-12-01",
+      "station": "S03",
+      "station_name": "三号站",
+      "records": 24,
+      "kwh": 3978,
+      "source": "weekly:v2"
+    },
+    {
+      "date": "2026-12-02",
+      "station": "S01",
+      "station_name": "一号站",
+      "records": 24,
+      "kwh": 3309,
+      "source": "daily:2026-12-02"
+    },
+    {
+      "date": "2026-12-02",
+      "station": "S02",
+      "station_name": "二号站",
+      "records": 24,
+      "kwh": 2433,
+      "source": "daily:2026-12-02"
+    },
+    {
+      "date": "2026-12-02",
+      "station": "S03",
+      "station_name": "三号站",
+      "records": 24,
+      "kwh": 3941,
+      "source": "daily:2026-12-02"
+    },
+    {
+      "date": "2026-12-03",
+      "station": "S01",
+      "station_name": "一号站",
+      "records": 24,
+      "kwh": 3354,
+      "source": "daily:2026-12-03"
+    },
+    {
+      "date": "2026-12-03",
+      "station": "S02",
+      "station_name": "二号站",
+      "records": 24,
+      "kwh": 2396,
+      "source": "daily:2026-12-03"
+    },
+    {
+      "date": "2026-12-03",
+      "station": "S03",
+      "station_name": "三号站",
+      "records": 24,
+      "kwh": 3986,
+      "source": "daily:2026-12-03"
+    }
+  ],
+  "daily_totals": {
+    "2026-11-30": {
+      "records": 72,
+      "kwh": 9741
+    },
+    "2026-12-01": {
+      "records": 72,
+      "kwh": 9794
+    },
+    "2026-12-02": {
+      "records": 72,
+      "kwh": 9683
+    },
+    "2026-12-03": {
+      "records": 72,
+      "kwh": 9736
+    }
+  },
+  "grand_totals": {
+    "records": 288,
+    "kwh": 38954
+  },
+  "retention": [
+    {
+      "date": "2026-11-30",
+      "path": "/daily/2026-11-30/collection.json",
+      "size": 544,
+      "exists_on_ftp": true,
+      "deleted": false,
+      "deleted_by_job": false,
+      "content_verified": true,
+      "used_in_current_report": true,
+      "retention_policy": "原始日报及采集凭据永久保留；周件替代不删除日报，撤回时直接复用"
+    },
+    {
+      "date": "2026-11-30",
+      "path": "/daily/2026-11-30/daily_report_2026-11-30.csv",
+      "size": 1588,
+      "exists_on_ftp": true,
+      "deleted": false,
+      "deleted_by_job": false,
+      "content_verified": true,
+      "used_in_current_report": true,
+      "retention_policy": "原始日报及采集凭据永久保留；周件替代不删除日报，撤回时直接复用"
+    },
+    {
+      "date": "2026-12-01",
+      "path": "/daily/2026-12-01/collection.json",
+      "size": 544,
+      "exists_on_ftp": true,
+      "deleted": false,
+      "deleted_by_job": false,
+      "content_verified": null,
+      "used_in_current_report": false,
+      "retention_policy": "原始日报及采集凭据永久保留；周件替代不删除日报，撤回时直接复用"
+    },
+    {
+      "date": "2026-12-01",
+      "path": "/daily/2026-12-01/daily_report_2026-12-01.csv",
+      "size": 1588,
+      "exists_on_ftp": true,
+      "deleted": false,
+      "deleted_by_job": false,
+      "content_verified": null,
+      "used_in_current_report": false,
+      "retention_policy": "原始日报及采集凭据永久保留；周件替代不删除日报，撤回时直接复用"
+    },
+    {
+      "date": "2026-12-02",
+      "path": "/daily/2026-12-02/collection.json",
+      "size": 544,
+      "exists_on_ftp": true,
+      "deleted": false,
+      "deleted_by_job": false,
+      "content_verified": true,
+      "used_in_current_report": true,
+      "retention_policy": "原始日报及采集凭据永久保留；周件替代不删除日报，撤回时直接复用"
+    },
+    {
+      "date": "2026-12-02",
+      "path": "/daily/2026-12-02/daily_report_2026-12-02.csv",
+      "size": 1588,
+      "exists_on_ftp": true,
+      "deleted": false,
+      "deleted_by_job": false,
+      "content_verified": true,
+      "used_in_current_report": true,
+      "retention_policy": "原始日报及采集凭据永久保留；周件替代不删除日报，撤回时直接复用"
+    },
+    {
+      "date": "2026-12-03",
+      "path": "/daily/2026-12-03/collection.json",
+      "size": 544,
+      "exists_on_ftp": true,
+      "deleted": false,
+      "deleted_by_job": false,
+      "content_verified": true,
+      "used_in_current_report": true,
+      "retention_policy": "原始日报及采集凭据永久保留；周件替代不删除日报，撤回时直接复用"
+    },
+    {
+      "date": "2026-12-03",
+      "path": "/daily/2026-12-03/daily_report_2026-12-03.csv",
+      "size": 1587,
+      "exists_on_ftp": true,
+      "deleted": false,
+      "deleted_by_job": false,
+      "content_verified": true,
+      "used_in_current_report": true,
+      "retention_policy": "原始日报及采集凭据永久保留；周件替代不删除日报，撤回时直接复用"
+    }
+  ],
+  "warnings": [
+
+  ],
+  "read_plan": [
+    {
+      "seq": 1,
+      "stage": "list",
+      "ftp_command": "LIST /",
+      "target": "/",
+      "entries": 3,
+      "purpose": "发现 FTP 根目录的日报区、周件区与说明文件",
+      "observation": "file:README.txt, dir:daily, dir:weekly"
+    },
+    {
+      "seq": 2,
+      "stage": "session",
+      "ftp_command": "PWD",
+      "target": "/",
+      "purpose": "确认 FTP 会话当前目录",
+      "observation": "257 \"/\" is the current directory"
+    },
+    {
+      "seq": 3,
+      "stage": "list",
+      "ftp_command": "LIST /weekly",
+      "target": "/weekly",
+      "entries": 2,
+      "purpose": "发现周件区的周目录与 CURRENT 完成版次指针",
+      "observation": "dir:2026-W49, file:CURRENT"
+    },
+    {
+      "seq": 4,
+      "stage": "read",
+      "ftp_command": "RETR /weekly/CURRENT",
+      "target": "/weekly/CURRENT",
+      "bytes_read": 12,
+      "purpose": "读取当前生效完成版次指针，确定本次生效版次",
+      "observation": "CURRENT -> 2026-W49/v2"
+    },
+    {
+      "seq": 5,
+      "stage": "list",
+      "ftp_command": "LIST /weekly/2026-W49",
+      "target": "/weekly/2026-W49",
+      "entries": 2,
+      "purpose": "列出实际存在的周件版次目录（v1 封存版与 v2 新版）",
+      "observation": "dir:v1, dir:v2"
+    },
+    {
+      "seq": 6,
+      "stage": "list",
+      "ftp_command": "LIST /weekly/2026-W49/v1",
+      "target": "/weekly/2026-W49/v1",
+      "entries": 5,
+      "purpose": "核对 v1 实际成员与封存清单",
+      "observation": "file:MANIFEST.json, file:w49_v1_2026-12-01_S02_shard1.csv, file:w49_v1_2026-12-01_S02_shard2.csv, file:w49_v1_2026-12-01_main.csv, file:w49_v1_2026-12-02_all.csv"
+    },
+    {
+      "seq": 7,
+      "stage": "read",
+      "ftp_command": "RETR /weekly/2026-W49/v1/MANIFEST.json",
+      "target": "/weekly/2026-W49/v1/MANIFEST.json",
+      "bytes_read": 2411,
+      "purpose": "读取 v1 完成版次封存清单"
+    },
+    {
+      "seq": 8,
+      "stage": "list",
+      "ftp_command": "LIST /weekly/2026-W49/v2",
+      "target": "/weekly/2026-W49/v2",
+      "entries": 4,
+      "purpose": "核对 v2 实际成员与封存清单",
+      "observation": "file:MANIFEST.json, file:w49_v2_2026-12-01_S02_shard1.csv, file:w49_v2_2026-12-01_S02_shard2.csv, file:w49_v2_2026-12-01_main.csv"
+    },
+    {
+      "seq": 9,
+      "stage": "read",
+      "ftp_command": "RETR /weekly/2026-W49/v2/MANIFEST.json",
+      "target": "/weekly/2026-W49/v2/MANIFEST.json",
+      "bytes_read": 1874,
+      "purpose": "读取 v2 完成版次封存清单"
+    },
+    {
+      "seq": 10,
+      "stage": "decision",
+      "ftp_command": "select-version",
+      "target": "/weekly/2026-W49/v2",
+      "purpose": "依据实际成员、完成版次与指针确定替代版次",
+      "observation": "CURRENT 指针指向 2026-W49/v2，且该版 manifest 标记 status=sealed/completed=true"
+    },
+    {
+      "seq": 11,
+      "stage": "read",
+      "ftp_command": "RETR /weekly/2026-W49/v2/w49_v2_2026-12-01_main.csv",
+      "target": "/weekly/2026-W49/v2/w49_v2_2026-12-01_main.csv",
+      "bytes_read": 1070,
+      "purpose": "读取周件成员分段以校验并重建分区：w49_v2_2026-12-01_main.csv"
+    },
+    {
+      "seq": 12,
+      "stage": "read",
+      "ftp_command": "RETR /weekly/2026-W49/v2/w49_v2_2026-12-01_S02_shard1.csv",
+      "target": "/weekly/2026-W49/v2/w49_v2_2026-12-01_S02_shard1.csv",
+      "bytes_read": 278,
+      "purpose": "读取周件成员分段以校验并重建分区：w49_v2_2026-12-01_S02_shard1.csv"
+    },
+    {
+      "seq": 13,
+      "stage": "read",
+      "ftp_command": "RETR /weekly/2026-W49/v2/w49_v2_2026-12-01_S02_shard2.csv",
+      "target": "/weekly/2026-W49/v2/w49_v2_2026-12-01_S02_shard2.csv",
+      "bytes_read": 284,
+      "purpose": "读取周件成员分段以校验并重建分区：w49_v2_2026-12-01_S02_shard2.csv"
+    },
+    {
+      "seq": 14,
+      "stage": "list",
+      "ftp_command": "LIST /daily",
+      "target": "/daily",
+      "entries": 4,
+      "purpose": "列出全部日报日期分区（保留清单审计）",
+      "observation": "dir:2026-11-30, dir:2026-12-01, dir:2026-12-02, dir:2026-12-03"
+    },
+    {
+      "seq": 15,
+      "stage": "list",
+      "ftp_command": "LIST /daily/2026-11-30",
+      "target": "/daily/2026-11-30",
+      "entries": 2,
+      "purpose": "LIST 审计日报 2026-11-30 的原始文件保留情况（仅目录元数据）",
+      "observation": "file:collection.json, file:daily_report_2026-11-30.csv"
+    },
+    {
+      "seq": 16,
+      "stage": "list",
+      "ftp_command": "LIST /daily/2026-12-01",
+      "target": "/daily/2026-12-01",
+      "entries": 2,
+      "purpose": "LIST 审计日报 2026-12-01 的原始文件保留情况（仅目录元数据）",
+      "observation": "file:collection.json, file:daily_report_2026-12-01.csv"
+    },
+    {
+      "seq": 17,
+      "stage": "list",
+      "ftp_command": "LIST /daily/2026-12-02",
+      "target": "/daily/2026-12-02",
+      "entries": 2,
+      "purpose": "LIST 审计日报 2026-12-02 的原始文件保留情况（仅目录元数据）",
+      "observation": "file:collection.json, file:daily_report_2026-12-02.csv"
+    },
+    {
+      "seq": 18,
+      "stage": "list",
+      "ftp_command": "LIST /daily/2026-12-03",
+      "target": "/daily/2026-12-03",
+      "entries": 2,
+      "purpose": "LIST 审计日报 2026-12-03 的原始文件保留情况（仅目录元数据）",
+      "observation": "file:collection.json, file:daily_report_2026-12-03.csv"
+    },
+    {
+      "seq": 19,
+      "stage": "decision",
+      "ftp_command": "diff-versions",
+      "target": "/weekly/2026-W49/v2",
+      "purpose": "比对上一完成版次与新版实际成员，识别被撤去日期",
+      "observation": "撤去日期=2026-12-02"
+    },
+    {
+      "seq": 20,
+      "stage": "read",
+      "ftp_command": "RETR /daily/2026-11-30/collection.json",
+      "target": "/daily/2026-11-30/collection.json",
+      "bytes_read": 544,
+      "purpose": "读取 2026-11-30 原日报采集凭据 collection.json"
+    },
+    {
+      "seq": 21,
+      "stage": "read",
+      "ftp_command": "RETR /daily/2026-11-30/daily_report_2026-11-30.csv",
+      "target": "/daily/2026-11-30/daily_report_2026-11-30.csv",
+      "bytes_read": 1588,
+      "purpose": "补取 2026-11-30 未被周件覆盖的原始日报（只读该日缺段）"
+    },
+    {
+      "seq": 22,
+      "stage": "read",
+      "ftp_command": "RETR /daily/2026-12-02/collection.json",
+      "target": "/daily/2026-12-02/collection.json",
+      "bytes_read": 544,
+      "purpose": "读取 2026-12-02 原日报采集凭据 collection.json"
+    },
+    {
+      "seq": 23,
+      "stage": "read",
+      "ftp_command": "RETR /daily/2026-12-02/daily_report_2026-12-02.csv",
+      "target": "/daily/2026-12-02/daily_report_2026-12-02.csv",
+      "bytes_read": 1588,
+      "purpose": "补取 2026-12-02 未被周件覆盖的原始日报（只读该日缺段）"
+    },
+    {
+      "seq": 24,
+      "stage": "read",
+      "ftp_command": "RETR /daily/2026-12-03/collection.json",
+      "target": "/daily/2026-12-03/collection.json",
+      "bytes_read": 544,
+      "purpose": "读取 2026-12-03 原日报采集凭据 collection.json"
+    },
+    {
+      "seq": 25,
+      "stage": "read",
+      "ftp_command": "RETR /daily/2026-12-03/daily_report_2026-12-03.csv",
+      "target": "/daily/2026-12-03/daily_report_2026-12-03.csv",
+      "bytes_read": 1587,
+      "purpose": "补取 2026-12-03 未被周件覆盖的原始日报（只读该日缺段）"
+    },
+    {
+      "seq": 26,
+      "stage": "decision",
+      "ftp_command": "withdrawal-revert",
+      "target": "/daily/2026-12-02",
+      "purpose": "周件撤回 2026-12-02：验证原日报完整后回退统计归属",
+      "observation": "原日报 DAILY-2026-12-02 collected_at=2026-12-02T18:05:41+08:00；数值连续性=true"
+    }
+  ]
+}

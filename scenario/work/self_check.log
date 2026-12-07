@@ -1,0 +1,32 @@
+ok   : FTP root README.txt exists
+ok   : original daily CSV retained for 2026-11-30
+ok   : collection marker retained for 2026-11-30
+ok   : original daily CSV retained for 2026-12-01
+ok   : collection marker retained for 2026-12-01
+ok   : original daily CSV retained for 2026-12-02
+ok   : collection marker retained for 2026-12-02
+ok   : original daily CSV retained for 2026-12-03
+ok   : collection marker retained for 2026-12-03
+ok   : v1 has 4 data members (D2 main + S02 shards + D3 all)
+ok   : v2 has 3 data members (D2 main + S02 shards; D3 withdrawn)
+ok   : CURRENT pointer selects completed v2
+ok   : current source scope is D1/D4 daily, D2 weekly split, D3 reverted daily ({"2026-11-30"=>"daily", "2026-12-01"=>"weekly", "2026-12-02"=>"daily", "2026-12-03"=>"daily"})
+ok   : withdrawal detected for 2026-12-02 via v1->v2 member diff
+ok   : reverted D3 daily stats match v1 weekly booked stats per station
+ok   : original D3 collection attribution (collected_at) preserved
+ok   : S02 D2 cross-file split merges to complete 24-hour day from 2 shards
+ok   : only D2 is in the verified weekly replacement scope under v2
+ok   : current window has 288 hourly records (4 days x 3 stations x 24)
+ok   : window kWh total unchanged by withdrawal (38954)
+ok   : no completeness warnings in current run
+ok   : phase1 (v1) had booked D3 from weekly v1
+ok   : all 8 daily files audited present and never deleted
+ok   : withdrawn D3 original daily is used by the current report
+ok   : D2 daily stays retained as fallback while weekly D2 is authoritative
+ok   : current plan never reads v1 weekly data files (only v1 manifest for diff)
+ok   : current plan reads both completed-version manifests to establish removal scope
+ok   : daily supplement reads exactly 3 dates x (marker + CSV) = 6 segments
+ok   : persisted state reflects v2 scope and D3 daily attribution
+ok   : report, FTP transcript and CSV artifacts exist
+
+SELF-CHECK PASSED: 30 checks

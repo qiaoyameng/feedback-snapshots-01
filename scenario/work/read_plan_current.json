@@ -1,0 +1,226 @@
+{
+  "generated_at": "2026-12-08T01:13:36+08:00",
+  "phase": "current_v2",
+  "step_count": 26,
+  "steps": [
+    {
+      "seq": 1,
+      "stage": "list",
+      "ftp_command": "LIST /",
+      "target": "/",
+      "entries": 3,
+      "purpose": "发现 FTP 根目录的日报区、周件区与说明文件",
+      "observation": "file:README.txt, dir:daily, dir:weekly"
+    },
+    {
+      "seq": 2,
+      "stage": "session",
+      "ftp_command": "PWD",
+      "target": "/",
+      "purpose": "确认 FTP 会话当前目录",
+      "observation": "257 \"/\" is the current directory"
+    },
+    {
+      "seq": 3,
+      "stage": "list",
+      "ftp_command": "LIST /weekly",
+      "target": "/weekly",
+      "entries": 2,
+      "purpose": "发现周件区的周目录与 CURRENT 完成版次指针",
+      "observation": "dir:2026-W49, file:CURRENT"
+    },
+    {
+      "seq": 4,
+      "stage": "read",
+      "ftp_command": "RETR /weekly/CURRENT",
+      "target": "/weekly/CURRENT",
+      "bytes_read": 12,
+      "purpose": "读取当前生效完成版次指针，确定本次生效版次",
+      "observation": "CURRENT -> 2026-W49/v2"
+    },
+    {
+      "seq": 5,
+      "stage": "list",
+      "ftp_command": "LIST /weekly/2026-W49",
+      "target": "/weekly/2026-W49",
+      "entries": 2,
+      "purpose": "列出实际存在的周件版次目录（v1 封存版与 v2 新版）",
+      "observation": "dir:v1, dir:v2"
+    },
+    {
+      "seq": 6,
+      "stage": "list",
+      "ftp_command": "LIST /weekly/2026-W49/v1",
+      "target": "/weekly/2026-W49/v1",
+      "entries": 5,
+      "purpose": "核对 v1 实际成员与封存清单",
+      "observation": "file:MANIFEST.json, file:w49_v1_2026-12-01_S02_shard1.csv, file:w49_v1_2026-12-01_S02_shard2.csv, file:w49_v1_2026-12-01_main.csv, file:w49_v1_2026-12-02_all.csv"
+    },
+    {
+      "seq": 7,
+      "stage": "read",
+      "ftp_command": "RETR /weekly/2026-W49/v1/MANIFEST.json",
+      "target": "/weekly/2026-W49/v1/MANIFEST.json",
+      "bytes_read": 2411,
+      "purpose": "读取 v1 完成版次封存清单"
+    },
+    {
+      "seq": 8,
+      "stage": "list",
+      "ftp_command": "LIST /weekly/2026-W49/v2",
+      "target": "/weekly/2026-W49/v2",
+      "entries": 4,
+      "purpose": "核对 v2 实际成员与封存清单",
+      "observation": "file:MANIFEST.json, file:w49_v2_2026-12-01_S02_shard1.csv, file:w49_v2_2026-12-01_S02_shard2.csv, file:w49_v2_2026-12-01_main.csv"
+    },
+    {
+      "seq": 9,
+      "stage": "read",
+      "ftp_command": "RETR /weekly/2026-W49/v2/MANIFEST.json",
+      "target": "/weekly/2026-W49/v2/MANIFEST.json",
+      "bytes_read": 1874,
+      "purpose": "读取 v2 完成版次封存清单"
+    },
+    {
+      "seq": 10,
+      "stage": "decision",
+      "ftp_command": "select-version",
+      "target": "/weekly/2026-W49/v2",
+      "purpose": "依据实际成员、完成版次与指针确定替代版次",
+      "observation": "CURRENT 指针指向 2026-W49/v2，且该版 manifest 标记 status=sealed/completed=true"
+    },
+    {
+      "seq": 11,
+      "stage": "read",
+      "ftp_command": "RETR /weekly/2026-W49/v2/w49_v2_2026-12-01_main.csv",
+      "target": "/weekly/2026-W49/v2/w49_v2_2026-12-01_main.csv",
+      "bytes_read": 1070,
+      "purpose": "读取周件成员分段以校验并重建分区：w49_v2_2026-12-01_main.csv"
+    },
+    {
+      "seq": 12,
+      "stage": "read",
+      "ftp_command": "RETR /weekly/2026-W49/v2/w49_v2_2026-12-01_S02_shard1.csv",
+      "target": "/weekly/2026-W49/v2/w49_v2_2026-12-01_S02_shard1.csv",
+      "bytes_read": 278,
+      "purpose": "读取周件成员分段以校验并重建分区：w49_v2_2026-12-01_S02_shard1.csv"
+    },
+    {
+      "seq": 13,
+      "stage": "read",
+      "ftp_command": "RETR /weekly/2026-W49/v2/w49_v2_2026-12-01_S02_shard2.csv",
+      "target": "/weekly/2026-W49/v2/w49_v2_2026-12-01_S02_shard2.csv",
+      "bytes_read": 284,
+      "purpose": "读取周件成员分段以校验并重建分区：w49_v2_2026-12-01_S02_shard2.csv"
+    },
+    {
+      "seq": 14,
+      "stage": "list",
+      "ftp_command": "LIST /daily",
+      "target": "/daily",
+      "entries": 4,
+      "purpose": "列出全部日报日期分区（保留清单审计）",
+      "observation": "dir:2026-11-30, dir:2026-12-01, dir:2026-12-02, dir:2026-12-03"
+    },
+    {
+      "seq": 15,
+      "stage": "list",
+      "ftp_command": "LIST /daily/2026-11-30",
+      "target": "/daily/2026-11-30",
+      "entries": 2,
+      "purpose": "LIST 审计日报 2026-11-30 的原始文件保留情况（仅目录元数据）",
+      "observation": "file:collection.json, file:daily_report_2026-11-30.csv"
+    },
+    {
+      "seq": 16,
+      "stage": "list",
+      "ftp_command": "LIST /daily/2026-12-01",
+      "target": "/daily/2026-12-01",
+      "entries": 2,
+      "purpose": "LIST 审计日报 2026-12-01 的原始文件保留情况（仅目录元数据）",
+      "observation": "file:collection.json, file:daily_report_2026-12-01.csv"
+    },
+    {
+      "seq": 17,
+      "stage": "list",
+      "ftp_command": "LIST /daily/2026-12-02",
+      "target": "/daily/2026-12-02",
+      "entries": 2,
+      "purpose": "LIST 审计日报 2026-12-02 的原始文件保留情况（仅目录元数据）",
+      "observation": "file:collection.json, file:daily_report_2026-12-02.csv"
+    },
+    {
+      "seq": 18,
+      "stage": "list",
+      "ftp_command": "LIST /daily/2026-12-03",
+      "target": "/daily/2026-12-03",
+      "entries": 2,
+      "purpose": "LIST 审计日报 2026-12-03 的原始文件保留情况（仅目录元数据）",
+      "observation": "file:collection.json, file:daily_report_2026-12-03.csv"
+    },
+    {
+      "seq": 19,
+      "stage": "decision",
+      "ftp_command": "diff-versions",
+      "target": "/weekly/2026-W49/v2",
+      "purpose": "比对上一完成版次与新版实际成员，识别被撤去日期",
+      "observation": "撤去日期=2026-12-02"
+    },
+    {
+      "seq": 20,
+      "stage": "read",
+      "ftp_command": "RETR /daily/2026-11-30/collection.json",
+      "target": "/daily/2026-11-30/collection.json",
+      "bytes_read": 544,
+      "purpose": "读取 2026-11-30 原日报采集凭据 collection.json"
+    },
+    {
+      "seq": 21,
+      "stage": "read",
+      "ftp_command": "RETR /daily/2026-11-30/daily_report_2026-11-30.csv",
+      "target": "/daily/2026-11-30/daily_report_2026-11-30.csv",
+      "bytes_read": 1588,
+      "purpose": "补取 2026-11-30 未被周件覆盖的原始日报（只读该日缺段）"
+    },
+    {
+      "seq": 22,
+      "stage": "read",
+      "ftp_command": "RETR /daily/2026-12-02/collection.json",
+      "target": "/daily/2026-12-02/collection.json",
+      "bytes_read": 544,
+      "purpose": "读取 2026-12-02 原日报采集凭据 collection.json"
+    },
+    {
+      "seq": 23,
+      "stage": "read",
+      "ftp_command": "RETR /daily/2026-12-02/daily_report_2026-12-02.csv",
+      "target": "/daily/2026-12-02/daily_report_2026-12-02.csv",
+      "bytes_read": 1588,
+      "purpose": "补取 2026-12-02 未被周件覆盖的原始日报（只读该日缺段）"
+    },
+    {
+      "seq": 24,
+      "stage": "read",
+      "ftp_command": "RETR /daily/2026-12-03/collection.json",
+      "target": "/daily/2026-12-03/collection.json",
+      "bytes_read": 544,
+      "purpose": "读取 2026-12-03 原日报采集凭据 collection.json"
+    },
+    {
+      "seq": 25,
+      "stage": "read",
+      "ftp_command": "RETR /daily/2026-12-03/daily_report_2026-12-03.csv",
+      "target": "/daily/2026-12-03/daily_report_2026-12-03.csv",
+      "bytes_read": 1587,
+      "purpose": "补取 2026-12-03 未被周件覆盖的原始日报（只读该日缺段）"
+    },
+    {
+      "seq": 26,
+      "stage": "decision",
+      "ftp_command": "withdrawal-revert",
+      "target": "/daily/2026-12-02",
+      "purpose": "周件撤回 2026-12-02：验证原日报完整后回退统计归属",
+      "observation": "原日报 DAILY-2026-12-02 collected_at=2026-12-02T18:05:41+08:00；数值连续性=true"
+    }
+  ]
+}
