@@ -154,6 +154,14 @@ module Net
     # The server's last response.
     attr_reader :last_response
 
+    # The entry most recently returned by #mlst.
+    attr_reader :last_mlsx_entry
+
+    # Candidate facts from the most recent MLST reply which could not be
+    # confirmed.  They are kept separate until a matching successful reply
+    # confirms the pathname.
+    attr_reader :last_mlsx_candidates
+
     # When +true+, connections are in passive mode per default.
     # Default: +true+.
     def self.default_passive=(value)
@@ -474,12 +482,10 @@ module Net
     def getmultiline # :nodoc:
       lines = []
       lines << getline
-      code = lines.last.slice(/\A([0-9a-zA-Z]{3})-/, 1)
-      if code
-        delimiter = code + " "
+      if lines.last.match?(/\A[0-9a-zA-Z]{3}-/)
         begin
           lines << getline
-        end until lines.last.start_with?(delimiter)
+        end until lines.last.match?(/\A[0-9a-zA-Z]{3} /)
       end
       return lines.join("\n") + "\n"
     end
@@ -491,7 +497,7 @@ module Net
     # FTPProtoError
     def getresp # :nodoc:
       @last_response = getmultiline
-      @last_response_code = @last_response[0, 3]
+      @last_response_code = @last_response.lines.last[0, 3]
       case @last_response_code
       when /\A[123]/
         return @last_response
@@ -969,11 +975,150 @@ module Net
     # and the pathname.
     #
     class MLSxEntry
-      attr_reader :facts, :pathname
+      STATUS_CONFIRMED = :confirmed
+      STATUS_EMPTY_FACTS = :empty_facts
+      STATUS_SIZE_ZERO = :size_zero
+      STATUS_UNCONFIRMED = :unconfirmed
+      STATUS_PENDING = :pending
 
-      def initialize(facts, pathname)
+      STATUS_COMPLETE = STATUS_CONFIRMED
+      STATUS_EMPTY = STATUS_EMPTY_FACTS
+      STATUS_NO_FACTS = STATUS_EMPTY_FACTS
+      STATUS_ZERO = STATUS_SIZE_ZERO
+      STATUS_ZERO_SIZE = STATUS_SIZE_ZERO
+      STATUS_UNKNOWN = STATUS_UNCONFIRMED
+      STATUS_FAILED = STATUS_UNCONFIRMED
+
+      attr_reader :facts, :pathname, :sources, :candidate_facts
+
+      def initialize(facts, pathname, status: nil, sources: nil, candidate_facts: nil)
         @facts = facts
         @pathname = pathname
+        @status = status
+        @sources = sources || []
+        @candidate_facts = candidate_facts || {}
+      end
+
+      #
+      # Returns the collection status of the entry.  An entry whose MLST
+      # reply confirmed that no facts were available is different from an
+      # entry with a real <tt>Size=0</tt> fact and from an entry whose reply
+      # could not be confirmed.
+      #
+      def status
+        return @status if @status
+        return STATUS_EMPTY_FACTS if facts.empty?
+        return STATUS_SIZE_ZERO if facts["size"] == 0
+        return STATUS_CONFIRMED
+      end
+
+      def status=(status)
+        @status = status
+      end
+
+      def empty_facts?
+        status == STATUS_EMPTY_FACTS
+      end
+      alias no_facts? empty_facts?
+
+      def size_zero?
+        status == STATUS_SIZE_ZERO
+      end
+      alias zero_size? size_zero?
+
+      def unconfirmed?
+        status == STATUS_UNCONFIRMED
+      end
+      alias unknown? unconfirmed?
+
+      def confirmed?
+        !unconfirmed?
+      end
+      alias complete? confirmed?
+
+      def pending?
+        status == STATUS_PENDING
+      end
+
+      def name
+        pathname
+      end
+
+      def source_records
+        sources
+      end
+
+      def record
+        @record
+      end
+
+      def record=(record)
+        @record = record
+      end
+
+      #
+      # Adds only facts that are not already known.  A later successful MLST
+      # may fill gaps left by an earlier MLSD or MLST, but it does not replace
+      # facts which have already been established.
+      #
+      def merge_facts!(new_facts, only_missing: true)
+        new_facts.each do |name, value|
+          if !only_missing || !@facts.key?(name)
+            @facts[name] = value
+          end
+        end
+        @status = nil
+        return self
+      end
+
+      def merge_facts(new_facts, only_missing: true)
+        merged = MLSxEntry.new(@facts.dup, @pathname,
+                               status: @status,
+                               sources: @sources.dup,
+                               candidate_facts: @candidate_facts.dup)
+        merged.merge_facts!(new_facts, only_missing: only_missing)
+        return merged
+      end
+
+      def confirm_candidates!(pathname = @pathname)
+        return self if candidate_facts.empty?
+        merge_facts!(candidate_facts, only_missing: true)
+        @candidate_facts = {}
+        @pathname = pathname if pathname
+        return self
+      end
+
+      def discard_candidates!
+        @candidate_facts = {}
+        return self
+      end
+
+      def apply_mlst_reply!(reply_entry)
+        if reply_entry.unconfirmed?
+          unless reply_entry.candidate_facts.empty?
+            @candidate_facts = @candidate_facts.merge(reply_entry.candidate_facts)
+          end
+          @status = STATUS_UNCONFIRMED
+          return self
+        end
+        if reply_entry.pathname && @pathname &&
+           !Net::FTP.mlsx_pathnames_match?(reply_entry.pathname, @pathname)
+          unless reply_entry.facts.empty?
+            @candidate_facts = @candidate_facts.merge(reply_entry.facts)
+          end
+          @status = STATUS_UNCONFIRMED
+          return self
+        end
+        merge_facts!(reply_entry.facts, only_missing: true)
+        @candidate_facts = {}
+        if reply_entry.empty_facts?
+          @status = STATUS_EMPTY_FACTS
+        elsif facts["size"] == 0
+          @status = STATUS_SIZE_ZERO
+        else
+          @status = STATUS_CONFIRMED
+        end
+        return self
       end
 
       standard_facts = %w(size modify create type unique perm
@@ -1109,38 +1254,342 @@ module Net
     FACT_PARSERS["unix.ctime"] = TIME_PARSER
     FACT_PARSERS["unix.atime"] = TIME_PARSER
 
-    def parse_mlsx_entry(entry)
-      facts, pathname = entry.chomp.split(/ /, 2)
-      unless pathname
-        raise FTPProtoError, entry
+    class MLSxSourceRecord
+      attr_reader :pathname, :command, :response, :reply_pathname, :facts,
+                  :candidate_facts, :status, :entry
+
+      def initialize(pathname, command, response = nil,
+                     reply_pathname: nil, facts: nil, candidate_facts: nil,
+                     status: nil, entry: nil)
+        @pathname = pathname
+        @command = command
+        @response = response
+        @reply_pathname = reply_pathname
+        @facts = facts || {}
+        @candidate_facts = candidate_facts || {}
+        @status = status
+        @entry = entry
       end
-      return MLSxEntry.new(
-        facts.scan(/(.*?)=(.*?);/).each_with_object({}) {
-          |(factname, value), h|
-          name = factname.downcase
-          h[name] = FACT_PARSERS[name].(value)
-        },
-        pathname)
+
+      def name
+        pathname
+      end
+
+      def code
+        return nil if response.nil?
+        line = response.lines.last.chomp
+        return line[0, 3]
+      end
+
+      def confirmed?
+        !unconfirmed?
+      end
+
+      def unconfirmed?
+        status == MLSxEntry::STATUS_UNCONFIRMED
+      end
+
+      def empty_facts?
+        status == MLSxEntry::STATUS_EMPTY_FACTS
+      end
+
+      def size_zero?
+        status == MLSxEntry::STATUS_SIZE_ZERO
+      end
+
+      def command_evidence
+        return {
+          command: command,
+          response: response,
+          code: code,
+        }
+      end
+
+      def evidence
+        command_evidence
+      end
+
+      def [](key)
+        case key
+        when :pathname, "pathname", :name, "name"
+          pathname
+        when :command, "command"
+          command
+        when :response, "response"
+          response
+        when :reply_pathname, "reply_pathname"
+          reply_pathname
+        when :facts, "facts"
+          facts
+        when :candidate_facts, "candidate_facts"
+          candidate_facts
+        when :status, "status"
+          status
+        when :entry, "entry"
+          entry
+        else
+          nil
+        end
+      end
+
+      def to_h
+        {
+          pathname: pathname,
+          command: command,
+          response: response,
+          reply_pathname: reply_pathname,
+          facts: facts,
+          candidate_facts: candidate_facts,
+          status: status,
+        }
+      end
+    end
+
+    class MLSxReceipt
+      include Enumerable
+
+      attr_reader :entries, :source_records
+
+      def initialize(entries = [], source_records = [])
+        @entries = entries
+        @source_records = source_records
+      end
+
+      def records
+        source_records
+      end
+
+      def sources
+        source_records
+      end
+
+      def each(&block)
+        entries.each(&block)
+      end
+
+      def size
+        entries.size
+      end
+      alias length size
+
+      def empty?
+        entries.empty?
+      end
+
+      def first
+        entries.first
+      end
+
+      def last
+        entries.last
+      end
+
+      def [](index)
+        if index.is_a?(Integer)
+          return entries[index]
+        end
+        entries.find { |entry| entry.pathname == index }
+      end
+
+      def records_for(pathname)
+        source_records.select { |record| record.pathname == pathname }
+      end
+
+      def entry_for(pathname)
+        self[pathname]
+      end
+
+      def to_a
+        entries.dup
+      end
+
+      def names
+        entries.map(&:pathname)
+      end
+
+      #
+      # Re-checks each entry against the source records using the original
+      # relative name and the command evidence.  A confirmed record must have
+      # a reply for the requested pathname, not merely a matching Unique fact.
+      #
+      def verify
+        entries.all? do |entry|
+          records = records_for(entry.pathname)
+          next false if records.empty?
+          records.any? do |record|
+            next false if record.unconfirmed?
+            next false if record.reply_pathname.nil? &&
+                          record.command !~ /\AMLST\b/
+            next false if record.reply_pathname &&
+                          !Net::FTP.mlsx_pathnames_match?(record.reply_pathname,
+                                                          record.pathname)
+            record.command != nil && record.response != nil
+          end
+        end
+      end
+      alias verified? verify
+      alias valid? verify
+    end
+
+    def self.mlsx_pathnames_match?(reply_pathname, requested_pathname)
+      return false if reply_pathname.nil? || requested_pathname.nil?
+      return true if reply_pathname == requested_pathname
+      reply = reply_pathname.sub(/\A\//, "")
+      requested = requested_pathname.sub(/\A\//, "")
+      return true if reply == requested
+      if requested.include?("/") && reply.end_with?("/#{requested}")
+        return true
+      end
+      return false
+    end
+
+    def parse_mlsx_entry(entry)
+      facts, pathname = split_mlsx_fields(entry)
+      return MLSxEntry.new(facts, pathname)
     end
     private :parse_mlsx_entry
+
+    #
+    # Splits an MLSD line, where facts and pathname are separated by the
+    # first space.  The pathname keeps any further leading spaces, which are
+    # part of the name.  An empty facts field therefore begins with the
+    # separator space itself.
+    #
+    def split_mlsx_fields(entry)
+      entry = entry.chomp
+      separator = entry.index(" ")
+      if separator.nil?
+        facts_text = ""
+        pathname = entry
+      else
+        facts_text = entry[0...separator]
+        pathname = entry[(separator + 1)..-1]
+      end
+      if pathname.nil? || pathname.empty?
+        raise FTPProtoError, entry
+      end
+      facts = facts_text.scan(/(.*?)=(.*?);/).each_with_object({}) {
+        |(factname, value), h|
+        name = factname.downcase
+        h[name] = FACT_PARSERS[name].(value)
+      }
+      return facts, pathname
+    end
+    private :split_mlsx_fields
+
+    #
+    # Splits an MLST entry line after the fixed control indentation.  The
+    # control prefix is exactly one space; the facts/pathname separator is
+    # another space, so an empty facts field leaves the pathname after
+    # exactly one additional space without trimming its own leading spaces.
+    #
+    def split_mlst_fields(entry)
+      entry = entry.chomp
+      if entry.start_with?(" ")
+        entry = entry[1..-1]
+      end
+      return split_mlsx_fields(entry)
+    end
+    private :split_mlst_fields
+
+    def mlsx_pathnames_match?(reply_pathname, requested_pathname)
+      return self.class.mlsx_pathnames_match?(reply_pathname, requested_pathname)
+    end
+    private :mlsx_pathnames_match?
+
+    def mlsx_entry_line(response)
+      lines = response.lines.map { |line| line.chomp }
+      return nil if lines.size < 2
+      content_lines = lines[1...-1]
+      return nil if content_lines.empty?
+      content_lines.each do |line|
+        candidate = line
+        if candidate =~ /\A[0-9a-zA-Z]{3}-/
+          candidate = candidate[4..-1]
+        end
+        if candidate.match?(/\A ?(?:[^;= ]+=[^;]*;)+ /) ||
+           candidate.match?(/\A {2}/)
+          return candidate
+        end
+      end
+      line = content_lines.first
+      if line =~ /\A[0-9a-zA-Z]{3}-/
+        line = line[4..-1]
+      end
+      return line
+    end
+    private :mlsx_entry_line
+
+    def mlsx_attempt(pathname = nil)
+      cmd = pathname ? "MLST #{pathname}" : "MLST"
+      requested_pathname = pathname
+      response = nil
+      error = nil
+      begin
+        response = sendcmd(cmd)
+      rescue FTPError => error
+        response = @last_response
+      end
+      line = response && mlsx_entry_line(response)
+      if line.nil?
+        raise error if error
+        raise FTPProtoError, response
+      end
+      facts, reply_pathname = split_mlst_fields(line)
+      status = nil
+      committed_facts = facts
+      candidate_facts = {}
+      if error
+        status = MLSxEntry::STATUS_UNCONFIRMED
+        committed_facts = {}
+        candidate_facts = facts
+      elsif requested_pathname &&
+            !mlsx_pathnames_match?(reply_pathname, requested_pathname)
+        status = MLSxEntry::STATUS_UNCONFIRMED
+        committed_facts = {}
+        candidate_facts = facts
+      elsif facts.empty?
+        status = MLSxEntry::STATUS_EMPTY_FACTS
+      elsif facts["size"] == 0
+        status = MLSxEntry::STATUS_SIZE_ZERO
+      else
+        status = MLSxEntry::STATUS_CONFIRMED
+      end
+      entry = MLSxEntry.new(committed_facts,
+                            reply_pathname,
+                            status: status,
+                            candidate_facts: candidate_facts)
+      record = MLSxSourceRecord.new(requested_pathname || reply_pathname,
+                                    cmd,
+                                    response,
+                                    reply_pathname: reply_pathname,
+                                    facts: committed_facts,
+                                    candidate_facts: candidate_facts,
+                                    status: status,
+                                    entry: entry)
+      entry.sources << record
+      return entry, record
+    end
+    private :mlsx_attempt
 
     #
     # Returns data (e.g., size, last modification time, entry type, etc.)
     # about the file or directory specified by +pathname+.
     # If +pathname+ is omitted, the current directory is assumed.
     #
-    def mlst(pathname = nil)
-      cmd = pathname ? "MLST #{pathname}" : "MLST"
-      resp = sendcmd(cmd)
-      if !resp.start_with?("250")
-        raise FTPReplyError, resp
+    def mlst(pathname = nil, entry: nil)
+      reply_entry, record = mlsx_attempt(pathname)
+      @last_mlsx_entry = reply_entry
+      @last_mlsx_candidates = reply_entry.candidate_facts
+      if entry && entry != reply_entry
+        entry.sources.concat(reply_entry.sources)
+        if reply_entry.confirmed? &&
+           mlsx_pathnames_match?(reply_entry.pathname, entry.pathname)
+          entry.merge_facts!(reply_entry.facts, only_missing: true)
+          entry.status = nil
+        end
       end
-      line = resp.lines[1]
-      unless line
-        raise FTPProtoError, resp
-      end
-      entry = line.sub(/\A(250-| *)/, "")
-      return parse_mlsx_entry(entry)
+      return reply_entry
     end
 
     #
@@ -1154,14 +1603,85 @@ module Net
     def mlsd(pathname = nil, &block) # :yield: entry
       cmd = pathname ? "MLSD #{pathname}" : "MLSD"
       entries = []
+      response_lines = []
       retrlines(cmd) do |line|
-        entries << parse_mlsx_entry(line)
+        response_lines << line
+        entry = parse_mlsx_entry(line)
+        entry.sources << MLSxSourceRecord.new(entry.pathname, cmd, line,
+                                               reply_pathname: entry.pathname,
+                                               facts: entry.facts,
+                                               status: entry.status,
+                                               entry: entry)
+        entries << entry
       end
+      @last_mlsd_response = response_lines
       if block
         entries.each(&block)
       end
       return entries
     end
+
+    #
+    # Lists the directory with MLSD and then asks MLST for missing facts for
+    # each entry.  Only a successful MLST reply for the same pathname may
+    # fill gaps; facts from another pathname are kept as unconfirmed
+    # candidates.  The returned receipt keeps both the entries and the
+    # command/source evidence.
+    #
+    def collect_mlsx(pathname = nil, names: nil, retries: 1, &block)
+      mlsd_records = []
+      entries = []
+      cmd = pathname ? "MLSD #{pathname}" : "MLSD"
+      retrlines(cmd) do |line|
+        entry = parse_mlsx_entry(line)
+        record = MLSxSourceRecord.new(entry.pathname, cmd, line,
+                                      reply_pathname: entry.pathname,
+                                      facts: entry.facts,
+                                      status: entry.status,
+                                      entry: entry)
+        entry.sources << record
+        mlsd_records << record
+        entries << entry
+      end
+      entries_by_name = {}
+      entries.each do |entry|
+        entries_by_name[entry.pathname] ||= entry
+      end
+      targets = names ? Array(names) : entries.map(&:pathname)
+      records = mlsd_records.dup
+      targets.each do |name|
+        entry = entries_by_name[name]
+        entry ||= MLSxEntry.new({}, name)
+        attempts = 0
+        while attempts <= retries
+          reply_entry, record = mlsx_attempt(name)
+          record.entry = entry
+          records << record
+          attempts += 1
+          entry.apply_mlst_reply!(reply_entry)
+          entry.sources.concat(reply_entry.sources)
+          if reply_entry.confirmed? && !reply_entry.empty_facts?
+            break
+          end
+        end
+        if !entry.confirmed? && entry.facts.empty? &&
+           entry.candidate_facts.empty? &&
+           entry.sources.any? { |source| source.unconfirmed? }
+          entry.status = MLSxEntry::STATUS_UNCONFIRMED
+        end
+      end
+      receipt = MLSxReceipt.new(entries, records)
+      if block
+        entries.each(&block)
+      end
+      return receipt
+    end
+    alias collect collect_mlsx
+    alias collect_evidence collect_mlsx
+    alias batch_collect collect_mlsx
+    alias batch_evidence collect_mlsx
+    alias mlsx_collect collect_mlsx
+    alias mlsd_collect collect_mlsx
 
     #
     # Renames a file on the server.
