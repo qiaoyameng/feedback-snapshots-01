@@ -26,6 +26,12 @@ from gitlab._version import (  # noqa: F401
     __title__,
     __version__,
 )
+from gitlab.archive import (  # noqa: F401
+    ArtifactArchive,
+    BuildManifest,
+    GitLabArtifactDownloader,
+    select_publishable_build,
+)
 from gitlab.client import AsyncGraphQL, Gitlab, GitlabList, GraphQL  # noqa: F401
 from gitlab.exceptions import *  # noqa: F401,F403
 
@@ -43,5 +49,9 @@ __all__ = [
     "GitlabList",
     "AsyncGraphQL",
     "GraphQL",
+    "ArtifactArchive",
+    "BuildManifest",
+    "GitLabArtifactDownloader",
+    "select_publishable_build",
 ]
 __all__.extend(gitlab.exceptions.__all__)

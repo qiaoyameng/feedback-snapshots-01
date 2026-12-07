@@ -11,7 +11,10 @@ job = "build"
 
 @pytest.fixture
 def resp_artifacts_by_ref_name(binary_content):
-    url = f"http://localhost/api/v4/projects/1/jobs/artifacts/{ref_name}/download?job={job}"
+    url = (
+        f"http://localhost/api/v4/projects/1/jobs/artifacts/{ref_name}"
+        f"/download?job={job}"
+    )
 
     with responses.RequestsMock() as rsps:
         rsps.add(
@@ -70,3 +73,19 @@ def test_job_artifact_download_bytes_range(
 
     artifacts = job.artifacts(extra_headers={"Range": "bytes=0-9"})
     assert len(artifacts) == 10
+
+
+def test_job_artifacts_download_by_exact_job_id(gl, binary_content):
+    url = "http://localhost/api/v4/projects/1/jobs/123/artifacts"
+    with responses.RequestsMock() as rsps:
+        rsps.add(
+            method=responses.GET,
+            url=url,
+            body=binary_content,
+            content_type="application/octet-stream",
+            status=200,
+        )
+        project = gl.projects.get(1, lazy=True)
+        artifacts = project.jobs.download_artifacts(123)
+
+    assert artifacts == binary_content

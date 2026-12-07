@@ -348,3 +348,83 @@ class ProjectJobManager(RetrieveMixin[ProjectJob]):
     _from_parent_attrs = {"project_id": "id"}
     _list_filters = ("scope", "order_by", "sort")
     _types = {"scope": ArrayAttribute}
+
+    @overload
+    def download_artifacts(
+        self,
+        job_id: int | str,
+        streamed: Literal[False] = False,
+        action: None = None,
+        chunk_size: int = 1024,
+        *,
+        iterator: Literal[False] = False,
+        **kwargs: Any,
+    ) -> bytes: ...
+
+    @overload
+    def download_artifacts(
+        self,
+        job_id: int | str,
+        streamed: bool = False,
+        action: None = None,
+        chunk_size: int = 1024,
+        *,
+        iterator: Literal[True] = True,
+        **kwargs: Any,
+    ) -> Iterator[Any]: ...
+
+    @overload
+    def download_artifacts(
+        self,
+        job_id: int | str,
+        streamed: Literal[True] = True,
+        action: Callable[[bytes], Any] | None = None,
+        chunk_size: int = 1024,
+        *,
+        iterator: Literal[False] = False,
+        **kwargs: Any,
+    ) -> None: ...
+
+    @exc.on_http_error(exc.GitlabGetError)
+    def download_artifacts(
+        self,
+        job_id: int | str,
+        streamed: bool = False,
+        action: Callable[[bytes], Any] | None = None,
+        chunk_size: int = 1024,
+        *,
+        iterator: bool = False,
+        **kwargs: Any,
+    ) -> bytes | Iterator[Any] | None:
+        """Download the artifacts of a job by its exact ID.
+
+        Job names are ambiguous: parallel jobs can share a name and a retry
+        keeps the name of the job it replaces.  Downloading by job ID ensures
+        that the artifacts selected from the pipeline's actual job list are the
+        ones that are fetched.
+
+        Args:
+            job_id: Exact ID of the job whose artifacts should be downloaded
+            streamed: If True the data will be processed by chunks of
+                `chunk_size` and each chunk is passed to `action` for
+                treatment
+            iterator: If True directly return the underlying response
+                iterator
+            action: Callable responsible of dealing with chunk of data
+            chunk_size: Size of each chunk
+            **kwargs: Extra options to send to the server (e.g. sudo)
+
+        Raises:
+            GitlabAuthenticationError: If authentication is not correct
+            GitlabGetError: If the artifacts could not be retrieved
+
+        Returns:
+            The artifacts if `streamed` is False, None otherwise.
+        """
+        path = f"{self.path}/{utils.EncodedId(job_id)}/artifacts"
+        result = self.gitlab.http_get(path, streamed=streamed, raw=True, **kwargs)
+        if TYPE_CHECKING:
+            assert isinstance(result, requests.Response)
+        return utils.response_content(
+            result, streamed, action, chunk_size, iterator=iterator
+        )

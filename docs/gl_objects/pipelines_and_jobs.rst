@@ -260,9 +260,54 @@ a branch or tag::
 
   project.artifacts.download(ref_name='main', job='build')
 
+Get the artifacts of a specific job by its exact ID::
+
+  project.jobs.download_artifacts(job_id)
+
+Job names are not unique: parallel matrix jobs can share a name, and a retry
+keeps the name of the job it replaces. Use the job ID whenever the exact job
+matters.
+
 .. warning::
 
-   Artifacts are entirely stored in memory in this example.
+   Artifacts are entirely stored in memory in the examples below.
+
+Publishable artifact selection
+==============================
+
+When an archive entry point receives a pipeline's actual job list and an
+approved build manifest, ``gitlab.archive.ArtifactArchive`` selects the
+current build result and downloads the exact artifacts it depends on. The
+manifest declares logical slots and their platforms, explicitly approved retry
+relations, and the exact upstream job IDs for each result::
+
+  from gitlab.archive import ArtifactArchive, GitLabArtifactDownloader
+
+  archive = ArtifactArchive(
+      manifest=approved_manifest,
+      jobs=pipeline.jobs.list(get_all=True, include_retried=True),
+      downloader=GitLabArtifactDownloader.from_client(gl, project_id),
+  )
+
+  selection = archive.select()
+  archive.download(selection)
+  bundle = archive.publish(selection)
+
+  # Or perform the three steps in one call:
+  bundle = archive.run()
+
+Publication is refused when the manifest has expired, when a confirmed
+dependency is missing or not successful, when the selected result or one of its
+dependencies has been superseded by an approved retry, or when a required
+download is incomplete. Superseded artifacts can be retained as evidence with
+``archive.download_evidence(job_id)``; evidence downloads never become part of
+a published bundle.
+
+Both ``download`` and ``publish`` can be repeated. Downloads already completed
+for the same job ID and package version are reused, which allows a packaging
+retry that keeps the same upstream jobs to avoid fetching the build artifacts
+again. ``bundle.run_receipt()`` returns the platform, exact job ID, package
+version, and content hash for every real download.
 
 .. _streaming_example:
 

@@ -31,6 +31,14 @@ Subpackages
 Submodules
 ----------
 
+gitlab.archive module
+---------------------
+
+.. automodule:: gitlab.archive
+    :members:
+    :undoc-members:
+    :show-inheritance:
+
 gitlab.base module
 ------------------
 
