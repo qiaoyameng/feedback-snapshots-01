@@ -96,7 +96,10 @@ module Net
     @@default_passive = true
     # :startdoc:
 
-    # When +true+, transfers are performed in binary mode.  Default: +true+.
+    # When +true+, transfers are performed in binary mode.  When +false+,
+    # transfers are performed in ASCII (text) mode.  When +nil+, the current
+    # transfer mode cannot be trusted because a TYPE command has failed, and
+    # the next transfer must re-confirm its mode.  Default: +true+.
     attr_reader :binary
 
     # When +true+, the connection is in passive mode.  Default: +true+.
@@ -310,21 +313,32 @@ module Net
     end
 
     # A setter to toggle transfers in binary mode.
-    # +newmode+ is either +true+ or +false+
+    # +newmode+ is either +true+ or +false+.
+    #
+    # The mode is updated only after the corresponding TYPE command has been
+    # accepted by the server.  If the TYPE command fails, #binary becomes
+    # +nil+, because the transfer mode actually in effect on the server is
+    # unknown.
     def binary=(newmode)
-      if newmode != @binary
-        @binary = newmode
-        send_type_command if @logged_in
+      newmode = !!newmode
+      if @logged_in && newmode != @binary
+        begin
+          send_type_command(newmode)
+        rescue FTPError
+          @binary = nil
+          raise
+        end
       end
+      @binary = newmode
     end
 
-    # Sends a command to destination host, with the current binary sendmode
+    # Sends a command to destination host, with the given binary sendmode
     # type.
     #
     # If binary mode is +true+, then "TYPE I" (image) is sent, otherwise "TYPE
     # A" (ascii) is sent.
-    def send_type_command # :nodoc:
-      if @binary
+    def send_type_command(mode = @binary) # :nodoc:
+      if mode
         voidcmd("TYPE I")
       else
         voidcmd("TYPE A")
@@ -336,14 +350,31 @@ module Net
     # This preserves your current binary send mode, but allows a temporary
     # transaction with binary sendmode of +newmode+.
     #
-    # +newmode+ is either +true+ or +false+
+    # +newmode+ is either +true+ or +false+.
+    #
+    # The mode is re-confirmed whenever the current mode cannot be trusted
+    # (#binary is +nil+).  The original mode is restored only when the
+    # restoring TYPE command succeeds.  When the block itself has raised, an
+    # error while restoring the mode is swallowed, so that the original
+    # exception is not lost; in that case #binary stays +nil+ to signal that
+    # the mode can no longer be trusted.
     def with_binary(newmode) # :nodoc:
       oldmode = binary
       self.binary = newmode
       begin
         yield
       ensure
-        self.binary = oldmode
+        block_failed = !$!.nil?
+        begin
+          if oldmode.nil?
+            # The entry TYPE command succeeded, so the mode is confirmed.
+            @binary = newmode
+          else
+            self.binary = oldmode
+          end
+        rescue FTPError
+          raise unless block_failed
+        end
       end
     end
     private :with_binary
@@ -785,6 +816,10 @@ module Net
     # If a block is supplied, it is passed the retrieved data in +blocksize+
     # chunks.
     #
+    # Use #size beforehand to probe the original length in binary mode.  When
+    # the transfer fails, the partial local file is removed so that it is not
+    # mistaken for a complete archive.
+    #
     def getbinaryfile(remotefile, localfile = File.basename(remotefile),
                       blocksize = DEFAULT_BLOCKSIZE, &block) # :yield: data
       f = nil
@@ -808,6 +843,11 @@ module Net
           result&.concat(data)
         end
         return result
+      rescue StandardError
+        f&.close
+        f = nil
+        File.unlink(localfile) rescue nil if localfile && !@resume
+        raise
       ensure
         f&.close
       end
@@ -819,6 +859,12 @@ module Net
     # If +localfile+ is nil, returns retrieved data.
     # If a block is supplied, it is passed the retrieved data one
     # line at a time.
+    #
+    # Use #size beforehand to probe the original (CRLF) length in binary
+    # mode; the archived length may be smaller because CRLF line endings are
+    # converted to the local line ending.  When the transfer fails, the
+    # partial local file is removed so that it is not mistaken for a complete
+    # archive.
     #
     def gettextfile(remotefile, localfile = File.basename(remotefile),
                     &block) # :yield: line
@@ -837,6 +883,11 @@ module Net
           result&.concat(l)
         end
         return result
+      rescue StandardError
+        f&.close
+        f = nil
+        File.unlink(localfile) rescue nil if localfile
+        raise
       ensure
         f&.close
       end
@@ -863,11 +914,8 @@ module Net
     def putbinaryfile(localfile, remotefile = File.basename(localfile),
                       blocksize = DEFAULT_BLOCKSIZE, &block) # :yield: data
       if @resume
-        begin
-          rest_offset = size(remotefile)
-        rescue Net::FTPPermError
-          rest_offset = nil
-        end
+        # #size returns nil when SIZE is not supported by the server.
+        rest_offset = size(remotefile)
       else
         rest_offset = nil
       end
@@ -1214,9 +1262,21 @@ module Net
     #
     # Returns the size of the given (remote) filename.
     #
+    # SIZE is defined for image (binary) mode only, so the connection is
+    # switched to binary mode before the command is sent.  If the TYPE command
+    # is rejected, SIZE is not sent, because its result would be meaningless
+    # in an unconfirmed mode.  If the SIZE command itself is not implemented
+    # or not allowed, +nil+ is returned, so that callers can fall back to
+    # verifying a complete transfer instead.
+    #
     def size(filename)
       with_binary(true) do
-        resp = sendcmd("SIZE #{filename}")
+        begin
+          resp = sendcmd("SIZE #{filename}")
+        rescue FTPPermError
+          # SIZE is not implemented or not allowed on the server.
+          return nil
+        end
         if !resp.start_with?("213")
           raise FTPReplyError, resp
         end

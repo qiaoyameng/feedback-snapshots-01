@@ -811,6 +811,142 @@ class FTPTest < Test::Unit::TestCase
     end
   end
 
+  def test_getbinaryfile_empty_size_zero_and_unsupported
+    commands = []
+    size_replies = ["213 0\r\n", "502 SIZE not implemented.\r\n"]
+    server = create_ftp_server { |sock|
+      sock.print("220 (test_ftp).\r\n")
+      commands.push(sock.gets) # USER
+      sock.print("331 Please specify the password.\r\n")
+      commands.push(sock.gets) # PASS
+      sock.print("230 Login successful.\r\n")
+      commands.push(sock.gets) # TYPE I (login)
+      sock.print("200 Switching to Binary mode.\r\n")
+      commands.push(sock.gets) # SIZE -> 213 0
+      sock.print(size_replies.shift)
+      line = sock.gets # PORT/EPRT (empty binary transfer)
+      commands.push(line)
+      host, port = process_port_or_eprt(sock, line)
+      commands.push(sock.gets) # RETR
+      sock.print("150 Opening BINARY mode data connection.\r\n")
+      conn = TCPSocket.new(host, port)
+      conn.shutdown(Socket::SHUT_WR)
+      conn.read
+      conn.close
+      sock.print("226 Transfer complete.\r\n")
+      commands.push(sock.gets) # SIZE -> 502 unsupported
+      sock.print(size_replies.shift)
+      line = sock.gets # PORT/EPRT (complete transfer without SIZE)
+      commands.push(line)
+      host, port = process_port_or_eprt(sock, line)
+      commands.push(sock.gets) # RETR
+      sock.print("150 Opening BINARY mode data connection.\r\n")
+      conn = TCPSocket.new(host, port)
+      conn.print("abcdef")
+      conn.shutdown(Socket::SHUT_WR)
+      conn.read
+      conn.close
+      sock.print("226 Transfer complete.\r\n")
+    }
+    begin
+      chdir_to_tmpdir do
+        begin
+          ftp = Net::FTP.new
+          ftp.connect(SERVER_ADDR, server.port)
+          ftp.login
+          assert_equal("TYPE I\r\n", commands.shift)
+
+          # First: SIZE reports 0 for an empty file.
+          assert_equal(0, ftp.size("empty"))
+          assert_equal("SIZE empty\r\n", commands.shift)
+          ftp.getbinaryfile("empty", "empty.bin")
+          assert_match(/\A(PORT|EPRT) /, commands.shift)
+          assert_equal("RETR empty\r\n", commands.shift)
+          assert_equal(true, File.exist?("empty.bin"))
+          assert_equal(0, File.size("empty.bin"))
+
+          # Second: SIZE is unsupported, but a complete transfer is still
+          # accepted and archived.
+          assert_nil(ftp.size("data"))
+          assert_equal("SIZE data\r\n", commands.shift)
+          ftp.getbinaryfile("data", "data.bin")
+          assert_match(/\A(PORT|EPRT) /, commands.shift)
+          assert_equal("RETR data\r\n", commands.shift)
+          assert_equal("abcdef", File.binread("data.bin"))
+          assert_equal(nil, commands.shift)
+        ensure
+          ftp.close if ftp
+        end
+      end
+    ensure
+      server.close
+    end
+  end
+
+  def test_gettextfile_original_and_converted_lengths
+    commands = []
+    text_data = <<EOF.gsub(/\n/, "\r\n")
+foo
+bar
+baz
+EOF
+    server = create_ftp_server { |sock|
+      sock.print("220 (test_ftp).\r\n")
+      commands.push(sock.gets) # USER
+      sock.print("331 Please specify the password.\r\n")
+      commands.push(sock.gets) # PASS
+      sock.print("230 Login successful.\r\n")
+      commands.push(sock.gets) # TYPE I (login)
+      sock.print("200 Switching to Binary mode.\r\n")
+      commands.push(sock.gets) # SIZE (original CRLF length)
+      sock.print("213 #{text_data.bytesize}\r\n")
+      commands.push(sock.gets) # TYPE A (text download)
+      sock.print("200 Switching to ASCII mode.\r\n")
+      line = sock.gets # PORT/EPRT
+      commands.push(line)
+      host, port = process_port_or_eprt(sock, line)
+      commands.push(sock.gets) # RETR
+      sock.print("150 Opening TEXT mode data connection.\r\n")
+      conn = TCPSocket.new(host, port)
+      text_data.each_line { |l| conn.print(l) }
+      conn.shutdown(Socket::SHUT_WR)
+      conn.read
+      conn.close
+      sock.print("226 Transfer complete.\r\n")
+      commands.push(sock.gets) # TYPE I (restore)
+      sock.print("200 Switching to Binary mode.\r\n")
+    }
+    begin
+      begin
+        ftp = Net::FTP.new
+        ftp.connect(SERVER_ADDR, server.port)
+        ftp.login
+        assert_equal("TYPE I\r\n", commands.shift)
+
+        original_size = ftp.size("foo")
+        assert_equal(text_data.bytesize, original_size)
+        assert_equal("SIZE foo\r\n", commands.shift)
+
+        local = ftp.gettextfile("foo", nil)
+        converted = text_data.gsub("\r\n", "\n")
+        assert_equal("TYPE A\r\n", commands.shift)
+        assert_match(/\A(PORT|EPRT) /, commands.shift)
+        assert_equal("RETR foo\r\n", commands.shift)
+        # The original (CRLF) length and the converted (LF) length can both
+        # be reconciled.
+        assert_equal(converted.bytesize, local.bytesize)
+        assert_equal(converted, local)
+        assert(original_size > local.bytesize)
+        assert_equal("TYPE I\r\n", commands.shift)
+        assert_equal(nil, commands.shift)
+      ensure
+        ftp.close if ftp
+      end
+    ensure
+      server.close
+    end
+  end
+
   def test_getbinaryfile_with_filename_and_block
     commands = []
     binary_data = (0..0xff).map {|i| i.chr}.join * 4 * 3
@@ -1451,6 +1587,176 @@ EOF
         assert_equal(nil, commands.shift)
       ensure
         ftp.close if ftp
+      end
+    ensure
+      server.close
+    end
+  end
+
+  def test_size_not_sent_when_type_rejected_and_ascii_download_reconfirms
+    commands = []
+    server = create_ftp_server { |sock|
+      sock.print("220 (test_ftp).\r\n")
+      commands.push(sock.gets) # USER
+      sock.print("331 Please specify the password.\r\n")
+      commands.push(sock.gets) # PASS
+      sock.print("230 Login successful.\r\n")
+      commands.push(sock.gets) # TYPE I (login)
+      sock.print("200 Switching to Binary mode.\r\n")
+      commands.push(sock.gets) # TYPE A (switch to ASCII)
+      sock.print("200 Switching to ASCII mode.\r\n")
+      commands.push(sock.gets) # TYPE I (from #size)
+      sock.print("500 TYPE I not allowed.\r\n")
+      commands.push(sock.gets) # TYPE A (re-confirm before text download)
+      sock.print("200 Switching to ASCII mode.\r\n")
+      line = sock.gets # PORT/EPRT
+      commands.push(line)
+      host, port = process_port_or_eprt(sock, line)
+      commands.push(sock.gets) # RETR
+      sock.print("150 Opening TEXT mode data connection.\r\n")
+      conn = TCPSocket.new(host, port)
+      conn.print("hello\r\n")
+      conn.shutdown(Socket::SHUT_WR)
+      conn.read
+      conn.close
+      sock.print("226 Transfer complete.\r\n")
+    }
+    begin
+      begin
+        ftp = Net::FTP.new
+        ftp.connect(SERVER_ADDR, server.port)
+        ftp.login
+        assert_equal("TYPE I\r\n", commands.shift)
+        ftp.binary = false
+        assert_equal("TYPE A\r\n", commands.shift)
+
+        error = assert_raise(Net::FTPPermError) { ftp.size("foo") }
+        assert_match(/\A500/, error.message)
+        # SIZE must never run in an unconfirmed transfer mode.
+        assert_equal(true, commands.grep(/\ASIZE /).empty?)
+        assert_equal("TYPE I\r\n", commands.shift)
+        # The failed TYPE I leaves the mode untrusted.
+        assert_nil(ftp.binary)
+
+        # The next text download re-confirms TYPE A before transferring.
+        buf = ftp.gettextfile("foo", nil)
+        assert_equal("hello\n", buf)
+        assert_equal("TYPE A\r\n", commands.shift)
+        assert_match(/\A(PORT|EPRT) /, commands.shift)
+        assert_equal("RETR foo\r\n", commands.shift)
+        assert_equal(false, ftp.binary)
+        assert_equal(nil, commands.shift)
+      ensure
+        ftp.close if ftp
+      end
+    ensure
+      server.close
+    end
+  end
+
+  def test_size_unsupported_returns_nil
+    commands = []
+    server = create_ftp_server { |sock|
+      sock.print("220 (test_ftp).\r\n")
+      commands.push(sock.gets)
+      sock.print("502 SIZE not implemented.\r\n")
+    }
+    begin
+      begin
+        ftp = Net::FTP.new
+        ftp.connect(SERVER_ADDR, server.port)
+        assert_nil(ftp.size("foo.txt"))
+        assert_equal("SIZE foo.txt\r\n", commands.shift)
+        assert_equal(nil, commands.shift)
+        assert_equal(true, ftp.binary)
+      ensure
+        ftp.close if ftp
+      end
+    ensure
+      server.close
+    end
+  end
+
+  def test_gettextfile_aborted_and_type_restore_failure
+    commands = []
+    text_data = <<EOF.gsub(/\n/, "\r\n")
+foo
+bar
+baz
+EOF
+    server = create_ftp_server { |sock|
+      sock.print("220 (test_ftp).\r\n")
+      commands.push(sock.gets) # USER
+      sock.print("331 Please specify the password.\r\n")
+      commands.push(sock.gets) # PASS
+      sock.print("230 Login successful.\r\n")
+      commands.push(sock.gets) # TYPE I (login, binary confirmed)
+      sock.print("200 Switching to Binary mode.\r\n")
+      commands.push(sock.gets) # TYPE A (text download)
+      sock.print("200 Switching to ASCII mode.\r\n")
+      line = sock.gets # PORT/EPRT
+      commands.push(line)
+      host, port = process_port_or_eprt(sock, line)
+      commands.push(sock.gets) # RETR
+      sock.print("150 Opening TEXT mode data connection.\r\n")
+      conn = TCPSocket.new(host, port)
+      text_data.each_line { |l| conn.print(l) }
+      conn.shutdown(Socket::SHUT_WR)
+      conn.read
+      conn.close
+      # Full data delivered, but the transfer is reported as aborted.
+      sock.print("426 Connection closed; transfer aborted.\r\n")
+      commands.push(sock.gets) # TYPE I (restore)
+      sock.print("500 Cannot switch back to Binary mode.\r\n")
+      commands.push(sock.gets) # TYPE I (re-confirm for next binary download)
+      sock.print("200 Switching to Binary mode.\r\n")
+      line = sock.gets # PORT/EPRT
+      commands.push(line)
+      host, port = process_port_or_eprt(sock, line)
+      commands.push(sock.gets) # RETR
+      sock.print("150 Opening BINARY mode data connection.\r\n")
+      conn = TCPSocket.new(host, port)
+      conn.print("BIN")
+      conn.shutdown(Socket::SHUT_WR)
+      conn.read
+      conn.close
+      sock.print("226 Transfer complete.\r\n")
+    }
+    begin
+      chdir_to_tmpdir do
+        begin
+          ftp = Net::FTP.new
+          ftp.connect(SERVER_ADDR, server.port)
+          ftp.login
+          assert_equal("TYPE I\r\n", commands.shift)
+
+          # First error: the aborted (426) text transfer.
+          error = assert_raise(Net::FTPTempError) do
+            ftp.gettextfile("foo", "foo.txt")
+          end
+          assert_match(/\A426/, error.message)
+          assert_equal("TYPE A\r\n", commands.shift)
+          assert_match(/\A(PORT|EPRT) /, commands.shift)
+          assert_equal("RETR foo\r\n", commands.shift)
+          # Second error: restoring TYPE I failed; the partial file must not
+          # be treated as archived.
+          assert_equal("TYPE I\r\n", commands.shift)
+          assert_equal("500", ftp.last_response_code)
+          assert_nil(ftp.binary)
+          assert_equal(false, File.exist?("foo.txt"))
+
+          # The next binary download re-confirms TYPE I instead of trusting
+          # the stale mode.
+          data = ftp.getbinaryfile("bar", nil)
+          assert_equal("BIN", data)
+          assert_equal("TYPE I\r\n", commands.shift)
+          assert_match(/\A(PORT|EPRT) /, commands.shift)
+          assert_equal("RETR bar\r\n", commands.shift)
+          assert_equal(true, ftp.binary)
+          assert_equal(nil, commands.shift)
+        ensure
+          ftp.close if ftp
+        end
       end
     ensure
       server.close
