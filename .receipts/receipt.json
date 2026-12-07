@@ -1,0 +1,364 @@
+{
+  "assertions": {
+    "a3_not_regressed_to_a2": true,
+    "b1_untouched_by_x": true,
+    "old_handle_stayed_a1": true,
+    "relaxed_resume_published": true,
+    "strict_resume_rejected": true
+  },
+  "fixture_sha": {
+    "a1": "7467482a2baea40939eb1d98276ed9d0855eb729f599dbe00992921cf296e47c",
+    "a2": "67be3f09c28a05689cb0b6659ab239773243910be7878587605583abb386692a",
+    "a3": "1c84dc5bc5b5307efd7e7a40250114cb3b9a9c95bd56d96a9fbccd312fa3ee4a",
+    "a4": "ecba7900c58e574f66482ea7dc2bf83f0edccc10bd1f4ede7d734cd1254f6f55",
+    "b1": "9374f27e4231722b287d486bad77211b881dfbb13c30754f413f94fca2774794",
+    "b2": "db607e23d9a6baaf6a68afd45a3b7181f0757e481122630f18afc4c04c45d23f",
+    "b4": "70902d5ebef0c4701497da9459319906092832c89ca9d033e05a55937313b061"
+  },
+  "tmpdir": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309",
+  "units": {
+    "after_x_and_y": {
+      "backend": {
+        "a": "1c84dc5bc5b5307efd7e7a40250114cb3b9a9c95bd56d96a9fbccd312fa3ee4a",
+        "b": "9374f27e4231722b287d486bad77211b881dfbb13c30754f413f94fca2774794"
+      },
+      "backend_bytes": {
+        "a": "a3|from-Y",
+        "b": "b1|original-b"
+      },
+      "bytes_behind_each_cached_name": {
+        "a": "1c84dc5bc5b5307efd7e7a40250114cb3b9a9c95bd56d96a9fbccd312fa3ee4a",
+        "b": "9374f27e4231722b287d486bad77211b881dfbb13c30754f413f94fca2774794"
+      },
+      "old_handle": {
+        "first_read": "7467482a2baea40939eb1d98276ed9d0855eb729f599dbe00992921cf296e47c",
+        "second_read": "7467482a2baea40939eb1d98276ed9d0855eb729f599dbe00992921cf296e47c"
+      },
+      "other_client_listing_after_refresh": [
+        {
+          "name": "a",
+          "size": 9
+        },
+        {
+          "name": "b",
+          "size": 13
+        }
+      ],
+      "other_client_listing_before_refresh": [
+        {
+          "name": "a",
+          "size": 13
+        },
+        {
+          "name": "b",
+          "size": 13
+        }
+      ],
+      "publisher_listing": [
+        {
+          "name": "a",
+          "size": 9
+        },
+        {
+          "name": "b",
+          "size": 13
+        }
+      ],
+      "x_events": [
+        {
+          "event": "listing-invalidate-deferred",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition"
+        },
+        {
+          "event": "listing-invalidate-deferred",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition"
+        },
+        {
+          "event": "commit-committed",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition/a",
+          "published_sha": "67be3f09c28a05689cb0b6659ab239773243910be7878587605583abb386692a",
+          "staged_sha": "67be3f09c28a05689cb0b6659ab239773243910be7878587605583abb386692a"
+        },
+        {
+          "event": "commit-failed",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition/b",
+          "staged_sha": "db607e23d9a6baaf6a68afd45a3b7181f0757e481122630f18afc4c04c45d23f"
+        },
+        {
+          "event": "discarded",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition/b",
+          "staged_sha": "db607e23d9a6baaf6a68afd45a3b7181f0757e481122630f18afc4c04c45d23f"
+        },
+        {
+          "event": "listing-invalidated-now",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition"
+        },
+        {
+          "event": "listing-invalidated-now",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition"
+        }
+      ],
+      "y_events": [
+        {
+          "event": "listing-invalidate-deferred",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition"
+        },
+        {
+          "event": "commit-committed",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition/a",
+          "published_sha": "1c84dc5bc5b5307efd7e7a40250114cb3b9a9c95bd56d96a9fbccd312fa3ee4a",
+          "staged_sha": "1c84dc5bc5b5307efd7e7a40250114cb3b9a9c95bd56d96a9fbccd312fa3ee4a"
+        },
+        {
+          "event": "listing-invalidated-now",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition"
+        },
+        {
+          "event": "listing-refreshed",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition"
+        },
+        {
+          "event": "listing-invalidated-now",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition"
+        },
+        {
+          "event": "listing-invalidated-now",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition"
+        }
+      ]
+    },
+    "before": {
+      "backend": {
+        "a": "7467482a2baea40939eb1d98276ed9d0855eb729f599dbe00992921cf296e47c",
+        "b": "9374f27e4231722b287d486bad77211b881dfbb13c30754f413f94fca2774794"
+      },
+      "old_handle": {
+        "a": "7467482a2baea40939eb1d98276ed9d0855eb729f599dbe00992921cf296e47c"
+      },
+      "other_client_listing": [
+        {
+          "name": "a",
+          "size": 13
+        },
+        {
+          "name": "b",
+          "size": 13
+        }
+      ],
+      "publisher_listing": [
+        {
+          "name": "a",
+          "size": 13
+        },
+        {
+          "name": "b",
+          "size": 13
+        }
+      ]
+    },
+    "context_abort_before_exit": {
+      "backend": {
+        "a": "7467482a2baea40939eb1d98276ed9d0855eb729f599dbe00992921cf296e47c",
+        "b": "9374f27e4231722b287d486bad77211b881dfbb13c30754f413f94fca2774794"
+      },
+      "events": [
+        {
+          "event": "listing-invalidate-deferred",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/abort"
+        },
+        {
+          "event": "listing-invalidate-deferred",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/abort"
+        },
+        {
+          "event": "discarded",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/abort/a",
+          "staged_sha": "67be3f09c28a05689cb0b6659ab239773243910be7878587605583abb386692a"
+        },
+        {
+          "event": "discarded",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/abort/b",
+          "staged_sha": "db607e23d9a6baaf6a68afd45a3b7181f0757e481122630f18afc4c04c45d23f"
+        },
+        {
+          "event": "listing-invalidated-now",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/abort"
+        },
+        {
+          "event": "listing-invalidated-now",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/abort"
+        },
+        {
+          "event": "listing-refreshed",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/abort"
+        },
+        {
+          "event": "listing-refreshed",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/both"
+        }
+      ],
+      "listing": [
+        {
+          "name": "a",
+          "size": 13
+        },
+        {
+          "name": "b",
+          "size": 13
+        }
+      ]
+    },
+    "context_both_commit": {
+      "backend": {
+        "a": "67be3f09c28a05689cb0b6659ab239773243910be7878587605583abb386692a",
+        "b": "db607e23d9a6baaf6a68afd45a3b7181f0757e481122630f18afc4c04c45d23f"
+      },
+      "events": [
+        {
+          "event": "listing-invalidate-deferred",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/both"
+        },
+        {
+          "event": "listing-invalidate-deferred",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/both"
+        },
+        {
+          "event": "commit-committed",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/both/a",
+          "published_sha": "67be3f09c28a05689cb0b6659ab239773243910be7878587605583abb386692a",
+          "staged_sha": "67be3f09c28a05689cb0b6659ab239773243910be7878587605583abb386692a"
+        },
+        {
+          "event": "commit-committed",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/both/b",
+          "published_sha": "db607e23d9a6baaf6a68afd45a3b7181f0757e481122630f18afc4c04c45d23f",
+          "staged_sha": "db607e23d9a6baaf6a68afd45a3b7181f0757e481122630f18afc4c04c45d23f"
+        },
+        {
+          "event": "listing-invalidated-now",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/both"
+        },
+        {
+          "event": "listing-invalidated-now",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/both"
+        },
+        {
+          "event": "listing-refreshed",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/both"
+        },
+        {
+          "event": "listing-refreshed",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition"
+        }
+      ],
+      "listing": [
+        {
+          "name": "a",
+          "size": 9
+        },
+        {
+          "name": "b",
+          "size": 17
+        }
+      ]
+    },
+    "legacy_normal_job": {
+      "backend": {
+        "a": "ecba7900c58e574f66482ea7dc2bf83f0edccc10bd1f4ede7d734cd1254f6f55",
+        "b": "70902d5ebef0c4701497da9459319906092832c89ca9d033e05a55937313b061"
+      },
+      "backend_bytes": {
+        "a": "a4|normal-a",
+        "b": "b4|normal-b"
+      },
+      "events": [
+        {
+          "event": "listing-invalidate-deferred",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition"
+        },
+        {
+          "event": "listing-invalidate-deferred",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition"
+        },
+        {
+          "event": "commit-committed",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition/a",
+          "published_sha": "ecba7900c58e574f66482ea7dc2bf83f0edccc10bd1f4ede7d734cd1254f6f55",
+          "staged_sha": "ecba7900c58e574f66482ea7dc2bf83f0edccc10bd1f4ede7d734cd1254f6f55"
+        },
+        {
+          "event": "commit-committed",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition/b",
+          "published_sha": "70902d5ebef0c4701497da9459319906092832c89ca9d033e05a55937313b061",
+          "staged_sha": "70902d5ebef0c4701497da9459319906092832c89ca9d033e05a55937313b061"
+        },
+        {
+          "event": "listing-invalidated-now",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition"
+        },
+        {
+          "event": "listing-invalidated-now",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition"
+        },
+        {
+          "event": "listing-refreshed",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition"
+        }
+      ],
+      "listing": [
+        {
+          "name": "a",
+          "size": 11
+        },
+        {
+          "name": "b",
+          "size": 11
+        }
+      ]
+    },
+    "resume": {
+      "actual_a": {
+        "bytes": "a3|from-Y",
+        "sha": "1c84dc5bc5b5307efd7e7a40250114cb3b9a9c95bd56d96a9fbccd312fa3ee4a"
+      },
+      "backend_after": {
+        "a": "1c84dc5bc5b5307efd7e7a40250114cb3b9a9c95bd56d96a9fbccd312fa3ee4a",
+        "a_bytes": "a3|from-Y",
+        "b": "db607e23d9a6baaf6a68afd45a3b7181f0757e481122630f18afc4c04c45d23f",
+        "b_bytes": "b2|resumed-from-X"
+      },
+      "can_pair_with_a3": {
+        "declared_a3_sha": "1c84dc5bc5b5307efd7e7a40250114cb3b9a9c95bd56d96a9fbccd312fa3ee4a",
+        "declared_requirement": "a may be the already published a3",
+        "observed_a_sha": "1c84dc5bc5b5307efd7e7a40250114cb3b9a9c95bd56d96a9fbccd312fa3ee4a",
+        "verdict": "publish"
+      },
+      "events": [
+        {
+          "event": "listing-invalidate-deferred",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition"
+        },
+        {
+          "event": "commit-committed",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition/b",
+          "published_sha": "db607e23d9a6baaf6a68afd45a3b7181f0757e481122630f18afc4c04c45d23f",
+          "staged_sha": "db607e23d9a6baaf6a68afd45a3b7181f0757e481122630f18afc4c04c45d23f"
+        },
+        {
+          "event": "listing-invalidated-now",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/partition"
+        },
+        {
+          "event": "listing-refreshed",
+          "path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62886-S-1/tmp/fsspec-publish-receipt-zv0qy309/abort"
+        }
+      ],
+      "must_pair_with_a2": {
+        "declared_a2_sha": "67be3f09c28a05689cb0b6659ab239773243910be7878587605583abb386692a",
+        "declared_requirement": "a must be exactly a2",
+        "observed_a_sha": "1c84dc5bc5b5307efd7e7a40250114cb3b9a9c95bd56d96a9fbccd312fa3ee4a",
+        "verdict": "reject"
+      }
+    }
+  }
+}

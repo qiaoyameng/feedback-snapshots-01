@@ -29,15 +29,18 @@ class Transaction:
         """End transaction and commit, if exit is not due to exception"""
         # only commit if there was no exception
         self.complete(commit=exc_type is None)
-        if self.fs:
-            self.fs._intrans = False
-            self.fs._transaction = None
-            self.fs = None
 
     def start(self):
         """Start a transaction on this FileSystem"""
         self.files = deque()  # clean up after previous failed completions
         self.fs._intrans = True
+
+    def _end(self):
+        """Leave transaction mode and expire listings cached during it."""
+        fs = self.fs
+        if fs is not None:
+            fs._finish_transaction()
+            self.fs = None
 
     def complete(self, commit=True):
         """Finish transaction: commit or discard all deferred files"""
@@ -64,9 +67,7 @@ class Transaction:
                     self.files.popleft().discard()
                 except Exception:
                     logger.debug("Discarding deferred file failed", exc_info=True)
-            self.fs._intrans = False
-            self.fs._transaction = None
-            self.fs = None
+            self._end()
 
 
 class FileActor:
@@ -108,6 +109,4 @@ class DaskTransaction(Transaction):
             else:
                 self.files.discard().result()
         finally:
-            self.fs._intrans = False
-            self.fs._transaction = None
-            self.fs = None
+            self._end()

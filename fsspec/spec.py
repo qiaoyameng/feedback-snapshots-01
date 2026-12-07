@@ -352,14 +352,34 @@ class AbstractFileSystem(metaclass=_Cached):
         self._transaction = self.transaction_type(self)
         return self.transaction
 
+    def _finish_transaction(self):
+        """Leave transaction mode and apply deferred cache invalidations.
+
+        Writes made during a transaction may call ``invalidate_cache`` while
+        ``_intrans`` is set. Those calls are queued so the backend listing is
+        only refreshed after the commit/discard attempt has finished. Both the
+        context-manager and the explicit ``start_transaction`` /
+        ``end_transaction`` forms must end in this method, because a filesystem
+        instance with a stale directory cache may be reused (instances are
+        cached by default).
+        """
+        self._intrans = False
+        self._transaction = None
+        invalidated = self._invalidated_caches_in_transaction
+        self._invalidated_caches_in_transaction = []
+        for path in invalidated:
+            self.invalidate_cache(path)
+
     def end_transaction(self):
         """Finish write transaction, non-context version"""
-        self.transaction.complete()
-        self._transaction = None
-        # The invalid cache must be cleared after the transaction is completed.
-        for path in self._invalidated_caches_in_transaction:
-            self.invalidate_cache(path)
-        self._invalidated_caches_in_transaction.clear()
+        transaction = self.transaction
+        try:
+            transaction.complete()
+        finally:
+            # ``complete`` normally calls this itself. Keep the explicit call
+            # so a custom transaction type cannot leave its filesystem with a
+            # stale listing cache, and so a failed commit still clears caches.
+            self._finish_transaction()
 
     def invalidate_cache(self, path=None):
         """

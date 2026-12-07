@@ -17,6 +17,10 @@ Enhancements
 
 Fixes
 
+- Apply deferred listing-cache invalidation when a transaction exits through
+  the context manager, not only through ``end_transaction``, so a cached
+  filesystem instance does not keep serving pre-commit listings.
+
 - Remove custom request headers on cross-origin HTTP redirects to avoid forwarding credentials to another host (#2206).
 
 - Handle a single Path in the asynchronous methods like its string

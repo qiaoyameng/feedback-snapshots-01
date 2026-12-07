@@ -74,24 +74,30 @@ class WriteCachedTransaction(Transaction):
     def complete(self, commit=True):
         if not commit:
             return super().complete(commit=False)
-        rpaths = [f.path for f in self.files]
-        lpaths = [f.fn for f in self.files]
+        # Bypass any per-file commit so the staged local files are uploaded in
+        # one bulk call.
+        deferred = list(self.files)
+        self.files.clear()
         try:
-            self.fs.put(lpaths, rpaths)
+            self.fs.put(
+                [f.fn for f in deferred],
+                [f.path for f in deferred],
+            )
         except BaseException:
             # A failed bulk upload may have published some remote files, but the
             # remaining local writes must not keep this filesystem in a dead
             # transaction. The base cleanup discards staged files and always
             # resets transaction state, including when a discard fails.
+            self.files.extend(deferred)
             try:
                 super().complete(commit=False)
             except Exception:
                 logger.debug("Discarding failed cached transaction", exc_info=True)
             raise
-        self.files.clear()
-        self.fs._intrans = False
-        self.fs._transaction = None
-        self.fs = None  # break cycle
+        finally:
+            # End transaction mode and expire listings cached during it even
+            # if put() failed; the context manager no longer does this itself.
+            self._end()
 
 
 class CachingFileSystem(ChainedFileSystem):
@@ -563,6 +569,7 @@ class CachingFileSystem(ChainedFileSystem):
             "pipe",
             "start_transaction",
             "end_transaction",
+            "_finish_transaction",
         }:
             # all the methods defined in this class. Note `open` here, since
             # it calls `_open`, but is actually in superclass
