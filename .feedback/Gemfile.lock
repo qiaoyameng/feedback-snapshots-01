@@ -23,6 +23,7 @@ DEPENDENCIES
   net-ftp!
 
 CHECKSUMS
+  bundler (4.0.16) sha256=d6ca5dd440c24f9abce9844cf44cc8e18c6a553de65a47efb4544137af92c47d
   date (3.3.4)
   net-ftp (0.3.9)
   net-protocol (0.2.2)
