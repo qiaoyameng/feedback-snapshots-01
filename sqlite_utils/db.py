@@ -2060,6 +2060,53 @@ class Database:
                     "conn.iterdump() not found - try pip install sqlite-dump"
                 )
 
+    def daily_report(
+        self,
+        *,
+        partitions: Sequence,
+        start: int,
+        end: int,
+        revision: int,
+        **kwargs: Any,
+    ) -> list[dict[str, Any]]:
+        """
+        Aggregate a daily report over event facts in one or more attached
+        database partitions.
+
+        Facts at or below ``revision`` are considered for events that either
+        appear in ``[start, end)`` in an overlapping partition or are named in
+        ``candidate_event_numbers``. The latest revision per event is selected
+        before the window and station filters are applied, duplicate rows are
+        counted once, and every operating station appears in the totals even
+        with no facts. Aggregation, sorting and pagination all happen in
+        SQLite.
+
+        :param partitions: ``EventPartition`` instances (or mappings/sequences
+          describing them) - see :class:`sqlite_utils.daily_report.EventPartition`
+        :param start: Inclusive start of the event time window
+        :param end: Exclusive end of the event time window
+        :param revision: Highest event revision to include
+        :param stations_table: Table holding the station list, optionally
+          schema-qualified with an attached database alias
+        :param station_column: Station identifier column name
+        :param operating_column: Column that marks operating stations
+        :param operating_value: Value in ``operating_column`` that marks a
+          station as operating - defaults to ``1``
+        :param candidate_event_numbers: Extra event numbers to look up by key
+        :param limit: Maximum number of station rows to return
+        :param offset: Number of station rows to skip, for pagination
+        """
+        from .daily_report import daily_report
+
+        return daily_report(
+            self,
+            partitions=partitions,
+            start=start,
+            end=end,
+            revision=revision,
+            **kwargs,
+        )
+
     def init_spatialite(self, path: str | None = None) -> bool:
         """
         The ``init_spatialite`` method will load and initialize the SpatiaLite extension.

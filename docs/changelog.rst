@@ -4,6 +4,22 @@
  Changelog
 ===========
 
+.. _v4_2_3:
+
+4.2.3 (2026-12-08)
+------------------
+
+- New ``db.daily_report()`` method for aggregating daily station totals from
+  event facts spread across multiple attached database partitions. Facts are
+  resolved to the latest revision at or below a query revision before the
+  reporting window and station are applied, so a correction can move an event
+  into or out of the window, or to another station. Resent duplicate rows are
+  counted once and every operating station appears even with no facts. The
+  query uses partition time indexes to discover candidate event numbers, uses
+  event-number indexes to look up corrections in partitions that do not
+  overlap the window, and performs aggregation, ordering and pagination inside
+  SQLite. See :ref:`python_api_daily_report`.
+
 .. _v4_2_2:
 
 4.2.2 (2026-11-29)

@@ -187,6 +187,97 @@ You can reference tables in the attached database using the alias value you pass
 .. note::
     In the CLI: :ref:`sqlite-utils --attach <cli_query_attach>`
 
+.. _python_api_daily_report:
+
+Daily reports over partitioned event databases
+---------------------------------------------
+
+If event facts are spread across multiple attached databases - partitions of
+the same logical event log - ``db.daily_report()`` aggregates station totals
+across all of them:
+
+.. code-block:: python
+
+    from sqlite_utils import Database
+    from sqlite_utils.daily_report import EventPartition
+
+    db = Database("stations.db")
+    db.attach("new_a", "events-2026-a.db")
+    db.attach("new_b", "events-2026-b.db")
+    db.attach("old", "events-2025.db")
+
+    totals = db.daily_report(
+        partitions=[
+            EventPartition(
+                "new_a",
+                time_index="idx_event_time",
+                event_index="idx_event_no_revision",
+            ),
+            EventPartition(
+                "new_b",
+                time_index="idx_event_time",
+                event_index="idx_event_no_revision",
+            ),
+            # This partition holds no events in the reporting window, so it
+            # is never probed by time - only corrections for candidate events
+            # are looked up using the event-number index.
+            EventPartition(
+                "old",
+                time_index="idx_event_time",
+                event_index="idx_event_no_revision",
+                max_time=9,
+                scan_time_index=False,
+            ),
+        ],
+        start=10,
+        end=20,
+        revision=2,
+        limit=2,
+        offset=0,
+    )
+
+Each ``EventPartition`` describes one attached database (``alias=None`` for
+the main database), the event table and its columns. A time index and an index
+starting with ``(event_no, revision)`` are required - they are discovered
+automatically when their names are omitted.
+
+The query follows these rules:
+
+- Facts with ``revision <= revision`` are considered for any event that has a
+  revision in ``[start, end)`` in an overlapping partition, plus any event
+  numbers passed in ``candidate_event_numbers``.
+- The latest revision per event number is selected from every partition,
+  including corrections stored in a partition with no events inside the
+  window. Only after that latest fact is chosen are the time window and
+  station filters applied - a correction can move an event out of the window,
+  into it, or to a different station.
+- Identical rows resent into the same partition and revision are counted once.
+- Every operating station from ``stations`` appears in the totals, with an
+  amount of zero if it has no facts in the window.
+- Selection, aggregation, ordering by ``amount desc, station asc`` and
+  ``limit``/``offset`` pagination all run inside SQLite. Long histories are
+  never loaded into Python row by row, and partitions without events in the
+  window are not scanned by time.
+
+To inspect or tune the generated SQL and query plan, use
+:func:`sqlite_utils.daily_report.compile_daily_report()`:
+
+.. code-block:: python
+
+    from sqlite_utils.daily_report import compile_daily_report
+
+    query = compile_daily_report(
+        db=db,
+        partitions=partitions,
+        start=10,
+        end=20,
+        revision=2,
+    )
+    print(query.sql)
+    print(query.params)
+    for row in db.query("explain query plan " + query.sql, query.params):
+        print(row)
+
 .. _python_api_tracing:
 
 Tracing queries

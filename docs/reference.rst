@@ -18,6 +18,23 @@ sqlite_utils.db.Database
     :special-members: __getitem__
     :exclude-members: use_counts_table, execute_returning_dicts, resolve_foreign_keys
 
+.. _reference_db_daily_report:
+
+Daily report helpers
+====================
+
+.. autoclass:: sqlite_utils.daily_report.EventPartition
+    :members:
+    :undoc-members:
+
+.. autoclass:: sqlite_utils.daily_report.DailyReportQuery
+    :members:
+    :undoc-members:
+
+.. autofunction:: sqlite_utils.daily_report.compile_daily_report
+
+.. autofunction:: sqlite_utils.daily_report.daily_report
+
 .. _reference_db_queryable:
 
 sqlite_utils.db.Queryable
