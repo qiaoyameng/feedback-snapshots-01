@@ -34,6 +34,7 @@ The `playhouse` namespace contains numerous extensions to Peewee. These include 
     * Dict-to-model deserializer
 * [Hybrid attributes](http://docs.peewee-orm.com/en/latest/peewee/playhouse.html#hybrid)
 * [Signals](http://docs.peewee-orm.com/en/latest/peewee/playhouse.html#signals): pre/post-save, pre/post-delete, pre-init.
+* [Lineage](http://docs.peewee-orm.com/en/latest/peewee/playhouse.html#lineage): role-qualified column lineage derived from the query Peewee actually compiles and binds. When one physical table is joined under several aliases (e.g. a `person` table acting as both deliverer and handler), every origin is kept distinct by SQL alias, filters are attributed to their outer key, and derived outputs can be recomputed and checked against the returned rows.
 * [Dataset](http://docs.peewee-orm.com/en/latest/peewee/playhouse.html#dataset): high-level API for working with databases popuarlized by the [project of the same name](https://dataset.readthedocs.io/).
 * [Key/Value Store](http://docs.peewee-orm.com/en/latest/peewee/playhouse.html#kv): key/value store using SQLite. Supports *smart indexing*, for *Pandas*-style queries.
 

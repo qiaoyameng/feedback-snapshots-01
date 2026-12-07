@@ -1435,3 +1435,72 @@ Query Helpers
       Return the :class:`SelectQuery` for the requested page, with
       appropriate ``LIMIT`` and ``OFFSET`` applied. Returns a 404 if
       ``check_bounds=True`` and the page is empty.
+
+.. _lineage:
+
+Column Lineage
+--------------
+
+.. module:: playhouse.lineage
+
+When one physical table is joined more than once under different aliases, for
+example a ``person`` table acting as both the *deliverer* and the *handler*
+on an order, recording lineage as ``report_column -> person.name`` is
+ambiguous: there is no way to tell which role supplied a value. The
+:mod:`playhouse.lineage` module resolves this by deriving lineage from the
+query Peewee actually compiles and the parameters it actually binds.
+
+Every origin is qualified by the SQL alias of the source it is read through,
+so two uses of the same physical column stay independent. Filters are
+attributed to the outer key that drives them, columns inside a correlated
+sub-query are marked as ``inner`` (with the correlation reference marked
+``outer_key``), and derived outputs can be recomputed and checked against the
+rows the database returns.
+
+.. code-block:: python
+
+   from playhouse.lineage import LineageAnalyzer
+   from playhouse.lineage import verify
+
+   deliverer = Person.alias('deliverer')
+   handler = Person.alias('handler')
+   query = (deliverer
+            .select(deliverer.name.alias('deliverer_name'),
+                    handler.name.alias('handler_name'))
+            .join(SalesOrder,
+                  on=(SalesOrder.deliverer == deliverer.id))
+            .join(handler, on=(handler.id == SalesOrder.handler))
+            .where(deliverer.name == '张三'))
+
+   lineage = LineageAnalyzer(database).analyze(query)
+   lineage.output('deliverer_name').origins
+   # [ColumnOrigin(role='deliverer', table='person', column='name')]
+   lineage.output('handler_name').origins
+   # [ColumnOrigin(role='handler', table='person', column='name')]
+
+   rows = list(query.dicts())
+   recomputed, mismatches = verify(lineage, database, rows)
+
+Swapping the JOIN order of the two aliases flips the roles and the outer-key
+attribution accordingly; the analyzer follows the real binding rather than the
+physical table name. See ``examples/column_lineage.py`` for a runnable report
+that prints the compiled SQL, bound parameters, role-qualified origins, and a
+side-by-side comparison of returned and recomputed values.
+
+.. autoclass:: LineageAnalyzer
+
+   .. automethod:: analyze
+
+.. autoclass:: QueryLineage
+
+.. autoclass:: OutputLineage
+
+.. autoclass:: ColumnOrigin
+
+.. autoclass:: ParamEvidence
+
+.. autofunction:: recompute
+
+.. autofunction:: verify
+
+.. autofunction:: evidence_report

@@ -70,6 +70,8 @@ except NotSupportedError:
     print('Unable to import json_field tests, requires sqlite >= 3.38.')
 from . import kv
 MODULES.append(kv)
+from . import lineage
+MODULES.append(lineage)
 from . import migrations
 MODULES.append(migrations)
 from . import mysql_ext
