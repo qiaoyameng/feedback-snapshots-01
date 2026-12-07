@@ -1259,6 +1259,9 @@ def insert_upsert_implementation(
                 reader = itertools.chain([first_row], reader)
             else:
                 headers = first_row
+            # A repeated header must not collapse two cells into one value -
+            # keep each occurrence addressable as name, name_2, name_3...
+            headers = dedupe_keys(headers)
             if empty_null:
                 docs = (
                     dict(zip(headers, [None if cell == "" else cell for cell in row]))
@@ -3637,6 +3640,67 @@ def migrate(db_path, migrations, stop_before, list_, verbose):
 def plugins_list():
     "List installed plugins"
     click.echo(json.dumps(get_plugins(), indent=2, ensure_ascii=False))
+
+
+@cli.command(name="handoff")
+@click.argument(
+    "path",
+    type=click.Path(file_okay=True, dir_okay=False, allow_dash=False),
+    required=True,
+)
+@click.argument("table")
+@click.option(
+    "--source",
+    "source_file",
+    required=True,
+    help="Source file name this release is bound to",
+)
+@click.option(
+    "--data",
+    type=click.File("rb", lazy=True),
+    help="CSV data file - omit if the manifest should be staged first",
+)
+@click.option(
+    "--manifest",
+    type=click.File("r", lazy=True),
+    help="JSON type manifest - omit if the data should be staged first",
+)
+@click.option(
+    "--version",
+    help="Release version - defaults to the version declared in the data",
+)
+def handoff(path, table, source_file, data, manifest, version):
+    """
+    Apply one release of a versioned CSV data and type manifest handoff.
+
+    The CSV data must carry a _handoff_version column, or pass --version.
+    Either artifact can arrive first; nothing is written to TABLE until both
+    artifacts for the same --source and version are available.
+
+    Example:
+
+    \b
+        sqlite-utils handoff data.db payloads --source archive.csv \\
+            --data archive-v1.csv --manifest archive-v1.json
+    """
+    from sqlite_utils.handoff import HandoffError, apply_handoff
+
+    if data is None and manifest is None:
+        raise click.ClickException("Provide --data, --manifest or both")
+    db = sqlite_utils.Database(path)
+    _register_db_for_cleanup(db)
+    try:
+        outcome = apply_handoff(
+            db,
+            table,
+            source_file=source_file,
+            data=data,
+            manifest=manifest,
+            version=version,
+        )
+    except HandoffError as ex:
+        raise click.ClickException(str(ex))
+    click.echo(json.dumps(outcome.as_dict(), indent=2, ensure_ascii=False))
 
 
 ensure_plugins_loaded()

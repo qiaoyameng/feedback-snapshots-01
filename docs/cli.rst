@@ -1452,6 +1452,18 @@ You can import that using:
 
 Passing ``--delimiter``, ``--quotechar`` or ``--sniff`` implies ``--csv``, so you can omit the ``--csv`` option.
 
+.. _cli_insert_csv_tsv_duplicate_columns:
+
+CSV files with repeated column names
+------------------------------------
+
+Some CSV files repeat a column name in their header row. ``sqlite-utils insert --csv`` and :ref:`rows_from_file() <reference_utils_rows_from_file>` keep every occurrence instead of silently discarding all but the last one. Later occurrences are renamed with a numeric suffix, using the same convention as duplicate JSON output columns::
+
+    id,payload,payload
+    7,AA==,00
+
+This creates columns ``id``, ``payload`` and ``payload_2``, so both visible cells can be inspected. Values are still typed independently - ``00`` is stored as the integer ``0`` while ``AA==`` stays text.
+
 .. _cli_insert_csv_tsv_no_header:
 
 CSV files without a header row
@@ -3029,6 +3041,52 @@ See this `SpatiaLite Cookbook recipe <http://www.gaia-gis.it/gaia-sins/spatialit
 
 .. note::
     In Python: :ref:`table.create_spatial_index() <python_api_gis_create_spatial_index>`  CLI reference: :ref:`sqlite-utils create-spatial-index <cli_ref_create_spatial_index>`
+
+.. _cli_handoff:
+
+Applying a versioned binary and type handoff
+=============================================
+
+When CSV data contains cells that look alike but do not mean the same thing - ordinary text such as ``AA==`` versus a BLOB containing a single ``0x00`` byte - the CSV format alone cannot tell them apart. The ``sqlite-utils handoff`` command accepts two independently versioned artifacts:
+
+- A CSV data file whose visible cells are the values themselves. It carries a ``_handoff_version`` column declaring the release it belongs to.
+- A JSON type manifest bound to the same ``--source`` file and version. For every record and column it declares one of four kinds: ``text``, ``blob`` (the visible cell is base64 for the original bytes), ``null`` (an explicit SQL ``NULL``) or ``missing`` (the field was not supplied, so an existing value is left alone).
+
+Either artifact may arrive first. Nothing is written to the target table until both artifacts for the same source file and version have arrived, at which point the release is applied in a single transaction and every cell is read back with SQL ``typeof()`` to confirm its storage class and value. Applying an identical release again is a no-op; conflicting content is rejected.
+
+.. code-block:: bash
+
+    sqlite-utils handoff payloads.db payloads --source archive.csv \\
+        --data archive-v1.csv --manifest archive-v1.json
+
+The CSV data looks like this:
+
+.. code-block:: bash
+
+    _handoff_version,id,payload
+    v1,1,AA==
+    v1,2,AA==
+    v1,3,
+    v1,4,
+
+The manifest records the meaning of each visible cell:
+
+.. code-block:: json
+
+    {
+      "version": "v1",
+      "source_file": "archive.csv",
+      "records": {
+        "1": {"payload": {"kind": "text"}},
+        "2": {"payload": {"kind": "blob"}},
+        "3": {"payload": {"kind": "blob"}},
+        "4": {"payload": {"kind": "text"}}
+      }
+    }
+
+Here record 1 stores the text ``AA==``, record 2 stores the single byte ``0x00``, record 3 stores an empty BLOB and record 4 stores an empty string. A record whose manifest omits a column (``missing``) leaves that column's existing value unchanged, while ``null`` replaces it with SQL ``NULL``.
+
+When a release is applied the outcome is printed as JSON with its status: ``applied``, ``already-applied``, ``awaiting-manifest`` or ``awaiting-data``. Every applied release is recorded, so an older release can still be read after a newer one has changed the same rows - use :ref:`read_handoff_version() <reference_handoff>`. Repeated CSV column names are preserved under suffixed names and audited with :ref:`read_handoff_duplicates() <reference_handoff>`, so a duplicate introduced by CSV reflowing cannot silently overwrite the cell the manifest already bound.
 
 .. _cli_install:
 

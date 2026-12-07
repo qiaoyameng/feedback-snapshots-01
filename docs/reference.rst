@@ -115,3 +115,37 @@ sqlite_utils.utils.flatten
 --------------------------
 
 .. autofunction:: sqlite_utils.utils.flatten
+
+.. _reference_handoff:
+
+sqlite_utils.handoff
+====================
+
+.. _reference_handoff_apply:
+
+sqlite_utils.handoff.apply_handoff
+----------------------------------
+
+.. autofunction:: sqlite_utils.handoff.apply_handoff
+
+.. _reference_handoff_typemanifest:
+
+sqlite_utils.handoff.TypeManifest
+---------------------------------
+
+.. autoclass:: sqlite_utils.handoff.TypeManifest
+   :members: from_dict, from_json, as_dict
+
+.. _reference_handoff_read:
+
+sqlite_utils.handoff.read_handoff_version
+-----------------------------------------
+
+.. autofunction:: sqlite_utils.handoff.read_handoff_version
+
+.. _reference_handoff_duplicates:
+
+sqlite_utils.handoff.read_handoff_duplicates
+--------------------------------------------
+
+.. autofunction:: sqlite_utils.handoff.read_handoff_duplicates

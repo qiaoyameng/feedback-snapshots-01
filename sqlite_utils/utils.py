@@ -347,10 +347,21 @@ def rows_from_file(
     elif format == Format.CSV:
         use_encoding: str = encoding or "utf-8-sig"
         decoded_fp = io.TextIOWrapper(fp, encoding=use_encoding, newline="")
+        csv_reader_args: dict[str, Any] = {}
         if dialect is not None:
-            reader = csv.DictReader(decoded_fp, dialect=dialect)
-        else:
-            reader = csv.DictReader(decoded_fp)
+            csv_reader_args["dialect"] = dialect
+        # csv.DictReader silently keeps only the last value for a duplicated
+        # header. Read the header with csv.reader, rename the repeats, then
+        # let DictReader parse the remaining rows against those names.
+        header_reader = csv.reader(decoded_fp, **csv_reader_args)
+        try:
+            headers = next(header_reader)
+        except StopIteration:
+            headers = []
+        fieldnames = dedupe_keys(headers)
+        reader = csv.DictReader(
+            decoded_fp, fieldnames=fieldnames, **csv_reader_args
+        )
         rows = _extra_key_strategy(
             cast(Iterable[dict[str | None, object]], reader),
             ignore_extras,
