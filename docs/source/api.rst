@@ -342,6 +342,13 @@ Utilities
 
 .. autofunction:: fsspec.utils.read_block
 
+Resumable CSV import
+--------------------
+
+.. automodule:: fsspec.csv_resume
+   :members:
+   :undoc-members:
+
 .. raw:: html
 
     <script data-goatcounter="https://fsspec.goatcounter.com/count"

@@ -1,4 +1,4 @@
-from . import caching
+from . import caching, csv_resume
 from .callbacks import Callback
 from .compression import available_compressions
 from .core import get_fs_token_paths, open, open_files, open_local, url_to_fs
@@ -32,6 +32,7 @@ __all__ = [
     "open_local",
     "registry",
     "caching",
+    "csv_resume",
     "Callback",
     "available_protocols",
     "available_compressions",

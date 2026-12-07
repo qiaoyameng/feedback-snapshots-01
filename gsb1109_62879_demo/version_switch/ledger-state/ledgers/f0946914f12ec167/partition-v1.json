@@ -1,0 +1,60 @@
+{
+  "created_at": "2026-12-07T20:08:29.945600+00:00",
+  "format": "fsspec-csv-resume-ledger/1",
+  "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62879/workspace/gsb1109_62879_demo/version_switch/partition_table.csv",
+  "published": true,
+  "records": {
+    "0": {
+      "confirmed_at": "2026-12-07T20:08:29.947578+00:00",
+      "end": 22,
+      "interval_end": 4,
+      "interval_start": 0,
+      "seq": 0,
+      "sha256": "1d97232b04679a03656e67e1f53d2fff794f71cd16836003b32be9083e1458b2",
+      "start": 0,
+      "status": "confirmed"
+    },
+    "1": {
+      "confirmed_at": "2026-12-07T20:08:29.948117+00:00",
+      "end": 43,
+      "interval_end": 24,
+      "interval_start": 20,
+      "seq": 1,
+      "sha256": "1ea54e8eb969a631ee897a54ae497013d00e25e9bac6eed4c2347bdfe070a2b0",
+      "start": 22,
+      "status": "confirmed"
+    },
+    "2": {
+      "confirmed_at": "2026-12-07T20:08:29.948442+00:00",
+      "end": 98,
+      "interval_end": 44,
+      "interval_start": 40,
+      "seq": 2,
+      "sha256": "e488a9ec298f96af3e6b5ff19760eb59744b210a0ca931f55f920eac82518be3",
+      "start": 43,
+      "status": "confirmed"
+    },
+    "3": {
+      "confirmed_at": "2026-12-07T20:08:29.948809+00:00",
+      "end": 123,
+      "interval_end": 100,
+      "interval_start": 96,
+      "seq": 3,
+      "sha256": "f6c5d774606b0489ae17e2ec25593ec249e09634164a89be1efe63d3a12fcd91",
+      "start": 98,
+      "status": "confirmed"
+    },
+    "4": {
+      "confirmed_at": "2026-12-07T20:08:29.949178+00:00",
+      "end": 141,
+      "interval_end": 124,
+      "interval_start": 120,
+      "seq": 4,
+      "sha256": "fa9d330e9aa2c8e889227883215f3c9fcf2bbb45e569d833ed91438b3bf0e3b8",
+      "start": 123,
+      "status": "confirmed"
+    }
+  },
+  "updated_at": "2026-12-07T20:08:29.949453+00:00",
+  "version": "partition-v1"
+}

@@ -1,0 +1,6 @@
+1,alpha,普通一行
+2,beta,ordinary-two
+3,"long line
+with ""quoted"" newline and 换行",tail
+4,gamma,后一段记录
+5,delta,last-row
