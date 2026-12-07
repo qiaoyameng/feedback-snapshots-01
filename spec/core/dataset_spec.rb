@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 require_relative "spec_helper"
+require 'json'
 
 describe "Dataset" do
   before do
@@ -6310,5 +6311,289 @@ describe "Dataset#where_single_value"  do
       @ds.only_id.where_single_value(:id=>1).must_equal 1
       @ds.db.sqls.must_equal ['SELECT id FROM items WHERE (id = 1) LIMIT 1']
     end
+  end
+end
+
+# Regression coverage for report artifacts generated from an actual Dataset
+# plus a row transformation, in both row-oriented (positional) and keyed
+# (group hash) form.  The group roster is registered separately by the site
+# master table.
+report_artifact_fixture = Class.new do
+  attr_reader :db, :transform_calls
+
+  def initialize
+    @details = [
+      {:id => 1, :group_key => 'G1', :delivered => 10, :reviewed => 20},
+      {:id => 2, :group_key => 'G1', :delivered => 4, :reviewed => 6},
+    ]
+    @sites = [{:group_key => 'G1'}, {:group_key => 'G2'}]
+    @candidate = 'G3' # present in details data, never registered in sites
+    @transform_calls = Hash.new(0)
+    @mutex = Mutex.new
+    @db = Sequel.mock(:max_connections => 4, :fetch => proc{|sql| fetch_for(sql)})
+  end
+
+  # Rows the mock adapter returns for a given SQL statement.
+  def fetch_for(sql)
+    case sql
+    when /FROM sites/
+      @sites.map(&:dup)
+    when /delivered AS qty.*reviewed AS qty/
+      # Both projections share the display name qty, so the returned row hash
+      # has a single qty entry holding the later projection's value.
+      quantities_for(sql, :reviewed)
+    when /delivered AS qty/
+      quantities_for(sql, :delivered)
+    when /reviewed AS qty/
+      quantities_for(sql, :reviewed)
+    when /FROM details/
+      @mutex.synchronize{@details.map(&:dup)}
+    else
+      []
+    end
+  end
+
+  def quantities_for(sql, column)
+    @details.map{|row| {:qty => row[column], :id => row[:id], :group_key => row[:group_key]}}
+  end
+
+  def details_ds
+    @db[:details].select(:id, :group_key, :delivered, :reviewed).order(:id)
+  end
+
+  def roster
+    @db[:sites].order(:group_key).select_map(:group_key)
+  end
+
+  # Row transformation applied once per detail row.  Delivered and reviewed
+  # quantities are rounded up to a multiple of five, and a visible marker is
+  # added so that passing through the transformation exactly once is
+  # observable.
+  def transform
+    proc do |row|
+      @transform_calls[row[:id]] += 1
+      row = row.dup
+      row[:delivered] = ((row[:delivered] + 2) / 5) * 5
+      row[:reviewed] = ((row[:reviewed] + 2) / 5) * 5
+      row[:marker] = 'transformed'
+      row
+    end
+  end
+
+  # One export credential: transformed detail rows read from the actual
+  # Dataset, plus the group roster registered by the site master table.
+  def credential
+    {:rows => details_ds.with_row_proc(transform).all, :roster => roster}
+  end
+
+  # Build both finished artifacts from one export credential.  The row artifact
+  # records delivered and reviewed values by projection position; the keyed
+  # artifact records the same values grouped by the real business group key.
+  # Seeding the keyed hash with the roster makes registered groups without
+  # detail rows appear as zero-row groups; unregistered candidates never appear.
+  def artifacts(credential)
+    rows = credential[:rows]
+
+    row_artifact = rows.map do |r|
+      {'id' => r[:id], 'group' => r[:group_key], 'values' => [r[:delivered], r[:reviewed]], 'marker' => r[:marker]}
+    end
+
+    seed = Hash[credential[:roster].map{|g| [g, []]}]
+    keyed = @db[:details].with_fetch(rows).to_hash_groups(:group_key, nil, :hash => seed)
+    keyed_artifact = Hash[keyed.map do |group, group_rows|
+      [group, group_rows.map{|r| {'id' => r[:id], 'values' => [r[:delivered], r[:reviewed]], 'marker' => r[:marker]}}]
+    end]
+
+    [row_artifact, keyed_artifact]
+  end
+
+  # Another connection appends a detail while an export is in progress.  Run
+  # the append inside a second thread so the pool checks out a distinct
+  # connection instead of re-entering the export's connection.  Returns
+  # whether the two connections were different.
+  def append_from_other_connection
+    export_connection = nil
+    append_connection = nil
+    @db.synchronize do |export_conn|
+      export_connection = export_conn
+      thread = Thread.new do
+        @db.synchronize do |append_conn|
+          append_connection = append_conn
+          @db[:details].insert(:id => 3, :group_key => 'G1', :delivered => 7, :reviewed => 9)
+          @mutex.synchronize{@details << {:id => 3, :group_key => 'G1', :delivered => 7, :reviewed => 9}}
+        end
+      end
+      thread.join
+    end
+    !export_connection.equal?(append_connection)
+  end
+
+  def candidate_group
+    @candidate
+  end
+end
+
+describe "Report artifacts round-tripping between row and keyed consumers" do
+  before do
+    @fixture = report_artifact_fixture.new
+  end
+
+  it "generates both artifacts from the actual Dataset and row transformation results" do
+    credential = @fixture.credential
+    @fixture.transform_calls.must_equal(1 => 1, 2 => 1)
+
+    credential[:rows].must_equal [
+      {:id => 1, :group_key => 'G1', :delivered => 10, :reviewed => 20, :marker => 'transformed'},
+      {:id => 2, :group_key => 'G1', :delivered => 5, :reviewed => 5, :marker => 'transformed'},
+    ]
+    credential[:roster].must_equal ['G1', 'G2']
+
+    row_artifact, keyed_artifact = @fixture.artifacts(credential)
+
+    row_artifact.must_equal [
+      {'id' => 1, 'group' => 'G1', 'values' => [10, 20], 'marker' => 'transformed'},
+      {'id' => 2, 'group' => 'G1', 'values' => [5, 5], 'marker' => 'transformed'},
+    ]
+    keyed_artifact.must_equal(
+      'G1' => [
+        {'id' => 1, 'values' => [10, 20], 'marker' => 'transformed'},
+        {'id' => 2, 'values' => [5, 5], 'marker' => 'transformed'},
+      ],
+      'G2' => []
+    )
+  end
+
+  it "checks two projections sharing the display name qty individually" do
+    combined = @fixture.db[:details].
+      select(Sequel[:delivered].as(:qty), Sequel[:reviewed].as(:qty), :id, :group_key).
+      order(:id)
+    combined.sql.must_equal 'SELECT delivered AS qty, reviewed AS qty, id, group_key FROM details ORDER BY id'
+
+    # With matching display names the row hash keeps only the later projection,
+    # so a positional artifact cannot reconstruct both values from it.
+    combined.all.first[:qty].must_equal 20
+
+    delivered = @fixture.db[:details].select(Sequel[:delivered].as(:qty)).order(:id)
+    reviewed = @fixture.db[:details].select(Sequel[:reviewed].as(:qty)).order(:id)
+
+    # Each projection is validated on its own so both column positions are
+    # recovered despite the shared qty display name.
+    delivered.map(:qty).must_equal [10, 4]
+    reviewed.map(:qty).must_equal [20, 6]
+  end
+
+  it "rounds one detail to equal displayed quantities while leaving the other distinct" do
+    rows = @fixture.details_ds.with_row_proc(@fixture.transform).all
+
+    # The first detail keeps differing original values after transformation.
+    rows[0].values_at(:delivered, :reviewed).must_equal [10, 20]
+    # The second detail has differing original values but displays the same
+    # value after transformation.
+    rows[1].values_at(:delivered, :reviewed).must_equal [5, 5]
+    @fixture.transform_calls.must_equal(1 => 1, 2 => 1)
+  end
+
+  it "applies the transformation visible marker exactly once per detail row" do
+    rows = @fixture.details_ds.with_row_proc(@fixture.transform).all
+    rows.each{|r| r[:marker].must_equal 'transformed'}
+    @fixture.transform_calls.must_equal(1 => 1, 2 => 1)
+  end
+
+  it "keeps registered groups with zero rows and never invents unregistered candidate groups" do
+    _row_artifact, keyed_artifact = @fixture.artifacts(@fixture.credential)
+
+    # A registered group with no detail rows is present with zero rows.
+    keyed_artifact['G2'].must_equal []
+    # A candidate group never registered in the site master is not synthesized
+    # as an empty group from the details data.
+    keyed_artifact.wont_include @fixture.candidate_group
+    keyed_artifact.keys.sort.must_equal ['G1', 'G2']
+  end
+
+  it "reopens both artifacts and finds two column positions, two independent rows, and their groups" do
+    row_artifact, keyed_artifact = @fixture.artifacts(@fixture.credential)
+
+    reopened_row = JSON.parse(JSON.generate(row_artifact))
+    reopened_keyed = JSON.parse(JSON.generate(keyed_artifact))
+
+    # Two independent rows, each recording two positional quantity values.
+    reopened_row.length.must_equal 2
+    reopened_row.map{|r| r['id']}.must_equal [1, 2]
+    reopened_row.each{|r| r['values'].length.must_equal 2}
+    reopened_row.map{|r| r['values']}.must_equal [[10, 20], [5, 5]]
+    reopened_row.map{|r| r['group']}.must_equal ['G1', 'G1']
+
+    # The keyed artifact finds the same two rows by their real group key, plus
+    # the registered empty group and no candidate group.
+    reopened_keyed.keys.sort.must_equal ['G1', 'G2']
+    reopened_keyed['G1'].map{|r| r['id']}.must_equal [1, 2]
+    reopened_keyed['G1'].map{|r| r['values']}.must_equal [[10, 20], [5, 5]]
+    reopened_keyed['G2'].must_equal []
+    reopened_keyed.wont_include 'G3'
+  end
+
+  it "keeps both artifacts on the same detail set when another connection appends during the second export" do
+    first_credential = @fixture.credential
+    first_row_artifact, first_keyed_artifact = @fixture.artifacts(first_credential)
+
+    # The second export reads its credential before the other connection
+    # appends the extra detail.
+    second_credential = @fixture.credential
+    different_connection = @fixture.append_from_other_connection
+    second_row_artifact, second_keyed_artifact = @fixture.artifacts(second_credential)
+
+    # The append really happened on a different connection from the pool.
+    different_connection.must_equal true
+
+    # The appended detail is visible to a fresh query...
+    @fixture.db.fetch('SELECT id, group_key, delivered, reviewed FROM details ORDER BY id').all.must_equal [
+      {:id => 1, :group_key => 'G1', :delivered => 10, :reviewed => 20},
+      {:id => 2, :group_key => 'G1', :delivered => 4, :reviewed => 6},
+      {:id => 3, :group_key => 'G1', :delivered => 7, :reviewed => 9},
+    ]
+
+    # ...but both finished artifacts, read under their same export credentials,
+    # still reference the same original detail set.
+    first_row_artifact.map{|r| r['id']}.must_equal [1, 2]
+    second_row_artifact.map{|r| r['id']}.must_equal [1, 2]
+    first_keyed_artifact['G1'].map{|r| r['id']}.must_equal [1, 2]
+    second_keyed_artifact['G1'].map{|r| r['id']}.must_equal [1, 2]
+    first_row_artifact.must_equal second_row_artifact
+    first_keyed_artifact.must_equal second_keyed_artifact
+
+    # Each export ran the transformation once per original detail row.
+    @fixture.transform_calls.must_equal(1 => 2, 2 => 2)
+    second_keyed_artifact['G2'].must_equal []
+    second_keyed_artifact.wont_include 'G3'
+  end
+
+  it "uses independent SQL to verify values from before transformation, after transformation, and the roster" do
+    credential = @fixture.credential
+    row_artifact, keyed_artifact = @fixture.artifacts(credential)
+
+    # Before-transformation values come straight from the detail table.
+    before = @fixture.db.fetch('SELECT id, group_key, delivered, reviewed FROM details ORDER BY id').all
+    before.must_equal [
+      {:id => 1, :group_key => 'G1', :delivered => 10, :reviewed => 20},
+      {:id => 2, :group_key => 'G1', :delivered => 4, :reviewed => 6},
+    ]
+
+    # Grouped value-column retrieval bypasses the row transformation, so it
+    # returns the before-transformation values.  The keyed artifact therefore
+    # has to be generated from the credential's transformed rows instead.
+    @fixture.details_ds.with_row_proc(@fixture.transform).
+      to_hash_groups(:group_key, [:id, :delivered, :reviewed]).
+      must_equal('G1' => [[1, 10, 20], [2, 4, 6]])
+
+    # After-transformation values come from the row artifact...
+    row_artifact.map{|r| r['values']}.must_equal [[10, 20], [5, 5]]
+    # ...and the keyed artifact carries the same after-transformation values.
+    keyed_artifact['G1'].map{|r| r['values']}.must_equal [[10, 20], [5, 5]]
+
+    # The roster comes from the site master table and controls which groups
+    # appear, including the registered group with zero rows.
+    roster = @fixture.db.fetch('SELECT group_key FROM sites ORDER BY group_key').all
+    roster.must_equal [{:group_key => 'G1'}, {:group_key => 'G2'}]
+    keyed_artifact.keys.sort.must_equal roster.map{|r| r[:group_key]}
   end
 end
