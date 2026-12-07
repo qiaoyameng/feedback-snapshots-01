@@ -1,0 +1,380 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# End-to-end verification of the FTP 到货账 scenario (GSB1109-PERSONAL-62842).
+#
+# It drives the REAL Net::FTP client and FtpArrivalLedger::FtpGateway over a
+# scripted in-process FTP service built on Socket.pair (no TCP bind required,
+# so it also runs inside restricted sandboxes). A separate test-unit suite
+# (test/ftp_arrival_ledger_test.rb) exercises the same narrative over real
+# loopback TCP sockets with a scripted FTP server.
+#
+# Usage: ruby -Ilib bin/verify_arrival_ledger
+# Exit status is non-zero when any acceptance check fails.
+
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
+
+require "socket"
+require "thread"
+require "ftp_arrival_ledger"
+
+include FtpArrivalLedger
+
+class CheckReport
+  attr_reader :passed, :failed
+
+  def initialize
+    @passed = 0
+    @failed = 0
+  end
+
+  def check(name, condition, detail = nil)
+    if condition
+      @passed += 1
+      puts "  PASS  #{name}"
+    else
+      @failed += 1
+      puts "  FAIL  #{name}"
+      puts "        #{detail}" if detail
+    end
+  end
+
+  def section(title)
+    puts
+    puts "== #{title} =="
+  end
+
+  def summary
+    puts
+    puts "#{@passed} passed, #{@failed} failed"
+    @failed.zero?
+  end
+end
+
+# A Net::FTP subclass whose sockets are supplied by a PairFtpSession instead
+# of real TCP. The control connection is the first socket requested; every
+# later request is a passive-mode data connection.
+class PairFtp < Net::FTP
+  attr_accessor :pair_session
+
+  def open_socket(_host, _port)
+    if @pair_control_used
+      pair_session.open_data_socket
+    else
+      @pair_control_used = true
+      pair_session.control_client
+    end
+  end
+
+  # The pair control socket is AF_UNIX, which makes Net::FTP select EPSV;
+  # force the classic PASV/227 exchange so the scripted service stays simple.
+  def makepasv
+    parse227(sendcmd("PASV"))
+  end
+end
+
+# Scripted FTP service endpoint: one Socket.pair for the control channel and
+# one pair per STOR data channel. The policy callable decides whether a STOR
+# completes with 226 or is cut mid-transfer without a success reply.
+class PairFtpSession
+  attr_reader :events
+
+  def initialize
+    @control_client, @control_server = Socket.pair(:UNIX, :STREAM)
+    @data_servers = Queue.new
+    @events = []
+    @thread = nil
+  end
+
+  def control_client
+    @control_client
+  end
+
+  def open_data_socket
+    client, server = Socket.pair(:UNIX, :STREAM)
+    @data_servers.push(server)
+    client
+  end
+
+  def start(policy)
+    @thread = Thread.new { serve(policy) }
+  end
+
+  def join(timeout = 10)
+    @thread&.join(timeout)
+    @thread.kill if @thread&.alive?
+  end
+
+  def stor_events
+    @events.select { |event| event[:type] == :stor }
+  end
+
+  def serve(policy)
+    control = @control_server
+    control.print("220 PairFTP local service ready\r\n")
+    while (line = control.gets)
+      line = line.chomp
+      @events << { type: :command, line: line }
+      case line
+      when /\AUSER /
+        control.print("331 Please specify the password.\r\n")
+      when /\APASS /
+        control.print("230 Login successful.\r\n")
+      when /\ATYPE /
+        control.print("200 Switching to Binary mode.\r\n")
+      when /\AQUIT/i
+        control.print("221 Goodbye.\r\n")
+        break
+      when /\APASV\z/
+        control.print("227 Entering Passive Mode (127,0,0,1,12,34).\r\n")
+      when /\ASTOR (.+)\z/
+        handle_stor(control, $1.strip, policy)
+      else
+        control.print("200 Command okay.\r\n")
+      end
+    end
+  rescue IOError, Errno::EBADF, Errno::EPIPE
+    # The client closed the session; nothing more to serve.
+  ensure
+    control.close rescue nil
+  end
+
+  private
+
+  def handle_stor(control, path, policy)
+    data = @data_servers.pop
+    control.print("150 Opening BINARY mode data connection for #{path}\r\n")
+    decision = policy.call(path) || {}
+    received = String.new.force_encoding(Encoding::ASCII_8BIT)
+
+    if decision[:drop_after]
+      limit = decision[:drop_after].to_i
+      while received.bytesize < limit
+        chunk = data.read(limit - received.bytesize)
+        break if chunk.nil? || chunk.empty?
+
+        received << chunk
+      end
+      @events << { type: :stor, path: path, received: received.dup, dropped: true }
+      data.close rescue nil
+      control.close rescue nil # No 226: the success reply never arrives.
+    else
+      begin
+        while (chunk = data.read(4096))
+          received << chunk
+        end
+      rescue EOFError, IOError, Errno::EPIPE, Errno::ECONNRESET
+        # Peer finished or closed; whatever arrived is the transfer payload.
+      end
+      @events << { type: :stor, path: path, received: received.dup, dropped: false }
+      data.close rescue nil
+      control.print("226 Transfer complete.\r\n")
+    end
+  end
+end
+
+# Factory + registry for the scripted local FTP service.
+class PairFtpService
+  attr_accessor :policy
+  attr_reader :sessions
+
+  def initialize(policy = ->(_path) { {} })
+    @policy = policy
+    @sessions = []
+    @mutex = Mutex.new
+  end
+
+  def factory
+    -> do
+      session = PairFtpSession.new
+      @mutex.synchronize { @sessions << session }
+      session.start(@policy)
+      ftp = PairFtp.new
+      ftp.pair_session = session
+      ftp.use_pasv_ip = true
+      ftp
+    end
+  end
+
+  def stor_events
+    @sessions.flat_map(&:stor_events)
+  end
+
+  def join_all
+    @sessions.each { |session| session.join }
+  end
+end
+
+def digest_of(bytes)
+  FtpArrivalLedger.digest_of(bytes)
+end
+
+report = CheckReport.new
+ledger = FtpArrivalLedger::Ledger.new
+service = PairFtpService.new
+gateway = FtpArrivalLedger::FtpGateway.new(ledger: ledger, ftp_factory: service.factory)
+
+SUPPLIER_A = "甲"
+SUPPLIER_B = "乙"
+DIRECTORY = "到货目录"
+ARCHIVE = "1"
+X = "X".b
+Y = ("Y" * 32).b
+Z = "Z".b
+REPORT_ID = "FIN-REPORT-2026-001"
+
+report.section("1. 甲、乙一号档首版都是 X（同字节共享原件）")
+delivery_a_x = gateway.deliver(
+  supplier: SUPPLIER_A, directory: DIRECTORY, archive_no: ARCHIVE, revision: 1,
+  content: X, remote_path: "arrivals/甲/1/rev-1", blocksize: 4
+)
+delivery_b_x = gateway.deliver(
+  supplier: SUPPLIER_B, directory: DIRECTORY, archive_no: ARCHIVE, revision: 1,
+  content: X, remote_path: "arrivals/乙/1/rev-1", blocksize: 4
+)
+report.check("甲首版签收生成", delivery_a_x.created? && delivery_a_x.signoff.revision.to_i == 1)
+report.check("乙首版签收生成", delivery_b_x.created? && delivery_b_x.signoff.revision.to_i == 1)
+report.check("两个供方共享同一个字节原件",
+             delivery_a_x.signoff.digest == delivery_b_x.signoff.digest &&
+             ledger.store.digests.size == 1,
+             "digests=#{ledger.store.digests.inspect}")
+report.check("每条签收记录含供方/目录/档号/修订号",
+             delivery_a_x.signoff.supplier == SUPPLIER_A &&
+             delivery_a_x.signoff.directory == DIRECTORY &&
+             delivery_a_x.signoff.archive_no == ARCHIVE &&
+             delivery_a_x.signoff.revision == 1)
+
+report.section("2. 冻结使用甲首版的财务报表")
+frozen = ledger.freeze_report(REPORT_ID, supplier: SUPPLIER_A, directory: DIRECTORY,
+                              archive_no: ARCHIVE, revision: 1)
+report.check("报表固定甲首版原件 X", frozen.digest == delivery_a_x.signoff.digest)
+report.check("报表冻结后可重读 X", ledger.read_report(REPORT_ID) == X)
+x_digest = delivery_a_x.signoff.digest
+report.check("报表持有 X 的报表引用", ledger.reference_entries(x_digest).include?([:report, REPORT_ID]))
+
+report.section("3. 甲三版 Z 先完成并收到 FTP 成功回复")
+delivery_z = gateway.deliver(
+  supplier: SUPPLIER_A, directory: DIRECTORY, archive_no: ARCHIVE, revision: 3,
+  content: Z, remote_path: "arrivals/甲/1/rev-3", blocksize: 4
+)
+report.check("Z 三版签收成功（226 回单）",
+             delivery_z.created? && delivery_z.receipt.code == "226" &&
+             delivery_z.signoff.digest == digest_of(Z),
+             "code=#{delivery_z.receipt.code.inspect}")
+report.check("甲当前指向最高成功修订 Z",
+             ledger.current(SUPPLIER_A, DIRECTORY, ARCHIVE).revision.to_i == 3 &&
+             ledger.read_current(SUPPLIER_A, DIRECTORY, ARCHIVE) == Z)
+
+report.section("4. 甲二版 Y 先写临时区，传输断开且无成功回复（半件）")
+service.policy = ->(path) { path.include?(".part") ? { drop_after: 8 } : {} }
+count_before_half = ledger.signoff_count
+half_error = nil
+begin
+  gateway.deliver(
+    supplier: SUPPLIER_A, directory: DIRECTORY, archive_no: ARCHIVE, revision: 2,
+    content: Y, remote_path: "staging/甲/1/rev-2.part", blocksize: 4
+  )
+rescue FtpArrivalLedger::IncompleteUploadError => error
+  half_error = error
+end
+half_event = service.stor_events.find { |event| event[:path].end_with?(".part") }
+report.check("半件上传抛出未完成错误", !half_error.nil?, half_error&.message)
+report.check("本机服务实际只收到 Y 的前 8 字节且中途断开",
+             !half_event.nil? && half_event[:dropped] &&
+             half_event[:received] == Y.byteslice(0, 8),
+             "received=#{half_event&.dig(:received)&.inspect}")
+report.check("半件不增加签收记录", ledger.signoff_count == count_before_half,
+             "before=#{count_before_half} after=#{ledger.signoff_count}")
+report.check("半件不写入原件库、不增加引用",
+             !ledger.store.exists?(digest_of(Y)) && ledger.reference_count(digest_of(Y)) == 0)
+report.check("失败连接没有产生 226 回单事件",
+             service.sessions.all? { |session|
+               session.events.none? { |event| event[:type] == :stor && event[:path].end_with?(".part") && !event[:dropped] }
+             })
+
+report.section("5. 二版完整重传成功，再重放甲首版成功回单")
+service.policy = ->(_path) { {} }
+delivery_y = gateway.deliver(
+  supplier: SUPPLIER_A, directory: DIRECTORY, archive_no: ARCHIVE, revision: 2,
+  content: Y, remote_path: "arrivals/甲/1/rev-2", blocksize: 4
+)
+report.check("二版 Y 完整重传后签收",
+             delivery_y.created? && delivery_y.signoff.revision.to_i == 2 &&
+             delivery_y.signoff.digest == digest_of(Y))
+report.check("乱序到达后甲当前仍是最高修订 Z",
+             ledger.current(SUPPLIER_A, DIRECTORY, ARCHIVE).revision.to_i == 3 &&
+             ledger.read_current(SUPPLIER_A, DIRECTORY, ARCHIVE) == Z)
+history_a = ledger.history(SUPPLIER_A, DIRECTORY, ARCHIVE)
+report.check("历史可查到实际收到的二版 Y（以及一版 X、三版 Z）",
+             history_a.map { |signoff| [signoff.revision.to_i, signoff.digest] }.sort ==
+               [[1, digest_of(X)], [2, digest_of(Y)], [3, digest_of(Z)]],
+             history_a.map { |s| [s.revision, s.digest[0, 8]] }.inspect)
+
+replay_result = ledger.replay_receipt(delivery_a_x.receipt)
+report.check("重放甲首版成功回单幂等（不新增签收/引用）",
+             !replay_result.created? && ledger.signoff_count == 4,
+             "signoff_count=#{ledger.signoff_count}")
+report.check("重放后 X 引用数不变", ledger.reference_count(x_digest) == 4,
+             "refs=#{ledger.reference_entries(x_digest).inspect}")
+
+report.section("6. 当前页面：甲读 Z，乙读 X")
+report.check("甲读 Z", ledger.read_current(SUPPLIER_A, DIRECTORY, ARCHIVE) == Z)
+report.check("乙读 X", ledger.read_current(SUPPLIER_B, DIRECTORY, ARCHIVE) == X &&
+             ledger.current(SUPPLIER_B, DIRECTORY, ARCHIVE).revision.to_i == 1)
+
+report.section("7. 乙改发 Y（与甲二版同字节共享）")
+delivery_b_y = gateway.deliver(
+  supplier: SUPPLIER_B, directory: DIRECTORY, archive_no: ARCHIVE, revision: 2,
+  content: Y, remote_path: "arrivals/乙/1/rev-2", blocksize: 4
+)
+report.check("乙二版 Y 签收", delivery_b_y.created?)
+report.check("乙当前改读 Y", ledger.read_current(SUPPLIER_B, DIRECTORY, ARCHIVE) == Y)
+report.check("甲乙二版共享同一 Y 原件",
+             delivery_b_y.signoff.digest == delivery_y.signoff.digest &&
+             ledger.store.digests.sort == [digest_of(X), digest_of(Y), digest_of(Z)].sort,
+             "store=#{ledger.store.digests.map { |d| d[0, 8] }.inspect}")
+
+report.section("8. 甲乙撤回首版，财务仍能核 X")
+ledger.withdraw_revision(SUPPLIER_A, DIRECTORY, ARCHIVE, 1)
+ledger.withdraw_revision(SUPPLIER_B, DIRECTORY, ARCHIVE, 1)
+report.check("甲首版标记撤回", ledger.find_signoff(SUPPLIER_A, DIRECTORY, ARCHIVE, 1).withdrawn?)
+report.check("乙首版标记撤回", ledger.find_signoff(SUPPLIER_B, DIRECTORY, ARCHIVE, 1).withdrawn?)
+report.check("已发布报表仍按固定原件核 X", ledger.verify_report(REPORT_ID, X))
+report.check("撤回不删除历史签收",
+             ledger.history(SUPPLIER_A, DIRECTORY, ARCHIVE).size == 3 &&
+             ledger.history(SUPPLIER_B, DIRECTORY, ARCHIVE).size == 2)
+
+report.section("9. 撤销财务报表，仅回收无任何历史/现行/报表引用的原件")
+ledger.revoke_report(REPORT_ID)
+report.check("撤销后报表引用被释放",
+             !ledger.reference_entries(x_digest).any? { |kind, holder| kind == :report && holder == REPORT_ID })
+begin
+  ledger.read_report(REPORT_ID)
+  report.check("撤销后报表不可再读", false, "read_report unexpectedly returned")
+rescue FtpArrivalLedger::ReportRevokedError
+  report.check("撤销后报表读取抛出 ReportRevokedError", true)
+end
+
+orphan_digest = ledger.store.put("UNREFERENCED-ORPHAN-ORIGINAL")
+gc_result = ledger.gc!
+report.check("GC 回收无引用孤儿原件", gc_result.reclaimed_digests.include?(orphan_digest),
+             "reclaimed=#{gc_result.reclaimed_digests.map { |d| d[0, 8] }.inspect}")
+[X, Y, Z].each do |payload|
+  digest = digest_of(payload)
+  report.check("共享原件 #{payload[0, 1]} 因历史/现行引用保留",
+               ledger.store.exists?(digest) && ledger.referenced?(digest),
+               "refs=#{ledger.reference_entries(digest).inspect}")
+end
+report.check("X 撤销报表后仍由两条历史签收引用", ledger.reference_count(x_digest) == 2,
+             "refs=#{ledger.reference_entries(x_digest).inspect}")
+
+service.join_all
+
+puts
+if report.summary
+  puts "ACCEPTANCE SCENARIO PASSED"
+  exit 0
+else
+  puts "ACCEPTANCE SCENARIO FAILED"
+  exit 1
+end
