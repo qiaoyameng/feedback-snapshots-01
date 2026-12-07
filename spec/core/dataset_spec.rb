@@ -3846,6 +3846,25 @@ describe "Dataset#multi_insert" do
     @db.sqls.must_equal ['BEGIN', "INSERT INTO items (x, y) VALUES (1, 2)", "INSERT INTO items (x, y) VALUES (3, 4)", 'COMMIT']
   end
 
+  it "should preserve the keys present in each hash" do
+    @ds.multi_insert([{:name=>'abc'}, {:name=>'def', :value=>nil}, {:name=>'ghi'}])
+    @db.sqls.must_equal [
+      "INSERT INTO items (name) VALUES ('abc')",
+      "INSERT INTO items (name, value) VALUES ('def', NULL)",
+      "INSERT INTO items (name) VALUES ('ghi')"]
+  end
+
+  it "should batch contiguous hashes with the same keys" do
+    @ds.multi_insert([{:x=>1}, {:x=>2, :y=>3}, {:x=>4, :y=>5}, {:x=>6}], :slice=>2)
+    @db.sqls.must_equal [
+      "INSERT INTO items (x) VALUES (1)",
+      'BEGIN',
+      "INSERT INTO items (x, y) VALUES (2, 3)",
+      "INSERT INTO items (x, y) VALUES (4, 5)",
+      'COMMIT',
+      "INSERT INTO items (x) VALUES (6)"]
+  end
+
   it "should not do anything if no hashes are provided" do
     @ds.multi_insert([])
     @db.sqls.must_equal []

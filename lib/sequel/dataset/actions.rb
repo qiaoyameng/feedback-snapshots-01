@@ -580,20 +580,31 @@ module Sequel
 
     # This is a front end for import that allows you to submit an array of
     # hashes instead of arrays of columns and values:
-    # 
+    #
     #   DB[:table].multi_insert([{x: 1}, {x: 2}])
     #   # INSERT INTO table (x) VALUES (1)
     #   # INSERT INTO table (x) VALUES (2)
     #
-    # Be aware that all hashes should have the same keys if you use this calling method,
-    # otherwise some columns could be missed or set to null instead of to default
-    # values.
+    # Each hash is inserted using exactly the keys it contains.  Rows with
+    # the same set of keys are batched together, but only when they are
+    # contiguous in the input.  A row that omits a column therefore uses the
+    # database default for that column, while a row that explicitly provides
+    # the column with a NULL value clears it.  Rows with different key sets
+    # are never padded with the first row's columns.
     #
     # This respects the same options as #import.
     def multi_insert(hashes, opts=OPTS)
       return if hashes.empty?
-      columns = hashes.first.keys
-      import(columns, hashes.map{|h| columns.map{|c| h[c]}}, opts)
+
+      rows = hashes.map{|h| h.to_h}
+      results = []
+
+      _multi_insert_runs(rows).each do |row_columns, values|
+        r = import(row_columns, values, opts)
+        results.concat(Array(r)) if r
+      end
+
+      results
     end
 
     # Yields each row in the dataset, but internally uses multiple queries as needed to
@@ -1120,6 +1131,27 @@ module Sequel
     end
 
     protected
+
+    # Return an array of [columns, values] pairs, one per contiguous run of
+    # hashes with the same set of keys.
+    def _multi_insert_runs(hashes)
+      runs = []
+      current_columns = nil
+      current_values = nil
+
+      hashes.each do |h|
+        row_columns = h.keys
+        if current_columns && current_columns == row_columns
+          current_values << row_columns.map{|c| h[c]}
+        else
+          current_columns = row_columns
+          current_values = [row_columns.map{|c| h[c]}]
+          runs << [current_columns, current_values]
+        end
+      end
+
+      runs
+    end
 
     # Internals of #import.  If primary key values are requested, use
     # separate insert commands for each row.  Otherwise, call #multi_insert_sql

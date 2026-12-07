@@ -896,6 +896,19 @@ module Sequel
         db.sqlite_version >= 32800 ? true : super
       end
 
+      protected
+
+      # If the dataset has a RETURNING clause, use the returned rows as
+      # import results.  Otherwise, use the default import behavior.
+      def _import(columns, values, opts)
+        if @opts[:returning] && supports_returning?(:insert)
+          sql = multi_insert_sql(columns, values)[0]
+          returning_fetch_rows(sql).map{|v| v.length == 1 ? v.values.first : v}
+        else
+          super
+        end
+      end
+
       private
       
       # Add aliases to symbols and identifiers to work around SQLite bug.
