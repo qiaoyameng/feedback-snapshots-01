@@ -1,0 +1,127 @@
+Sequel 5.110.0 | sqlite driver=shim (1.5.0) | transport=inprocess
+runtime dir: /Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62876/workspace/.gsb/tmp/reliable_notification_acceptance
+
+==============================================================================
+Phase 1  内层保存点已释放，外层回滚 -> 回填与候选通知都不存在
+==============================================================================
+  PASS  Phase1 回填事实 B-ROLLBACK-A@1 未落库
+  PASS  Phase1 候选通知 nid-rollback-a-v1 不在 outbox
+
+==============================================================================
+Phase 2  第二次实际提交 B1@v1；接收端处理后退出，确认丢失
+==============================================================================
+  PASS  Phase2 首次投递 B1@v1 已实际发出
+  PASS  Phase2 发送端记录确认丢失(AckMissing)
+  PASS  Phase2 接收端已持久化应用 B1@v1（处理先于确认）
+  PASS  Phase2 业务应用块仅执行 1 次
+  PASS  Phase2 outbox 中 B1@v1 仍为未确认(in_flight, attempts=1)
+
+==============================================================================
+Phase 3  其间同一维修批提交 v2，另一维修批 B2 正常提交 v1
+==============================================================================
+  PASS  Phase3 源库已有 B1@1/B1@2/B2@1 三个提交版本
+  PASS  Phase3 outbox 有三条对应通知且 v2 尚待发布
+
+==============================================================================
+Phase 4  重启发布器恢复发布：v1 重复投递 -> 原身份返回已应用 -> 同批 v2
+==============================================================================
+  PASS  Phase4 B1@v1 以原身份第 2 次投递(重复)
+  PASS  Phase4 接收端对 v1 重复投递返回 duplicate（按原身份已应用）
+  PASS  Phase4 确认 v1 后才投递同批 v2
+  PASS  Phase4 另一批 B2@v1 正常投递并应用
+  PASS  Phase4 B1@v1 业务应用仍只有 1 次（重复投递不重复应用）
+  PASS  Phase4 B1@v2 业务应用 1 次
+  PASS  Phase4 B2@v1 业务应用 1 次
+  PASS  Phase4 三条 outbox 通知均已 acked
+
+==============================================================================
+Phase 5  同批后版本不抢前版；等待 v1 时别的维修批照常到达
+==============================================================================
+  PASS  Phase5 PB@v1 首次投递等待确认超时(确认未取得)
+  PASS  Phase5 PB@v2 未在 v1 待确认时被发送（同批有序闸门）
+  PASS  Phase5 独立批 OB@v1 在 PB v1 等待期间正常投递成功
+  PASS  Phase5 OB@v1 已在接收端业务应用
+  PASS  Phase5 PB@v1 虽未确认，接收端已先完成应用（超时发生在确认回程）
+  PASS  Phase5 outbox: PB@v1 仍 in_flight，PB@v2 仍 pending，OB@v1 acked
+  PASS  Phase5 恢复后 PB@v1 原身份重投并获 duplicate 确认
+  PASS  Phase5 PB@v1 确认后 PB@v2 才投递并应用
+  PASS  Phase5 PB@v1 业务应用仍为 1 次，PB@v2 为 1 次
+
+==============================================================================
+Phase 6  内层回滚候选通知；外层其他事实正常提交并发布
+==============================================================================
+  PASS  Phase6 内层候选事实 B-INNER-RB@1 不存在
+  PASS  Phase6 内层候选通知 nid-cand-inner 未被带出
+  PASS  Phase6 外层其他事实 B-OUTER-OK@1 正常提交
+  PASS  Phase6 外层合法通知 nid-outer-ok-v1 正常投递应用
+  PASS  Phase6 外层事实在接收端业务应用
+
+==============================================================================
+核账一  落库版本（源库 repair_facts + reliable_notifications）
+==============================================================================
+batch          ver     count    digest       notification_id                          status/attempts
+B-BLOCK        1       3        sha256:f54ff nid-pb-v1                                acked/2
+B-BLOCK        2       4        sha256:d7c35 nid-pb-v2                                acked/1
+B-OTHER        1       9        sha256:afaf8 nid-ob-v1                                acked/1
+B-OUTER-OK     1       21       sha256:fe5ea nid-outer-ok-v1                          acked/1
+B1             1       12       sha256:e6f8a nid-b1-v1                                acked/2
+B1             2       18       sha256:6d529 nid-b1-v2                                acked/1
+B2             1       5        sha256:c3332 nid-b2-v1                                acked/1
+  PASS  落库 提交事实版本集合与预期完全一致(7 个版本，回滚候选不在其中)
+  PASS  落库 每个提交版本恰有一条 outbox 通知且 (batch,version) 唯一
+  PASS  落库 所有 outbox 通知最终 acked
+  PASS  落库 B1@v1 与 PB@v1 各经历 2 次投递尝试，其余 1 次
+
+==============================================================================
+核账二  实际投递（发送端投递日志 + 接收端投递记录表）
+==============================================================================
+Sender delivery sequence (what was actually sent over the channel):
+   1  nid-b1-v1        B1         v1 attempt=1 -> ack_lost
+   2  nid-b1-v1        B1         v1 attempt=2 -> acked (ack=duplicate)
+   3  nid-b1-v2        B1         v2 attempt=1 -> acked (ack=applied)
+   4  nid-b2-v1        B2         v1 attempt=1 -> acked (ack=applied)
+   5  nid-pb-v1        B-BLOCK    v1 attempt=1 -> timeout
+   6  nid-ob-v1        B-OTHER    v1 attempt=1 -> acked (ack=applied)
+   7  nid-pb-v1        B-BLOCK    v1 attempt=2 -> acked (ack=duplicate)
+   8  nid-pb-v2        B-BLOCK    v2 attempt=1 -> acked (ack=applied)
+   9  nid-outer-ok-v1  B-OUTER-OK v1 attempt=1 -> acked (ack=applied)
+  PASS  投递 发送序列与剧本完全一致(9 次投递，含 v1 重复与跨批穿插)
+  PASS  投递 两次 v1 重投均按原身份收到 duplicate 确认
+  PASS  投递 两次回滚的候选通知从未被投递
+  PASS  投递 B1 批：v1 首次与重投都早于 v2 首次发送
+  PASS  投递 PB 批：v1 超时后 OB 批插入，随后 v1 重投确认，最后 v2
+  PASS  投递 重送的是原通知：notification_id/batch/version/payload 完全一致
+Receiver delivery_attempts table:
+  #1  nid-b1-v1        B1         v1 attempt=1 received_outcome=applied
+  #2  nid-b1-v1        B1         v1 attempt=2 received_outcome=duplicate
+  #3  nid-b1-v2        B1         v2 attempt=1 received_outcome=applied
+  #4  nid-b2-v1        B2         v1 attempt=1 received_outcome=applied
+  #5  nid-pb-v1        B-BLOCK    v1 attempt=1 received_outcome=applied
+  #6  nid-ob-v1        B-OTHER    v1 attempt=1 received_outcome=applied
+  #7  nid-pb-v1        B-BLOCK    v1 attempt=2 received_outcome=duplicate
+  #8  nid-pb-v2        B-BLOCK    v2 attempt=1 received_outcome=applied
+  #9  nid-outer-ok-v1  B-OUTER-OK v1 attempt=1 received_outcome=applied
+  PASS  投递 接收端记录 9 次入站投递（与发送次数一一对应）
+
+==============================================================================
+核账三  业务应用（接收端聚合库 repair_summary / apply_calls / inbox）
+==============================================================================
+batch          ver     notification_id  digest       count   
+B-BLOCK        1       nid-pb-v1        sha256:f54ff 1       
+B-BLOCK        2       nid-pb-v2        sha256:d7c35 1       
+B-OTHER        1       nid-ob-v1        sha256:afaf8 1       
+B-OUTER-OK     1       nid-outer-ok-v1  sha256:fe5ea 1       
+B1             1       nid-b1-v1        sha256:e6f8a 1       
+B1             2       nid-b1-v2        sha256:6d529 1       
+B2             1       nid-b2-v1        sha256:c3332 1       
+  PASS  应用 聚合结果 repair_summary 恰有 7 个版本行
+  PASS  应用 业务应用块总计被调用 7 次（每版本恰好一次，重复投递未重复应用）
+  PASS  应用 inbox 按原身份记录 7 条
+  PASS  应用 applied_versions 复合主键记录 7 个 (batch,version)
+  PASS  应用 每份提交事实版本的摘要与源库 digest 一一对应
+  PASS  应用 已应用版本集合 == 落库提交版本集合
+
+Checks: 48 run, 0 failed
+
+ACCEPTANCE_RESULT: ALL CHECKS PASSED
+Report written to /Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62876/workspace/.gsb/tmp/reliable_notification_acceptance/report.json

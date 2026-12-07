@@ -1,0 +1,101 @@
+#!/usr/bin/env ruby
+# frozen-string-literal: true
+#
+# Recovery entry point for the reliable_notifications outbox.
+#
+# Scans the outbox for notifications that never reached an acknowledgement and
+# (re)publishes them in per-batch version order. Safe to run after a publisher
+# crash or restart: redeliveries reuse the original notification identity and
+# the receiver applies each version once.
+#
+# Examples:
+#   bin/sequel-reliable-publisher --db sqlite:///var/data/repair.sqlite3 \
+#       --host 127.0.0.1 --port 9000
+#   bin/sequel-reliable-publisher --db postgres://localhost/repair \
+#       --host aggregation.internal --port 9100 --watch 5
+
+require 'optparse'
+require 'time'
+
+ROOT = File.expand_path('..', __dir__)
+$LOAD_PATH.unshift(File.join(ROOT, 'lib')) unless $LOAD_PATH.include?(File.join(ROOT, 'lib'))
+
+require 'sequel'
+require 'sequel/extensions/reliable_notifications'
+
+options = {
+  db: ENV['SEQUEL_DATABASE_URL'] || 'sqlite://reliable_notifications.sqlite3',
+  host: ENV['NOTIFY_RECEIVER_HOST'] || '127.0.0.1',
+  port: (ENV['NOTIFY_RECEIVER_PORT'] || 9000).to_i,
+  table: Sequel::ReliableNotifications::DEFAULT_OUTBOX_TABLE,
+  watch: nil,
+  connect_timeout: 5,
+  read_timeout: 5
+}
+
+OptionParser.new do |parser|
+  parser.banner = 'Usage: sequel-reliable-publisher [options]'
+  parser.on('--db URL', 'Sequel database URL containing the outbox table') do |value|
+    options[:db] = value
+  end
+  parser.on('--host HOST', 'Aggregation receiver host') do |value|
+    options[:host] = value
+  end
+  parser.on('--port PORT', Integer, 'Aggregation receiver TCP port') do |value|
+    options[:port] = value
+  end
+  parser.on('--table NAME', 'Outbox table name') do |value|
+    options[:table] = value.to_sym
+  end
+  parser.on('--connect-timeout SECONDS', Float) do |value|
+    options[:connect_timeout] = value
+  end
+  parser.on('--read-timeout SECONDS', Float) do |value|
+    options[:read_timeout] = value
+  end
+  parser.on('--watch INTERVAL', Float, 'Keep recovering every INTERVAL seconds (default: one pass)') do |value|
+    options[:watch] = value
+  end
+  parser.on('-h', '--help', 'Show this help') { puts parser; exit 0 }
+  parser.parse!(ARGV)
+rescue OptionParser::ParseError => e
+  warn e.message
+  warn parser
+  exit 2
+end
+
+DB = Sequel.connect(options[:db])
+DB.extension :reliable_notifications
+DB.create_reliable_notification_tables!(table: options[:table])
+
+transport = Sequel::ReliableNotifications::TcpTransport.new(
+  options[:host], options[:port],
+  connect_timeout: options[:connect_timeout],
+  read_timeout: options[:read_timeout]
+)
+
+publisher = DB.reliable_notifications_publisher(transport, table: options[:table])
+
+run_pass = lambda do
+  events = publisher.recover!
+  acked = events.count { |e| e.outcome == :acked }
+  unacked = events.count { |e| e.outcome == :unacked }
+  puts "[#{Time.now.utc.iso8601}] recovery pass: #{events.length} attempt(s), #{acked} acknowledged, #{unacked} unconfirmed"
+  events.each do |event|
+    puts "  #{event.outcome} #{event.batch_key}@#{event.version} " \
+         "id=#{event.notification_id} attempt=#{event.attempt}" +
+           (event.ack_status ? " ack=#{event.ack_status}" : '') +
+           (event.error ? " error=#{event.error}" : '')
+  end
+  events
+end
+
+if options[:watch]
+  loop do
+    run_pass.call
+    sleep(options[:watch])
+  end
+else
+  events = run_pass.call
+  exit(events.any? { |e| e.outcome == :unacked } ? 1 : 0)
+end
