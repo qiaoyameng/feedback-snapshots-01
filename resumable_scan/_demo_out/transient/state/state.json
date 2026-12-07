@@ -1,0 +1,19 @@
+{
+  "absent": [],
+  "confirmed": [
+    2,
+    4,
+    9,
+    12
+  ],
+  "observed_pending": [
+    7
+  ],
+  "page_cursor": 12,
+  "pending_review": [
+    7
+  ],
+  "round": 1,
+  "scan_complete": true,
+  "upper_bound": 12
+}

@@ -1,0 +1,8 @@
+{"id": 2, "round": 1, "status": "confirmed", "ts": 1796660147.124, "type": "project"}
+{"id": 4, "round": 1, "status": "confirmed", "ts": 1796660147.124, "type": "project"}
+{"basis": "GET /projects/7 -> 404", "id": 7, "round": 1, "status": "absent", "ts": 1796660147.26, "type": "project"}
+{"id": 9, "round": 1, "status": "confirmed", "ts": 1796660147.261, "type": "project"}
+{"id": 12, "round": 1, "status": "confirmed", "ts": 1796660147.262, "type": "project"}
+{"page_cursor": 12, "pending_review": [], "range_scan": "complete", "round": 1, "ts": 1796660147.262, "type": "round", "upper_bound": 12}
+{"id": 13, "round": 2, "status": "confirmed", "ts": 1796660147.389, "type": "project"}
+{"page_cursor": 13, "pending_review": [], "range_scan": "complete", "round": 2, "ts": 1796660147.39, "type": "round", "upper_bound": 13}
