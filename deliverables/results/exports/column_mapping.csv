@@ -1,0 +1,20 @@
+﻿run_id,source_code,source_ordinal,source_column,source_type,canonical_field,match_method,mapping_note
+RUN-BEFORE_SWAP-20261208014503-6a6d,A,0,site_id,INTEGER,site_key,name_alias_dictionary,
+RUN-BEFORE_SWAP-20261208014503-6a6d,A,1,site_name,TEXT,site_name,canonical_name,
+RUN-BEFORE_SWAP-20261208014503-6a6d,A,2,region,TEXT,region,canonical_name,
+RUN-BEFORE_SWAP-20261208014503-6a6d,A,3,opened_at,TEXT,opened_at,canonical_name,
+RUN-BEFORE_SWAP-20261208014503-6a6d,B,0,id,INTEGER,site_key,name_alias_dictionary,
+RUN-BEFORE_SWAP-20261208014503-6a6d,B,1,site,TEXT,site_name,name_alias_dictionary,
+RUN-BEFORE_SWAP-20261208014503-6a6d,B,2,zone,TEXT,region,name_alias_dictionary,
+RUN-BEFORE_SWAP-20261208014503-6a6d,B,3,capacity,INTEGER,capacity,canonical_name,
+RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,A,0,region,TEXT,region,canonical_name,列序 3 -> 1（delta -2）
+RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,A,1,site_name,TEXT,site_name,canonical_name,列序 2 -> 2（delta +0）
+RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,A,2,site_id,INTEGER,site_key,name_alias_dictionary,列序 1 -> 3（delta +2）
+RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,A,3,opened_at,TEXT,opened_at,canonical_name,列序 4 -> 4（delta +0）
+RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,A,4,tier,TEXT,tier,canonical_name,本版新增列
+RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,B,0,partition_id,INTEGER,partition_key,name_alias_dictionary,本版新增列
+RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,B,1,partition_code,TEXT,partition_code,canonical_name,本版新增列
+RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,B,2,parent_site_id,INTEGER,parent_site_id,canonical_name,本版新增列
+RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,B,3,partition_name,TEXT,partition_name,canonical_name,本版新增列
+RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,B,4,zone_code,TEXT,zone_code,canonical_name,本版新增列
+RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,B,5,capacity,INTEGER,capacity,canonical_name,列序 4 -> 6（delta +2）

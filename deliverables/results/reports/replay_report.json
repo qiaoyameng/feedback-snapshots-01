@@ -1,0 +1,1334 @@
+{
+  "task_id": "GSB1109-PERSONAL-62853",
+  "schema_version": "1.0",
+  "generated_at": "2026-12-07T17:45:03+00:00",
+  "final_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+  "before_summary": {
+    "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+    "versions": [
+      "A-1.0",
+      "B-1.0"
+    ],
+    "site_ops": 5,
+    "partition_ops": 0,
+    "appended_dim_rows": 5,
+    "pending_created": 2,
+    "legacy_traces": {},
+    "counts": {
+      "dim_site": 5,
+      "dim_partition": 0,
+      "open_pending": 2,
+      "lineage": 5
+    },
+    "checksum": "1748f16fd319204d4ef409bf7aeb2a0deb3ab38dcef8ff4e0c27e93f64ba4ec9",
+    "phase": "before_swap",
+    "label": "换版前重放：A-1.0 原始列序 + B-1.0 旧站粒度（两份历史来件）"
+  },
+  "after_summary": {
+    "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+    "versions": [
+      "A-2.0",
+      "B-2.0"
+    ],
+    "site_ops": 4,
+    "partition_ops": 3,
+    "appended_dim_rows": 4,
+    "pending_created": 6,
+    "legacy_traces": {
+      "exact_tuple": 8,
+      "value_set_reorder": 3,
+      "none": 1
+    },
+    "counts": {
+      "dim_site": 6,
+      "dim_partition": 3,
+      "open_pending": 8,
+      "lineage": 15
+    },
+    "checksum": "0de903cb21220b972c6c1e6036215a1f0052f8889cd05c365bbfb1d6255372a7",
+    "phase": "simultaneous_replay",
+    "label": "换版后同时重放：A-2.0 列重排 + B-2.0 拆分分区（同一次运行附库核实两份实际版本）"
+  },
+  "runs": [
+    {
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "phase": "before_swap",
+      "label": "换版前重放：A-1.0 原始列序 + B-1.0 旧站粒度（两份历史来件）",
+      "started_at": "2026-12-07T17:45:03+00:00",
+      "finished_at": null,
+      "status": "committed"
+    },
+    {
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "phase": "simultaneous_replay",
+      "label": "换版后同时重放：A-2.0 列重排 + B-2.0 拆分分区（同一次运行附库核实两份实际版本）",
+      "started_at": "2026-12-07T17:45:03+00:00",
+      "finished_at": null,
+      "status": "committed"
+    }
+  ],
+  "source_versions": [
+    {
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "source_code": "A",
+      "source_label": "North Grid Sites Feed",
+      "edition_id": "A-1.0",
+      "issued_at": "2026-11-18T08:00:00+08:00",
+      "schema_variant": "v1_columns_site_id_first",
+      "grain": "site",
+      "pk_column": "site_id",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/editions/a/sites-v1.sqlite",
+      "file_sha256": "fda4f0c2b5b1883dcfbc5a7e95b29d870f791b02095e499bbcf23b7d22ab5729",
+      "payload_sha256": "de1da110e617d1b797b71558d24f4fa42398fc253e78d12f0e0ba25a5a9bc6d1",
+      "column_signature": "3173d024ace4d6fc48eb2f024e48fe7e9587aaf2720928bab4bc15b489c5148a",
+      "column_order_json": "[\"site_id\", \"site_name\", \"region\", \"opened_at\"]",
+      "row_count": 3,
+      "observed_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "source_code": "B",
+      "source_label": "Central Yard Sites Feed",
+      "edition_id": "B-1.0",
+      "issued_at": "2026-11-19T09:00:00+08:00",
+      "schema_variant": "v1_coarse_one_row_per_site",
+      "grain": "site",
+      "pk_column": "id",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/editions/b/sites-v1.sqlite",
+      "file_sha256": "d90c453cfb8ad66086e4336bd22d257539b316ad453e70edac34ea8f43b71904",
+      "payload_sha256": "2647e518e4c0804372a7aac02cb930603e52526c7256cc9fe257aef3b6b26368",
+      "column_signature": "a73c72700b95cf056d5734fc90010f0460e15a77fa21b7f62b0885d10259d92a",
+      "column_order_json": "[\"id\", \"site\", \"zone\", \"capacity\"]",
+      "row_count": 2,
+      "observed_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "source_code": "A",
+      "source_label": "North Grid Sites Feed",
+      "edition_id": "A-2.0",
+      "issued_at": "2026-12-01T10:30:00+08:00",
+      "schema_variant": "v2_columns_reordered_region_first",
+      "grain": "site",
+      "pk_column": "site_id",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/inbox_a/sites.sqlite",
+      "file_sha256": "67305d725e3f80d8df2bb945a83db9516259b138e8972ef5e1ba1589e7bdcb5b",
+      "payload_sha256": "cc000e5b6fd634bed3694cd36395cda26ba2b05e19a2f722e77fc1d180df3eec",
+      "column_signature": "277d351564e94ac7938b1aeec95ded7b9ab9301aee1f1251f39f61cf2ab03022",
+      "column_order_json": "[\"region\", \"site_name\", \"site_id\", \"opened_at\", \"tier\"]",
+      "row_count": 4,
+      "observed_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "source_code": "B",
+      "source_label": "Central Yard Sites Feed",
+      "edition_id": "B-2.0",
+      "issued_at": "2026-12-01T11:00:00+08:00",
+      "schema_variant": "v2_split_old_site_into_partitions",
+      "grain": "site_partition",
+      "pk_column": "partition_id",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/inbox_b/sites.sqlite",
+      "file_sha256": "7817e806ebdb80dfa7868c70123e5c839dc78e33d139b133a211f92e9edefd13",
+      "payload_sha256": "76fcc537021cb2eb47c218135a269b359a4d3168b1669ba7f670dc4e3fed2a21",
+      "column_signature": "1aca0cea6e5cc87ef3191bce754a1f2686b038b9a87459a55508e8a3b19afc6b",
+      "column_order_json": "[\"partition_id\", \"partition_code\", \"parent_site_id\", \"partition_name\", \"zone_code\", \"capacity\"]",
+      "row_count": 3,
+      "observed_at": "2026-12-07T17:45:03+00:00"
+    }
+  ],
+  "column_mappings": [
+    {
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "source_code": "A",
+      "source_ordinal": 0,
+      "source_column": "site_id",
+      "source_type": "INTEGER",
+      "canonical_field": "site_key",
+      "match_method": "name_alias_dictionary",
+      "mapping_note": ""
+    },
+    {
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "source_code": "A",
+      "source_ordinal": 1,
+      "source_column": "site_name",
+      "source_type": "TEXT",
+      "canonical_field": "site_name",
+      "match_method": "canonical_name",
+      "mapping_note": ""
+    },
+    {
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "source_code": "A",
+      "source_ordinal": 2,
+      "source_column": "region",
+      "source_type": "TEXT",
+      "canonical_field": "region",
+      "match_method": "canonical_name",
+      "mapping_note": ""
+    },
+    {
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "source_code": "A",
+      "source_ordinal": 3,
+      "source_column": "opened_at",
+      "source_type": "TEXT",
+      "canonical_field": "opened_at",
+      "match_method": "canonical_name",
+      "mapping_note": ""
+    },
+    {
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "source_code": "B",
+      "source_ordinal": 0,
+      "source_column": "id",
+      "source_type": "INTEGER",
+      "canonical_field": "site_key",
+      "match_method": "name_alias_dictionary",
+      "mapping_note": ""
+    },
+    {
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "source_code": "B",
+      "source_ordinal": 1,
+      "source_column": "site",
+      "source_type": "TEXT",
+      "canonical_field": "site_name",
+      "match_method": "name_alias_dictionary",
+      "mapping_note": ""
+    },
+    {
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "source_code": "B",
+      "source_ordinal": 2,
+      "source_column": "zone",
+      "source_type": "TEXT",
+      "canonical_field": "region",
+      "match_method": "name_alias_dictionary",
+      "mapping_note": ""
+    },
+    {
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "source_code": "B",
+      "source_ordinal": 3,
+      "source_column": "capacity",
+      "source_type": "INTEGER",
+      "canonical_field": "capacity",
+      "match_method": "canonical_name",
+      "mapping_note": ""
+    },
+    {
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "source_code": "A",
+      "source_ordinal": 0,
+      "source_column": "region",
+      "source_type": "TEXT",
+      "canonical_field": "region",
+      "match_method": "canonical_name",
+      "mapping_note": "列序 3 -> 1（delta -2）"
+    },
+    {
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "source_code": "A",
+      "source_ordinal": 1,
+      "source_column": "site_name",
+      "source_type": "TEXT",
+      "canonical_field": "site_name",
+      "match_method": "canonical_name",
+      "mapping_note": "列序 2 -> 2（delta +0）"
+    },
+    {
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "source_code": "A",
+      "source_ordinal": 2,
+      "source_column": "site_id",
+      "source_type": "INTEGER",
+      "canonical_field": "site_key",
+      "match_method": "name_alias_dictionary",
+      "mapping_note": "列序 1 -> 3（delta +2）"
+    },
+    {
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "source_code": "A",
+      "source_ordinal": 3,
+      "source_column": "opened_at",
+      "source_type": "TEXT",
+      "canonical_field": "opened_at",
+      "match_method": "canonical_name",
+      "mapping_note": "列序 4 -> 4（delta +0）"
+    },
+    {
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "source_code": "A",
+      "source_ordinal": 4,
+      "source_column": "tier",
+      "source_type": "TEXT",
+      "canonical_field": "tier",
+      "match_method": "canonical_name",
+      "mapping_note": "本版新增列"
+    },
+    {
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "source_code": "B",
+      "source_ordinal": 0,
+      "source_column": "partition_id",
+      "source_type": "INTEGER",
+      "canonical_field": "partition_key",
+      "match_method": "name_alias_dictionary",
+      "mapping_note": "本版新增列"
+    },
+    {
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "source_code": "B",
+      "source_ordinal": 1,
+      "source_column": "partition_code",
+      "source_type": "TEXT",
+      "canonical_field": "partition_code",
+      "match_method": "canonical_name",
+      "mapping_note": "本版新增列"
+    },
+    {
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "source_code": "B",
+      "source_ordinal": 2,
+      "source_column": "parent_site_id",
+      "source_type": "INTEGER",
+      "canonical_field": "parent_site_id",
+      "match_method": "canonical_name",
+      "mapping_note": "本版新增列"
+    },
+    {
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "source_code": "B",
+      "source_ordinal": 3,
+      "source_column": "partition_name",
+      "source_type": "TEXT",
+      "canonical_field": "partition_name",
+      "match_method": "canonical_name",
+      "mapping_note": "本版新增列"
+    },
+    {
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "source_code": "B",
+      "source_ordinal": 4,
+      "source_column": "zone_code",
+      "source_type": "TEXT",
+      "canonical_field": "zone_code",
+      "match_method": "canonical_name",
+      "mapping_note": "本版新增列"
+    },
+    {
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "source_code": "B",
+      "source_ordinal": 5,
+      "source_column": "capacity",
+      "source_type": "INTEGER",
+      "canonical_field": "capacity",
+      "match_method": "canonical_name",
+      "mapping_note": "列序 4 -> 6（delta +2）"
+    }
+  ],
+  "dim_site": [
+    {
+      "dim_key": "A:1",
+      "source_code": "A",
+      "source_site_id": "1",
+      "site_name": "North Gate",
+      "region": "N",
+      "opened_at": "2019-05-01",
+      "tier": "A",
+      "capacity": null,
+      "grain": "site",
+      "partition_capacity_sum": null,
+      "evidence_note": null,
+      "first_run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "last_verified_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "created_at": "2026-12-07T17:45:03+00:00",
+      "updated_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "dim_key": "A:2",
+      "source_code": "A",
+      "source_site_id": "2",
+      "site_name": "East Gate",
+      "region": "E",
+      "opened_at": "2020-03-14",
+      "tier": "A",
+      "capacity": null,
+      "grain": "site",
+      "partition_capacity_sum": null,
+      "evidence_note": null,
+      "first_run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "last_verified_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "created_at": "2026-12-07T17:45:03+00:00",
+      "updated_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "dim_key": "A:3",
+      "source_code": "A",
+      "source_site_id": "3",
+      "site_name": "West Gate",
+      "region": "W",
+      "opened_at": "2021-09-30",
+      "tier": "B",
+      "capacity": null,
+      "grain": "site",
+      "partition_capacity_sum": null,
+      "evidence_note": null,
+      "first_run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "last_verified_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "created_at": "2026-12-07T17:45:03+00:00",
+      "updated_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "dim_key": "A:4",
+      "source_code": "A",
+      "source_site_id": "4",
+      "site_name": "South Gate",
+      "region": "S",
+      "opened_at": "2023-02-11",
+      "tier": "B",
+      "capacity": null,
+      "grain": "site",
+      "partition_capacity_sum": null,
+      "evidence_note": null,
+      "first_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "last_verified_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "created_at": "2026-12-07T17:45:03+00:00",
+      "updated_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "dim_key": "B:1",
+      "source_code": "B",
+      "source_site_id": "1",
+      "site_name": "Central Station",
+      "region": "Z-CENTRAL",
+      "opened_at": null,
+      "tier": null,
+      "capacity": 100,
+      "grain": "site",
+      "partition_capacity_sum": 100,
+      "evidence_note": "拆分 2 分区容量合计 100 = 旧站容量 100；区域与名称前缀一致，证据充分，复用父维度",
+      "first_run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "last_verified_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "created_at": "2026-12-07T17:45:03+00:00",
+      "updated_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "dim_key": "B:2",
+      "source_code": "B",
+      "source_site_id": "2",
+      "site_name": "Riverside Depot",
+      "region": "Z-RIVER",
+      "opened_at": null,
+      "tier": null,
+      "capacity": 40,
+      "grain": "site",
+      "partition_capacity_sum": 40,
+      "evidence_note": "拆分 1 分区容量合计 40 = 旧站容量 40；区域与名称前缀一致，证据充分，复用父维度",
+      "first_run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "last_verified_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "created_at": "2026-12-07T17:45:03+00:00",
+      "updated_at": "2026-12-07T17:45:03+00:00"
+    }
+  ],
+  "dim_partition": [
+    {
+      "dim_key": "B:1:P1",
+      "source_code": "B",
+      "source_partition_id": "101",
+      "parent_site_key": "B:1",
+      "parent_site_id": "1",
+      "partition_code": "P1",
+      "partition_name": "Central Station / North Hall",
+      "zone_code": "Z-CENTRAL",
+      "capacity": 60,
+      "first_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "last_verified_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "created_at": "2026-12-07T17:45:03+00:00",
+      "updated_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "dim_key": "B:1:P2",
+      "source_code": "B",
+      "source_partition_id": "102",
+      "parent_site_key": "B:1",
+      "parent_site_id": "1",
+      "partition_code": "P2",
+      "partition_name": "Central Station / South Hall",
+      "zone_code": "Z-CENTRAL",
+      "capacity": 40,
+      "first_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "last_verified_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "created_at": "2026-12-07T17:45:03+00:00",
+      "updated_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "dim_key": "B:2:MAIN",
+      "source_code": "B",
+      "source_partition_id": "201",
+      "parent_site_key": "B:2",
+      "parent_site_id": "2",
+      "partition_code": "MAIN",
+      "partition_name": "Riverside Depot",
+      "zone_code": "Z-RIVER",
+      "capacity": 40,
+      "first_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "last_verified_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "created_at": "2026-12-07T17:45:03+00:00",
+      "updated_at": "2026-12-07T17:45:03+00:00"
+    }
+  ],
+  "run_appends": [
+    {
+      "append_id": 1,
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "target_table": "dim_site",
+      "dim_key": "A:1",
+      "action": "appended",
+      "detail": "新维度 A 站点 1（North Gate）",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "append_id": 2,
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "target_table": "dim_site",
+      "dim_key": "A:2",
+      "action": "appended",
+      "detail": "新维度 A 站点 2（East Gate）",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "append_id": 3,
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "target_table": "dim_site",
+      "dim_key": "A:3",
+      "action": "appended",
+      "detail": "新维度 A 站点 3（West Gate）",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "append_id": 4,
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "target_table": "dim_site",
+      "dim_key": "B:1",
+      "action": "appended",
+      "detail": "新维度 B 站点 1（Central Station）",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "append_id": 5,
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "target_table": "dim_site",
+      "dim_key": "B:2",
+      "action": "appended",
+      "detail": "新维度 B 站点 2（Riverside Depot）",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "append_id": 6,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_site",
+      "dim_key": "A:1",
+      "action": "enriched",
+      "detail": "核心属性一致（site_name, region, opened_at），补入新字段 ['tier']",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "append_id": 7,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_site",
+      "dim_key": "A:2",
+      "action": "enriched",
+      "detail": "核心属性一致（site_name, region, opened_at），补入新字段 ['tier']",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "append_id": 8,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_site",
+      "dim_key": "A:3",
+      "action": "enriched",
+      "detail": "核心属性一致（site_name, region, opened_at），补入新字段 ['tier']",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "append_id": 9,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_site",
+      "dim_key": "A:4",
+      "action": "appended",
+      "detail": "新维度 A 站点 4（South Gate）",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "append_id": 10,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_partition",
+      "dim_key": "B:1:P1",
+      "action": "appended",
+      "detail": "新分区维度 B:1:P1（Central Station / North Hall，容量 60）",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "append_id": 11,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_partition",
+      "dim_key": "B:1:P2",
+      "action": "appended",
+      "detail": "新分区维度 B:1:P2（Central Station / South Hall，容量 40）",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "append_id": 12,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_partition",
+      "dim_key": "B:2:MAIN",
+      "action": "appended",
+      "detail": "新分区维度 B:2:MAIN（Riverside Depot，容量 40）",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "append_id": 13,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_site",
+      "dim_key": "B:1",
+      "action": "rollup_confirmed",
+      "detail": "分区 rollup 证据认同既有父站点维度（不新增、不覆盖）",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "append_id": 14,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_site",
+      "dim_key": "B:2",
+      "action": "rollup_confirmed",
+      "detail": "分区 rollup 证据认同既有父站点维度（不新增、不覆盖）",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    }
+  ],
+  "pending_refs": [
+    {
+      "ref_id": 1,
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "ref_type": "cross_source_id_overlap",
+      "subject": "来源 A 与 B 的 sites 编号 1 重叠",
+      "ref_key": "A:1 <-> B:1",
+      "evidence_json": "{\"by_source\": {\"A\": {\"capacity\": null, \"dim_key\": \"A:1\", \"region\": \"N\", \"site_name\": \"North Gate\"}, \"B\": {\"capacity\": 100, \"dim_key\": \"B:1\", \"region\": \"Z-CENTRAL\", \"site_name\": \"Central Station\"}}, \"overlapping_numeric_id\": \"1\", \"question\": \"两个来源的同号站点是否为同一真实站点？需业务确认后再决定是否身份归并\", \"rule\": \"维度自然键为 (source_code, source_site_id)；裸编号重叠不构成同一站点\"}",
+      "status": "open",
+      "confidence": "high",
+      "note": "证据足以确认编号碰撞；不足以确认实体同一，故不合并维度",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "ref_id": 2,
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "ref_type": "cross_source_id_overlap",
+      "subject": "来源 A 与 B 的 sites 编号 2 重叠",
+      "ref_key": "A:2 <-> B:2",
+      "evidence_json": "{\"by_source\": {\"A\": {\"capacity\": null, \"dim_key\": \"A:2\", \"region\": \"E\", \"site_name\": \"East Gate\"}, \"B\": {\"capacity\": 40, \"dim_key\": \"B:2\", \"region\": \"Z-RIVER\", \"site_name\": \"Riverside Depot\"}}, \"overlapping_numeric_id\": \"2\", \"question\": \"两个来源的同号站点是否为同一真实站点？需业务确认后再决定是否身份归并\", \"rule\": \"维度自然键为 (source_code, source_site_id)；裸编号重叠不构成同一站点\"}",
+      "status": "open",
+      "confidence": "high",
+      "note": "证据足以确认编号碰撞；不足以确认实体同一，故不合并维度",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "ref_id": 3,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "ref_type": "cross_source_id_overlap",
+      "subject": "来源 A 与 B 的 sites 编号 1 重叠",
+      "ref_key": "A:1 <-> B:1",
+      "evidence_json": "{\"by_source\": {\"A\": {\"capacity\": null, \"dim_key\": \"A:1\", \"region\": \"N\", \"site_name\": \"North Gate\"}, \"B\": {\"capacity\": 100, \"dim_key\": \"B:1\", \"region\": \"Z-CENTRAL\", \"site_name\": \"Central Station\"}}, \"overlapping_numeric_id\": \"1\", \"question\": \"两个来源的同号站点是否为同一真实站点？需业务确认后再决定是否身份归并\", \"rule\": \"维度自然键为 (source_code, source_site_id)；裸编号重叠不构成同一站点\"}",
+      "status": "open",
+      "confidence": "high",
+      "note": "证据足以确认编号碰撞；不足以确认实体同一，故不合并维度",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "ref_id": 4,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "ref_type": "cross_source_id_overlap",
+      "subject": "来源 A 与 B 的 sites 编号 2 重叠",
+      "ref_key": "A:2 <-> B:2",
+      "evidence_json": "{\"by_source\": {\"A\": {\"capacity\": null, \"dim_key\": \"A:2\", \"region\": \"E\", \"site_name\": \"East Gate\"}, \"B\": {\"capacity\": 40, \"dim_key\": \"B:2\", \"region\": \"Z-RIVER\", \"site_name\": \"Riverside Depot\"}}, \"overlapping_numeric_id\": \"2\", \"question\": \"两个来源的同号站点是否为同一真实站点？需业务确认后再决定是否身份归并\", \"rule\": \"维度自然键为 (source_code, source_site_id)；裸编号重叠不构成同一站点\"}",
+      "status": "open",
+      "confidence": "high",
+      "note": "证据足以确认编号碰撞；不足以确认实体同一，故不合并维度",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "ref_id": 5,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "ref_type": "legacy_reorder_misaligned",
+      "subject": "事故库 legacy_rowid=6 内容可追但列槽位错位",
+      "ref_key": "legacy_rowid=6 -> A/A-2.0#rowid1",
+      "evidence_json": "{\"all_candidates\": [{\"candidate_values\": [\"N\", \"North Gate\", \"1\", \"2019-05-01\", \"A\"], \"column_order\": [\"region\", \"site_name\", \"site_id\", \"opened_at\", \"tier\"], \"edition_id\": \"A-2.0\", \"kind\": \"value_set_reorder\", \"score\": 60, \"source_code\": \"A\", \"source_rowid\": 1}, {\"candidate_values\": [\"1\", \"North Gate\", \"N\", \"2019-05-01\"], \"column_order\": [\"site_id\", \"site_name\", \"region\", \"opened_at\"], \"edition_id\": \"A-1.0\", \"kind\": \"prefix_candidate\", \"score\": 30, \"source_code\": \"A\", \"source_rowid\": 1}], \"best_candidate\": {\"candidate_values\": [\"N\", \"North Gate\", \"1\", \"2019-05-01\", \"A\"], \"column_order\": [\"region\", \"site_name\", \"site_id\", \"opened_at\", \"tier\"], \"edition_id\": \"A-2.0\", \"kind\": \"value_set_reorder\", \"score\": 60, \"source_code\": \"A\", \"source_rowid\": 1}, \"legacy_values\": [\"1\", \"North Gate\", \"N\", \"2019-05-01\", \"A\", null]}",
+      "status": "open",
+      "confidence": "medium",
+      "note": "值集合与新版一致但顺序符合旧列序（换版窗口缓存映射）；语义槽位需人工核对",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "ref_id": 6,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "ref_type": "legacy_reorder_misaligned",
+      "subject": "事故库 legacy_rowid=7 内容可追但列槽位错位",
+      "ref_key": "legacy_rowid=7 -> A/A-2.0#rowid2",
+      "evidence_json": "{\"all_candidates\": [{\"candidate_values\": [\"E\", \"East Gate\", \"2\", \"2020-03-14\", \"A\"], \"column_order\": [\"region\", \"site_name\", \"site_id\", \"opened_at\", \"tier\"], \"edition_id\": \"A-2.0\", \"kind\": \"value_set_reorder\", \"score\": 60, \"source_code\": \"A\", \"source_rowid\": 2}, {\"candidate_values\": [\"2\", \"East Gate\", \"E\", \"2020-03-14\"], \"column_order\": [\"site_id\", \"site_name\", \"region\", \"opened_at\"], \"edition_id\": \"A-1.0\", \"kind\": \"prefix_candidate\", \"score\": 30, \"source_code\": \"A\", \"source_rowid\": 2}], \"best_candidate\": {\"candidate_values\": [\"E\", \"East Gate\", \"2\", \"2020-03-14\", \"A\"], \"column_order\": [\"region\", \"site_name\", \"site_id\", \"opened_at\", \"tier\"], \"edition_id\": \"A-2.0\", \"kind\": \"value_set_reorder\", \"score\": 60, \"source_code\": \"A\", \"source_rowid\": 2}, \"legacy_values\": [\"2\", \"East Gate\", \"E\", \"2020-03-14\", \"A\", null]}",
+      "status": "open",
+      "confidence": "medium",
+      "note": "值集合与新版一致但顺序符合旧列序（换版窗口缓存映射）；语义槽位需人工核对",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "ref_id": 7,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "ref_type": "legacy_reorder_misaligned",
+      "subject": "事故库 legacy_rowid=8 内容可追但列槽位错位",
+      "ref_key": "legacy_rowid=8 -> A/A-2.0#rowid3",
+      "evidence_json": "{\"all_candidates\": [{\"candidate_values\": [\"W\", \"West Gate\", \"3\", \"2021-09-30\", \"B\"], \"column_order\": [\"region\", \"site_name\", \"site_id\", \"opened_at\", \"tier\"], \"edition_id\": \"A-2.0\", \"kind\": \"value_set_reorder\", \"score\": 60, \"source_code\": \"A\", \"source_rowid\": 3}, {\"candidate_values\": [\"3\", \"West Gate\", \"W\", \"2021-09-30\"], \"column_order\": [\"site_id\", \"site_name\", \"region\", \"opened_at\"], \"edition_id\": \"A-1.0\", \"kind\": \"prefix_candidate\", \"score\": 30, \"source_code\": \"A\", \"source_rowid\": 3}], \"best_candidate\": {\"candidate_values\": [\"W\", \"West Gate\", \"3\", \"2021-09-30\", \"B\"], \"column_order\": [\"region\", \"site_name\", \"site_id\", \"opened_at\", \"tier\"], \"edition_id\": \"A-2.0\", \"kind\": \"value_set_reorder\", \"score\": 60, \"source_code\": \"A\", \"source_rowid\": 3}, \"legacy_values\": [\"3\", \"West Gate\", \"W\", \"2021-09-30\", \"B\", null]}",
+      "status": "open",
+      "confidence": "medium",
+      "note": "值集合与新版一致但顺序符合旧列序（换版窗口缓存映射）；语义槽位需人工核对",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "ref_id": 8,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "ref_type": "legacy_unresolved",
+      "subject": "事故库 legacy_rowid=12 对不回任何真实原行",
+      "ref_key": "legacy_rowid=12",
+      "evidence_json": "{\"job_tag\": \"legacy-job-05@partial-unknown\", \"legacy_values\": [\"77\", \"Ghost Yard\", \"Z-UNKNOWN\", \"9\", null, null]}",
+      "status": "open",
+      "confidence": "high",
+      "note": "旧非原子导入留下的无来源行，需人工核对后隔离或补证",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    }
+  ],
+  "legacy_traces": [
+    {
+      "trace_id": 1,
+      "legacy_rowid": 1,
+      "job_tag": "legacy-job-01@A-1.0",
+      "legacy_values_json": "[\"1\", \"North Gate\", \"N\", \"2019-05-01\", null, null]",
+      "match_kind": "exact_tuple",
+      "matched_source_code": "A",
+      "matched_edition_id": "A-1.0",
+      "matched_source_rowid": 1,
+      "candidate_json": "[{\"candidate_values\": [\"1\", \"North Gate\", \"N\", \"2019-05-01\"], \"column_order\": [\"site_id\", \"site_name\", \"region\", \"opened_at\"], \"edition_id\": \"A-1.0\", \"kind\": \"exact_tuple\", \"score\": 100, \"source_code\": \"A\", \"source_rowid\": 1}]",
+      "trace_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8"
+    },
+    {
+      "trace_id": 2,
+      "legacy_rowid": 2,
+      "job_tag": "legacy-job-01@A-1.0",
+      "legacy_values_json": "[\"2\", \"East Gate\", \"E\", \"2020-03-14\", null, null]",
+      "match_kind": "exact_tuple",
+      "matched_source_code": "A",
+      "matched_edition_id": "A-1.0",
+      "matched_source_rowid": 2,
+      "candidate_json": "[{\"candidate_values\": [\"2\", \"East Gate\", \"E\", \"2020-03-14\"], \"column_order\": [\"site_id\", \"site_name\", \"region\", \"opened_at\"], \"edition_id\": \"A-1.0\", \"kind\": \"exact_tuple\", \"score\": 100, \"source_code\": \"A\", \"source_rowid\": 2}]",
+      "trace_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8"
+    },
+    {
+      "trace_id": 3,
+      "legacy_rowid": 3,
+      "job_tag": "legacy-job-01@A-1.0",
+      "legacy_values_json": "[\"3\", \"West Gate\", \"W\", \"2021-09-30\", null, null]",
+      "match_kind": "exact_tuple",
+      "matched_source_code": "A",
+      "matched_edition_id": "A-1.0",
+      "matched_source_rowid": 3,
+      "candidate_json": "[{\"candidate_values\": [\"3\", \"West Gate\", \"W\", \"2021-09-30\"], \"column_order\": [\"site_id\", \"site_name\", \"region\", \"opened_at\"], \"edition_id\": \"A-1.0\", \"kind\": \"exact_tuple\", \"score\": 100, \"source_code\": \"A\", \"source_rowid\": 3}]",
+      "trace_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8"
+    },
+    {
+      "trace_id": 4,
+      "legacy_rowid": 4,
+      "job_tag": "legacy-job-02@B-1.0",
+      "legacy_values_json": "[\"1\", \"Central Station\", \"Z-CENTRAL\", \"100\", null, null]",
+      "match_kind": "exact_tuple",
+      "matched_source_code": "B",
+      "matched_edition_id": "B-1.0",
+      "matched_source_rowid": 1,
+      "candidate_json": "[{\"candidate_values\": [\"1\", \"Central Station\", \"Z-CENTRAL\", \"100\"], \"column_order\": [\"id\", \"site\", \"zone\", \"capacity\"], \"edition_id\": \"B-1.0\", \"kind\": \"exact_tuple\", \"score\": 100, \"source_code\": \"B\", \"source_rowid\": 1}]",
+      "trace_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8"
+    },
+    {
+      "trace_id": 5,
+      "legacy_rowid": 5,
+      "job_tag": "legacy-job-02@B-1.0",
+      "legacy_values_json": "[\"2\", \"Riverside Depot\", \"Z-RIVER\", \"40\", null, null]",
+      "match_kind": "exact_tuple",
+      "matched_source_code": "B",
+      "matched_edition_id": "B-1.0",
+      "matched_source_rowid": 2,
+      "candidate_json": "[{\"candidate_values\": [\"2\", \"Riverside Depot\", \"Z-RIVER\", \"40\"], \"column_order\": [\"id\", \"site\", \"zone\", \"capacity\"], \"edition_id\": \"B-1.0\", \"kind\": \"exact_tuple\", \"score\": 100, \"source_code\": \"B\", \"source_rowid\": 2}]",
+      "trace_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8"
+    },
+    {
+      "trace_id": 6,
+      "legacy_rowid": 6,
+      "job_tag": "legacy-job-03@A-2.0(cached-A-1.0-layout)",
+      "legacy_values_json": "[\"1\", \"North Gate\", \"N\", \"2019-05-01\", \"A\", null]",
+      "match_kind": "value_set_reorder",
+      "matched_source_code": "A",
+      "matched_edition_id": "A-2.0",
+      "matched_source_rowid": 1,
+      "candidate_json": "[{\"candidate_values\": [\"N\", \"North Gate\", \"1\", \"2019-05-01\", \"A\"], \"column_order\": [\"region\", \"site_name\", \"site_id\", \"opened_at\", \"tier\"], \"edition_id\": \"A-2.0\", \"kind\": \"value_set_reorder\", \"score\": 60, \"source_code\": \"A\", \"source_rowid\": 1}, {\"candidate_values\": [\"1\", \"North Gate\", \"N\", \"2019-05-01\"], \"column_order\": [\"site_id\", \"site_name\", \"region\", \"opened_at\"], \"edition_id\": \"A-1.0\", \"kind\": \"prefix_candidate\", \"score\": 30, \"source_code\": \"A\", \"source_rowid\": 1}]",
+      "trace_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8"
+    },
+    {
+      "trace_id": 7,
+      "legacy_rowid": 7,
+      "job_tag": "legacy-job-03@A-2.0(cached-A-1.0-layout)",
+      "legacy_values_json": "[\"2\", \"East Gate\", \"E\", \"2020-03-14\", \"A\", null]",
+      "match_kind": "value_set_reorder",
+      "matched_source_code": "A",
+      "matched_edition_id": "A-2.0",
+      "matched_source_rowid": 2,
+      "candidate_json": "[{\"candidate_values\": [\"E\", \"East Gate\", \"2\", \"2020-03-14\", \"A\"], \"column_order\": [\"region\", \"site_name\", \"site_id\", \"opened_at\", \"tier\"], \"edition_id\": \"A-2.0\", \"kind\": \"value_set_reorder\", \"score\": 60, \"source_code\": \"A\", \"source_rowid\": 2}, {\"candidate_values\": [\"2\", \"East Gate\", \"E\", \"2020-03-14\"], \"column_order\": [\"site_id\", \"site_name\", \"region\", \"opened_at\"], \"edition_id\": \"A-1.0\", \"kind\": \"prefix_candidate\", \"score\": 30, \"source_code\": \"A\", \"source_rowid\": 2}]",
+      "trace_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8"
+    },
+    {
+      "trace_id": 8,
+      "legacy_rowid": 8,
+      "job_tag": "legacy-job-03@A-2.0(cached-A-1.0-layout)",
+      "legacy_values_json": "[\"3\", \"West Gate\", \"W\", \"2021-09-30\", \"B\", null]",
+      "match_kind": "value_set_reorder",
+      "matched_source_code": "A",
+      "matched_edition_id": "A-2.0",
+      "matched_source_rowid": 3,
+      "candidate_json": "[{\"candidate_values\": [\"W\", \"West Gate\", \"3\", \"2021-09-30\", \"B\"], \"column_order\": [\"region\", \"site_name\", \"site_id\", \"opened_at\", \"tier\"], \"edition_id\": \"A-2.0\", \"kind\": \"value_set_reorder\", \"score\": 60, \"source_code\": \"A\", \"source_rowid\": 3}, {\"candidate_values\": [\"3\", \"West Gate\", \"W\", \"2021-09-30\"], \"column_order\": [\"site_id\", \"site_name\", \"region\", \"opened_at\"], \"edition_id\": \"A-1.0\", \"kind\": \"prefix_candidate\", \"score\": 30, \"source_code\": \"A\", \"source_rowid\": 3}]",
+      "trace_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8"
+    },
+    {
+      "trace_id": 9,
+      "legacy_rowid": 9,
+      "job_tag": "legacy-job-04@B-2.0",
+      "legacy_values_json": "[\"101\", \"P1\", \"1\", \"Central Station / North Hall\", \"Z-CENTRAL\", \"60\"]",
+      "match_kind": "exact_tuple",
+      "matched_source_code": "B",
+      "matched_edition_id": "B-2.0",
+      "matched_source_rowid": 101,
+      "candidate_json": "[{\"candidate_values\": [\"101\", \"P1\", \"1\", \"Central Station / North Hall\", \"Z-CENTRAL\", \"60\"], \"column_order\": [\"partition_id\", \"partition_code\", \"parent_site_id\", \"partition_name\", \"zone_code\", \"capacity\"], \"edition_id\": \"B-2.0\", \"kind\": \"exact_tuple\", \"score\": 100, \"source_code\": \"B\", \"source_rowid\": 101}]",
+      "trace_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8"
+    },
+    {
+      "trace_id": 10,
+      "legacy_rowid": 10,
+      "job_tag": "legacy-job-04@B-2.0",
+      "legacy_values_json": "[\"102\", \"P2\", \"1\", \"Central Station / South Hall\", \"Z-CENTRAL\", \"40\"]",
+      "match_kind": "exact_tuple",
+      "matched_source_code": "B",
+      "matched_edition_id": "B-2.0",
+      "matched_source_rowid": 102,
+      "candidate_json": "[{\"candidate_values\": [\"102\", \"P2\", \"1\", \"Central Station / South Hall\", \"Z-CENTRAL\", \"40\"], \"column_order\": [\"partition_id\", \"partition_code\", \"parent_site_id\", \"partition_name\", \"zone_code\", \"capacity\"], \"edition_id\": \"B-2.0\", \"kind\": \"exact_tuple\", \"score\": 100, \"source_code\": \"B\", \"source_rowid\": 102}]",
+      "trace_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8"
+    },
+    {
+      "trace_id": 11,
+      "legacy_rowid": 11,
+      "job_tag": "legacy-job-04@B-2.0",
+      "legacy_values_json": "[\"201\", \"MAIN\", \"2\", \"Riverside Depot\", \"Z-RIVER\", \"40\"]",
+      "match_kind": "exact_tuple",
+      "matched_source_code": "B",
+      "matched_edition_id": "B-2.0",
+      "matched_source_rowid": 201,
+      "candidate_json": "[{\"candidate_values\": [\"201\", \"MAIN\", \"2\", \"Riverside Depot\", \"Z-RIVER\", \"40\"], \"column_order\": [\"partition_id\", \"partition_code\", \"parent_site_id\", \"partition_name\", \"zone_code\", \"capacity\"], \"edition_id\": \"B-2.0\", \"kind\": \"exact_tuple\", \"score\": 100, \"source_code\": \"B\", \"source_rowid\": 201}]",
+      "trace_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8"
+    },
+    {
+      "trace_id": 12,
+      "legacy_rowid": 12,
+      "job_tag": "legacy-job-05@partial-unknown",
+      "legacy_values_json": "[\"77\", \"Ghost Yard\", \"Z-UNKNOWN\", \"9\", null, null]",
+      "match_kind": "none",
+      "matched_source_code": null,
+      "matched_edition_id": null,
+      "matched_source_rowid": null,
+      "candidate_json": "[]",
+      "trace_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8"
+    }
+  ],
+  "dimension_decisions": [
+    {
+      "decision_id": 1,
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "target_table": "dim_site",
+      "dim_key": "A:1",
+      "decision": "appended_new",
+      "evidence_json": "{\"natural_key\": [\"source_code\", \"source_site_id\"], \"reason\": \"自然键首次出现\"}",
+      "prior_run_id": null,
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "decision_id": 2,
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "target_table": "dim_site",
+      "dim_key": "A:2",
+      "decision": "appended_new",
+      "evidence_json": "{\"natural_key\": [\"source_code\", \"source_site_id\"], \"reason\": \"自然键首次出现\"}",
+      "prior_run_id": null,
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "decision_id": 3,
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "target_table": "dim_site",
+      "dim_key": "A:3",
+      "decision": "appended_new",
+      "evidence_json": "{\"natural_key\": [\"source_code\", \"source_site_id\"], \"reason\": \"自然键首次出现\"}",
+      "prior_run_id": null,
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "decision_id": 4,
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "target_table": "dim_site",
+      "dim_key": "B:1",
+      "decision": "appended_new",
+      "evidence_json": "{\"natural_key\": [\"source_code\", \"source_site_id\"], \"reason\": \"自然键首次出现\"}",
+      "prior_run_id": null,
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "decision_id": 5,
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "target_table": "dim_site",
+      "dim_key": "B:2",
+      "decision": "appended_new",
+      "evidence_json": "{\"natural_key\": [\"source_code\", \"source_site_id\"], \"reason\": \"自然键首次出现\"}",
+      "prior_run_id": null,
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "decision_id": 6,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_site",
+      "dim_key": "A:1",
+      "decision": "enriched_evidence",
+      "evidence_json": "{\"agreed_fields\": [\"site_name\", \"region\", \"opened_at\"], \"enriched_fields\": {\"tier\": \"A\"}, \"matched_natural_key\": \"A:1\"}",
+      "prior_run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "decision_id": 7,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_site",
+      "dim_key": "A:2",
+      "decision": "enriched_evidence",
+      "evidence_json": "{\"agreed_fields\": [\"site_name\", \"region\", \"opened_at\"], \"enriched_fields\": {\"tier\": \"A\"}, \"matched_natural_key\": \"A:2\"}",
+      "prior_run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "decision_id": 8,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_site",
+      "dim_key": "A:3",
+      "decision": "enriched_evidence",
+      "evidence_json": "{\"agreed_fields\": [\"site_name\", \"region\", \"opened_at\"], \"enriched_fields\": {\"tier\": \"B\"}, \"matched_natural_key\": \"A:3\"}",
+      "prior_run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "decision_id": 9,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_site",
+      "dim_key": "A:4",
+      "decision": "appended_new",
+      "evidence_json": "{\"natural_key\": [\"source_code\", \"source_site_id\"], \"reason\": \"自然键首次出现\"}",
+      "prior_run_id": null,
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "decision_id": 10,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_partition",
+      "dim_key": "B:1:P1",
+      "decision": "appended_new",
+      "evidence_json": "{\"natural_key\": [\"source_code\", \"parent_site_id\", \"partition_code\"], \"reason\": \"换版带来的新粒度事实\", \"source_partition_id\": \"101\"}",
+      "prior_run_id": null,
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "decision_id": 11,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_partition",
+      "dim_key": "B:1:P2",
+      "decision": "appended_new",
+      "evidence_json": "{\"natural_key\": [\"source_code\", \"parent_site_id\", \"partition_code\"], \"reason\": \"换版带来的新粒度事实\", \"source_partition_id\": \"102\"}",
+      "prior_run_id": null,
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "decision_id": 12,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_partition",
+      "dim_key": "B:2:MAIN",
+      "decision": "appended_new",
+      "evidence_json": "{\"natural_key\": [\"source_code\", \"parent_site_id\", \"partition_code\"], \"reason\": \"换版带来的新粒度事实\", \"source_partition_id\": \"201\"}",
+      "prior_run_id": null,
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "decision_id": 13,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_site",
+      "dim_key": "B:1",
+      "decision": "parent_rollup_confirmed",
+      "evidence_json": "{\"checks\": {\"capacity_conservation\": true, \"name_prefix_agreement\": true, \"zone_agreement\": true}, \"components\": [{\"capacity\": 60, \"partition_code\": \"P1\", \"partition_dim_key\": \"B:1:P1\", \"partition_name\": \"Central Station / North Hall\", \"source_rowid\": 101, \"zone_code\": \"Z-CENTRAL\"}, {\"capacity\": 40, \"partition_code\": \"P2\", \"partition_dim_key\": \"B:1:P2\", \"partition_name\": \"Central Station / South Hall\", \"source_rowid\": 102, \"zone_code\": \"Z-CENTRAL\"}], \"parent_capacity\": 100, \"parent_dim_key\": \"B:1\", \"parent_region\": \"Z-CENTRAL\", \"parent_site_name\": \"Central Station\", \"partition_capacity_sum\": 100, \"partition_count\": 2, \"partition_names\": [\"Central Station / North Hall\", \"Central Station / South Hall\"], \"partition_zones\": [\"Z-CENTRAL\"]}",
+      "prior_run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "decision_id": 14,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "target_table": "dim_site",
+      "dim_key": "B:2",
+      "decision": "parent_rollup_confirmed",
+      "evidence_json": "{\"checks\": {\"capacity_conservation\": true, \"name_prefix_agreement\": true, \"zone_agreement\": true}, \"components\": [{\"capacity\": 40, \"partition_code\": \"MAIN\", \"partition_dim_key\": \"B:2:MAIN\", \"partition_name\": \"Riverside Depot\", \"source_rowid\": 201, \"zone_code\": \"Z-RIVER\"}], \"parent_capacity\": 40, \"parent_dim_key\": \"B:2\", \"parent_region\": \"Z-RIVER\", \"parent_site_name\": \"Riverside Depot\", \"partition_capacity_sum\": 40, \"partition_count\": 1, \"partition_names\": [\"Riverside Depot\"], \"partition_zones\": [\"Z-RIVER\"]}",
+      "prior_run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    }
+  ],
+  "lineage": [
+    {
+      "lineage_id": 1,
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "dim_table": "dim_site",
+      "dim_key": "A:1",
+      "source_code": "A",
+      "edition_id": "A-1.0",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/editions/a/sites-v1.sqlite",
+      "source_table": "sites",
+      "source_rowid": 1,
+      "source_pk_json": "{\"site_id\": 1}",
+      "source_values_json": "{\"opened_at\": \"2019-05-01\", \"region\": \"N\", \"site_id\": 1, \"site_name\": \"North Gate\"}",
+      "role": "primary",
+      "payload_hash": "de1da110e617d1b797b71558d24f4fa42398fc253e78d12f0e0ba25a5a9bc6d1",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "lineage_id": 2,
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "dim_table": "dim_site",
+      "dim_key": "A:2",
+      "source_code": "A",
+      "edition_id": "A-1.0",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/editions/a/sites-v1.sqlite",
+      "source_table": "sites",
+      "source_rowid": 2,
+      "source_pk_json": "{\"site_id\": 2}",
+      "source_values_json": "{\"opened_at\": \"2020-03-14\", \"region\": \"E\", \"site_id\": 2, \"site_name\": \"East Gate\"}",
+      "role": "primary",
+      "payload_hash": "de1da110e617d1b797b71558d24f4fa42398fc253e78d12f0e0ba25a5a9bc6d1",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "lineage_id": 3,
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "dim_table": "dim_site",
+      "dim_key": "A:3",
+      "source_code": "A",
+      "edition_id": "A-1.0",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/editions/a/sites-v1.sqlite",
+      "source_table": "sites",
+      "source_rowid": 3,
+      "source_pk_json": "{\"site_id\": 3}",
+      "source_values_json": "{\"opened_at\": \"2021-09-30\", \"region\": \"W\", \"site_id\": 3, \"site_name\": \"West Gate\"}",
+      "role": "primary",
+      "payload_hash": "de1da110e617d1b797b71558d24f4fa42398fc253e78d12f0e0ba25a5a9bc6d1",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "lineage_id": 4,
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "dim_table": "dim_site",
+      "dim_key": "B:1",
+      "source_code": "B",
+      "edition_id": "B-1.0",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/editions/b/sites-v1.sqlite",
+      "source_table": "sites",
+      "source_rowid": 1,
+      "source_pk_json": "{\"id\": 1}",
+      "source_values_json": "{\"capacity\": 100, \"id\": 1, \"site\": \"Central Station\", \"zone\": \"Z-CENTRAL\"}",
+      "role": "primary",
+      "payload_hash": "2647e518e4c0804372a7aac02cb930603e52526c7256cc9fe257aef3b6b26368",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "lineage_id": 5,
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "dim_table": "dim_site",
+      "dim_key": "B:2",
+      "source_code": "B",
+      "edition_id": "B-1.0",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/editions/b/sites-v1.sqlite",
+      "source_table": "sites",
+      "source_rowid": 2,
+      "source_pk_json": "{\"id\": 2}",
+      "source_values_json": "{\"capacity\": 40, \"id\": 2, \"site\": \"Riverside Depot\", \"zone\": \"Z-RIVER\"}",
+      "role": "primary",
+      "payload_hash": "2647e518e4c0804372a7aac02cb930603e52526c7256cc9fe257aef3b6b26368",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "lineage_id": 6,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "dim_table": "dim_site",
+      "dim_key": "A:1",
+      "source_code": "A",
+      "edition_id": "A-2.0",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/inbox_a/sites.sqlite",
+      "source_table": "sites",
+      "source_rowid": 1,
+      "source_pk_json": "{\"site_id\": 1}",
+      "source_values_json": "{\"opened_at\": \"2019-05-01\", \"region\": \"N\", \"site_id\": 1, \"site_name\": \"North Gate\", \"tier\": \"A\"}",
+      "role": "primary",
+      "payload_hash": "cc000e5b6fd634bed3694cd36395cda26ba2b05e19a2f722e77fc1d180df3eec",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "lineage_id": 7,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "dim_table": "dim_site",
+      "dim_key": "A:2",
+      "source_code": "A",
+      "edition_id": "A-2.0",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/inbox_a/sites.sqlite",
+      "source_table": "sites",
+      "source_rowid": 2,
+      "source_pk_json": "{\"site_id\": 2}",
+      "source_values_json": "{\"opened_at\": \"2020-03-14\", \"region\": \"E\", \"site_id\": 2, \"site_name\": \"East Gate\", \"tier\": \"A\"}",
+      "role": "primary",
+      "payload_hash": "cc000e5b6fd634bed3694cd36395cda26ba2b05e19a2f722e77fc1d180df3eec",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "lineage_id": 8,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "dim_table": "dim_site",
+      "dim_key": "A:3",
+      "source_code": "A",
+      "edition_id": "A-2.0",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/inbox_a/sites.sqlite",
+      "source_table": "sites",
+      "source_rowid": 3,
+      "source_pk_json": "{\"site_id\": 3}",
+      "source_values_json": "{\"opened_at\": \"2021-09-30\", \"region\": \"W\", \"site_id\": 3, \"site_name\": \"West Gate\", \"tier\": \"B\"}",
+      "role": "primary",
+      "payload_hash": "cc000e5b6fd634bed3694cd36395cda26ba2b05e19a2f722e77fc1d180df3eec",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "lineage_id": 9,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "dim_table": "dim_site",
+      "dim_key": "A:4",
+      "source_code": "A",
+      "edition_id": "A-2.0",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/inbox_a/sites.sqlite",
+      "source_table": "sites",
+      "source_rowid": 4,
+      "source_pk_json": "{\"site_id\": 4}",
+      "source_values_json": "{\"opened_at\": \"2023-02-11\", \"region\": \"S\", \"site_id\": 4, \"site_name\": \"South Gate\", \"tier\": \"B\"}",
+      "role": "primary",
+      "payload_hash": "cc000e5b6fd634bed3694cd36395cda26ba2b05e19a2f722e77fc1d180df3eec",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "lineage_id": 10,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "dim_table": "dim_partition",
+      "dim_key": "B:1:P1",
+      "source_code": "B",
+      "edition_id": "B-2.0",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/inbox_b/sites.sqlite",
+      "source_table": "sites",
+      "source_rowid": 101,
+      "source_pk_json": "{\"partition_id\": 101}",
+      "source_values_json": "{\"capacity\": 60, \"parent_site_id\": 1, \"partition_code\": \"P1\", \"partition_id\": 101, \"partition_name\": \"Central Station / North Hall\", \"zone_code\": \"Z-CENTRAL\"}",
+      "role": "primary",
+      "payload_hash": "76fcc537021cb2eb47c218135a269b359a4d3168b1669ba7f670dc4e3fed2a21",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "lineage_id": 11,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "dim_table": "dim_site",
+      "dim_key": "B:1",
+      "source_code": "B",
+      "edition_id": "B-2.0",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/inbox_b/sites.sqlite",
+      "source_table": "sites",
+      "source_rowid": 101,
+      "source_pk_json": "{\"partition_id\": null}",
+      "source_values_json": "{\"capacity\": 60, \"parent_site_id\": 1, \"partition_code\": \"P1\", \"partition_key\": 101, \"partition_name\": \"Central Station / North Hall\", \"zone_code\": \"Z-CENTRAL\"}",
+      "role": "rollup_component",
+      "payload_hash": "76fcc537021cb2eb47c218135a269b359a4d3168b1669ba7f670dc4e3fed2a21",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "lineage_id": 12,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "dim_table": "dim_partition",
+      "dim_key": "B:1:P2",
+      "source_code": "B",
+      "edition_id": "B-2.0",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/inbox_b/sites.sqlite",
+      "source_table": "sites",
+      "source_rowid": 102,
+      "source_pk_json": "{\"partition_id\": 102}",
+      "source_values_json": "{\"capacity\": 40, \"parent_site_id\": 1, \"partition_code\": \"P2\", \"partition_id\": 102, \"partition_name\": \"Central Station / South Hall\", \"zone_code\": \"Z-CENTRAL\"}",
+      "role": "primary",
+      "payload_hash": "76fcc537021cb2eb47c218135a269b359a4d3168b1669ba7f670dc4e3fed2a21",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "lineage_id": 13,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "dim_table": "dim_site",
+      "dim_key": "B:1",
+      "source_code": "B",
+      "edition_id": "B-2.0",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/inbox_b/sites.sqlite",
+      "source_table": "sites",
+      "source_rowid": 102,
+      "source_pk_json": "{\"partition_id\": null}",
+      "source_values_json": "{\"capacity\": 40, \"parent_site_id\": 1, \"partition_code\": \"P2\", \"partition_key\": 102, \"partition_name\": \"Central Station / South Hall\", \"zone_code\": \"Z-CENTRAL\"}",
+      "role": "rollup_component",
+      "payload_hash": "76fcc537021cb2eb47c218135a269b359a4d3168b1669ba7f670dc4e3fed2a21",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "lineage_id": 14,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "dim_table": "dim_partition",
+      "dim_key": "B:2:MAIN",
+      "source_code": "B",
+      "edition_id": "B-2.0",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/inbox_b/sites.sqlite",
+      "source_table": "sites",
+      "source_rowid": 201,
+      "source_pk_json": "{\"partition_id\": 201}",
+      "source_values_json": "{\"capacity\": 40, \"parent_site_id\": 2, \"partition_code\": \"MAIN\", \"partition_id\": 201, \"partition_name\": \"Riverside Depot\", \"zone_code\": \"Z-RIVER\"}",
+      "role": "primary",
+      "payload_hash": "76fcc537021cb2eb47c218135a269b359a4d3168b1669ba7f670dc4e3fed2a21",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    },
+    {
+      "lineage_id": 15,
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "dim_table": "dim_site",
+      "dim_key": "B:2",
+      "source_code": "B",
+      "edition_id": "B-2.0",
+      "source_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261208/control/questions/GSB1109-PERSONAL-62853/workspace/deliverables/inbox_b/sites.sqlite",
+      "source_table": "sites",
+      "source_rowid": 201,
+      "source_pk_json": "{\"partition_id\": null}",
+      "source_values_json": "{\"capacity\": 40, \"parent_site_id\": 2, \"partition_code\": \"MAIN\", \"partition_key\": 201, \"partition_name\": \"Riverside Depot\", \"zone_code\": \"Z-RIVER\"}",
+      "role": "rollup_component",
+      "payload_hash": "76fcc537021cb2eb47c218135a269b359a4d3168b1669ba7f670dc4e3fed2a21",
+      "created_at": "2026-12-07T17:45:03+00:00"
+    }
+  ],
+  "reconciliation_versions": [
+    {
+      "recon_id": "RECON-RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "run_id": "RUN-BEFORE_SWAP-20261208014503-6a6d",
+      "phase": "before_swap",
+      "created_at": "2026-12-07T17:45:03+00:00",
+      "status": "committed",
+      "dim_site_count": 5,
+      "dim_partition_count": 0,
+      "open_pending_count": 2,
+      "lineage_count": 5,
+      "checksum": "1748f16fd319204d4ef409bf7aeb2a0deb3ab38dcef8ff4e0c27e93f64ba4ec9"
+    },
+    {
+      "recon_id": "RECON-RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "phase": "simultaneous_replay",
+      "created_at": "2026-12-07T17:45:03+00:00",
+      "status": "committed",
+      "dim_site_count": 6,
+      "dim_partition_count": 3,
+      "open_pending_count": 8,
+      "lineage_count": 15,
+      "checksum": "0de903cb21220b972c6c1e6036215a1f0052f8889cd05c365bbfb1d6255372a7"
+    }
+  ],
+  "current_reconciliation": [
+    {
+      "id": 1,
+      "recon_id": "RECON-RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8",
+      "updated_at": "2026-12-07T17:45:03+00:00"
+    }
+  ],
+  "checks": [
+    {
+      "name": "最终同时重放恰好使用两份实际版本",
+      "ok": true,
+      "detail": "A=A-2.0(site)；B=B-2.0(site_partition)"
+    },
+    {
+      "name": "来源 A 实际版次为列重排的 A-2.0",
+      "ok": true,
+      "detail": "[\"region\", \"site_name\", \"site_id\", \"opened_at\", \"tier\"]"
+    },
+    {
+      "name": "来源 B 实际版次为拆分粒度的 B-2.0",
+      "ok": true,
+      "detail": "grain=site_partition, rows=3"
+    },
+    {
+      "name": "两份来件文件哈希与登记一致",
+      "ok": true,
+      "detail": "file_sha256 全部可复算"
+    },
+    {
+      "name": "所有来源列都按名字完成映射（无位置猜义）",
+      "ok": true,
+      "detail": "未映射列 0 个"
+    },
+    {
+      "name": "最终重放真正追加 1 个站点维度(A:4) + 3 个分区维度",
+      "ok": true,
+      "detail": "A:4；B:1:P1；B:1:P2；B:2:MAIN"
+    },
+    {
+      "name": "既有 5 个站点维度仅在证据一致时复用（A1-3 补字段 / B1-2 拆分 rollup 确认）",
+      "ok": true,
+      "detail": "A:1:enriched；A:2:enriched；A:3:enriched；B:1:rollup_confirmed；B:2:rollup_confirmed"
+    },
+    {
+      "name": "每个维度行都有至少一条指向真实 rowid 的血缘",
+      "ok": true,
+      "detail": "lineage 15 条 / dim_site 6 / dim_partition 3"
+    },
+    {
+      "name": "存在可查询的待核对引用（跨源编号重叠 + 事故库对不回行）",
+      "ok": true,
+      "detail": "open pending 8 条：cross_source_id_overlap、legacy_reorder_misaligned、legacy_unresolved"
+    },
+    {
+      "name": "事故库 12 行逐行取证完成且包含 none/reorder/exact",
+      "ok": true,
+      "detail": {
+        "exact_tuple": 8,
+        "value_set_reorder": 3,
+        "none": 1
+      }
+    },
+    {
+      "name": "当前对账指针指向最后一次成功重放",
+      "ok": true,
+      "detail": "RECON-RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8"
+    }
+  ],
+  "all_checks_passed": true
+}

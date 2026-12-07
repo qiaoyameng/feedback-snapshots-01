@@ -1,0 +1,9 @@
+﻿run_id,source_code,source_ordinal,source_column,source_type,canonical_field,match_method,mapping_note
+RUN-BEFORE_SWAP-20261208014503-6a6d,A,0,site_id,INTEGER,site_key,name_alias_dictionary,
+RUN-BEFORE_SWAP-20261208014503-6a6d,A,1,site_name,TEXT,site_name,canonical_name,
+RUN-BEFORE_SWAP-20261208014503-6a6d,A,2,region,TEXT,region,canonical_name,
+RUN-BEFORE_SWAP-20261208014503-6a6d,A,3,opened_at,TEXT,opened_at,canonical_name,
+RUN-BEFORE_SWAP-20261208014503-6a6d,B,0,id,INTEGER,site_key,name_alias_dictionary,
+RUN-BEFORE_SWAP-20261208014503-6a6d,B,1,site,TEXT,site_name,name_alias_dictionary,
+RUN-BEFORE_SWAP-20261208014503-6a6d,B,2,zone,TEXT,region,name_alias_dictionary,
+RUN-BEFORE_SWAP-20261208014503-6a6d,B,3,capacity,INTEGER,capacity,canonical_name,

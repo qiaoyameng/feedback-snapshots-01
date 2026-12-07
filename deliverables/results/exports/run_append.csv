@@ -1,0 +1,15 @@
+﻿append_id,run_id,target_table,dim_key,action,detail,created_at
+1,RUN-BEFORE_SWAP-20261208014503-6a6d,dim_site,A:1,appended,新维度 A 站点 1（North Gate）,2026-12-07T17:45:03+00:00
+2,RUN-BEFORE_SWAP-20261208014503-6a6d,dim_site,A:2,appended,新维度 A 站点 2（East Gate）,2026-12-07T17:45:03+00:00
+3,RUN-BEFORE_SWAP-20261208014503-6a6d,dim_site,A:3,appended,新维度 A 站点 3（West Gate）,2026-12-07T17:45:03+00:00
+4,RUN-BEFORE_SWAP-20261208014503-6a6d,dim_site,B:1,appended,新维度 B 站点 1（Central Station）,2026-12-07T17:45:03+00:00
+5,RUN-BEFORE_SWAP-20261208014503-6a6d,dim_site,B:2,appended,新维度 B 站点 2（Riverside Depot）,2026-12-07T17:45:03+00:00
+6,RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,dim_site,A:1,enriched,"核心属性一致（site_name, region, opened_at），补入新字段 ['tier']",2026-12-07T17:45:03+00:00
+7,RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,dim_site,A:2,enriched,"核心属性一致（site_name, region, opened_at），补入新字段 ['tier']",2026-12-07T17:45:03+00:00
+8,RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,dim_site,A:3,enriched,"核心属性一致（site_name, region, opened_at），补入新字段 ['tier']",2026-12-07T17:45:03+00:00
+9,RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,dim_site,A:4,appended,新维度 A 站点 4（South Gate）,2026-12-07T17:45:03+00:00
+10,RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,dim_partition,B:1:P1,appended,新分区维度 B:1:P1（Central Station / North Hall，容量 60）,2026-12-07T17:45:03+00:00
+11,RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,dim_partition,B:1:P2,appended,新分区维度 B:1:P2（Central Station / South Hall，容量 40）,2026-12-07T17:45:03+00:00
+12,RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,dim_partition,B:2:MAIN,appended,新分区维度 B:2:MAIN（Riverside Depot，容量 40）,2026-12-07T17:45:03+00:00
+13,RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,dim_site,B:1,rollup_confirmed,分区 rollup 证据认同既有父站点维度（不新增、不覆盖）,2026-12-07T17:45:03+00:00
+14,RUN-SIMULTANEOUS_REPLAY-20261208014503-25c8,dim_site,B:2,rollup_confirmed,分区 rollup 证据认同既有父站点维度（不新增、不覆盖）,2026-12-07T17:45:03+00:00

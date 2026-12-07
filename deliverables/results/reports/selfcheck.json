@@ -1,0 +1,28 @@
+{
+  "failure_isolation": {
+    "injected_error_propagated": true,
+    "pointer_unchanged": true,
+    "counts_unchanged": true,
+    "checksum_unchanged": true,
+    "pointer_before": "RECON-RUN-SIMULTANEOUS_REPLAY-20261208014503-54be",
+    "pointer_after": "RECON-RUN-SIMULTANEOUS_REPLAY-20261208014503-54be"
+  },
+  "idempotent_rerun": {
+    "new_run_id": "RUN-SIMULTANEOUS_REPLAY-20261208014503-2627",
+    "appended_dim_rows_in_rerun": 0,
+    "dim_counts": {
+      "dim_site": 6,
+      "dim_partition": 3
+    },
+    "idempotent": true
+  },
+  "race_detection": {
+    "same_path": "/Users/guo/.local/share/gsb-1109/claude-code/workers/GSB1109-PERSONAL-62853-S-1/tmp/sites-reconcile-selfcheck-w76wc1vu/race-inbox/sites.sqlite",
+    "before_swap_edition": "A-1.0",
+    "after_swap_edition": "A-2.0",
+    "file_hash_changed": true,
+    "column_order_changed": true,
+    "detected": true
+  },
+  "selfcheck_passed": true
+}

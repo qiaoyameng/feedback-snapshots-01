@@ -1,0 +1,6 @@
+﻿append_id,run_id,target_table,dim_key,action,detail,created_at
+1,RUN-BEFORE_SWAP-20261208014503-6a6d,dim_site,A:1,appended,新维度 A 站点 1（North Gate）,2026-12-07T17:45:03+00:00
+2,RUN-BEFORE_SWAP-20261208014503-6a6d,dim_site,A:2,appended,新维度 A 站点 2（East Gate）,2026-12-07T17:45:03+00:00
+3,RUN-BEFORE_SWAP-20261208014503-6a6d,dim_site,A:3,appended,新维度 A 站点 3（West Gate）,2026-12-07T17:45:03+00:00
+4,RUN-BEFORE_SWAP-20261208014503-6a6d,dim_site,B:1,appended,新维度 B 站点 1（Central Station）,2026-12-07T17:45:03+00:00
+5,RUN-BEFORE_SWAP-20261208014503-6a6d,dim_site,B:2,appended,新维度 B 站点 2（Riverside Depot）,2026-12-07T17:45:03+00:00
