@@ -1,0 +1,37 @@
+=== variant 1: b2 empty WITH successor b3 ===
+{"attempt": 1, "body_ids": ["B-1", "B-2"], "body_items": 2, "cursor": "b1", "disposition": "non-empty-page", "kind": "comm", "page_hash": "9686ceb14198", "request_id": "B-1", "retry_after": null, "status": 200, "successor": "b2", "t_recv": 1.0, "t_send": -0.2, "task": "B", "token": "shared-token"}
+{"attempt": 1, "body_ids": [], "body_items": 0, "cursor": "a0", "disposition": "429-no-page", "kind": "comm", "page_hash": null, "request_id": "A-2", "retry_after": 4, "status": 429, "successor": null, "t_recv": 0.0, "t_send": 0.0, "task": "A", "token": "shared-token"}
+{"attempt": 2, "body_ids": [], "body_items": 0, "cursor": "a0", "disposition": "503-no-page", "kind": "comm", "page_hash": null, "request_id": "A-3", "retry_after": null, "status": 503, "successor": null, "t_recv": 4.0, "t_send": 4.0, "task": "A", "token": "shared-token"}
+{"attempt": 1, "body_ids": [], "body_items": 0, "cursor": "b2", "disposition": "empty-with-successor", "kind": "comm", "page_hash": null, "request_id": "B-4", "retry_after": null, "status": 200, "successor": "b3", "t_recv": 4.0, "t_send": 4.0, "task": "B", "token": "shared-token"}
+{"attempt": 3, "body_ids": ["A-1", "A-2"], "body_items": 2, "cursor": "a0", "disposition": "non-empty-page", "kind": "comm", "page_hash": "b50bb79ccedc", "request_id": "A-5", "retry_after": null, "status": 200, "successor": "a2", "t_recv": 4.2, "t_send": 4.2, "task": "A", "token": "shared-token"}
+{"attempt": 1, "body_ids": ["B-3"], "body_items": 1, "cursor": "b3", "disposition": "non-empty-page", "kind": "comm", "page_hash": "393766cc4e3a", "request_id": "B-6", "retry_after": null, "status": 200, "successor": null, "t_recv": 4.05, "t_send": 4.05, "task": "B", "token": "shared-token"}
+{"cursor": "b1", "deadline": 0.0, "kind": "gate.in_flight", "note": "sent before the 429; allowed to finish, does not grant a new start", "t": 1.0, "task": "B", "token": "shared-token"}
+{"cursor": "a0", "deadline": 4.0, "kind": "gate.defer", "retry_after": 4, "t": 0.0, "task": "A", "token": "shared-token"}
+{"attempt": 2, "cursor": "a0", "deadline": 4.0, "kind": "gate.block", "resume_at": 4.0, "t": 0.0, "task": "A", "token": "shared-token"}
+{"attempt": 1, "cursor": "b2", "deadline": 4.0, "kind": "gate.block", "resume_at": 4.0, "t": 1.05, "task": "B", "token": "shared-token"}
+{"attempt": 3, "cursor": "a0", "deadline": 4.0, "kind": "gate.allow", "t": 4.2, "task": "A", "token": "shared-token"}
+{"attempt": 1, "cursor": "b3", "deadline": 4.0, "kind": "gate.allow", "t": 4.05, "task": "B", "token": "shared-token"}
+{"cursor": "b1", "durable": true, "durable_cursor_after": "b2", "items": ["B-1", "B-2"], "kind": "txn", "outcome": "commit", "page_hash": "9686ceb14198", "request_id": "B-1", "t_begin": 1.0, "t_end": 1.05, "task": "B", "txn_id": "tx-B-1"}
+{"cursor": "b2", "durable": true, "durable_cursor_after": "b3", "items": [], "kind": "txn", "outcome": "commit", "page_hash": null, "request_id": "B-4", "t_begin": 4.0, "t_end": 4.05, "task": "B", "txn_id": "tx-B-2"}
+{"cursor": "a0", "durable": false, "durable_cursor_after": "a0", "items": ["A-1", "A-2"], "kind": "txn", "outcome": "rollback", "page_hash": "b50bb79ccedc", "request_id": "A-5", "t_begin": 4.2, "t_end": 4.3, "task": "A", "txn_id": "tx-A-3"}
+{"cursor": "b3", "durable": true, "durable_cursor_after": null, "items": ["B-3"], "kind": "txn", "outcome": "commit", "page_hash": "393766cc4e3a", "request_id": "B-6", "t_begin": 4.05, "t_end": 4.15, "task": "B", "txn_id": "tx-B-4"}
+{"kind": "cold_start", "reason": "a0/a1/a2 are not durable: the a0 transaction rolled back", "resume_cursor": "a0", "t": 10.0, "task": "A"}
+{"kind": "cold_start", "reason": "b3 committed; task is finished", "resume_cursor": null, "t": 10.0, "task": "B"}
+
+=== variant 2: b2 empty WITHOUT successor ===
+{"attempt": 1, "body_ids": ["B-1", "B-2"], "body_items": 2, "cursor": "b1", "disposition": "non-empty-page", "kind": "comm", "page_hash": "9686ceb14198", "request_id": "B-1", "retry_after": null, "status": 200, "successor": "b2", "t_recv": 1.0, "t_send": -0.2, "task": "B", "token": "shared-token"}
+{"attempt": 1, "body_ids": [], "body_items": 0, "cursor": "a0", "disposition": "429-no-page", "kind": "comm", "page_hash": null, "request_id": "A-2", "retry_after": 4, "status": 429, "successor": null, "t_recv": 0.0, "t_send": 0.0, "task": "A", "token": "shared-token"}
+{"attempt": 2, "body_ids": [], "body_items": 0, "cursor": "a0", "disposition": "503-no-page", "kind": "comm", "page_hash": null, "request_id": "A-3", "retry_after": null, "status": 503, "successor": null, "t_recv": 4.0, "t_send": 4.0, "task": "A", "token": "shared-token"}
+{"attempt": 1, "body_ids": [], "body_items": 0, "cursor": "b2", "disposition": "empty-terminal", "kind": "comm", "page_hash": null, "request_id": "B-4", "retry_after": null, "status": 200, "successor": null, "t_recv": 4.0, "t_send": 4.0, "task": "B", "token": "shared-token"}
+{"attempt": 3, "body_ids": ["A-1", "A-2"], "body_items": 2, "cursor": "a0", "disposition": "non-empty-page", "kind": "comm", "page_hash": "b50bb79ccedc", "request_id": "A-5", "retry_after": null, "status": 200, "successor": "a2", "t_recv": 4.2, "t_send": 4.2, "task": "A", "token": "shared-token"}
+{"cursor": "b1", "deadline": 0.0, "kind": "gate.in_flight", "note": "sent before the 429; allowed to finish, does not grant a new start", "t": 1.0, "task": "B", "token": "shared-token"}
+{"cursor": "a0", "deadline": 4.0, "kind": "gate.defer", "retry_after": 4, "t": 0.0, "task": "A", "token": "shared-token"}
+{"attempt": 2, "cursor": "a0", "deadline": 4.0, "kind": "gate.block", "resume_at": 4.0, "t": 0.0, "task": "A", "token": "shared-token"}
+{"attempt": 1, "cursor": "b2", "deadline": 4.0, "kind": "gate.block", "resume_at": 4.0, "t": 1.05, "task": "B", "token": "shared-token"}
+{"attempt": 3, "cursor": "a0", "deadline": 4.0, "kind": "gate.allow", "t": 4.2, "task": "A", "token": "shared-token"}
+{"cursor": "b1", "durable": true, "durable_cursor_after": "b2", "items": ["B-1", "B-2"], "kind": "txn", "outcome": "commit", "page_hash": "9686ceb14198", "request_id": "B-1", "t_begin": 1.0, "t_end": 1.05, "task": "B", "txn_id": "tx-B-1"}
+{"cursor": "b2", "durable": true, "durable_cursor_after": null, "items": [], "kind": "txn", "outcome": "commit", "page_hash": null, "request_id": "B-4", "t_begin": 4.0, "t_end": 4.05, "task": "B", "txn_id": "tx-B-2"}
+{"cursor": "a0", "durable": false, "durable_cursor_after": "a0", "items": ["A-1", "A-2"], "kind": "txn", "outcome": "rollback", "page_hash": "b50bb79ccedc", "request_id": "A-5", "t_begin": 4.2, "t_end": 4.3, "task": "A", "txn_id": "tx-A-3"}
+{"kind": "cold_start", "reason": "a0/a1/a2 are not durable: the a0 transaction rolled back", "resume_cursor": "a0", "t": 10.0, "task": "A"}
+{"kind": "cold_start", "reason": "b2 was a 200-empty terminal page; do not resend it", "resume_cursor": null, "t": 10.0, "task": "B"}
+
