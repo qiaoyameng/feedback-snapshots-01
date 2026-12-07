@@ -775,6 +775,7 @@ class WholeFileCacheFileSystem(CachingFileSystem):
         getpaths = []
         storepaths = []
         fns = []
+        pending = []
         out = {}
         for p in paths.copy():
             try:
@@ -784,7 +785,23 @@ class WholeFileCacheFileSystem(CachingFileSystem):
                         self._get_cached_file_before_open(p)
                         fn = os.path.join(self.storage[-1], self._mapper(p))
                     else:
-                        fn = self._make_local_details(p)
+                        # Validate the remote (a missing path raises here so it
+                        # can be handled per-file below), but hold the detail
+                        # back until the bulk download fully lands.
+                        hash = self._mapper(p)
+                        fn = os.path.join(self.storage[-1], hash)
+                        pending.append(
+                            (
+                                p,
+                                {
+                                    "original": p,
+                                    "fn": hash,
+                                    "blocks": True,
+                                    "time": time.time(),
+                                    "uid": self.fs.ukey(p),
+                                },
+                            )
+                        )
                         getpaths.append(p)
                         storepaths.append(fn)
                 else:
@@ -799,6 +816,8 @@ class WholeFileCacheFileSystem(CachingFileSystem):
 
         if getpaths:
             _atomic_get(self.fs, getpaths, storepaths, callback=self.callback)
+            for p, detail in pending:
+                self._metadata.update_file(p, detail)
             self.save_cache()
 
         callback.set_size(len(paths))
@@ -811,9 +830,12 @@ class WholeFileCacheFileSystem(CachingFileSystem):
         return out
 
     def _get_cached_file_before_open(self, path, **kwargs):
-        fn = self._make_local_details(path)
+        fn = os.path.join(self.storage[-1], self._mapper(path))
         # call target filesystems open
         self._mkcache()
+        # Stamp the start, not the completion: an entry whose expiry passes
+        # while the download is in flight must still be refreshed next time.
+        started = time.time()
         if self.compression:
             with (
                 _tempfile(fn) as tmp,
@@ -837,6 +859,12 @@ class WholeFileCacheFileSystem(CachingFileSystem):
         else:
             with _tempfile(fn) as tmp:
                 self.fs.get_file(path, tmp, callback=self.callback)
+        # Publish the metadata only after the download completes. An entry
+        # written beforehand survives a failed half-download in memory, so the
+        # same instance would later answer _check_file() with the new uid
+        # while pointing at the previous version's bytes.
+        self._make_local_details(path)
+        self._metadata.cached_files[-1][path]["time"] = started
         self.save_cache()
         return self._metadata.cached_files[-1][path].copy(), fn
 
