@@ -1,0 +1,10 @@
+phase: 03-completed
+batch: 2026-12-07-day-end
+
+part  expected  actual  status   success
+a            3       3  loaded   2026-12-07-day-end:a
+b            2       2  loaded   2026-12-07-day-end:b
+
+delivery ready: True
+recovery reused: a
+recovery loaded: b

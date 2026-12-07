@@ -1,0 +1,103 @@
+{
+  "batch_id": "2026-12-07-day-end",
+  "delivery": {
+    "batch_id": "2026-12-07-day-end",
+    "blockers": [
+      "a: pending (0/3)",
+      "b: pending (0/2)"
+    ],
+    "parts": [
+      {
+        "actual_rows": 0,
+        "expected_rows": 3,
+        "part": "a",
+        "reusable_success": null,
+        "status": "pending"
+      },
+      {
+        "actual_rows": 0,
+        "expected_rows": 2,
+        "part": "b",
+        "reusable_success": null,
+        "status": "pending"
+      }
+    ],
+    "ready": false
+  },
+  "generated_at": "2026-12-07T19:54:46+00:00",
+  "parts": [
+    {
+      "actual_rows": 0,
+      "actual_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_rows": 3,
+      "journal_mode": "wal",
+      "manifest": [
+        {
+          "batch_id": "2026-12-07-day-end",
+          "completed_at": null,
+          "expected_rows": 3,
+          "part": "a",
+          "row_signature": "c4f45d4cb7aca637e43de9f33cfac7de2c7f81d6e2dedb807466f9527221fdd1",
+          "written_at": "2026-12-07T19:54:46+00:00"
+        }
+      ],
+      "part": "a",
+      "path": "partition_a.db",
+      "reusable_success": null,
+      "rows": [],
+      "sql_view": [
+        {
+          "actual_rows": 0,
+          "batch_id": "2026-12-07-day-end",
+          "completed_at": null,
+          "content_status": "pending",
+          "expected_rows": 3,
+          "expected_signature": "c4f45d4cb7aca637e43de9f33cfac7de2c7f81d6e2dedb807466f9527221fdd1",
+          "part": "a",
+          "success_signature": null,
+          "success_status": null,
+          "written_at": "2026-12-07T19:54:46+00:00"
+        }
+      ],
+      "status": "pending",
+      "successes": []
+    },
+    {
+      "actual_rows": 0,
+      "actual_signature": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "expected_rows": 2,
+      "journal_mode": "wal",
+      "manifest": [
+        {
+          "batch_id": "2026-12-07-day-end",
+          "completed_at": null,
+          "expected_rows": 2,
+          "part": "b",
+          "row_signature": "d6cf07c4f4d30483587012ee837fa04c7c686bd9e054e43d7abef4c96676d163",
+          "written_at": "2026-12-07T19:54:46+00:00"
+        }
+      ],
+      "part": "b",
+      "path": "partition_b.db",
+      "reusable_success": null,
+      "rows": [],
+      "sql_view": [
+        {
+          "actual_rows": 0,
+          "batch_id": "2026-12-07-day-end",
+          "completed_at": null,
+          "content_status": "pending",
+          "expected_rows": 2,
+          "expected_signature": "d6cf07c4f4d30483587012ee837fa04c7c686bd9e054e43d7abef4c96676d163",
+          "part": "b",
+          "success_signature": null,
+          "success_status": null,
+          "written_at": "2026-12-07T19:54:46+00:00"
+        }
+      ],
+      "status": "pending",
+      "successes": []
+    }
+  ],
+  "phase": "01-start"
+}

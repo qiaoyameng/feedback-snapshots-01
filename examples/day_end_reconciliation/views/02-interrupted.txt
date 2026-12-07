@@ -1,0 +1,9 @@
+phase: 02-interrupted
+batch: 2026-12-07-day-end
+
+part  expected  actual  status   success
+a            3       3  loaded   2026-12-07-day-end:a
+b            2       0  pending  -
+
+delivery ready: False
+  blocker: b: pending (0/2)

@@ -1,0 +1,171 @@
+{
+  "batch_id": "2026-12-07-day-end",
+  "delivery": {
+    "batch_id": "2026-12-07-day-end",
+    "blockers": [],
+    "parts": [
+      {
+        "actual_rows": 3,
+        "expected_rows": 3,
+        "part": "a",
+        "reusable_success": "2026-12-07-day-end:a",
+        "status": "loaded"
+      },
+      {
+        "actual_rows": 2,
+        "expected_rows": 2,
+        "part": "b",
+        "reusable_success": "2026-12-07-day-end:b",
+        "status": "loaded"
+      }
+    ],
+    "ready": true
+  },
+  "generated_at": "2026-12-07T19:54:46+00:00",
+  "parts": [
+    {
+      "actual_rows": 3,
+      "actual_signature": "c4f45d4cb7aca637e43de9f33cfac7de2c7f81d6e2dedb807466f9527221fdd1",
+      "expected_rows": 3,
+      "journal_mode": "wal",
+      "manifest": [
+        {
+          "batch_id": "2026-12-07-day-end",
+          "completed_at": "2026-12-07T19:54:46+00:00",
+          "expected_rows": 3,
+          "part": "a",
+          "row_signature": "c4f45d4cb7aca637e43de9f33cfac7de2c7f81d6e2dedb807466f9527221fdd1",
+          "written_at": "2026-12-07T19:54:46+00:00"
+        }
+      ],
+      "part": "a",
+      "path": "partition_a.db",
+      "reusable_success": "2026-12-07-day-end:a",
+      "rows": [
+        {
+          "amount_cents": 101,
+          "batch_id": "2026-12-07-day-end",
+          "memo": "a-01",
+          "part": "a",
+          "row_id": 1
+        },
+        {
+          "amount_cents": 201,
+          "batch_id": "2026-12-07-day-end",
+          "memo": "a-02",
+          "part": "a",
+          "row_id": 2
+        },
+        {
+          "amount_cents": 301,
+          "batch_id": "2026-12-07-day-end",
+          "memo": "a-03",
+          "part": "a",
+          "row_id": 3
+        }
+      ],
+      "sql_view": [
+        {
+          "actual_rows": 3,
+          "batch_id": "2026-12-07-day-end",
+          "completed_at": "2026-12-07T19:54:46+00:00",
+          "content_status": "loaded",
+          "expected_rows": 3,
+          "expected_signature": "c4f45d4cb7aca637e43de9f33cfac7de2c7f81d6e2dedb807466f9527221fdd1",
+          "part": "a",
+          "success_signature": "c4f45d4cb7aca637e43de9f33cfac7de2c7f81d6e2dedb807466f9527221fdd1",
+          "success_status": "completed",
+          "written_at": "2026-12-07T19:54:46+00:00"
+        }
+      ],
+      "status": "loaded",
+      "successes": [
+        {
+          "batch_id": "2026-12-07-day-end",
+          "detail": "committed in WAL",
+          "ended_at": "2026-12-07T19:54:46+00:00",
+          "expected_rows": 3,
+          "imported_rows": 3,
+          "part": "a",
+          "row_signature": "c4f45d4cb7aca637e43de9f33cfac7de2c7f81d6e2dedb807466f9527221fdd1",
+          "status": "completed"
+        }
+      ]
+    },
+    {
+      "actual_rows": 2,
+      "actual_signature": "d6cf07c4f4d30483587012ee837fa04c7c686bd9e054e43d7abef4c96676d163",
+      "expected_rows": 2,
+      "journal_mode": "wal",
+      "manifest": [
+        {
+          "batch_id": "2026-12-07-day-end",
+          "completed_at": "2026-12-07T19:54:46+00:00",
+          "expected_rows": 2,
+          "part": "b",
+          "row_signature": "d6cf07c4f4d30483587012ee837fa04c7c686bd9e054e43d7abef4c96676d163",
+          "written_at": "2026-12-07T19:54:46+00:00"
+        }
+      ],
+      "part": "b",
+      "path": "partition_b.db",
+      "reusable_success": "2026-12-07-day-end:b",
+      "rows": [
+        {
+          "amount_cents": 101,
+          "batch_id": "2026-12-07-day-end",
+          "memo": "b-01",
+          "part": "b",
+          "row_id": 1
+        },
+        {
+          "amount_cents": 201,
+          "batch_id": "2026-12-07-day-end",
+          "memo": "b-02",
+          "part": "b",
+          "row_id": 2
+        }
+      ],
+      "sql_view": [
+        {
+          "actual_rows": 2,
+          "batch_id": "2026-12-07-day-end",
+          "completed_at": "2026-12-07T19:54:46+00:00",
+          "content_status": "loaded",
+          "expected_rows": 2,
+          "expected_signature": "d6cf07c4f4d30483587012ee837fa04c7c686bd9e054e43d7abef4c96676d163",
+          "part": "b",
+          "success_signature": "d6cf07c4f4d30483587012ee837fa04c7c686bd9e054e43d7abef4c96676d163",
+          "success_status": "completed",
+          "written_at": "2026-12-07T19:54:46+00:00"
+        }
+      ],
+      "status": "loaded",
+      "successes": [
+        {
+          "batch_id": "2026-12-07-day-end",
+          "detail": "committed in WAL",
+          "ended_at": "2026-12-07T19:54:46+00:00",
+          "expected_rows": 2,
+          "imported_rows": 2,
+          "part": "b",
+          "row_signature": "d6cf07c4f4d30483587012ee837fa04c7c686bd9e054e43d7abef4c96676d163",
+          "status": "completed"
+        }
+      ]
+    }
+  ],
+  "phase": "03-completed",
+  "recovery": {
+    "child_exit_codes": {
+      "abort": 99,
+      "resume": 0
+    },
+    "loaded": [
+      "b"
+    ],
+    "reused": [
+      "a"
+    ]
+  }
+}
