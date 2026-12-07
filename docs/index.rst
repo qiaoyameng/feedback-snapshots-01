@@ -63,6 +63,7 @@ Contents:
    peewee/mysql
    peewee/db_tools
    peewee/orm_utils
+   peewee/shift_ledger
    peewee/recipes
    peewee/contributing
 

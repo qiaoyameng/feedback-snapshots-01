@@ -14,6 +14,9 @@ https://github.com/coleifer/peewee/releases
   Fixes partial indexes on a boolean under psycopg3.
 * `SchemaMigrator.add_column_default()` inlines its value under psycopg3,
   which cannot bind parameters in DDL.
+* Add `playhouse.shift_ledger` for ingesting legacy business-date CSV rows and
+  site wall clocks into one schema, resolving DST-ambiguous entries, and
+  recomputing only rule-derived facts after a retroactive shift revision.
 
 [View commits](https://github.com/coleifer/peewee/compare/4.5.3...master)
 

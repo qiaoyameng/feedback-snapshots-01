@@ -92,6 +92,8 @@ from . import reflection
 MODULES.append(reflection)
 from . import shortcuts
 MODULES.append(shortcuts)
+from . import shift_ledger
+MODULES.append(shift_ledger)
 from . import signals
 MODULES.append(signals)
 try:
