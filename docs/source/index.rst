@@ -114,6 +114,7 @@ The current list of known implementations can be found as follows
    features.rst
    copying.rst
    developer.rst
+   partition.rst
    async.rst
    api.rst
    changelog.rst

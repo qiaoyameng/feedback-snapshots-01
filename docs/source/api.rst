@@ -101,6 +101,80 @@ Base Classes
 .. autoclass:: fsspec.spec.Transaction
    :members:
 
+.. _partition_manifests:
+
+Partition Manifests
+-------------------
+
+.. autosummary::
+   expand_directory
+   expand_supplier
+   partition.Attribution
+   partition.Credential
+   partition.Expansion
+   partition.FactEntry
+   partition.ManifestError
+   partition.PartitionManifest
+   partition.PartitionView
+   partition.QuarantinedEntry
+   partition.ReceiptBook
+   partition.ReceiptLine
+   partition.ReceiptLineError
+   partition.Resolution
+   partition.SnapshotConflict
+   partition.build_manifest
+   partition.read_manifest
+   partition.write_manifest
+
+.. autofunction:: fsspec.expand_directory
+
+.. autofunction:: fsspec.expand_supplier
+
+.. autoclass:: fsspec.partition.Attribution
+   :members:
+
+.. autoclass:: fsspec.partition.Credential
+   :members:
+
+.. autoclass:: fsspec.partition.Expansion
+   :members:
+
+.. autoclass:: fsspec.partition.FactEntry
+   :members:
+
+.. autoclass:: fsspec.partition.ManifestError
+   :members:
+
+.. autoclass:: fsspec.partition.PartitionManifest
+   :members:
+
+.. autoclass:: fsspec.partition.PartitionView
+   :members:
+
+.. autoclass:: fsspec.partition.QuarantinedEntry
+   :members:
+
+.. autoclass:: fsspec.partition.ReceiptBook
+   :members:
+
+.. autoclass:: fsspec.partition.ReceiptLine
+   :members:
+
+.. autoclass:: fsspec.partition.ReceiptLineError
+   :members:
+
+.. autoclass:: fsspec.partition.Resolution
+   :members:
+
+.. autoclass:: fsspec.partition.SnapshotConflict
+   :members:
+
+.. autofunction:: fsspec.partition.build_manifest
+
+.. autofunction:: fsspec.partition.read_manifest
+
+.. autofunction:: fsspec.partition.write_manifest
+
 .. _implementations:
 
 Built-in Implementations

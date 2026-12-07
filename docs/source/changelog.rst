@@ -6,6 +6,12 @@ Dev
 
 Enhancements
 
+- Add ``fsspec.partition`` for receipt-backed supplier directory expansion.
+  Expansion preserves legacy region omission, explicit ``GLOBAL`` and concrete
+  region attribution; merges paths only on an exact receipt number/original/
+  revision identity; quarantines structural contradictions; and writes an
+  append-only JSON manifest with embedded receipts for archived replay.
+
 - List TAR archive descendants from the existing directory cache without
   rescanning the full archive for each directory.
 

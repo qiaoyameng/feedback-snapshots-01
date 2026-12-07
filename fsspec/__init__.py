@@ -4,6 +4,7 @@ from .compression import available_compressions
 from .core import get_fs_token_paths, open, open_files, open_local, url_to_fs
 from .exceptions import FSTimeoutError
 from .mapping import FSMap, get_mapper
+from .partition import expand_directory, expand_supplier
 from .registry import (
     available_protocols,
     filesystem,
@@ -36,6 +37,8 @@ __all__ = [
     "available_protocols",
     "available_compressions",
     "url_to_fs",
+    "expand_directory",
+    "expand_supplier",
 ]
 
 
