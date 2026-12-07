@@ -14,6 +14,13 @@ https://github.com/coleifer/peewee/releases
   Fixes partial indexes on a boolean under psycopg3.
 * `SchemaMigrator.add_column_default()` inlines its value under psycopg3,
   which cannot bind parameters in DDL.
+* Add `playhouse.bounded_pager`, which pages SQLite reports that filter on
+  many composite keys. Keys are streamed into a connection-local temp table
+  in chunks sized from the live `SQLITE_LIMIT_VARIABLE_NUMBER`, de-duplicated
+  by a unique index, and paged by an ascending keyset over the report order
+  plus the model's real primary key. Supports explicit NULL-key match/reject
+  policies and returns receipts with actual parameter counts and business-row
+  ranges.
 
 [View commits](https://github.com/coleifer/peewee/compare/4.5.3...master)
 

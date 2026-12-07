@@ -9,6 +9,8 @@ from peewee import OperationalError
 MODULES = []
 
 # Core modules.
+from . import bounded_pager
+MODULES.append(bounded_pager)
 from . import db_tests
 MODULES.append(db_tests)
 from . import fields
