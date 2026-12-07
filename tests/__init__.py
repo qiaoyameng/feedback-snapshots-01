@@ -115,6 +115,8 @@ from . import sqlite_udf
 MODULES.append(sqlite_udf)
 from . import test_utils
 MODULES.append(test_utils)
+from . import device_attribution
+MODULES.append(device_attribution)
 try:
     from . import pwasyncio
     MODULES.append(pwasyncio)
