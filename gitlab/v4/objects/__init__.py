@@ -34,6 +34,7 @@ from .groups import *
 from .hooks import *
 from .integrations import *
 from .invitations import *
+from .issue_identity import *
 from .issues import *
 from .iterations import *
 from .job_token_scope import *

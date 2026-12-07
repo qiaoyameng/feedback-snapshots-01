@@ -40,6 +40,7 @@ class RESTObject:
     """
 
     _id_attr: str | None = "id"
+    _id_scope_attrs: tuple[str, ...] = ()
     _attrs: dict[str, Any]
     _created_from_list: bool  # Indicates if object was created from a list() action
     _module: ModuleType
@@ -177,24 +178,29 @@ class RESTObject:
     def __eq__(self, other: object) -> bool:
         if not isinstance(other, RESTObject):
             return NotImplemented
-        if self.get_id() and other.get_id():
-            return self.get_id() == other.get_id()
+        self_key = self.get_identity_key()
+        other_key = other.get_identity_key()
+        if self_key and other_key:
+            return self_key == other_key
         return super() == other
 
     def __ne__(self, other: object) -> bool:
         if not isinstance(other, RESTObject):
             return NotImplemented
-        if self.get_id() and other.get_id():
-            return self.get_id() != other.get_id()
+        self_key = self.get_identity_key()
+        other_key = other.get_identity_key()
+        if self_key and other_key:
+            return self_key != other_key
         return super() != other
 
     def __dir__(self) -> Iterable[str]:
         return set(self.attributes).union(super().__dir__())
 
     def __hash__(self) -> int:
-        if not self.get_id():
+        key = self.get_identity_key()
+        if not key:
             return super().__hash__()
-        return hash(self.get_id())
+        return hash(key)
 
     def _create_managers(self) -> None:
         # NOTE(jlvillal): We are creating our managers by looking at the class
@@ -231,6 +237,29 @@ class RESTObject:
         if TYPE_CHECKING:
             assert id_val is None or isinstance(id_val, (int, str))
         return id_val
+
+    def get_identity_key(self) -> tuple[Any, ...] | None:
+        """Returns a key that uniquely identifies the resource.
+
+        Subclasses may set ``_id_scope_attrs`` to qualify an otherwise
+        project-local identifier (such as ``iid``) with the attributes that
+        give it meaning. Without a complete scope this falls back to the bare
+        identifier, so objects that cannot be scoped keep their historical
+        behaviour.
+        """
+        obj_id = self.get_id()
+        if obj_id is None:
+            return None
+        if self._id_scope_attrs:
+            scope: list[Any] = []
+            for attr in self._id_scope_attrs:
+                if not hasattr(self, attr):
+                    scope = []
+                    break
+                scope.append(getattr(self, attr))
+            if scope:
+                return (*scope, obj_id)
+        return (obj_id,)
 
     @property
     def _repr_value(self) -> str | None:

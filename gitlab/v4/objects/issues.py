@@ -33,6 +33,12 @@ from .events import (  # noqa: F401
     ProjectIssueResourceStateEventManager,
     ProjectIssueResourceWeightEventManager,
 )
+from .issue_identity import (
+    IssueAssociation,
+    IssueIdentity,
+    IssueIdentityRegistry,
+    IssueRef,
+)
 from .notes import ProjectIssueNoteManager  # noqa: F401
 
 __all__ = [
@@ -42,6 +48,10 @@ __all__ = [
     "GroupIssueManager",
     "ProjectIssue",
     "ProjectIssueManager",
+    "IssueIdentity",
+    "IssueIdentityRegistry",
+    "IssueAssociation",
+    "IssueRef",
     "ProjectIssueLink",
     "ProjectIssueLinkManager",
 ]
@@ -116,6 +126,7 @@ class ProjectIssue(
 ):
     _repr_attr = "title"
     _id_attr = "iid"
+    _id_scope_attrs = ("project_id",)
 
     awardemojis: ProjectIssueAwardEmojiManager
     discussions: ProjectIssueDiscussionManager
@@ -279,6 +290,10 @@ class ProjectIssueManager(CRUDMixin[ProjectIssue]):
         )
     )
     _types = {"iids": types.ArrayAttribute, "labels": types.CommaSeparatedListAttribute}
+
+    def identity_registry(self) -> IssueIdentityRegistry:
+        """Return a registry to reconcile global and local issue identities."""
+        return IssueIdentityRegistry()
 
 
 class ProjectIssueLink(ObjectDeleteMixin, RESTObject):

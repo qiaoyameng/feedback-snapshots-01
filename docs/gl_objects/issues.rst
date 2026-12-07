@@ -91,6 +91,13 @@ Reference
   + :class:`gitlab.v4.objects.ProjectIssueManager`
   + :attr:`gitlab.v4.objects.Project.issues`
 
+* Identity reconciliation:
+
+  + :class:`gitlab.v4.objects.IssueIdentityRegistry`
+  + :class:`gitlab.v4.objects.IssueIdentity`
+  + :class:`gitlab.v4.objects.IssueAssociation`
+  + :class:`gitlab.v4.objects.IssueRef`
+
 * GitLab API: https://docs.gitlab.com/api/issues
 
 Examples
@@ -152,6 +159,52 @@ Subscribe / unsubscribe from an issue::
 Move an issue to another project::
 
     issue.move(other_project_id)
+
+Issue identity
+==============
+
+An issue has two identities:
+
+* a global identity, the project-independent ``id``. It stays the same when
+  an issue is moved to another project and is the stable foreign key to use
+  across projects.
+* a project-local identity, the ``(project_id, iid)`` pair. The ``iid`` is
+  only unique inside a project, so project 1 and project 2 can both have a
+  ``#3``.
+
+``ProjectIssue`` comparisons, hashing and set membership use the project-local
+pair, so issues with the same ``iid`` in different projects are distinct::
+
+    first = project_a.issues.get(3)
+    second = project_b.issues.get(3)
+    assert first != second
+
+When only a bare number is available, interpret it in the project that
+recorded the event. ``IssueIdentityRegistry`` reconciles the two identities,
+follows recorded migrations in both directions, keeps archived references
+resolvable, and separates issues that merely share a number::
+
+    from gitlab.v4.objects import IssueIdentityRegistry
+
+    registry = IssueIdentityRegistry()
+    registry.register(project_a.issues.get(3))
+    registry.register(project_b.issues.get(3))
+    # old issue #3 was moved to project_c and renumbered #7, same global id
+    registry.record_migration(old_issue, moved_issue)
+
+    # the old reference resolves to the new one, and the move is visible both ways
+    assert registry.resolve(old_issue).iid == moved_issue.iid
+    assert registry.migrated_from(moved_issue) is not None
+    # a bare number uses the scope of the event, never an unrelated project
+    assert registry.resolve_number(3, project_id=project_b.id).project_id == project_b.id
+
+    report = registry.report()
+    report["global"]  # one entry per real issue, keyed by the global id
+    report["projects"]  # one list per project, with project-local references
+    report["checks"]  # primary record count, foreign keys, pending associations
+
+A late record that claims an archived reference for another global identity is
+not allowed to overwrite it: it is kept aside as a pending association instead.
 
 Reorder an issue on a board::
 
