@@ -1,0 +1,41 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# 用同一个库存查询口径，从核对工作目录落盘的种子老账 + 证据流水重建库存并打印。
+# 用法：bin/intake-inventory [state_dir]
+#   默认 state_dir=tmp/ftp-intake-scenario（真实 socket 核对的工作目录）；
+#   也可指向 tmp/intake-pair-check 或 tmp/intake-unit-check。
+
+ROOT = File.expand_path("..", __dir__)
+$LOAD_PATH.unshift(File.join(ROOT, "lib"))
+
+Dir.glob(File.join(ROOT, ".gems", "ruby", "*", "gems", "*", "lib")).each do |gem_lib|
+  $LOAD_PATH.unshift(gem_lib)
+end
+
+require "ftp_intake"
+
+state_dir = ARGV[0] || File.join(ROOT, "tmp", "ftp-intake-scenario")
+seed_path = File.join(state_dir, "seed_ledger.tsv")
+journal_path = File.join(state_dir, "evidence.jsonl")
+
+unless File.exist?(seed_path) && File.exist?(journal_path)
+  warn "状态目录缺少 #{File.basename(seed_path)} 或 #{File.basename(journal_path)}：#{state_dir}"
+  warn "请先运行 script/verify_intake_scenario.rb（或 script/intake_unit_check.rb）。"
+  exit 2
+end
+
+inventory = FtpIntake::Inventory.rebuild(seed_ledger_path: seed_path, journal_path: journal_path)
+reporter = FtpIntake::Reporter.new
+site = FtpIntake::SCENARIO_SITE
+
+inventory.ledger.entries.each do |entry|
+  FtpIntake.print_query(reporter, inventory, site, entry.dir, entry.name)
+end
+
+%w[A B].each do |dir|
+  scans = inventory.directory_scans(site, dir)
+  completed = scans[:completed].map { |event| "g#{event["generation"]}#{event["replay"] ? "(replay)" : ""}" }
+  failed = scans[:failed].map { |event| "g#{event["generation"]}" }
+  reporter.puts "目录 #{dir} 清单水位=#{scans[:watermark].inspect} 完成=[#{completed.join(", ")}] 失败=[#{failed.join(", ")}]"
+end
