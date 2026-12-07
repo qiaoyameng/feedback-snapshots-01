@@ -180,6 +180,75 @@ def test_equality_with_other_objects(fake_manager):
     assert not obj1 == obj2
 
 
+def test_equality_is_scoped_by_parent(gl, fake_manager):
+    """Objects sharing an ID but belonging to different parents differ."""
+
+    class ScopedObject(helpers.FakeObject):
+        pass
+
+    class ScopedManager(base.RESTManager):
+        _path = "/tests/{test_id}/cases"
+        _obj_cls = ScopedObject
+        _from_parent_attrs = {"test_id": "id"}
+
+    class ScopedParent(helpers.FakeObject):
+        pass
+
+    first_parent = ScopedParent(fake_manager, {"id": 1})
+    second_parent = ScopedParent(fake_manager, {"id": 2})
+
+    first = ScopedObject(ScopedManager(gl, parent=first_parent), {"id": "same"})
+    second = ScopedObject(ScopedManager(gl, parent=second_parent), {"id": "same"})
+
+    assert first.get_id() == second.get_id()
+    assert first != second
+    assert len({first, second}) == 2
+
+    sibling = ScopedObject(ScopedManager(gl, parent=first_parent), {"id": "same"})
+    assert first == sibling
+    assert len({first, sibling}) == 1
+
+
+def test_equality_ignores_parent_display_attributes(gl, fake_manager):
+    """Parent identity uses IDs, not mutable display fields."""
+
+    class ScopedObject(helpers.FakeObject):
+        pass
+
+    class ScopedManager(base.RESTManager):
+        _path = "/tests/{test_id}/cases"
+        _obj_cls = ScopedObject
+        _from_parent_attrs = {"test_id": "id"}
+
+    class ScopedParent(helpers.FakeObject):
+        pass
+
+    parent = ScopedParent(fake_manager, {"id": 7, "name": "old name"})
+    first = ScopedObject(ScopedManager(gl, parent=parent), {"id": "same"})
+
+    parent.name = "new display name"
+    second = ScopedObject(ScopedManager(gl, parent=parent), {"id": "same"})
+
+    assert first == second
+    assert first.parent_attrs == {"test_id": "7"}
+
+
+def test_equality_scoped_and_unscoped_still_match(gl, fake_manager):
+    """A global object and its project-scoped counterpart keep matching."""
+
+    class ScopedManager(base.RESTManager):
+        _path = "/tests/{test_id}/cases"
+        _obj_cls = helpers.FakeObject
+        _from_parent_attrs = {"test_id": "id"}
+
+    parent = helpers.FakeParent(manager=fake_manager, attrs={"id": 1})
+    scoped = helpers.FakeObject(ScopedManager(gl, parent=parent), {"id": "foo"})
+    unscoped = helpers.FakeObject(fake_manager, {"id": "foo"})
+
+    assert scoped == unscoped
+    assert unscoped == scoped
+
+
 def test_dunder_str(fake_manager):
     fake_object = helpers.FakeObject(fake_manager, {"attr1": "foo"})
     assert str(fake_object) == (

@@ -73,7 +73,7 @@ class RESTObject:
                 "_lazy": lazy,
             }
         )
-        self.__dict__["_parent_attrs"] = self.manager.parent_attrs
+        self.__dict__["_parent_attrs"] = dict(self.manager.parent_attrs or {})
         self._create_managers()
 
     def __getstate__(self) -> dict[str, Any]:
@@ -178,15 +178,44 @@ class RESTObject:
         if not isinstance(other, RESTObject):
             return NotImplemented
         if self.get_id() and other.get_id():
-            return self.get_id() == other.get_id()
+            if self.get_id() != other.get_id():
+                return False
+            # An identifier such as a merge request IID is only unique within
+            # its parent (for example, a project). When both objects have a
+            # parent scope, the scope captured at creation is part of their
+            # identity. Objects without a parent scope (and objects of
+            # different classes) keep the historical ID-only comparison so
+            # that, for example, a global resource and its project-scoped
+            # counterpart still match.
+            if self._parent_attrs and other._parent_attrs:
+                return (
+                    type(self) is type(other)
+                    and self._parent_scope_key() == other._parent_scope_key()
+                )
+            return True
         return super() == other
 
     def __ne__(self, other: object) -> bool:
-        if not isinstance(other, RESTObject):
-            return NotImplemented
-        if self.get_id() and other.get_id():
-            return self.get_id() != other.get_id()
-        return super() != other
+        result = self.__eq__(other)
+        if result is NotImplemented:
+            return result
+        return not result
+
+    def _parent_scope_key(self) -> tuple[tuple[str, str], ...]:
+        """Return a stable, hashable key for the captured parent attributes.
+
+        The attributes come from ``_from_parent_attrs`` (for example
+        ``project_id`` and ``mr_iid``), not from mutable display fields such
+        as a project's name or path.
+        """
+        return tuple(
+            sorted((str(key), str(value)) for key, value in self._parent_attrs.items())
+        )
+
+    @property
+    def parent_attrs(self) -> dict[str, Any]:
+        """A copy of the parent attributes captured when this object was created."""
+        return dict(self._parent_attrs)
 
     def __dir__(self) -> Iterable[str]:
         return set(self.attributes).union(super().__dir__())

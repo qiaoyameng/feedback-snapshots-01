@@ -271,6 +271,31 @@ You can get a JSON string represenation of the Gitlab Object. For example:
    # Use arguments supported by ``json.dump()``
    print(project.to_json(sort_keys=True, indent=4))
 
+Object comparison
+-----------------
+
+Objects are compared using their identifier. For objects that belong to a parent
+resource, the parent identifiers captured when the object is created are part of
+its identity as well. This means that two merge requests with the same project-level
+merge request IID (``iid``) but from different projects are different objects.
+
+.. code-block:: python
+
+   first = gl.projects.get(1).mergerequests.get(7, lazy=True)
+   second = gl.projects.get(2).mergerequests.get(7, lazy=True)
+
+   assert first.iid == second.iid
+   assert first != second
+
+   # The parent scope used for the comparison is available on each object.
+   assert first.parent_attrs == {"project_id": "1"}
+   assert second.parent_attrs == {"project_id": "2"}
+
+The scope is captured from the parent identifiers (for example ``project_id`` and
+``mr_iid``) when the object or its manager is created. It does not depend on mutable
+display attributes such as a project's name, so refreshing or renaming the parent does
+not invalidate objects or relationships that were already retrieved.
+
 Base types
 ==========
 
