@@ -1,4 +1,5 @@
 import os
+import tempfile
 import textwrap
 import sys
 from io import StringIO
@@ -311,3 +312,81 @@ class TestPwizIntrospectViews(BasePwizTestCase):
         self.assertEqual(output.data.strip(), (
             self.header + self.unknown + self.basemodel + self.event_tbl +
             '\n\n' + self.event_view))
+
+
+class TestPwizColumnNameMapping(BasePwizTestCase):
+    mapping = {
+        'map_incoming': {
+            'vendor_id': 'source_vendor',
+            'business_no': 'receipt_no'},
+        'map_vendor': {'supplier_code': 'code'},
+    }
+
+    def setUp(self):
+        super(TestPwizColumnNameMapping, self).setUp()
+        self.database.execute_sql(
+            'CREATE TABLE map_vendor ('
+            'id INTEGER NOT NULL PRIMARY KEY, '
+            'supplier_code VARCHAR(32) NOT NULL UNIQUE)')
+        self.database.execute_sql(
+            'CREATE TABLE map_incoming ('
+            'id INTEGER NOT NULL PRIMARY KEY, '
+            'business_no VARCHAR(32) NOT NULL UNIQUE, '
+            'vendor_id VARCHAR(32) NOT NULL, '
+            'FOREIGN KEY (vendor_id) REFERENCES map_vendor (supplier_code))')
+        self.database.execute_sql(
+            'CREATE INDEX idx_map_incoming_src_biz '
+            'ON map_incoming (vendor_id, business_no)')
+
+    def tearDown(self):
+        self.database.execute_sql('DROP TABLE IF EXISTS map_incoming')
+        self.database.execute_sql('DROP TABLE IF EXISTS map_vendor')
+        super(TestPwizColumnNameMapping, self).tearDown()
+
+    def test_parse_column_names(self):
+        self.assertIsNone(parse_column_names(None))
+        self.assertIsNone(parse_column_names(''))
+        self.assertEqual(
+            parse_column_names('{"t": {"c": "f"}}'), {'t': {'c': 'f'}})
+        self.assertEqual(
+            parse_column_names("{'t': {'c': 'f'}}"), {'t': {'c': 'f'}})
+        with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) \
+                as handle:
+            handle.write('{"t": {"c": "f"}}')
+            map_path = handle.name
+        try:
+            self.assertEqual(
+                parse_column_names('@%s' % map_path), {'t': {'c': 'f'}})
+        finally:
+            os.unlink(map_path)
+
+    def test_print_models_with_column_names(self):
+        with capture_output() as output:
+            print_models(self.introspector,
+                         tables=['map_vendor', 'map_incoming'],
+                         column_names=self.mapping)
+        data = output.data
+        self.assertIn(
+            "code = CharField(column_name='supplier_code', max_length=32, "
+            "unique=True)", data)
+        self.assertIn(
+            "receipt_no = CharField(column_name='business_no', "
+            "max_length=32, unique=True)", data)
+        self.assertIn(
+            "source_vendor = ForeignKeyField(column_name='vendor_id', "
+            "field='code', model=MapVendor)", data)
+        self.assertIn("(('source_vendor', 'receipt_no'), False)", data)
+        # Physical column names must not be emitted as Python field names.
+        self.assertNotIn('\n    supplier_code =', data)
+        self.assertNotIn('\n    business_no =', data)
+
+    def test_main_column_names_option(self):
+        argv = ['pwiz', '-e', 'sqlite', self.database.database,
+                '-t', 'map_vendor,map_incoming',
+                '-N', '{"map_vendor": {"supplier_code": "code"}}']
+        with mock.patch.object(sys, 'argv', argv):
+            with capture_output() as output:
+                main()
+        self.assertIn(
+            "code = CharField(column_name='supplier_code', max_length=32, "
+            "unique=True)", output.data)

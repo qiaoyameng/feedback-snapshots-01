@@ -7,6 +7,13 @@ https://github.com/coleifer/peewee/releases
 
 ## master
 
+* `Introspector.introspect()` and `Introspector.generate_models()` accept a
+  per-table, per-original-column `column_names` mapping (also wired into the
+  `pwiz` `-N/--column-names` option) so reflected models can use custom Python
+  field names while SQLite physical columns keep their original names.
+  Mappings are scoped to a single reflection call, colliding names raise
+  `ValueError`, and cycle-deferred foreign keys are resolved within the model
+  generation that created them.
 * Clear `after_commit` callbacks registered on a savepoint if that savepoint is
   then rolled-back.
 * Re-create triggers during sqlite migrator table rebuilds.

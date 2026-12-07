@@ -1,5 +1,6 @@
 import datetime
 import decimal
+import keyword
 import re
 import uuid
 import warnings
@@ -543,6 +544,86 @@ class DatabaseMetadata(_DatabaseMetadata):
 class Introspector(object):
     pk_classes = [AutoField, IntegerField]
 
+    # Alternate spellings accepted for the per-table / per-column field-name
+    # mapping, so callers can pass the mapping under a descriptive name.
+    column_name_aliases = (
+        'column_name_map', 'column_name_mapping', 'column_mapping',
+        'column_map', 'column_renames', 'name_map', 'field_names',
+        'field_name_map', 'field_mapping', 'rename_map', 'mapping', 'names',
+        'renames')
+
+    @staticmethod
+    def normalize_column_names(column_names):
+        """
+        Normalize a mapping of physical columns to Python field names.
+
+        The canonical form is ``{table_name: {original_column: field_name}}``.
+        A flat mapping keyed by ``(table, column)`` tuples or by
+        ``'table.column'`` strings is also accepted.  The mapping is scoped to
+        a single ``introspect()`` / ``generate_models()`` call and is never
+        stored on the Introspector, so it cannot leak into a later reflection.
+        """
+        if column_names is None:
+            return {}
+        if not isinstance(column_names, dict):
+            raise ValueError(
+                'column_names must be a mapping of table names to mappings '
+                'of original column names to Python field names, got %r' %
+                type(column_names).__name__)
+
+        normalized = {}
+
+        def add(table, column, field_name):
+            if not isinstance(table, str) or not table:
+                raise ValueError(
+                    'Invalid table name in column_names mapping: %r' %
+                    (table,))
+            if not isinstance(column, str) or not column:
+                raise ValueError(
+                    'Invalid original column name in column_names[%r]: %r' %
+                    (table, column))
+            if not isinstance(field_name, str) or \
+                    not field_name.isidentifier() or \
+                    keyword.iskeyword(field_name):
+                raise ValueError(
+                    'Mapped Python field name for %s.%s must be a valid '
+                    'Python identifier, got %r' %
+                    (table, column, field_name))
+            normalized.setdefault(table, {})[column] = field_name
+
+        for key, value in column_names.items():
+            if isinstance(key, tuple) and len(key) == 2:
+                add(key[0], key[1], value)
+            elif isinstance(key, str) and '.' in key and \
+                    isinstance(value, str):
+                table, column = key.split('.', 1)
+                add(table, column, value)
+            elif isinstance(key, str):
+                if not isinstance(value, dict):
+                    raise ValueError(
+                        'column_names[%r] must be a mapping of original '
+                        'column names to Python field names, got %r' %
+                        (key, type(value).__name__))
+                for column, field_name in value.items():
+                    add(key, column, field_name)
+            else:
+                raise ValueError(
+                    'Invalid column_names key %r: expected a table name, a '
+                    '(table, column) tuple, or a "table.column" string.' %
+                    (key,))
+
+        return normalized
+
+    @classmethod
+    def _resolve_column_names_kwarg(cls, kwargs):
+        column_names = kwargs.pop('column_names', None)
+        if column_names is None:
+            for alias in cls.column_name_aliases:
+                if alias in kwargs:
+                    column_names = kwargs.pop(alias)
+                    break
+        return column_names
+
     def __init__(self, metadata, schema=None):
         self.metadata = metadata
         self.schema = schema
@@ -610,7 +691,16 @@ class Introspector(object):
         return column
 
     def introspect(self, table_names=None, literal_column_names=False,
-                   include_views=False, snake_case=True):
+                   include_views=False, snake_case=True, column_names=None,
+                   **extra):
+        column_names = self._resolve_column_names_kwarg(extra) if \
+            column_names is None else column_names
+        if extra:
+            raise TypeError(
+                'introspect() got unexpected keyword argument(s): %s' %
+                ', '.join(sorted(extra)))
+        column_name_map = self.normalize_column_names(column_names)
+
         # Retrieve all the tables in the database.
         tables = self.metadata.database.get_tables(schema=self.schema)
         if include_views:
@@ -676,8 +766,22 @@ class Introspector(object):
                                   for column_name in table_columns)
             fks = set(fk_col.column for fk_col in foreign_keys[table])
 
+            table_overrides = column_name_map.get(table, {})
+            for original_name in table_overrides:
+                if original_name not in table_columns:
+                    raise ValueError(
+                        'Column-name mapping for table %r references column '
+                        '%r, which is not among the reflected columns %s.' %
+                        (table, original_name, sorted(table_columns)))
+
             for col_name, column in table_columns.items():
-                if literal_column_names:
+                mapped_name = table_overrides.get(col_name)
+                if mapped_name is not None:
+                    # Use the caller-provided Python field name; the physical
+                    # column name is preserved on Column.column_name and as
+                    # the field's column_name when models are generated.
+                    new_name = mapped_name
+                elif literal_column_names:
                     new_name = re.sub(r'[^\w]+', '_', col_name)
                 else:
                     new_name = self.make_column_name(col_name, col_name in fks,
@@ -686,10 +790,51 @@ class Introspector(object):
                 # If we have two columns, "parent" and "parent_id", ensure
                 # that when we don't introduce naming conflicts.
                 lower_name = col_name.lower()
-                if lower_name.endswith('_id') and new_name in lower_col_names:
+                if mapped_name is None and lower_name.endswith('_id') and \
+                        new_name in lower_col_names:
                     new_name = col_name.lower()
 
                 column.name = new_name
+
+            if table_overrides:
+                # A mapped field name must be unique within the table, both
+                # against other mapped names and against the names generated
+                # for unmapped (real) columns.
+                used_field_names = {}
+                for col_name, column in table_columns.items():
+                    if column.name in used_field_names:
+                        raise ValueError(
+                            'Column-name mapping for table %r maps column %r '
+                            'to Python field name %r, which conflicts with the '
+                            'field name derived from column %r. Choose a '
+                            'unique field name.' %
+                            (table, col_name, column.name,
+                             used_field_names[column.name]))
+                    used_field_names[column.name] = col_name
+
+                # Reflected foreign keys also expose the raw id value through
+                # an ObjectIdAccessor installed under the physical column
+                # name (e.g. ``vendor_id``).  A mapped field must not claim
+                # that attribute slot, or model generation would silently
+                # overwrite one of the two fields.
+                fk_object_slots = set()
+                for fk_column_name in fks:
+                    fk_column = table_columns.get(fk_column_name)
+                    if fk_column is None:
+                        continue
+                    slot = fk_column_name
+                    if slot == fk_column.name:
+                        slot += '_id'
+                    fk_object_slots.add(slot)
+                for col_name in table_overrides:
+                    mapped_name = table_overrides[col_name]
+                    if mapped_name in fk_object_slots:
+                        raise ValueError(
+                            'Column-name mapping for table %r maps column %r '
+                            'to Python field name %r, which is the raw '
+                            'foreign-key attribute name for another column. '
+                            'Choose a different field name.' %
+                            (table, col_name, mapped_name))
 
             for index in table_indexes:
                 if len(index.columns) == 1 and \
@@ -702,6 +847,12 @@ class Introspector(object):
                 table, self.schema)
             columns[table] = table_columns
             indexes[table] = table_indexes
+
+        unmapped_tables = set(column_name_map) - set(columns)
+        if unmapped_tables:
+            raise ValueError(
+                'Column-name mapping references table(s) that were not '
+                'reflected: %s.' % ', '.join(sorted(unmapped_tables)))
 
         # Gather all instances where we might have a `related_name` conflict,
         # either due to multiple FKs on a table pointing to the same table,
@@ -749,10 +900,24 @@ class Introspector(object):
 
     def generate_models(self, skip_invalid=False, table_names=None,
                         literal_column_names=False, bare_fields=False,
-                        include_views=False):
+                        include_views=False, snake_case=True,
+                        column_names=None, **extra):
+        column_names = self._resolve_column_names_kwarg(extra) if \
+            column_names is None else column_names
+        if extra:
+            raise TypeError(
+                'generate_models() got unexpected keyword argument(s): %s' %
+                ', '.join(sorted(extra)))
         database = self.introspect(table_names, literal_column_names,
-                                   include_views)
+                                   include_views, snake_case,
+                                   column_names=column_names)
         models = {}
+        # Deferred foreign keys created by this generation of models.  They
+        # are normally resolved by the global DeferredForeignKey registry as
+        # soon as the target model class is created; keeping a local list lets
+        # us finish any leftover binding against THIS generation's models so
+        # a later reflection cannot lend a field to these relations.
+        deferred_fields = []
 
         class BaseModel(Model):
             class Meta:
@@ -846,7 +1011,10 @@ class Introspector(object):
                     else:
                         params['index'] = False
 
-                attrs[column.name] = FieldClass(**params)
+                field = FieldClass(**params)
+                if FieldClass is DeferredForeignKey:
+                    deferred_fields.append(field)
+                attrs[column.name] = field
 
             try:
                 models[table] = type(str(table), (BaseModel,), attrs)
@@ -862,12 +1030,29 @@ class Introspector(object):
             if table not in models:
                 _create_model(table, models)
 
+        # Finish resolving any cycle-deferred foreign keys against the models
+        # produced by this call only, and remove them from the process-global
+        # unresolved set so they can never bind to a model from another
+        # reflection generation.
+        for deferred in deferred_fields:
+            if deferred not in DeferredForeignKey._unresolved:
+                continue
+            target = models.get(deferred.rel_model_name)
+            if target is None:
+                for table_name, model_cls in models.items():
+                    if table_name.lower() == deferred.rel_model_name:
+                        target = model_cls
+                        break
+            if target is not None:
+                deferred.set_model(target)
+                DeferredForeignKey._unresolved.discard(deferred)
+
         return models
 
 
-def introspect(database, schema=None):
+def introspect(database, schema=None, column_names=None, **options):
     introspector = Introspector.from_database(database, schema=schema)
-    return introspector.introspect()
+    return introspector.introspect(column_names=column_names, **options)
 
 
 def generate_models(database, schema=None, **options):

@@ -1304,7 +1304,7 @@ generates Peewee model classes from its schema. It is used internally by
          User  = models['user']
          Tweet = models['tweet']
 
-   .. method:: generate_models(skip_invalid=False, table_names=None, literal_column_names=False, bare_fields=False, include_views=False)
+   .. method:: generate_models(skip_invalid=False, table_names=None, literal_column_names=False, bare_fields=False, include_views=False, snake_case=True, column_names=None)
 
       :param bool skip_invalid: Skip tables whose names are not valid Python
           identifiers.
@@ -1314,11 +1314,70 @@ generates Peewee model classes from its schema. It is used internally by
       :param bool bare_fields: Do not attempt to detect field types, use
           :class:`BareField` for all columns (**SQLite only**).
       :param bool include_views: Also generate models for views.
+      :param bool snake_case: Convert table and column names to snake_case
+          before deriving Python field names.
+      :param column_names: Optional mapping of table names to mappings of
+          *original physical column names* to desired Python field names,
+          e.g. ``{'incoming': {'vendor_id': 'source_vendor'}}``.  The
+          physical column name is retained as the field's ``column_name``,
+          so queries and writes still target the original database columns.
+          The mapping applies only to this call and is never stored on the
+          ``Introspector``, so a subsequent reflection (for example with the
+          default names) is unaffected.  A mapped name that collides with
+          another field name in the same table raises ``ValueError``.
       :return: A dictionary mapping table-names to model classes.
 
       Introspect the database, reading in the tables, columns, and foreign
       key constraints, then generate a dictionary mapping each database table
       to a dynamically-generated :class:`Model` class.
+
+   .. method:: introspect(table_names=None, literal_column_names=False, include_views=False, snake_case=True, column_names=None)
+
+      Return a :class:`DatabaseMetadata` instance containing the reflected
+      columns, primary keys, foreign keys, model names and indexes.  Accepts
+      the same ``column_names`` mapping as :meth:`generate_models`; the
+      resulting ``Column.name`` values are the Python field names while
+      ``Column.column_name`` and the dictionary keys stay as the physical
+      column names.
+
+   **Renaming reflected columns.**  Use ``column_names`` when the database
+   uses physical column names that do not suit your Python code, while the
+   SQLite (or other backend) schema must keep the original names:
+
+   .. code-block:: python
+
+      introspector = Introspector.from_database(db)
+
+      column_names = {
+          'incoming': {
+              'vendor_id': 'source_vendor',   # physical incoming.vendor_id
+              'business_no': 'receipt_no',    # physical incoming.business_no
+          },
+          'vendor': {
+              'supplier_code': 'code',        # physical vendor.supplier_code
+          },
+      }
+      models = introspector.generate_models(column_names=column_names)
+
+      Incoming = models['incoming']
+      Vendor = models['vendor']
+
+      # The Python attribute is source_vendor, but SQL uses vendor_id and
+      # the foreign key still resolves through Vendor.code (supplier_code).
+      incoming = Incoming.get(Incoming.receipt_no == 'BN-1001')
+      vendor = incoming.source_vendor
+      print(vendor.code)          # value of vendor.supplier_code
+
+   Foreign-key ``field`` targets, :class:`CompositeKey` primary keys and
+   multi-column indexes are all expressed using the new Python field names
+   and automatically resolve back to the real physical columns.  Because the
+   mapping is a per-call argument, the same ``Introspector`` can produce a
+   mapped generation followed by a default-named generation without any
+   mapping leaking between them; cycle-deferred foreign keys are bound only
+   within the model generation that created them.
+
+   The module-level :func:`generate_models` helper accepts the same mapping
+   via ``column_names`` (or the ``column_name_map`` alias).
 
 
 .. _pwiz:
@@ -1344,6 +1403,10 @@ ready-to-use Peewee model code.
 
    # Introspect only specific tables:
    pwiz -e postgresql my_db -t user,tweet,follow
+
+   # Rename physical columns to Python field names (physical columns are
+   # kept as column_name on the generated fields):
+   pwiz -e sqlite my.db -N '{"incoming": {"vendor_id": "source_vendor"}}'
 
 
 Command-line options:
@@ -1374,6 +1437,10 @@ Command-line options:
 | ``-I`` | Ignore fields whose type is unknown       |                         |
 +--------+-------------------------------------------+-------------------------+
 | ``-L`` | Use legacy table and column naming        |                         |
++--------+-------------------------------------------+-------------------------+
+| ``-N`` | Map physical columns to Python field      | ``-N '{"t": {"c":       |
+|        | names, per table (JSON or Python literal,  | "field"}}'``            |
+|        | or ``@mapping.json``)                     |                         |
 +--------+-------------------------------------------+-------------------------+
 
 Valid ``-e`` values: ``sqlite``, ``mysql``, ``postgresql``, ``cockroachdb``.

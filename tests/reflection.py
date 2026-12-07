@@ -3,6 +3,7 @@ import re
 import warnings
 
 from peewee import *
+from peewee import DeferredForeignKey
 from playhouse.reflection import *
 
 from .base import IS_CRDB
@@ -910,3 +911,345 @@ class TestReflectionFacets(BaseReflectionTestCase):
                              ['facets_expr'])
         finally:
             self.database.execute_sql('DROP INDEX facets_expr')
+
+
+@requires_sqlite
+class TestColumnNameMapping(BaseReflectionTestCase):
+    # Raw tables mirroring the mapping scenario: vendor.supplier_code is a
+    # unique non-PK target, incoming.vendor_id references it, detail has a
+    # composite primary key and references vendor.id, and the two main
+    # tables reference each other through unique business columns.
+    vendor_table = 'rm_vendor'
+    incoming_table = 'rm_incoming'
+    detail_table = 'rm_detail'
+    tables = (detail_table, incoming_table, vendor_table)
+
+    mapping = {
+        incoming_table: {
+            'vendor_id': 'source_vendor',
+            'business_no': 'receipt_no'},
+        vendor_table: {'supplier_code': 'code'},
+    }
+
+    def setUp(self):
+        super(TestColumnNameMapping, self).setUp()
+        cursor = self.database.cursor()
+        cursor.executescript(
+            'CREATE TABLE rm_vendor ('
+            'id INTEGER NOT NULL PRIMARY KEY, '
+            'supplier_code VARCHAR(32) NOT NULL UNIQUE, '
+            'preferred_incoming VARCHAR(32) NULL, '
+            'CONSTRAINT fk_rm_vendor_pref '
+            'FOREIGN KEY (preferred_incoming) '
+            'REFERENCES rm_incoming (business_no)); '
+            'CREATE TABLE rm_incoming ('
+            'id INTEGER NOT NULL PRIMARY KEY, '
+            'business_no VARCHAR(32) NOT NULL UNIQUE, '
+            'vendor_id VARCHAR(32) NOT NULL, '
+            'CONSTRAINT fk_rm_incoming_vendor '
+            'FOREIGN KEY (vendor_id) '
+            'REFERENCES rm_vendor (supplier_code)); '
+            'CREATE TABLE rm_detail ('
+            'vendor_id INTEGER NOT NULL, '
+            'line_no INTEGER NOT NULL, '
+            'qty INTEGER NOT NULL DEFAULT 0, '
+            'PRIMARY KEY (vendor_id, line_no), '
+            'CONSTRAINT fk_rm_detail_vendor '
+            'FOREIGN KEY (vendor_id) REFERENCES rm_vendor (id)); '
+            'CREATE INDEX idx_rm_incoming_src_biz '
+            'ON rm_incoming (vendor_id, business_no); '
+            'CREATE INDEX idx_rm_vendor_code_pref '
+            'ON rm_vendor (supplier_code, preferred_incoming);')
+        self.database.execute_sql(
+            'INSERT INTO rm_vendor (id, supplier_code) VALUES '
+            '(1, \'SUP-001\'), (2, \'SUP-002\')')
+        self.database.execute_sql(
+            'INSERT INTO rm_incoming (id, business_no, vendor_id) VALUES '
+            '(10, \'BN-1001\', \'SUP-001\'), '
+            '(11, \'BN-1002\', \'SUP-002\')')
+        self.database.execute_sql(
+            'INSERT INTO rm_detail (vendor_id, line_no, qty) VALUES '
+            '(1, 1, 5), (1, 2, 7), (2, 1, 3)')
+        self.database.execute_sql(
+            'UPDATE rm_vendor SET preferred_incoming = \'BN-1001\' '
+            'WHERE id = 1')
+        self.database.execute_sql(
+            'UPDATE rm_vendor SET preferred_incoming = \'BN-1002\' '
+            'WHERE id = 2')
+
+    def tearDown(self):
+        for table in self.tables:
+            self.database.execute_sql('DROP TABLE IF EXISTS %s' % table)
+        super(TestColumnNameMapping, self).tearDown()
+
+    def _index_physical_columns(self, model, field_names):
+        for index in model._meta.fields_to_index():
+            names = [getattr(expr, 'name', None)
+                     for expr in index._expressions]
+            if names == field_names:
+                return [expr.column_name for expr in index._expressions]
+        return None
+
+    def test_normalize_mapping_forms(self):
+        normalize = Introspector.normalize_column_names
+        self.assertEqual(normalize(None), {})
+        self.assertEqual(
+            normalize({'t': {'c': 'f'}}), {'t': {'c': 'f'}})
+        self.assertEqual(
+            normalize({('t', 'c'): 'f'}), {'t': {'c': 'f'}})
+        self.assertEqual(
+            normalize({'t.c': 'f'}), {'t': {'c': 'f'}})
+        for bad in ({'t': 'not-a-map'}, {'t': {'c': '1bad'}},
+                     {'t': {'c': 'class'}}, {'t': {'': 'f'}}):
+            self.assertRaises(ValueError, normalize, bad)
+
+    def test_mapping_renames_fields_but_keeps_physical_columns(self):
+        metadata = self.introspector.introspect(
+            table_names=list(self.tables), column_names=self.mapping)
+        incoming = metadata.columns[self.incoming_table]
+        vendor = metadata.columns[self.vendor_table]
+        self.assertEqual(incoming['vendor_id'].name, 'source_vendor')
+        self.assertEqual(incoming['business_no'].name, 'receipt_no')
+        self.assertEqual(incoming['vendor_id'].column_name, 'vendor_id')
+        self.assertEqual(vendor['supplier_code'].name, 'code')
+        self.assertEqual(vendor['supplier_code'].column_name,
+                         'supplier_code')
+
+        models = self.introspector.generate_models(
+            table_names=list(self.tables), column_names=self.mapping)
+        Incoming = models[self.incoming_table]
+        Vendor = models[self.vendor_table]
+        Detail = models[self.detail_table]
+
+        self.assertIn('source_vendor', Incoming._meta.fields)
+        self.assertIn('receipt_no', Incoming._meta.fields)
+        self.assertNotIn('vendor_id', Incoming._meta.fields)
+
+        fk = Incoming._meta.fields['source_vendor']
+        self.assertIsInstance(fk, ForeignKeyField)
+        self.assertEqual(fk.column_name, 'vendor_id')
+        self.assertIs(fk.rel_model, Vendor)
+        self.assertEqual(fk.rel_field.name, 'code')
+
+        code = Vendor._meta.fields['code']
+        self.assertEqual(code.column_name, 'supplier_code')
+        self.assertTrue(code.unique)
+
+        preferred = Vendor._meta.fields['preferred_incoming']
+        self.assertIs(preferred.rel_model, Incoming)
+        self.assertEqual(preferred.rel_field.name, 'receipt_no')
+
+        pk = Detail._meta.primary_key
+        self.assertIsInstance(pk, CompositeKey)
+        self.assertEqual(pk.field_names, ('vendor', 'line_no'))
+        pk_columns = [Detail._meta.fields[name].column_name
+                      for name in pk.field_names]
+        self.assertEqual(pk_columns, ['vendor_id', 'line_no'])
+
+        self.assertIn(
+            (['source_vendor', 'receipt_no'], False),
+            Incoming._meta.indexes)
+        self.assertIn(
+            (['code', 'preferred_incoming'], False),
+            Vendor._meta.indexes)
+        self.assertEqual(
+            self._index_physical_columns(
+                Incoming, ['source_vendor', 'receipt_no']),
+            ['vendor_id', 'business_no'])
+        self.assertEqual(
+            self._index_physical_columns(
+                Vendor, ['code', 'preferred_incoming']),
+            ['supplier_code', 'preferred_incoming'])
+
+        insert_sql, _ = Incoming.insert(
+            id=99, receipt_no='BN-X', source_vendor='SUP-X').sql()
+        self.assertIn('"vendor_id"', insert_sql)
+        self.assertIn('"business_no"', insert_sql)
+        self.assertNotIn('source_vendor', insert_sql)
+        self.assertNotIn('receipt_no', insert_sql)
+
+    def test_mapped_generation_relationships_composite_and_writes(self):
+        models = self.introspector.generate_models(
+            table_names=[self.incoming_table, self.vendor_table,
+                         self.detail_table],
+            column_names=self.mapping)
+        Incoming = models[self.incoming_table]
+        Vendor = models[self.vendor_table]
+        Detail = models[self.detail_table]
+
+        incoming = Incoming.get(Incoming.receipt_no == 'BN-1001')
+        vendor = incoming.source_vendor
+        self.assertIsInstance(vendor, Vendor)
+        self.assertEqual(vendor.code, 'SUP-001')
+        self.assertEqual(vendor.id, 1)
+
+        vendor1 = Vendor.get(Vendor.id == 1)
+        back = vendor1.preferred_incoming
+        self.assertIsInstance(back, Incoming)
+        self.assertEqual(back.receipt_no, 'BN-1001')
+        backrefs = list(vendor1.rm_incoming_vendor_id_rel)
+        self.assertEqual(len(backrefs), 1)
+        self.assertEqual(backrefs[0].receipt_no, 'BN-1001')
+
+        detail = (Detail.select()
+                  .where(Detail.vendor_id == 1, Detail.line_no == 2).get())
+        self.assertEqual(detail.qty, 7)
+
+        new_vendor = Vendor.create(id=3, code='SUP-003')
+        new_incoming = Incoming.create(
+            id=12, receipt_no='BN-1003', source_vendor=new_vendor)
+        new_vendor.preferred_incoming = new_incoming
+        new_vendor.save()
+        row = self.database.execute_sql(
+            'SELECT supplier_code, preferred_incoming '
+            'FROM rm_vendor WHERE id = 3').fetchone()
+        self.assertEqual(row, ('SUP-003', 'BN-1003'))
+        row = self.database.execute_sql(
+            'SELECT vendor_id, business_no FROM rm_incoming WHERE id = 12'
+        ).fetchone()
+        self.assertEqual(row, ('SUP-003', 'BN-1003'))
+        Detail.create(vendor_id=3, line_no=1, qty=9)
+        row = self.database.execute_sql(
+            'SELECT qty FROM rm_detail WHERE vendor_id = 3 AND line_no = 1'
+        ).fetchone()
+        self.assertEqual(row, (9,))
+
+    def test_mapping_does_not_leak_between_reflections(self):
+        mapped = self.introspector.generate_models(
+            table_names=[self.incoming_table, self.vendor_table,
+                         self.detail_table],
+            column_names=self.mapping)
+        incoming_mapped = mapped[self.incoming_table]
+        vendor_mapped = mapped[self.vendor_table]
+        self.assertIs(
+            incoming_mapped._meta.fields['source_vendor'].rel_model,
+            vendor_mapped)
+
+        # A second reflection with the same Introspector and no mapping uses
+        # the default derived (old) names and its own model generation.
+        legacy = self.introspector.generate_models(
+            table_names=[self.detail_table, self.incoming_table,
+                         self.vendor_table])
+        IncomingOld = legacy[self.incoming_table]
+        VendorOld = legacy[self.vendor_table]
+        self.assertIn('vendor', IncomingOld._meta.fields)
+        self.assertNotIn('source_vendor', IncomingOld._meta.fields)
+        old_fk = IncomingOld._meta.fields['vendor']
+        self.assertEqual(old_fk.column_name, 'vendor_id')
+        self.assertIs(old_fk.rel_model, VendorOld)
+        self.assertEqual(old_fk.rel_field.name, 'supplier_code')
+        self.assertIn('supplier_code', VendorOld._meta.fields)
+        self.assertIs(
+            VendorOld._meta.fields['preferred_incoming'].rel_model,
+            IncomingOld)
+
+        # Metadata-level calls are isolated as well, and the mapping can be
+        # re-applied on the same Introspector.
+        plain = self.introspector.introspect(
+            table_names=list(self.tables))
+        self.assertEqual(
+            plain.columns[self.incoming_table]['vendor_id'].name, 'vendor')
+        self.assertEqual(
+            plain.columns[self.vendor_table]['supplier_code'].name,
+            'supplier_code')
+        remapped = self.introspector.introspect(
+            table_names=list(self.tables), column_names=self.mapping)
+        self.assertEqual(
+            remapped.columns[self.incoming_table]['vendor_id'].name,
+            'source_vendor')
+
+        # Both generations remain usable and keep their own bound fields.
+        inc = IncomingOld.get(IncomingOld.business_no == 'BN-1001')
+        self.assertEqual(inc.vendor.supplier_code, 'SUP-001')
+        self.assertEqual(
+            incoming_mapped.get(
+                incoming_mapped.receipt_no == 'BN-1002').source_vendor.code,
+            'SUP-002')
+        self.assertIs(
+            incoming_mapped._meta.fields['source_vendor'].rel_model,
+            vendor_mapped)
+        self.assertIs(
+            IncomingOld._meta.fields['vendor'].rel_model, VendorOld)
+
+    def test_colliding_mapping_fails_and_independent_reflection_works(self):
+        # Build the two prior generations first.
+        mapped = self.introspector.generate_models(
+            table_names=list(self.tables), column_names=self.mapping)
+        IncomingNew = mapped[self.incoming_table]
+        VendorNew = mapped[self.vendor_table]
+        legacy = self.introspector.generate_models(
+            table_names=list(self.tables))
+        IncomingOld = legacy[self.incoming_table]
+        VendorOld = legacy[self.vendor_table]
+
+        # Mapping supplier_code onto the existing unmapped `id` field collides.
+        bad_mapping = {self.vendor_table: {'supplier_code': 'id'}}
+        with self.assertRaises(ValueError):
+            self.introspector.generate_models(
+                table_names=[self.vendor_table], column_names=bad_mapping)
+        with self.assertRaises(ValueError):
+            self.introspector.introspect(
+                column_names={self.vendor_table: {'missing_col': 'x'}})
+
+        # The failed call must not leave cycle-deferred fields pending.
+        pending = [d for d in DeferredForeignKey._unresolved
+                   if d.rel_model_name in self.tables]
+        self.assertEqual(pending, [])
+
+        # An independent reflection (fresh Introspector via module helper)
+        # can read data written through both earlier generations and write.
+        independent = generate_models(self.database)
+        VendorInd = independent[self.vendor_table]
+        IncomingInd = independent[self.incoming_table]
+        self.assertIs(
+            IncomingInd._meta.fields['vendor'].rel_model, VendorInd)
+
+        VendorNew.create(id=3, code='SUP-003')
+        IncomingNew.create(id=12, receipt_no='BN-1003',
+                           source_vendor=VendorNew.get(
+                               VendorNew.code == 'SUP-003'))
+        VendorOld.create(id=4, supplier_code='SUP-004')
+        IncomingOld.create(
+            id=13, business_no='BN-1004',
+            vendor=VendorOld.get(VendorOld.supplier_code == 'SUP-004'))
+
+        self.assertEqual(
+            VendorInd.get(VendorInd.supplier_code == 'SUP-003').id, 3)
+        self.assertEqual(
+            VendorInd.get(VendorInd.supplier_code == 'SUP-004').id, 4)
+        self.assertEqual(
+            IncomingInd.get(IncomingInd.business_no == 'BN-1003').vendor_id,
+            'SUP-003')
+        self.assertEqual(
+            IncomingInd.get(IncomingInd.business_no == 'BN-1004').vendor_id,
+            'SUP-004')
+
+        vendor5 = VendorInd.create(id=5, supplier_code='SUP-005')
+        incoming5 = IncomingInd.create(
+            id=14, business_no='BN-1005', vendor=vendor5)
+        vendor5.preferred_incoming = incoming5
+        vendor5.save()
+        row = self.database.execute_sql(
+            'SELECT vendor_id, business_no FROM rm_incoming WHERE id = 14'
+        ).fetchone()
+        self.assertEqual(row, ('SUP-005', 'BN-1005'))
+
+        # The deferred cycle edges of the earlier generations still point at
+        # their own model classes / mapped target fields.
+        self.assertIs(
+            IncomingNew._meta.fields['source_vendor'].rel_model, VendorNew)
+        self.assertEqual(
+            IncomingNew._meta.fields['source_vendor'].rel_field.name, 'code')
+        self.assertIs(
+            IncomingOld._meta.fields['vendor'].rel_model, VendorOld)
+        self.assertEqual(
+            IncomingOld._meta.fields['vendor'].rel_field.name,
+            'supplier_code')
+        self.assertEqual(
+            IncomingNew.get(
+                IncomingNew.receipt_no == 'BN-1001').source_vendor.code,
+            'SUP-001')
+        self.assertEqual(
+            IncomingOld.get(
+                IncomingOld.business_no == 'BN-1001').vendor.supplier_code,
+            'SUP-001')

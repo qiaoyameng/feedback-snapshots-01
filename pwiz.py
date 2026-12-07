@@ -1,6 +1,8 @@
 #!/usr/bin/env python
 
+import ast
 import datetime
+import json
 import os
 import sys
 from getpass import getpass
@@ -50,11 +52,37 @@ def make_introspector(database_type, database_name, **kwargs):
     db = DatabaseClass(database_name, **kwargs)
     return Introspector.from_database(db, schema=schema)
 
+def parse_column_names(value):
+    """
+    Parse a per-table / per-column Python field-name mapping.
+
+    Accepts a JSON object (or a Python literal) of the form
+    ``{"table": {"physical_column": "python_field"}}``.  A leading ``@``
+    loads the mapping from the referenced file.
+    """
+    if not value:
+        return None
+    if value.startswith('@'):
+        with open(value[1:], 'r') as handle:
+            value = handle.read()
+    try:
+        mapping = json.loads(value)
+    except ValueError:
+        mapping = ast.literal_eval(value)
+    if not isinstance(mapping, dict):
+        raise ValueError(
+            'Column-name mapping must be an object mapping table names to '
+            'objects mapping original column names to Python field names.')
+    return mapping
+
+
 def print_models(introspector, tables=None, preserve_order=False,
-                 include_views=False, ignore_unknown=False, snake_case=True):
+                 include_views=False, ignore_unknown=False, snake_case=True,
+                 column_names=None):
     database = introspector.introspect(table_names=tables,
                                        include_views=include_views,
-                                       snake_case=snake_case)
+                                       snake_case=snake_case,
+                                       column_names=column_names)
 
     db_kwargs = introspector.get_database_kwargs()
     header = HEADER % (
@@ -191,6 +219,10 @@ def get_option_parser():
        help='Ignore fields whose type cannot be determined.')
     ao('-L', '--legacy-naming', action='store_true', dest='legacy_naming',
        help='Use legacy table- and column-name generation.')
+    ao('-N', '--column-names', dest='column_names',
+       help=('Map physical column names to Python field names, per table. '
+             'Pass a JSON object like \'{"incoming": '
+             '{"vendor_id": "source_vendor"}}\', or @path/to/mapping.json.'))
     return parser
 
 def get_connect_kwargs(options):
@@ -225,8 +257,11 @@ def main():
     if options.info:
         print_header(' '.join(sys.argv[1:]), introspector)
 
+    column_names = parse_column_names(options.column_names)
+
     print_models(introspector, tables, options.preserve_order, options.views,
-                 options.ignore_unknown, not options.legacy_naming)
+                 options.ignore_unknown, not options.legacy_naming,
+                 column_names=column_names)
 
 
 if __name__ == '__main__':
