@@ -68,6 +68,11 @@ try:
     MODULES.append(json_field)
 except NotSupportedError:
     print('Unable to import json_field tests, requires sqlite >= 3.38.')
+try:
+    from . import json_chain
+    MODULES.append(json_chain)
+except NotSupportedError:
+    print('Unable to import json_chain tests, requires sqlite >= 3.38.')
 from . import kv
 MODULES.append(kv)
 from . import migrations
