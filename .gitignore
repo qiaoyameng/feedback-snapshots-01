@@ -46,5 +46,8 @@ env
 env2
 env3
 
+# Local shutdown-diagnostic bundles and benchmark output
+diagnostics-out/
+
 # Completions Index
 completions.idx

@@ -12,11 +12,24 @@
 # language governing permissions and limitations under the License.
 import heapq
 import logging
+import os
 import threading
 
 from botocore.exceptions import ClientError
 
 from s3transfer.compat import seekable
+from s3transfer.diagnostics import (
+    BODY_COMPLETE,
+    BODY_STOPPED,
+    CREDENTIAL_GET,
+    HEAD_BEGIN,
+    HEAD_CREDENTIAL,
+    RENAME_BEGIN,
+    RENAME_COMPLETED,
+    RENAME_FAILED,
+    TEMP_ALLOCATED,
+    record_event,
+)
 from s3transfer.exceptions import (
     RetriesExceededError,
     S3DownloadFailedError,
@@ -168,6 +181,12 @@ class DownloadFilenameOutputManager(DownloadOutputManager):
         self._final_filename = fileobj
         self._temp_filename = self._osutil.get_temp_filename(fileobj)
         self._temp_fileobj = self._get_temp_fileobj()
+        record_event(
+            self._transfer_coordinator,
+            TEMP_ALLOCATED,
+            temp_path=self._temp_filename,
+            final_path=self._final_filename,
+        )
         return self._temp_fileobj
 
     def get_final_io_task(self):
@@ -376,10 +395,25 @@ class DownloadSubmissionTask(SubmissionTask):
             transfer_future.meta.size is None
             or transfer_future.meta.etag is None
         ):
+            head_extra_args = transfer_future.meta.call_args.extra_args
+            record_event(
+                self._transfer_coordinator,
+                HEAD_BEGIN,
+                bucket=transfer_future.meta.call_args.bucket,
+                key=transfer_future.meta.call_args.key,
+                requested_version_id=head_extra_args.get('VersionId'),
+            )
             response = client.head_object(
                 Bucket=transfer_future.meta.call_args.bucket,
                 Key=transfer_future.meta.call_args.key,
-                **transfer_future.meta.call_args.extra_args,
+                **head_extra_args,
+            )
+            record_event(
+                self._transfer_coordinator,
+                HEAD_CREDENTIAL,
+                version_id=response.get('VersionId'),
+                etag=response.get('ETag'),
+                content_length=response.get('ContentLength'),
             )
             # If a size was not provided figure out the size for the
             # user.
@@ -812,6 +846,22 @@ class GetObjectTask(Task):
                 # Store response so callback can extract metadata
                 self._response = response
 
+                # Record the commit credential for the exact bytes served
+                # by this request. This is the post-shutdown proof of which
+                # object version the local file contains; it is metadata only
+                # and never triggers another request.
+                record_event(
+                    self._transfer_coordinator,
+                    CREDENTIAL_GET,
+                    part_index=start_index,
+                    range=extra_args.get('Range'),
+                    attempt=i,
+                    version_id=response.get('VersionId'),
+                    etag=response.get('ETag'),
+                    content_length=response.get('ContentLength'),
+                    content_range=response.get('ContentRange'),
+                )
+
                 self._validate_content_range(
                     extra_args.get('Range'),
                     response.get('ContentRange'),
@@ -840,7 +890,21 @@ class GetObjectTask(Task):
                         )
                         current_index += len(chunk)
                     else:
+                        record_event(
+                            self._transfer_coordinator,
+                            BODY_STOPPED,
+                            part_index=start_index,
+                            bytes_read=current_index - start_index,
+                        )
                         return
+                record_event(
+                    self._transfer_coordinator,
+                    BODY_COMPLETE,
+                    part_index=start_index,
+                    bytes_read=current_index - start_index,
+                    version_id=response.get('VersionId'),
+                    etag=response.get('ETag'),
+                )
                 return
             except ClientError as e:
                 error_code = e.response.get('Error', {}).get('Code')
@@ -971,8 +1035,34 @@ class IORenameFileTask(Task):
     """
 
     def _main(self, fileobj, final_filename, osutil):
+        temp_filename = fileobj.name
+        record_event(
+            self._transfer_coordinator,
+            RENAME_BEGIN,
+            temp_path=temp_filename,
+            final_filename=final_filename,
+        )
         fileobj.close()
-        osutil.rename_file(fileobj.name, final_filename)
+        try:
+            osutil.rename_file(temp_filename, final_filename)
+        except Exception:
+            record_event(
+                self._transfer_coordinator,
+                RENAME_FAILED,
+                temp_path=temp_filename,
+                final_filename=final_filename,
+            )
+            raise
+        stat_result = os.stat(final_filename)
+        record_event(
+            self._transfer_coordinator,
+            RENAME_COMPLETED,
+            temp_path=temp_filename,
+            final_path=final_filename,
+            size=stat_result.st_size,
+            inode=stat_result.st_ino,
+            mtime_ns=stat_result.st_mtime_ns,
+        )
 
 
 class IOCloseTask(Task):

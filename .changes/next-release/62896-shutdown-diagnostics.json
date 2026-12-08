@@ -1,0 +1,5 @@
+{
+  "category": "Shutdown diagnostics",
+  "description": "Add s3transfer.diagnostics with an append-only evidence ledger, three-source (ledger state / local files / VersionId-ETag credentials) reconciliation, reproducible controlled-order replay, next-shift recheck list and cost/p95 benchmarking; attach optional ledger to TransferManager.",
+  "type": "feature"
+}

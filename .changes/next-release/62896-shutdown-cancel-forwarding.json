@@ -1,0 +1,5 @@
+{
+  "category": "TransferManager",
+  "description": "Fix TransferManager.shutdown(cancel=True, cancel_msg=...) forwarding the boolean as the cancel message and the message string as the exception type, which raised TypeError: 'str' object is not callable before executor shutdown; cancel_msg and CancelledError are now forwarded correctly.",
+  "type": "bugfix"
+}

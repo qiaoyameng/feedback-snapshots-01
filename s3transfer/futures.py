@@ -18,6 +18,16 @@ from collections import namedtuple
 from concurrent import futures
 
 from s3transfer.compat import MAXINT
+from s3transfer.diagnostics import (
+    ANNOUNCE_BEGIN,
+    ANNOUNCE_COMPLETE,
+    CALLBACK_BEGIN,
+    CALLBACK_END,
+    CALLBACK_ERROR,
+    COORDINATOR_STATE,
+    describe_callback,
+    record_event,
+)
 from s3transfer.exceptions import CancelledError, TransferNotDoneError
 from s3transfer.utils import FunctionContainer, TaskSemaphore
 
@@ -30,6 +40,15 @@ except ImportError:
 
 
 logger = logging.getLogger(__name__)
+
+
+def _exception_type_name(exc_or_type):
+    """Return a dotted, displayable exception/type name for the ledger."""
+    if isinstance(exc_or_type, type):
+        return f'{exc_or_type.__module__}.{exc_or_type.__name__}'
+    if exc_or_type is None:
+        return None
+    return f'{type(exc_or_type).__module__}.{type(exc_or_type).__name__}'
 
 
 class BaseTransferFuture:
@@ -113,8 +132,14 @@ class TransferFuture(BaseTransferFuture):
             self.cancel()
             raise e
 
-    def cancel(self):
-        self._coordinator.cancel()
+    def cancel(self, msg='', exc_type=CancelledError):
+        """Cancels the request associated with the TransferFuture
+
+        :param msg: Optional reason recorded on the cancellation exception
+            and in the shutdown diagnostic ledger.
+        :param exc_type: Exception type to attach to the cancellation.
+        """
+        self._coordinator.cancel(msg, exc_type)
 
     def set_exception(self, exception):
         """Sets the exception on the future."""
@@ -196,6 +221,8 @@ class TransferCoordinator:
         self._associated_futures_lock = threading.Lock()
         self._done_callbacks_lock = threading.Lock()
         self._failure_cleanups_lock = threading.Lock()
+        # Optional DiagnosticLedger-like recorder attached by the manager.
+        self.diagnostics = None
 
     def __repr__(self):
         return f'{self.__class__.__name__}(transfer_id={self.transfer_id})'
@@ -254,6 +281,7 @@ class TransferCoordinator:
             self._exception = None
             self._result = result
             self._status = 'success'
+        record_event(self, COORDINATOR_STATE, status='success')
 
     def set_exception(self, exception, override=False):
         """Set an exception for the TransferFuture
@@ -267,6 +295,17 @@ class TransferCoordinator:
             if not self.done() or override:
                 self._exception = exception
                 self._status = 'failed'
+                should_record = True
+            else:
+                should_record = False
+        if should_record:
+            record_event(
+                self,
+                COORDINATOR_STATE,
+                status='failed',
+                exception_type=_exception_type_name(exception),
+                exception_message=str(exception),
+            )
 
     def result(self):
         """Waits until TransferFuture is done and returns the result
@@ -301,16 +340,25 @@ class TransferCoordinator:
                 if self._status == 'not-started':
                     should_announce_done = True
                 self._status = 'cancelled'
+                record_event(
+                    self,
+                    COORDINATOR_STATE,
+                    status='cancelled',
+                    exception_type=_exception_type_name(exc_type),
+                    exception_message=str(msg),
+                )
                 if should_announce_done:
                     self.announce_done()
 
     def set_status_to_queued(self):
         """Sets the TransferFutrue's status to running"""
         self._transition_to_non_done_state('queued')
+        record_event(self, COORDINATOR_STATE, status='queued')
 
     def set_status_to_running(self):
         """Sets the TransferFuture's status to running"""
         self._transition_to_non_done_state('running')
+        record_event(self, COORDINATOR_STATE, status='running')
 
     def _transition_to_non_done_state(self, desired_state):
         with self._lock:
@@ -388,17 +436,19 @@ class TransferCoordinator:
         run any done callbacks associated to the TransferFuture if they have
         not already been ran.
         """
+        record_event(self, ANNOUNCE_BEGIN, status=self.status)
         if self.status != 'success':
             self._run_failure_cleanups()
         self._done_event.set()
         self._run_done_callbacks()
+        record_event(self, ANNOUNCE_COMPLETE, status=self.status)
 
     def _run_done_callbacks(self):
         # Run the callbacks and remove the callbacks from the internal
         # list so they do not get ran again if done is announced more than
         # once.
         with self._done_callbacks_lock:
-            self._run_callbacks(self._done_callbacks)
+            self._run_callbacks(self._done_callbacks, phase='done')
             self._done_callbacks = []
 
     def _run_failure_cleanups(self):
@@ -406,20 +456,45 @@ class TransferCoordinator:
         # list so they do not get ran again if done is announced more than
         # once.
         with self._failure_cleanups_lock:
-            self._run_callbacks(self.failure_cleanups)
+            self._run_callbacks(self.failure_cleanups, phase='cleanup')
             self._failure_cleanups = []
 
-    def _run_callbacks(self, callbacks):
-        for callback in callbacks:
-            self._run_callback(callback)
+    def _run_callbacks(self, callbacks, phase='done'):
+        for index, callback in enumerate(callbacks):
+            self._run_callback(callback, phase=phase, index=index)
 
-    def _run_callback(self, callback):
+    def _run_callback(self, callback, phase='done', index=None):
+        callback_name = describe_callback(callback)
+        record_event(
+            self,
+            CALLBACK_BEGIN,
+            phase=phase,
+            index=index,
+            callback=callback_name,
+        )
         try:
             callback()
         # We do not want a callback interrupting the process, especially
         # in the failure cleanups. So log and catch, the exception.
-        except Exception:
+        except Exception as e:
             logger.debug(f"Exception raised in {callback}.", exc_info=True)
+            record_event(
+                self,
+                CALLBACK_ERROR,
+                phase=phase,
+                index=index,
+                callback=callback_name,
+                exception_type=_exception_type_name(e),
+                exception_message=str(e),
+            )
+        else:
+            record_event(
+                self,
+                CALLBACK_END,
+                phase=phase,
+                index=index,
+                callback=callback_name,
+            )
 
 
 class BoundedExecutor:

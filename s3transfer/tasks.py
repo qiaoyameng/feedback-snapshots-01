@@ -13,6 +13,12 @@
 import copy
 import logging
 
+from s3transfer.diagnostics import (
+    TASK_BEGIN,
+    TASK_END,
+    TASK_SKIPPED,
+    record_event,
+)
 from s3transfer.utils import get_callbacks
 
 try:
@@ -126,6 +132,9 @@ class Task:
 
     def __call__(self, ctx=None):
         """The callable to use when submitting a Task to an executor"""
+        task_name = type(self).__name__
+        record_event(self._transfer_coordinator, TASK_BEGIN, task=task_name)
+        task_failed = False
         with start_as_current_context(ctx):
             try:
                 # Wait for all of futures this task depends on.
@@ -140,7 +149,14 @@ class Task:
                 # main() method.
                 if not self._transfer_coordinator.done():
                     return self._execute_main(kwargs)
+                record_event(
+                    self._transfer_coordinator,
+                    TASK_SKIPPED,
+                    task=task_name,
+                    coordinator_status=self._transfer_coordinator.status,
+                )
             except Exception as e:
+                task_failed = True
                 self._log_and_set_exception(e)
             finally:
                 # Run any done callbacks associated to the task no matter what.
@@ -151,6 +167,13 @@ class Task:
                     # If this is the final task announce that it is done if results
                     # are waiting on its completion.
                     self._transfer_coordinator.announce_done()
+
+                record_event(
+                    self._transfer_coordinator,
+                    TASK_END,
+                    task=task_name,
+                    raised=task_failed,
+                )
 
     def _execute_main(self, kwargs):
         # Do not display keyword args that should not be printed, especially

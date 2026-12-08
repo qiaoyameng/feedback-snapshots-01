@@ -1,0 +1,25 @@
+#!/usr/bin/env python
+"""Reproducible night-shift shutdown diagnostic (controlled local replay).
+
+Runs the scripted-order local collection that reproduces the four incident
+cases (shutdown exception-type defect, temp-not-renamed copy, renamed but
+callback-pending copy, version-crossing rename plus queued/completed
+coverage), writes a three-evidence diagnostic bundle and exits non-zero if
+any expectation fails.
+
+Usage::
+
+    ./scripts/diagnostics/reproduce-shutdown [--out-dir diagnostics-out/replay]
+"""
+
+import sys
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from s3transfer.diagnostics_replay import main  # noqa: E402
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -24,6 +24,14 @@ from s3transfer.constants import (
 )
 from s3transfer.copies import CopySubmissionTask
 from s3transfer.delete import DeleteSubmissionTask
+from s3transfer.diagnostics import (
+    MANAGER_EXECUTORS_SHUTDOWN,
+    MANAGER_SHUTDOWN_BEGIN,
+    MANAGER_SHUTDOWN_CANCEL_DISPATCHED,
+    MANAGER_SHUTDOWN_WAIT_COMPLETE,
+    TRANSFER_SUBMITTED,
+    safe_record,
+)
 from s3transfer.download import DownloadSubmissionTask
 from s3transfer.exceptions import CancelledError, FatalError
 from s3transfer.futures import (
@@ -47,6 +55,32 @@ from s3transfer.utils import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _diagnostic_target(call_args):
+    """Return the local filesystem target for a filename transfer.
+
+    Only a plain ``str`` fileobj is a path the diagnostic can reconcile
+    against disk. File-like targets and S3 copy sources are represented by
+    their bucket/key instead; returning ``None`` here keeps their
+    non-path descriptors out of filesystem matching.
+    """
+    fileobj = getattr(call_args, 'fileobj', None)
+    if isinstance(fileobj, str):
+        return fileobj
+    return None
+
+
+def _requested_version_id(call_args):
+    """Return the caller-pinned VersionId, if any, for the entry point."""
+    extra_args = getattr(call_args, 'extra_args', None) or {}
+    version_id = extra_args.get('VersionId')
+    if version_id is not None:
+        return version_id
+    copy_source = getattr(call_args, 'copy_source', None)
+    if isinstance(copy_source, dict):
+        return copy_source.get('VersionId')
+    return None
 
 
 class TransferConfig:
@@ -239,7 +273,14 @@ class TransferManager:
         ),
     }
 
-    def __init__(self, client, config=None, osutil=None, executor_cls=None):
+    def __init__(
+        self,
+        client,
+        config=None,
+        osutil=None,
+        executor_cls=None,
+        diagnostics=None,
+    ):
         """A transfer manager interface for Amazon S3
 
         :param client: Client to be used by the manager
@@ -250,6 +291,12 @@ class TransferManager:
         :type executor_cls: s3transfer.futures.BaseExecutor
         :param executor_cls: The class of executor to use with the transfer
             manager. By default, concurrent.futures.ThreadPoolExecutor is used.
+
+        :param diagnostics: Optional ``s3transfer.diagnostics.DiagnosticLedger``
+            (or any object with a ``record(kind, **payload)`` method) that
+            receives the lightweight lifecycle/evidence events used by the
+            reproducible shutdown diagnostic. When ``None`` all diagnostic
+            instrumentation is a cheap no-op.
         """
         self._client = client
         self._config = config
@@ -258,6 +305,7 @@ class TransferManager:
         self._osutil = osutil
         if osutil is None:
             self._osutil = OSUtils()
+        self._diagnostics = diagnostics
         self._coordinator_controller = TransferCoordinatorController()
         # A counter to create unique id's for each transfer submitted.
         self._id_counter = 0
@@ -357,7 +405,10 @@ class TransferManager:
         if self._bandwidth_limiter:
             extra_main_kwargs['bandwidth_limiter'] = self._bandwidth_limiter
         return self._submit_transfer(
-            call_args, UploadSubmissionTask, extra_main_kwargs
+            call_args,
+            UploadSubmissionTask,
+            extra_main_kwargs,
+            operation='upload',
         )
 
     def download(
@@ -405,7 +456,10 @@ class TransferManager:
         if self._bandwidth_limiter:
             extra_main_kwargs['bandwidth_limiter'] = self._bandwidth_limiter
         return self._submit_transfer(
-            call_args, DownloadSubmissionTask, extra_main_kwargs
+            call_args,
+            DownloadSubmissionTask,
+            extra_main_kwargs,
+            operation='download',
         )
 
     def copy(
@@ -494,7 +548,9 @@ class TransferManager:
             subscribers=subscribers,
             source_client=source_client,
         )
-        return self._submit_transfer(call_args, CopySubmissionTask)
+        return self._submit_transfer(
+            call_args, CopySubmissionTask, operation='copy'
+        )
 
     def delete(self, bucket, key, extra_args=None, subscribers=None):
         """Delete an S3 object.
@@ -530,7 +586,9 @@ class TransferManager:
             extra_args=extra_args,
             subscribers=subscribers,
         )
-        return self._submit_transfer(call_args, DeleteSubmissionTask)
+        return self._submit_transfer(
+            call_args, DeleteSubmissionTask, operation='delete'
+        )
 
     def _validate_if_bucket_supported(self, bucket):
         # s3 high level operations don't support some resources
@@ -562,14 +620,43 @@ class TransferManager:
             set_default_checksum_algorithm(extra_args)
 
     def _submit_transfer(
-        self, call_args, submission_task_cls, extra_main_kwargs=None
+        self,
+        call_args,
+        submission_task_cls,
+        extra_main_kwargs=None,
+        operation=None,
     ):
         if not extra_main_kwargs:
             extra_main_kwargs = {}
 
+        if operation is None:
+            operation = {
+                UploadSubmissionTask: 'upload',
+                DownloadSubmissionTask: 'download',
+                CopySubmissionTask: 'copy',
+                DeleteSubmissionTask: 'delete',
+            }.get(submission_task_cls, submission_task_cls.__name__)
+
         # Create a TransferFuture to return back to the user
         transfer_future, components = self._get_future_with_components(
             call_args
+        )
+
+        # Record the entry point and its identifying arguments. The target
+        # is only displayed when it is a filesystem path; file-like targets
+        # are represented by their type to avoid leaking user objects.
+        safe_record(
+            self._diagnostics,
+            TRANSFER_SUBMITTED,
+            transfer_id=components['coordinator'].transfer_id,
+            operation=operation,
+            bucket=getattr(call_args, 'bucket', None),
+            key=getattr(call_args, 'key', None),
+            target=_diagnostic_target(call_args),
+            target_is_path=isinstance(
+                getattr(call_args, 'fileobj', None), str
+            ),
+            requested_version_id=_requested_version_id(call_args),
         )
 
         # Add any provided done callbacks to the created transfer future
@@ -600,6 +687,9 @@ class TransferManager:
         transfer_id = self._id_counter
         # Creates a new transfer future along with its components
         transfer_coordinator = TransferCoordinator(transfer_id=transfer_id)
+        # Attach the optional evidence ledger so coordinator/task
+        # instrumentation can record this transfer's lifecycle.
+        transfer_coordinator.diagnostics = self._diagnostics
         # Track the transfer coordinator for transfers to manage.
         self._coordinator_controller.add_transfer_coordinator(
             transfer_coordinator
@@ -677,18 +767,40 @@ class TransferManager:
         :param cancel_msg: The message to specify if canceling all in-progress
             transfers.
         """
-        self._shutdown(cancel, cancel, cancel_msg)
+        # Forward cancel_msg as the cancellation message and let
+        # _shutdown use its default CancelledError exception type. The
+        # previous forwarding ``_shutdown(cancel, cancel, cancel_msg)``
+        # passed the boolean as the message and the message string as the
+        # exception class, so ``exc_type(msg)`` raised
+        # ``TypeError: 'str' object is not callable`` on every canceling
+        # shutdown that had a tracked coordinator.
+        self._shutdown(cancel, cancel_msg)
 
     def _shutdown(self, cancel, cancel_msg, exc_type=CancelledError):
+        exc_type_name = getattr(exc_type, '__name__', repr(exc_type))
+        safe_record(
+            self._diagnostics,
+            MANAGER_SHUTDOWN_BEGIN,
+            cancel=cancel,
+            cancel_msg=cancel_msg,
+            exc_type=exc_type_name,
+        )
         if cancel:
             # Cancel all in-flight transfers if requested, before waiting
             # for them to complete.
             self._coordinator_controller.cancel(cancel_msg, exc_type)
+            safe_record(
+                self._diagnostics,
+                MANAGER_SHUTDOWN_CANCEL_DISPATCHED,
+                cancel_msg=cancel_msg,
+                exc_type=exc_type_name,
+            )
         try:
             # Wait until there are no more in-progress transfers. This is
             # wrapped in a try statement because this can be interrupted
             # with a KeyboardInterrupt that needs to be caught.
             self._coordinator_controller.wait()
+            safe_record(self._diagnostics, MANAGER_SHUTDOWN_WAIT_COMPLETE)
         except KeyboardInterrupt:
             # If not errors were raised in the try block, the cancel should
             # have no coordinators it needs to run cancel on. If there was
@@ -702,6 +814,11 @@ class TransferManager:
             self._submission_executor.shutdown()
             self._request_executor.shutdown()
             self._io_executor.shutdown()
+            safe_record(
+                self._diagnostics,
+                MANAGER_EXECUTORS_SHUTDOWN,
+                executors=['submission', 'request', 'io'],
+            )
 
 
 class TransferCoordinatorController:
