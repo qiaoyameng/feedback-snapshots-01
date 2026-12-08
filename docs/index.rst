@@ -52,6 +52,7 @@ Usage guide
     install
     quickstart
     nesting
+    migration_compat
     custom_fields
     extending/index
     examples/index
