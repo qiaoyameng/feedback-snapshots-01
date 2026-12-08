@@ -66,6 +66,38 @@ TYPE_EXT = 5
 DEFAULT_RECURSE_LIMIT = 1024
 
 
+class _NeedMoreData:
+    """Sentinel yielded by the resumable decoder when more input is required."""
+
+    __slots__ = ()
+
+
+_NEED_MORE_DATA = _NeedMoreData()
+
+
+class _HeaderTypeMismatch(Exception):
+    """Raised internally when a header-only read sees the wrong container type."""
+
+    def __init__(self, message):
+        super().__init__(message)
+        self.message = message
+
+
+class _Frame:
+    """One open array/map container on the decoder's explicit stack."""
+
+    __slots__ = ("is_map", "size", "count", "acc", "key", "expect_value")
+
+    def __init__(self, is_map, size, acc):
+        self.is_map = is_map
+        self.size = size
+        self.count = 0
+        self.acc = acc
+        self.key = None
+        # Maps alternate between reading a key (False) and its value (True).
+        self.expect_value = False
+
+
 def _check_type_strict(obj, t, type=type, tuple=tuple):
     if type(t) is tuple:
         return type(obj) in t
@@ -315,6 +347,13 @@ class Unpacker:
         self._max_ext_len = max_ext_len
         self._stream_offset = 0
 
+        # Resumable decoder state. ``_op_gen`` keeps the live decoder
+        # generator of an operation suspended waiting for more bytes; it is
+        # only cleared once that operation finishes or fails hard.
+        self._op_gen = None
+        self._op_execute = None
+        self._unpacking = False
+
         if list_hook is not None and not callable(list_hook):
             raise TypeError("`list_hook` is not callable")
         if object_hook is not None and not callable(object_hook):
@@ -327,6 +366,8 @@ class Unpacker:
             raise TypeError("`ext_hook` is not callable")
 
     def feed(self, next_bytes):
+        if self._unpacking:
+            raise RuntimeError("Unpacker.feed() cannot be called while unpacking is in progress")
         assert self._feeding
         view = _get_data_from_buffer(next_bytes)
         if len(self._buffer) - self._buff_i + len(view) > self._max_buffer_size:
@@ -354,6 +395,12 @@ class Unpacker:
         return self._buffer[self._buff_i :]
 
     def read_bytes(self, n):
+        if self._unpacking:
+            raise RuntimeError(
+                "Unpacker.read_bytes() cannot be called while unpacking is in progress"
+            )
+        if self._op_gen is not None:
+            raise ValueError("Cannot switch unpacking methods while an object is incomplete")
         if n < 0:
             raise ValueError("nbytes must be non-negative")
         ret = self._read(n, raise_outofdata=False)
@@ -403,225 +450,403 @@ class Unpacker:
             self._buff_i = 0  # rollback
             raise OutOfData
 
-    def _read_header(self):
-        typ = TYPE_IMMEDIATE
-        n = 0
-        obj = None
-        self._reserve(1)
-        b = self._buffer[self._buff_i]
-        self._buff_i += 1
-        if b & 0b10000000 == 0:
-            obj = b
-        elif b & 0b11100000 == 0b11100000:
-            obj = -1 - (b ^ 0xFF)
-        elif b & 0b11100000 == 0b10100000:
-            n = b & 0b00011111
-            typ = TYPE_RAW
-            if n > self._max_str_len:
-                raise ValueError(f"{n} exceeds max_str_len({self._max_str_len})")
-            obj = self._read(n)
-        elif b & 0b11110000 == 0b10010000:
-            n = b & 0b00001111
-            typ = TYPE_ARRAY
-            if n > self._max_array_len:
-                raise ValueError(f"{n} exceeds max_array_len({self._max_array_len})")
-        elif b & 0b11110000 == 0b10000000:
-            n = b & 0b00001111
-            typ = TYPE_MAP
-            if n > self._max_map_len:
-                raise ValueError(f"{n} exceeds max_map_len({self._max_map_len})")
-        elif b == 0xC0:
-            obj = None
-        elif b == 0xC2:
-            obj = False
-        elif b == 0xC3:
-            obj = True
-        elif 0xC4 <= b <= 0xC6:
-            size, fmt, typ = _MSGPACK_HEADERS[b]
-            self._reserve(size)
-            if len(fmt) > 0:
-                n = struct.unpack_from(fmt, self._buffer, self._buff_i)[0]
-            else:
-                n = self._buffer[self._buff_i]
-            self._buff_i += size
-            if n > self._max_bin_len:
-                raise ValueError(f"{n} exceeds max_bin_len({self._max_bin_len})")
-            obj = self._read(n)
-        elif 0xC7 <= b <= 0xC9:
-            size, fmt, typ = _MSGPACK_HEADERS[b]
-            self._reserve(size)
-            L, n = struct.unpack_from(fmt, self._buffer, self._buff_i)
-            self._buff_i += size
-            if L > self._max_ext_len:
-                raise ValueError(f"{L} exceeds max_ext_len({self._max_ext_len})")
-            obj = self._read(L)
-        elif 0xCA <= b <= 0xD3:
-            size, fmt = _MSGPACK_HEADERS[b]
-            self._reserve(size)
-            if len(fmt) > 0:
-                obj = struct.unpack_from(fmt, self._buffer, self._buff_i)[0]
-            else:
-                obj = self._buffer[self._buff_i]
-            self._buff_i += size
-        elif 0xD4 <= b <= 0xD8:
-            size, fmt, typ = _MSGPACK_HEADERS[b]
-            if self._max_ext_len < size:
-                raise ValueError(f"{size} exceeds max_ext_len({self._max_ext_len})")
-            self._reserve(size + 1)
-            n, obj = struct.unpack_from(fmt, self._buffer, self._buff_i)
-            self._buff_i += size + 1
-        elif 0xD9 <= b <= 0xDB:
-            size, fmt, typ = _MSGPACK_HEADERS[b]
-            self._reserve(size)
-            if len(fmt) > 0:
-                (n,) = struct.unpack_from(fmt, self._buffer, self._buff_i)
-            else:
-                n = self._buffer[self._buff_i]
-            self._buff_i += size
-            if n > self._max_str_len:
-                raise ValueError(f"{n} exceeds max_str_len({self._max_str_len})")
-            obj = self._read(n)
-        elif 0xDC <= b <= 0xDD:
-            size, fmt, typ = _MSGPACK_HEADERS[b]
-            self._reserve(size)
-            (n,) = struct.unpack_from(fmt, self._buffer, self._buff_i)
-            self._buff_i += size
-            if n > self._max_array_len:
-                raise ValueError(f"{n} exceeds max_array_len({self._max_array_len})")
-        elif 0xDE <= b <= 0xDF:
-            size, fmt, typ = _MSGPACK_HEADERS[b]
-            self._reserve(size)
-            (n,) = struct.unpack_from(fmt, self._buffer, self._buff_i)
-            self._buff_i += size
-            if n > self._max_map_len:
-                raise ValueError(f"{n} exceeds max_map_len({self._max_map_len})")
+    def _refill_file(self):
+        """Append one chunk from the file-like input.
+
+        Mirrors the checkpoint compaction used by :meth:`_reserve`.  Returns
+        ``False`` at EOF without adding bytes.
+        """
+        if self._buf_checkpoint > 0:
+            del self._buffer[: self._buf_checkpoint]
+            self._buff_i -= self._buf_checkpoint
+            self._buf_checkpoint = 0
+
+        read_data = self.file_like.read(self._read_size)
+        if not read_data:
+            return False
+        if isinstance(read_data, memoryview):
+            read_data = read_data.tobytes()
+        self._buffer.extend(read_data)
+        if len(self._buffer) > self._max_buffer_size:
+            raise BufferFull
+        return True
+
+    def _run(self, execute, *, as_iter):
+        """Drive one top-level operation to completion or a suspend point.
+
+        An operation that is waiting for more bytes keeps its decoder
+        generator alive on ``self._op_gen``; calling the same operation again
+        after :meth:`feed` resumes it without re-reading or re-calling hooks
+        for already completed values.  A different operation while suspended
+        is rejected, matching the C extension.
+        """
+        if self._unpacking:
+            raise RuntimeError(
+                "Unpacker cannot be called recursively while unpacking is in progress"
+            )
+        if self._op_gen is not None:
+            if self._op_execute != execute:
+                raise ValueError("Cannot switch unpacking methods while an object is incomplete")
+            generator = self._op_gen
         else:
-            raise FormatError("Unknown header: 0x%x" % b)
-        return typ, n, obj
+            if execute == EX_READ_ARRAY_HEADER:
+                generator = self._decode_header(True)
+            elif execute == EX_READ_MAP_HEADER:
+                generator = self._decode_header(False)
+            else:
+                generator = self._decode_value_loop(execute)
+            self._op_gen = generator
+            self._op_execute = execute
 
-    def _unpack(self, execute=EX_CONSTRUCT):
-        typ, n, obj = self._read_header()
+        self._unpacking = True
+        try:
+            while True:
+                try:
+                    signal = next(generator)
+                except StopIteration as exc:
+                    self._op_gen = None
+                    self._op_execute = None
+                    self._consume()
+                    return exc.value
+                except _HeaderTypeMismatch as mismatch:
+                    self._op_gen = None
+                    self._op_execute = None
+                    # A rejected header probe leaves the whole object unread.
+                    self._buff_i = self._buf_checkpoint
+                    raise ValueError(mismatch.message) from None
+                except RecursionError:
+                    self._op_gen = None
+                    self._op_execute = None
+                    raise StackError
+                except BaseException:
+                    # Hard decode/business error: the operation is dead.  Keep
+                    # the cursor where the failure occurred (which is at the
+                    # end of a fully received object when one of its hooks
+                    # failed) and account for the bytes consumed so far.
+                    self._op_gen = None
+                    self._op_execute = None
+                    self._consume()
+                    raise
 
-        if execute == EX_READ_ARRAY_HEADER:
-            if typ != TYPE_ARRAY:
-                # Leave the object unread, as the C extension does.
-                self._buff_i = self._buf_checkpoint
-                raise ValueError("Expected array")
-            return n
-        if execute == EX_READ_MAP_HEADER:
-            if typ != TYPE_MAP:
-                self._buff_i = self._buf_checkpoint
-                raise ValueError("Expected map")
-            return n
-        # TODO should we eliminate the recursion?
-        if typ == TYPE_ARRAY:
-            if execute == EX_SKIP:
-                for i in range(n):
-                    # TODO check whether we need to call `list_hook`
-                    self._unpack(EX_SKIP)
-                return
-            ret = newlist_hint(min(n, 10000))
-            for i in range(n):
-                ret.append(self._unpack(EX_CONSTRUCT))
-            if self._list_hook is not None:
-                ret = self._list_hook(ret)
-            # TODO is the interaction between `list_hook` and `use_list` ok?
-            return ret if self._use_list else tuple(ret)
-        if typ == TYPE_MAP:
-            if execute == EX_SKIP:
-                for i in range(n):
-                    # TODO check whether we need to call hooks
-                    self._unpack(EX_SKIP)
-                    self._unpack(EX_SKIP)
-                return
+                if signal is not _NEED_MORE_DATA:
+                    continue
+
+                if self._feeding:
+                    # Genuinely incomplete input: retain the generator state
+                    # and let the caller supply more bytes or poll again.
+                    if as_iter:
+                        raise StopIteration
+                    raise OutOfData("No more data to unpack.")
+
+                if not self._refill_file():
+                    if as_iter:
+                        raise StopIteration
+                    raise OutOfData("No more data to unpack.")
+        finally:
+            self._unpacking = False
+
+    def _decode_ext_value(self, code, data):
+        if code == -1:  # timestamp
+            ts = Timestamp.from_bytes(data)
+            if self._timestamp == 1:
+                return ts.to_unix()
+            elif self._timestamp == 2:
+                return ts.to_unix_nano()
+            elif self._timestamp == 3:
+                return ts.to_datetime()
+            else:
+                return ts
+        return self._ext_hook(code, data)
+
+    def _make_frame(self, is_map, size, skip):
+        if skip:
+            acc = None
+        elif is_map:
+            acc = [] if self._object_pairs_hook is not None else {}
+        else:
+            acc = newlist_hint(min(size, 10000))
+        return _Frame(is_map, size, acc)
+
+    def _finish_frame(self, frame, skip):
+        if skip:
+            return None
+        if frame.is_map:
             if self._object_pairs_hook is not None:
                 # Pass a list, as the C extension does, so the whole map is
                 # consumed even if the hook does not iterate it.
-                pairs = []
-                for _ in range(n):
-                    key = self._unpack(EX_CONSTRUCT)
-                    if self._strict_map_key and type(key) not in (str, bytes):
-                        raise ValueError("%s is not allowed for map key" % str(type(key)))
-                    pairs.append((key, self._unpack(EX_CONSTRUCT)))
-                ret = self._object_pairs_hook(pairs)
-            else:
-                ret = {}
-                for _ in range(n):
-                    key = self._unpack(EX_CONSTRUCT)
-                    if self._strict_map_key and type(key) not in (str, bytes):
-                        raise ValueError("%s is not allowed for map key" % str(type(key)))
-                    if isinstance(key, str):
-                        key = sys.intern(key)
-                    ret[key] = self._unpack(EX_CONSTRUCT)
-                if self._object_hook is not None:
-                    ret = self._object_hook(ret)
-            return ret
-        if execute == EX_SKIP:
-            return
-        if typ == TYPE_RAW:
-            if self._raw:
-                obj = bytes(obj)
-            else:
-                obj = obj.decode("utf_8", self._unicode_errors)
-            return obj
-        if typ == TYPE_BIN:
-            return bytes(obj)
-        if typ == TYPE_EXT:
-            if n == -1:  # timestamp
-                ts = Timestamp.from_bytes(bytes(obj))
-                if self._timestamp == 1:
-                    return ts.to_unix()
-                elif self._timestamp == 2:
-                    return ts.to_unix_nano()
-                elif self._timestamp == 3:
-                    return ts.to_datetime()
+                return self._object_pairs_hook(frame.acc)
+            if self._object_hook is not None:
+                return self._object_hook(frame.acc)
+            return frame.acc
+        if self._list_hook is not None:
+            frame.acc = self._list_hook(frame.acc)
+        return frame.acc if self._use_list else tuple(frame.acc)
+
+    def _decode_value_loop(self, execute):
+        """Decode one top-level value with an explicit container stack.
+
+        The generator yields ``_NEED_MORE_DATA`` whenever the buffered bytes
+        are insufficient.  Because the frame stack and all local state live
+        in this generator frame, resuming after ``feed`` continues exactly
+        where parsing stopped; completed children and their hooks are never
+        processed again.
+        """
+        skip = execute == EX_SKIP
+        buf = self._buffer
+        stack = []
+        value = None
+
+        while True:
+            while self._buff_i >= len(buf):
+                yield _NEED_MORE_DATA
+            marker = buf[self._buff_i]
+            self._buff_i += 1
+
+            container = None
+
+            if marker < 0x80:  # Positive fixnum
+                value = marker
+            elif marker >= 0xE0:  # Negative fixnum
+                value = -1 - (marker ^ 0xFF)
+            elif 0xA0 <= marker <= 0xBF:  # FixRaw / FixStr
+                n = marker & 0x1F
+                if n > self._max_str_len:
+                    raise ValueError(f"{n} exceeds max_str_len({self._max_str_len})")
+                while self._buff_i + n > len(buf):
+                    yield _NEED_MORE_DATA
+                start = self._buff_i
+                self._buff_i = start + n
+                if skip:
+                    value = None
+                elif self._raw:
+                    value = bytes(buf[start : start + n])
                 else:
-                    return ts
+                    value = buf[start : start + n].decode("utf_8", self._unicode_errors)
+            elif 0x90 <= marker <= 0x9F:  # FixArray
+                n = marker & 0x0F
+                if n > self._max_array_len:
+                    raise ValueError(f"{n} exceeds max_array_len({self._max_array_len})")
+                container = (False, n)
+            elif 0x80 <= marker <= 0x8F:  # FixMap
+                n = marker & 0x0F
+                if n > self._max_map_len:
+                    raise ValueError(f"{n} exceeds max_map_len({self._max_map_len})")
+                container = (True, n)
+            elif marker == 0xC0:  # nil
+                value = None
+            elif marker == 0xC2:  # false
+                value = False
+            elif marker == 0xC3:  # true
+                value = True
+            elif 0xC4 <= marker <= 0xC6:  # Bin 8/16/32
+                size, fmt, _typ = _MSGPACK_HEADERS[marker]
+                while self._buff_i + size > len(buf):
+                    yield _NEED_MORE_DATA
+                if len(fmt) > 0:
+                    (n,) = struct.unpack_from(fmt, buf, self._buff_i)
+                else:
+                    n = buf[self._buff_i]
+                self._buff_i += size
+                if n > self._max_bin_len:
+                    raise ValueError(f"{n} exceeds max_bin_len({self._max_bin_len})")
+                while self._buff_i + n > len(buf):
+                    yield _NEED_MORE_DATA
+                start = self._buff_i
+                self._buff_i = start + n
+                value = None if skip else bytes(buf[start : start + n])
+            elif 0xC7 <= marker <= 0xC9:  # Ext 8/16/32
+                size, fmt, _typ = _MSGPACK_HEADERS[marker]
+                while self._buff_i + size > len(buf):
+                    yield _NEED_MORE_DATA
+                length, code = struct.unpack_from(fmt, buf, self._buff_i)
+                self._buff_i += size
+                if length > self._max_ext_len:
+                    raise ValueError(f"{length} exceeds max ext length({self._max_ext_len})")
+                while self._buff_i + length > len(buf):
+                    yield _NEED_MORE_DATA
+                start = self._buff_i
+                self._buff_i = start + length
+                if skip:
+                    value = None
+                else:
+                    data = bytes(buf[start : start + length])
+                    value = self._decode_ext_value(code, data)
+            elif 0xCA <= marker <= 0xD3:  # Float / signed-unsigned integers
+                size, fmt = _MSGPACK_HEADERS[marker]
+                while self._buff_i + size > len(buf):
+                    yield _NEED_MORE_DATA
+                if len(fmt) > 0:
+                    value = struct.unpack_from(fmt, buf, self._buff_i)[0]
+                else:
+                    value = buf[self._buff_i]
+                self._buff_i += size
+            elif 0xD4 <= marker <= 0xD8:  # FixExt 1/2/4/8/16
+                size, fmt, _typ = _MSGPACK_HEADERS[marker]
+                if self._max_ext_len < size:
+                    raise ValueError(f"{size} exceeds max_ext_len({self._max_ext_len})")
+                while self._buff_i + size + 1 > len(buf):
+                    yield _NEED_MORE_DATA
+                code, data_obj = struct.unpack_from(fmt, buf, self._buff_i)
+                self._buff_i += size + 1
+                if skip:
+                    value = None
+                else:
+                    value = self._decode_ext_value(code, bytes(data_obj))
+            elif 0xD9 <= marker <= 0xDB:  # Str 8/16/32
+                size, fmt, _typ = _MSGPACK_HEADERS[marker]
+                while self._buff_i + size > len(buf):
+                    yield _NEED_MORE_DATA
+                if len(fmt) > 0:
+                    (n,) = struct.unpack_from(fmt, buf, self._buff_i)
+                else:
+                    n = buf[self._buff_i]
+                self._buff_i += size
+                if n > self._max_str_len:
+                    raise ValueError(f"{n} exceeds max_str_len({self._max_str_len})")
+                while self._buff_i + n > len(buf):
+                    yield _NEED_MORE_DATA
+                start = self._buff_i
+                self._buff_i = start + n
+                if skip:
+                    value = None
+                elif self._raw:
+                    value = bytes(buf[start : start + n])
+                else:
+                    value = buf[start : start + n].decode("utf_8", self._unicode_errors)
+            elif 0xDC <= marker <= 0xDD:  # Array 16/32
+                size, fmt, _typ = _MSGPACK_HEADERS[marker]
+                while self._buff_i + size > len(buf):
+                    yield _NEED_MORE_DATA
+                (n,) = struct.unpack_from(fmt, buf, self._buff_i)
+                self._buff_i += size
+                if n > self._max_array_len:
+                    raise ValueError(f"{n} exceeds max_array_len({self._max_array_len})")
+                container = (False, n)
+            elif 0xDE <= marker <= 0xDF:  # Map 16/32
+                size, fmt, _typ = _MSGPACK_HEADERS[marker]
+                while self._buff_i + size > len(buf):
+                    yield _NEED_MORE_DATA
+                (n,) = struct.unpack_from(fmt, buf, self._buff_i)
+                self._buff_i += size
+                if n > self._max_map_len:
+                    raise ValueError(f"{n} exceeds max_map_len({self._max_map_len})")
+                container = (True, n)
             else:
-                return self._ext_hook(n, bytes(obj))
-        assert typ == TYPE_IMMEDIATE
-        return obj
+                raise FormatError("Unknown header: 0x%x" % marker)
+
+            if container is not None:
+                is_map, size = container
+                if len(stack) >= DEFAULT_RECURSE_LIMIT:
+                    raise StackError
+                frame = self._make_frame(is_map, size, skip)
+                if size == 0:
+                    value = self._finish_frame(frame, skip)
+                else:
+                    stack.append(frame)
+                    continue
+
+            delivered = value
+            while stack:
+                frame = stack[-1]
+                if frame.is_map and not frame.expect_value:
+                    if not skip and self._strict_map_key and type(delivered) not in (str, bytes):
+                        raise ValueError("%s is not allowed for map key" % str(type(delivered)))
+                    frame.key = delivered
+                    frame.expect_value = True
+                    break
+
+                if frame.is_map:
+                    if not skip:
+                        if self._object_pairs_hook is not None:
+                            frame.acc.append((frame.key, delivered))
+                        else:
+                            key = frame.key
+                            if isinstance(key, str):
+                                key = sys.intern(key)
+                            frame.acc[key] = delivered
+                    frame.count += 1
+                    if frame.count < frame.size:
+                        frame.expect_value = False
+                        frame.key = None
+                        break
+                    stack.pop()
+                    delivered = self._finish_frame(frame, skip)
+                    continue
+
+                if not skip:
+                    frame.acc.append(delivered)
+                frame.count += 1
+                if frame.count < frame.size:
+                    break
+                stack.pop()
+                delivered = self._finish_frame(frame, skip)
+                continue
+            else:
+                return delivered
+
+    def _decode_header(self, want_array):
+        """Read only the leading container header for ``read_*_header``."""
+        buf = self._buffer
+        while self._buff_i >= len(buf):
+            yield _NEED_MORE_DATA
+        marker = buf[self._buff_i]
+        self._buff_i += 1
+
+        if 0x90 <= marker <= 0x9F:
+            n = marker & 0x0F
+            is_array = True
+        elif 0x80 <= marker <= 0x8F:
+            n = marker & 0x0F
+            is_array = False
+        elif 0xDC <= marker <= 0xDD:
+            size, fmt, _typ = _MSGPACK_HEADERS[marker]
+            while self._buff_i + size > len(buf):
+                yield _NEED_MORE_DATA
+            (n,) = struct.unpack_from(fmt, buf, self._buff_i)
+            self._buff_i += size
+            is_array = marker == 0xDC
+        elif 0xDE <= marker <= 0xDF:
+            size, fmt, _typ = _MSGPACK_HEADERS[marker]
+            while self._buff_i + size > len(buf):
+                yield _NEED_MORE_DATA
+            (n,) = struct.unpack_from(fmt, buf, self._buff_i)
+            self._buff_i += size
+            is_array = False
+        else:
+            raise _HeaderTypeMismatch("Expected array" if want_array else "Expected map")
+
+        if is_array:
+            if n > self._max_array_len:
+                raise ValueError(f"{n} exceeds max_array_len({self._max_array_len})")
+        elif n > self._max_map_len:
+            raise ValueError(f"{n} exceeds max_map_len({self._max_map_len})")
+
+        if is_array != want_array:
+            raise _HeaderTypeMismatch("Expected array" if want_array else "Expected map")
+        return n
+
+    def _unpack(self, execute=EX_CONSTRUCT):
+        return self._run(execute, as_iter=False)
 
     def __iter__(self):
         return self
 
     def __next__(self):
-        try:
-            ret = self._unpack(EX_CONSTRUCT)
-            self._consume()
-            return ret
-        except OutOfData:
-            self._consume()
-            raise StopIteration
-        except RecursionError:
-            raise StackError
+        return self._run(EX_CONSTRUCT, as_iter=True)
 
     next = __next__
 
     def skip(self):
-        try:
-            self._unpack(EX_SKIP)
-        except RecursionError:
-            raise StackError
-        self._consume()
+        self._run(EX_SKIP, as_iter=False)
 
     def unpack(self):
-        try:
-            ret = self._unpack(EX_CONSTRUCT)
-        except RecursionError:
-            raise StackError
-        self._consume()
-        return ret
+        return self._run(EX_CONSTRUCT, as_iter=False)
 
     def read_array_header(self):
-        ret = self._unpack(EX_READ_ARRAY_HEADER)
-        self._consume()
-        return ret
+        return self._run(EX_READ_ARRAY_HEADER, as_iter=False)
 
     def read_map_header(self):
-        ret = self._unpack(EX_READ_MAP_HEADER)
-        self._consume()
-        return ret
+        return self._run(EX_READ_MAP_HEADER, as_iter=False)
 
     def tell(self):
         return self._stream_offset
