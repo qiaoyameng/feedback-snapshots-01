@@ -1,0 +1,5 @@
+{
+  "category": "``s3``",
+  "description": "Add bounded-memory, resumable readers for line-delimited journals stored in S3 or on disk. Multi-member gzip records are reassembled across member boundaries, pinned object versions are enforced during the read, and checkpoints carry a proof so a resumed run can continue after the last delivered line without re-emitting it.",
+  "type": "feature"
+}
