@@ -41,7 +41,7 @@ module Dry
       #
       # @return [KeyMap]
       def self.new(*args)
-        fetch_or_store(*args) { super }
+        cache.fetch_or_store(args) { super }
       end
 
       # Set key objects
@@ -61,7 +61,7 @@ module Dry
           else
             Key[key]
           end
-        }
+        }.uniq
       end
 
       # Write a new hash based on the source hash

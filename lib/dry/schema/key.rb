@@ -10,7 +10,7 @@ module Dry
 
       DEFAULT_COERCER = :itself.to_proc.freeze
 
-      include ::Dry.Equalizer(:name, :coercer)
+      include ::Dry.Equalizer(:id, :name, :coercer)
 
       # @return [Symbol] The key identifier
       attr_reader :id
@@ -28,7 +28,7 @@ module Dry
 
       # @api private
       def self.new(*args, **kwargs)
-        fetch_or_store(args, kwargs) { super }
+        cache.fetch_or_store([self, args, kwargs]) { super }
       end
 
       # @api private
@@ -42,7 +42,13 @@ module Dry
       def read(source)
         return unless source.is_a?(::Hash)
 
-        if source.key?(name)
+        if aliased? && source.key?(id)
+          yield(source[id])
+        elsif aliased? && source.key?(id.to_s)
+          yield(source[id.to_s])
+        elsif aliased? && source.key?(coerced_id)
+          yield(source[coerced_id])
+        elsif source.key?(name)
           yield(source[name])
         elsif source.key?(coerced_name)
           yield(source[coerced_name])
@@ -51,7 +57,7 @@ module Dry
 
       # @api private
       def write(source, target)
-        read(source) { |value| target[coerced_name] = value }
+        read(source) { |value| target[output_name] = value }
       end
 
       # @api private
@@ -82,6 +88,21 @@ module Dry
       private
 
       # @api private
+      def aliased?
+        !id.to_s.eql?(name.to_s)
+      end
+
+      # @api private
+      def output_name
+        aliased? ? coerced_id : coerced_name
+      end
+
+      # @api private
+      def coerced_id
+        @__coerced_id__ ||= coercer[id]
+      end
+
+      # @api private
       def coerced_name
         @__coerced_name__ ||= coercer[name]
       end
@@ -90,7 +111,7 @@ module Dry
       #
       # @api private
       class Hash < self
-        include ::Dry.Equalizer(:name, :members, :coercer)
+        include ::Dry.Equalizer(:id, :name, :members, :coercer)
 
         # @api private
         attr_reader :members
@@ -108,7 +129,7 @@ module Dry
 
         def write(source, target)
           read(source) { |value|
-            target[coerced_name] = value.is_a?(::Hash) ? members.write(value) : value
+            target[output_name] = value.is_a?(::Hash) ? members.write(value) : value
           }
         end
 
@@ -137,7 +158,7 @@ module Dry
       #
       # @api private
       class Array < self
-        include ::Dry.Equalizer(:name, :member, :coercer)
+        include ::Dry.Equalizer(:id, :name, :member, :coercer)
 
         attr_reader :member
 
@@ -150,7 +171,7 @@ module Dry
         # @api private
         def write(source, target)
           read(source) { |value|
-            target[coerced_name] =
+            target[output_name] =
               if value.is_a?(::Array)
                 value.map { |el| el.is_a?(::Hash) ? member.write(el) : el }
               else

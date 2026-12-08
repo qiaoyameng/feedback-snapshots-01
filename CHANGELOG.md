@@ -16,6 +16,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Fixed
 
+- `Dry::Schema::Key` identity now includes the key's source `id`, not just the display `name` and coercer. As a result, two keys that share a display name but come from different source registrations are no longer merged by the key, key-map or key-coercer caches. Repeated definitions that share the same `id` still collapse to a single key.
+
 ### Security
 
 [Unreleased]: https://github.com/dry-rb/dry-schema/compare/v1.17.0...main

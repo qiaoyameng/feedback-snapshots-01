@@ -17,8 +17,8 @@ module Dry
       attr_reader :key_map, :coercer
 
       # @api private
-      def self.new(*args)
-        fetch_or_store(*args) { super }
+      def self.new(*args, &coercer)
+        cache.fetch_or_store([args, coercer]) { super }
       end
 
       # @api private
@@ -27,8 +27,9 @@ module Dry
       end
 
       # @api private
-      def initialize(key_map, &)
-        @key_map = key_map.coercible(&)
+      def initialize(key_map, &coercer)
+        @key_map = key_map.coercible(&coercer)
+        @coercer = coercer
       end
 
       # @api private
