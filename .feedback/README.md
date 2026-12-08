@@ -7,5 +7,5 @@ Run from the repository root:
 ```sh
 uv venv --python 3.12 .venv
 uv pip install --python .venv/bin/python -r .feedback/requirements.txt -e .
-.venv/bin/python -m pytest -q tests/test_deserialization.py tests/test_decorators.py tests/test_error_store.py tests/test_schema.py
+.venv/bin/python -m pytest -q tests/test_deserialization.py tests/test_decorators.py tests/test_error_store.py tests/test_schema.py tests/test_shipment_provenance.py
 ```
