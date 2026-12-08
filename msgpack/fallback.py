@@ -49,7 +49,7 @@ else:
 
 
 from .exceptions import BufferFull, ExtraData, FormatError, OutOfData, StackError
-from .ext import ExtType, Timestamp
+from .ext import ExtType, Timestamp, UnknownExt
 
 EX_SKIP = 0
 EX_CONSTRUCT = 1
@@ -210,6 +210,13 @@ class Unpacker:
         Deprecated, use *max_buffer_size* instead.
         Limits max size of ext type.  (default: max_buffer_size)
 
+    :param raw_ext_hook:
+        When specified, it is called for ext types (except timestamps) as
+        ``raw_ext_hook(code, data, raw)`` instead of *ext_hook*.  *raw* is
+        the exact original encoding of the ext object, header included,
+        so unknown ext values can be forwarded byte-identically.  This is
+        only available in the pure Python implementation.
+
     Example of streaming deserialize from file-like object::
 
         unpacker = Unpacker(file_like)
@@ -254,6 +261,7 @@ class Unpacker:
         max_array_len=-1,
         max_map_len=-1,
         max_ext_len=-1,
+        raw_ext_hook=None,
     ):
         if unicode_errors is None:
             unicode_errors = "strict"
@@ -279,6 +287,10 @@ class Unpacker:
         # we raise an OutOfData) we need to rollback the buffer to the correct
         # state, which _buf_checkpoint records.
         self._buf_checkpoint = 0
+
+        #: Start of the object currently being read.  Only used to compute
+        #: the raw encoding of ext objects when `raw_ext_hook` is set.
+        self._item_start = 0
 
         if not max_buffer_size:
             max_buffer_size = 2**31 - 1
@@ -313,6 +325,7 @@ class Unpacker:
         self._max_array_len = max_array_len
         self._max_map_len = max_map_len
         self._max_ext_len = max_ext_len
+        self._raw_ext_hook = raw_ext_hook
         self._stream_offset = 0
 
         if list_hook is not None and not callable(list_hook):
@@ -325,6 +338,8 @@ class Unpacker:
             raise TypeError("object_pairs_hook and object_hook are mutually exclusive")
         if not callable(ext_hook):
             raise TypeError("`ext_hook` is not callable")
+        if raw_ext_hook is not None and not callable(raw_ext_hook):
+            raise TypeError("`raw_ext_hook` is not callable")
 
     def feed(self, next_bytes):
         assert self._feeding
@@ -336,6 +351,7 @@ class Unpacker:
         if self._buf_checkpoint > 0:
             del self._buffer[: self._buf_checkpoint]
             self._buff_i -= self._buf_checkpoint
+            self._item_start -= self._buf_checkpoint
             self._buf_checkpoint = 0
 
         # Use extend here: INPLACE_ADD += doesn't reliably typecast memoryview in jython
@@ -384,6 +400,7 @@ class Unpacker:
         if self._buf_checkpoint > 0:
             del self._buffer[: self._buf_checkpoint]
             self._buff_i -= self._buf_checkpoint
+            self._item_start -= self._buf_checkpoint
             self._buf_checkpoint = 0
 
         # Read from file
@@ -408,6 +425,8 @@ class Unpacker:
         n = 0
         obj = None
         self._reserve(1)
+        if self._raw_ext_hook is not None:
+            self._item_start = self._buff_i
         b = self._buffer[self._buff_i]
         self._buff_i += 1
         if b & 0b10000000 == 0:
@@ -577,6 +596,9 @@ class Unpacker:
                     return ts.to_datetime()
                 else:
                     return ts
+            if self._raw_ext_hook is not None:
+                raw = bytes(self._buffer[self._item_start : self._buff_i])
+                return self._raw_ext_hook(n, bytes(obj), raw)
             else:
                 return self._ext_hook(n, bytes(obj))
         assert typ == TYPE_IMMEDIATE
@@ -771,6 +793,11 @@ class Packer:
                 if self._use_float:
                     return self._buffer.write(struct.pack(">Bf", 0xCA, obj))
                 return self._buffer.write(struct.pack(">Bd", 0xCB, obj))
+            if check(obj, UnknownExt):
+                if obj.raw is not None:
+                    # Forward the original encoding byte-identically.
+                    return self._buffer.write(obj.raw)
+                obj = ExtType(obj.code, obj.data)
             if check(obj, (ExtType, Timestamp)):
                 if check(obj, Timestamp):
                     code = -1

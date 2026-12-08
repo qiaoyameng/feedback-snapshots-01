@@ -2,7 +2,8 @@
 import os
 
 from .exceptions import *  # noqa: F403
-from .ext import ExtType, Timestamp
+from .ext import ExtType, Timestamp, UnknownExt
+from .migration import ExtDictionary, Migrator
 
 version = (1, 2, 4)
 __version__ = "1.2.4"

@@ -18,6 +18,57 @@ class ExtType(namedtuple("ExtType", "code data")):
         return super().__new__(cls, code, data)
 
 
+class UnknownExt:
+    """An ext value unpacked without a registered definition.
+
+    A migration relay produces these instead of failing or silently
+    re-encoding.  It carries everything a downstream endpoint needs:
+
+    * ``code`` and ``data``: the ext type code and payload.
+    * ``raw``: the original encoding, header included, so re-packing is
+      byte-identical to what was received.  May be ``None`` when the
+      object was constructed by hand instead of unpacked from a stream.
+    * ``source``: tag of the batch the value arrived with, used to pick
+      the right per-source dictionary when resolving later.
+    * ``unknown``: always ``True``; evidence that no definition was
+      registered for ``code`` in the source's dictionary at unpack time.
+    """
+
+    __slots__ = ("code", "data", "raw", "source")
+
+    unknown = True
+
+    def __init__(self, code, data, raw=None, source=None):
+        if not isinstance(code, int):
+            raise TypeError("code must be int")
+        if not -128 <= code <= 127:
+            raise ValueError("code must be -128~127")
+        if not isinstance(data, bytes):
+            raise TypeError("data must be bytes")
+        if raw is not None and not isinstance(raw, bytes):
+            raise TypeError("raw must be bytes")
+        self.code = code
+        self.data = data
+        self.raw = raw
+        self.source = source
+
+    def __repr__(self):
+        return f"UnknownExt(code={self.code}, data={self.data!r}, source={self.source!r})"
+
+    def __eq__(self, other):
+        if type(other) is self.__class__:
+            return (
+                self.code == other.code
+                and self.data == other.data
+                and self.raw == other.raw
+                and self.source == other.source
+            )
+        return False
+
+    def __ne__(self, other):
+        return not self.__eq__(other)
+
+
 class Timestamp:
     """Timestamp represents the Timestamp extension type in msgpack.
 
