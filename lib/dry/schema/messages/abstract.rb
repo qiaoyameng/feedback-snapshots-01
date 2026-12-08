@@ -42,9 +42,30 @@ module Dry
           ::String => "string"
         )
 
+        # Whether a prepared instance is self-contained and can be shared between processors
+        #
+        # Backends that read mutable external state (such as I18n's global table) must return
+        # false, so every setup still observes that state at the time it is built.
+        #
+        # @api private
+        def self.cacheable?
+          false
+        end
+
         # @api private
         def self.setting_names
           @setting_names ||= settings.map { _1.name.to_sym }
+        end
+
+        # Build an instance from an observed snapshot of its load paths
+        #
+        # Backends that support sharing override this to consume the snapshot's exact bytes, so
+        # the prepared catalog matches the content it is keyed by even while a path is being
+        # rewritten concurrently.
+        #
+        # @api private
+        def self.build_from(snapshot, options = EMPTY_HASH, &block)
+          build(options, &block)
         end
 
         # @api private

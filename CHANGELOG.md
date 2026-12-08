@@ -8,13 +8,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- Message catalogs are shared process-wide between processors configured with the same signed
+  content. `Dry::Schema.Params` and `Dry::Schema.JSON` reuse one prepared YAML catalog while
+  keeping their own coercion, rules and error paths.
+
+    ```ruby
+    params = Dry::Schema.Params { required(:age).value(:integer) }
+    json = Dry::Schema.JSON { required(:age).value(:integer) }
+
+    params.(age: "42").to_h       # => {age: 42}
+    json.(age: "42").errors.to_h  # => {age: ["must be an integer"]}
+    ```
+
 ### Changed
+
+- Message catalogs are built once per signed content under concurrency. A failed build is
+  shared and retried at most once; a vocabulary republished under the same path is built as a
+  new revision instead of being masked by an earlier catalog or failure.
 
 ### Deprecated
 
 ### Removed
 
+- The YAML backend's path-only source cache and the class-level interpolation cache. Both
+  could serve stale content after a vocabulary was republished, and the latter retained
+  catalogs indefinitely.
+
 ### Fixed
+
+- Cancelling one caller waiting on a message catalog no longer aborts the shared build or
+  fails other callers.
+- Retired message catalogs are held weakly, so retained memory no longer grows with the
+  number of vocabulary revisions.
 
 ### Security
 

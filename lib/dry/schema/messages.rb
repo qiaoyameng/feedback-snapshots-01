@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "dry/schema/messages/catalog"
+
 module Dry
   module Schema
     # An API for configuring message backends
@@ -16,8 +18,17 @@ module Dry
       public def setup(config)
         namespace = config.namespace
         options = config.to_h.select { |k, _| Abstract.setting_names.include?(k) }
+        backend_class = backend(config.backend)
 
-        messages = backend(config.backend).build(options)
+        messages =
+          if backend_class.respond_to?(:cacheable?) && backend_class.cacheable?
+            Catalog.fetch(backend_class, options) do |snapshot|
+              catalog = backend_class.build_from(snapshot, options)
+              Catalog.tag(catalog, snapshot)
+            end
+          else
+            backend_class.build(options)
+          end
 
         return messages.namespaced(namespace) if namespace
 

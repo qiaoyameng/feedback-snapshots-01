@@ -32,6 +32,27 @@ module Dry
         # @return [Proc]
         attr_reader :t
 
+        # Prepared YAML catalogs hold their own flattened data, so processors may share one
+        #
+        # @api private
+        def self.cacheable?
+          true
+        end
+
+        # Build from the snapshot's bytes rather than re-reading the paths
+        #
+        # @api private
+        def self.build_from(snapshot, options = EMPTY_HASH)
+          previous = ::Thread.current[:dry_schema_catalog_snapshot]
+          ::Thread.current[:dry_schema_catalog_snapshot] = snapshot
+
+          begin
+            build(options)
+          ensure
+            ::Thread.current[:dry_schema_catalog_snapshot] = previous
+          end
+        end
+
         # @api private
         def self.build(options = EMPTY_HASH)
           super do |config|
@@ -67,18 +88,6 @@ module Dry
           keys
         end
         # rubocop: enable Metrics/PerceivedComplexity
-
-        # @api private
-        def self.cache
-          @cache ||= Concurrent::Map.new do |h, k|
-            h.compute_if_absent(k) { Concurrent::Map.new }
-          end
-        end
-
-        # @api private
-        def self.source_cache
-          @source_cache ||= Concurrent::Map.new
-        end
 
         # @api private
         def initialize(data: EMPTY_HASH, config: nil)
@@ -144,7 +153,7 @@ module Dry
 
         # @api private
         def prepare
-          @data = config.load_paths.map { |path| load_translations(path) }.reduce({}, :merge)
+          @data = config.load_paths.map { |path| load_translations(path) }.reduce({}, :merge).freeze
           self
         end
 
@@ -181,16 +190,21 @@ module Dry
           end
         end
 
+        # Interpolation cache is per catalog, so retired catalogs remain collectable
+        #
         # @api private
         def cache
-          @cache ||= self.class.cache[self]
+          @cache ||= ::Concurrent::Map.new
         end
 
         # @api private
         def load_translations(path)
-          data = self.class.source_cache.fetch_or_store(path) do
-            self.class.flat_hash(::YAML.load_file(path)).freeze
-          end
+          snapshot = ::Thread.current[:dry_schema_catalog_snapshot]
+          content = snapshot&.content(path)
+
+          data = self.class.flat_hash(
+            content ? ::YAML.load(content) : ::YAML.load_file(path)
+          )
 
           return data unless custom_top_namespace?(path)
 
