@@ -12,7 +12,9 @@
 # language governing permissions and limitations under the License.
 import os
 import queue
+import shutil
 import signal
+import tempfile
 import threading
 import time
 from io import BytesIO
@@ -323,11 +325,18 @@ class TestGetObjectSubmitter(StubbedClientTest):
         self.transfer_id = self.transfer_monitor.notify_new_transfer()
         self.bucket = 'bucket'
         self.key = 'key'
-        self.filename = 'myfile'
-        self.temp_filename = 'myfile.temp'
+        # Use a real temp directory with absolute names so staging ledger
+        # bookkeeping writes there rather than the process working dir.
+        self.tempdir = tempfile.mkdtemp()
+        self.filename = os.path.join(self.tempdir, 'myfile')
+        self.temp_filename = os.path.join(self.tempdir, 'myfile.temp')
         self.osutil.get_temp_filename.return_value = self.temp_filename
         self.extra_args = {}
         self.expected_size = None
+
+    def tearDown(self):
+        super().tearDown()
+        shutil.rmtree(self.tempdir, ignore_errors=True)
 
     def add_download_file_request(self, **override_kwargs):
         kwargs = {

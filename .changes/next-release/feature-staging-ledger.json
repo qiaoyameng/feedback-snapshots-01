@@ -1,0 +1,5 @@
+{
+  "type": "feature",
+  "category": "Staging",
+  "description": "Track filename-based download staging files and caller-owned upload sources in a per-directory ledger with size and digest credentials, so keep-or-reap decisions survive out-of-order cleanup, retries and final acceptance without reading every staged body."
+}

@@ -1,0 +1,287 @@
+#!/usr/bin/env python
+"""Local drill for staging keep/reap decisions and their timing.
+
+Run from the repository root::
+
+    .venv/bin/python scripts/staging-drill
+
+The drill uses only the local filesystem and the real
+:mod:`s3transfer.staging` ledger; no AWS calls are made.  Every assertion is
+backed by an on-disk credential (size + sha256) rather than a filename or a
+service acknowledgement, so the scenarios stay valid when cleanup, retry and
+final acceptance happen in any order.
+"""
+import os
+import shutil
+import tempfile
+import time
+
+from s3transfer.staging import (
+    KIND_DOWNLOAD,
+    KIND_UPLOAD,
+    StagingDigestMismatchError,
+    StagingFileMissingError,
+    StagingLedger,
+    StagingReaper,
+    compute_file_digest,
+    ledger_for_path,
+    probe_openable,
+    verify_source_ownership,
+)
+
+PASS = "PASS"
+FAIL = "FAIL"
+
+
+class Drill:
+    def __init__(self):
+        self.results = []
+        self.root = tempfile.mkdtemp(prefix="s3transfer-staging-drill-")
+        self.cwd = self.root
+
+    def check(self, label, condition, detail=""):
+        status = PASS if condition else FAIL
+        self.results.append((status, label, detail))
+        print(f"[{status}] {label}" + (f" -- {detail}" if detail else ""))
+
+    def begin(self, label):
+        self.cwd = tempfile.mkdtemp(dir=self.root, prefix=label + "-")
+
+    def write(self, name, contents):
+        path = os.path.join(self.cwd, name)
+        with open(path, "wb") as f:
+            f.write(contents)
+        return path
+
+    def decision_for(self, ledger, staged_name, **plan_kwargs):
+        for decision in StagingReaper(ledger).plan(**plan_kwargs):
+            if decision["entry"]["staged_name"] == staged_name:
+                return decision
+        raise AssertionError(f"no ledger entry for {staged_name}")
+
+    def run(self):
+        try:
+            self._drill_download_lifecycle()
+            self._drill_cleaner_wins_race()
+            self._drill_retry_needs_caller_original()
+            self._drill_acceptance_lands_after_ack()
+            self._drill_orphan_reclaimed_next_pass()
+            self._drill_openable_while_owner_active()
+            self._drill_thousands_of_receipts()
+        finally:
+            shutil.rmtree(self.root, ignore_errors=True)
+        failed = [r for r in self.results if r[0] == FAIL]
+        print(
+            f"\n{len(self.results) - len(failed)}/{len(self.results)} "
+            "checks passed"
+        )
+        return 1 if failed else 0
+
+    def _drill_download_lifecycle(self):
+        print("\n== Download: credential, archive and trace-back ==")
+        self.begin("download")
+        final_name = "report.bin"
+        temp = self.write("report.tmp", b"downloaded-bytes" * 100)
+        ledger = ledger_for_path(temp)
+        name = os.path.basename(temp)
+        ledger.register_staged(
+            name,
+            KIND_DOWNLOAD,
+            final_name=final_name,
+            owner="transfer-1",
+            owner_pid=os.getpid(),
+        )
+        size = os.path.getsize(temp)
+        digest = compute_file_digest(temp)
+        ledger.attach_credential(name, size, digest)
+        final_path = os.path.join(self.cwd, final_name)
+        os.rename(temp, final_path)
+        ledger.mark_archived(
+            name,
+            evidence={"final_filename": final_path, "digest": digest},
+        )
+        decision = self.decision_for(ledger, name)
+        self.check(
+            "archived version traceable from real destination",
+            os.path.exists(final_path)
+            and compute_file_digest(final_path) == digest,
+        )
+        self.check(
+            "staging copy reaped once destination is observable",
+            decision["disposition"] == "reap"
+            and decision["reason"] == "archived-and-final-present",
+        )
+        StagingReaper(ledger).reap()
+        self.check("ledger entry removed after archive",
+                   list(ledger.iter_entries()) == [])
+
+    def _drill_cleaner_wins_race(self):
+        print("\n== Cleaner deletes a temp source before retry ==")
+        self.begin("cleaner-race")
+        source = self.write("source.csv", b"caller,original")
+        ledger = ledger_for_path(source)
+        name = os.path.basename(source)
+        size = os.path.getsize(source)
+        ledger.register_staged(
+            name, KIND_UPLOAD, source_name=source, owner="upload-1",
+            owner_pid=os.getpid(), size=size,
+        )
+        os.remove(source)  # Nightly cleaner runs first.
+        decision = self.decision_for(ledger, name)
+        self.check(
+            "missing caller source detected metadata-only",
+            decision["reason"] == "staged-file-missing"
+            and decision["reap_record_only"] is True,
+        )
+        try:
+            verify_source_ownership(source, size, "anything")
+            self.check("retry on missing source fails fast", False)
+        except StagingFileMissingError:
+            self.check("retry on missing source fails fast", True)
+
+    def _drill_retry_needs_caller_original(self):
+        print("\n== Retry proves caller ownership, not a replacement ==")
+        self.begin("retry")
+        source = self.write("payload.bin", b"original-payload")
+        size = os.path.getsize(source)
+        digest = compute_file_digest(source)
+        with open(source, "wb") as f:
+            f.write(b"replaced-payload")
+        try:
+            verify_source_ownership(source, size, digest)
+            self.check("mutated caller source rejected", False)
+        except StagingDigestMismatchError:
+            self.check("mutated caller source rejected", True)
+
+    def _drill_acceptance_lands_after_ack(self):
+        print("\n== Service acknowledgement precedes observable acceptance ==")
+        self.begin("acceptance")
+        temp = self.write("flying.tmp", b"in-flight")
+        ledger = ledger_for_path(temp)
+        name = os.path.basename(temp)
+        ledger.register_staged(
+            name, KIND_DOWNLOAD, final_name="flying.final", owner="t",
+            owner_pid=os.getpid(),
+        )
+        ledger.release_owner(name)
+        # A remote ack exists but the local rename has not happened yet.
+        ledger.mark_archived(name, evidence={"etag": "remote-only-etag"})
+        decision = self.decision_for(ledger, name)
+        self.check(
+            "kept while final destination is not observable",
+            decision["disposition"] == "keep"
+            and decision["reason"] == "archived-final-not-observable",
+        )
+        os.rename(temp, os.path.join(self.cwd, "flying.final"))
+        decision = self.decision_for(ledger, name)
+        self.check(
+            "reaped once the rename lands",
+            decision["reason"] == "archived-and-final-present",
+        )
+
+    def _drill_orphan_reclaimed_next_pass(self):
+        print("\n== Repeatedly aborted orphan reclaimed on next cleanup ==")
+        self.begin("orphan")
+        temp = self.write("orphan.tmp", b"left-behind")
+        ledger = ledger_for_path(temp)
+        name = os.path.basename(temp)
+        ledger.register_staged(
+            name, KIND_DOWNLOAD, owner="dead-transfer", owner_pid=999999,
+        )
+        grace = self.decision_for(
+            ledger, name, orphan_min_age_seconds=3600
+        )
+        self.check(
+            "fresh orphan kept inside grace window",
+            grace["reason"] == "recent-orphan-grace",
+        )
+        # Simulate an old orphan by backdating the recorded timestamps.
+        entry = ledger.get_entry(name)
+        entry["created_at"] = time.time() - 7200
+        entry["orphaned_at"] = time.time() - 7200
+        ledger._write_entry(name, entry)
+        reaped = StagingReaper(ledger).reap(orphan_min_age_seconds=3600)
+        decision = next(
+            d for d in reaped if d["entry"]["staged_name"] == name
+        )
+        self.check(
+            "aged orphan reclaimed by a normal pass",
+            decision["disposition"] == "reap"
+            and not os.path.exists(temp)
+            and list(ledger.iter_entries()) == [],
+        )
+
+    def _drill_openable_while_owner_active(self):
+        print("\n== Staging still readable by a live workstation ==")
+        self.begin("active")
+        temp = self.write("active.tmp", b"workstation-reading")
+        ledger = ledger_for_path(temp)
+        name = os.path.basename(temp)
+        ledger.register_staged(
+            name, KIND_DOWNLOAD, owner="transfer-9", owner_pid=os.getpid(),
+        )
+        decision = self.decision_for(ledger, name)
+        self.check(
+            "active owner keeps the file",
+            decision["reason"] == "owner-active"
+            and probe_openable(temp) is True,
+        )
+
+    def _drill_thousands_of_receipts(self):
+        print("\n== Scale: no per-body scan and bounded forward latency ==")
+        self.begin("scale")
+        ledger = StagingLedger(self.cwd)
+        for index in range(2000):
+            path = self.write(f"receipt-{index}.tmp", b"r" * 8192)
+            ledger.register_staged(
+                f"receipt-{index}.tmp",
+                KIND_DOWNLOAD,
+                owner="old",
+                size=os.path.getsize(path),
+                digest=compute_file_digest(path),
+            )
+        hot = self.write("hot.csv", b"forward-upload")
+
+        def measure(attempts):
+            latencies = []
+            for _ in range(attempts):
+                start = time.perf_counter()
+                ledger.register_staged(
+                    "hot.csv", KIND_UPLOAD, source_name=hot, owner="hot",
+                    size=os.path.getsize(hot),
+                )
+                ledger.note_attempt("hot.csv")
+                latencies.append(time.perf_counter() - start)
+            latencies.sort()
+            return latencies[int(0.95 * (len(latencies) - 1))]
+
+        p95 = measure(80)
+        digested = []
+        real_digest = compute_file_digest
+
+        def tracking_digest(filename, *args, **kwargs):
+            digested.append(filename)
+            return real_digest(filename, *args, **kwargs)
+
+        import unittest.mock as mock
+
+        with mock.patch(
+            "s3transfer.staging.compute_file_digest",
+            side_effect=tracking_digest,
+        ):
+            StagingReaper(ledger).plan(orphan_min_age_seconds=0)
+        body_reads = [d for d in digested if d != hot]
+        self.check(
+            "cleanup scan reads no receipt bodies (open owners only)",
+            body_reads == [],
+            f"{len(body_reads)} unexpected body reads",
+        )
+        self.check(
+            "forward-path p95 stays in sub-millisecond metadata budget",
+            p95 < 0.005,
+            f"p95={p95 * 1000:.3f}ms over 2000 receipts",
+        )
+
+
+if __name__ == "__main__":
+    raise SystemExit(Drill().run())

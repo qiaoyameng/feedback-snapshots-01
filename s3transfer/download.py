@@ -12,6 +12,7 @@
 # language governing permissions and limitations under the License.
 import heapq
 import logging
+import os
 import threading
 
 from botocore.exceptions import ClientError
@@ -23,6 +24,11 @@ from s3transfer.exceptions import (
     S3ValidationError,
 )
 from s3transfer.futures import IN_MEMORY_DOWNLOAD_TAG
+from s3transfer.staging import (
+    KIND_DOWNLOAD,
+    compute_file_digest,
+    ledger_for_path,
+)
 from s3transfer.tasks import SubmissionTask, Task
 from s3transfer.utils import (
     S3_RETRYABLE_DOWNLOAD_ERRORS,
@@ -158,6 +164,8 @@ class DownloadFilenameOutputManager(DownloadOutputManager):
         self._final_filename = None
         self._temp_filename = None
         self._temp_fileobj = None
+        self._ledger = None
+        self._staged_name = None
 
     @classmethod
     def is_compatible(cls, download_target, osutil):
@@ -168,18 +176,62 @@ class DownloadFilenameOutputManager(DownloadOutputManager):
         self._final_filename = fileobj
         self._temp_filename = self._osutil.get_temp_filename(fileobj)
         self._temp_fileobj = self._get_temp_fileobj()
+        self._register_staging_record(transfer_future)
         return self._temp_fileobj
+
+    def _register_staging_record(self, transfer_future):
+        # Record ownership before any bytes land.  The credential is attached
+        # by the final IO task once the full content is on disk, so a crash
+        # mid-download leaves an entry without a digest that the reaper can
+        # still identify as an unowned, aged-out orphan.  Ledger bookkeeping is
+        # best effort and must never block the transfer itself; the final task
+        # tolerates a missing record.
+        self._staged_name = os.path.basename(self._temp_filename)
+        try:
+            ledger = ledger_for_path(self._final_filename)
+            ledger.register_staged(
+                staged_name=self._staged_name,
+                kind=KIND_DOWNLOAD,
+                final_name=os.path.basename(self._final_filename),
+                owner=f'transfer-{transfer_future.meta.transfer_id}',
+                owner_pid=os.getpid(),
+            )
+        except OSError:
+            logger.debug(
+                'Could not register a staging record for %s.',
+                self._temp_filename,
+                exc_info=True,
+            )
+            return
+        self._ledger = ledger
+        # On a graceful failure the temp file is removed by the existing
+        # failure cleanup; drop the now-evidenceless record alongside it.  A
+        # hard kill skips these callbacks entirely, leaving the record for
+        # the next cleanup pass to age out and reap.
+        self._transfer_coordinator.add_failure_cleanup(
+            self._discard_staging_record
+        )
+
+    def _discard_staging_record(self):
+        if self._ledger is None:
+            return
+        self._ledger.remove_entry(self._staged_name)
 
     def get_final_io_task(self):
         # A task to rename the file from the temporary file to its final
         # location is needed. This should be the last task needed to complete
-        # the download.
-        return IORenameFileTask(
+        # the download.  The staged variant first captures a credential and
+        # records the archive evidence so the final destination can be
+        # traced back to the bytes that were downloaded.
+        return IOStagedRenameFileTask(
             transfer_coordinator=self._transfer_coordinator,
             main_kwargs={
                 'fileobj': self._temp_fileobj,
+                'temp_filename': self._temp_filename,
                 'final_filename': self._final_filename,
                 'osutil': self._osutil,
+                'ledger': self._ledger,
+                'staged_name': self._staged_name,
             },
             is_final=True,
         )
@@ -973,6 +1025,68 @@ class IORenameFileTask(Task):
     def _main(self, fileobj, final_filename, osutil):
         fileobj.close()
         osutil.rename_file(fileobj.name, final_filename)
+
+
+class IOStagedRenameFileTask(IORenameFileTask):
+    """Final download task that records a credential before the rename.
+
+    The staged temp file is digested once, in bounded chunks, while it still
+    exists, then atomically renamed to its final name.  The ledger records
+    the archive evidence (size, digest and final filename) so the completed
+    version can be traced back from the real destination before the staging
+    record is discarded.
+    """
+
+    def _main(
+        self,
+        fileobj,
+        temp_filename,
+        final_filename,
+        osutil,
+        ledger,
+        staged_name,
+    ):
+        fileobj.close()
+        if ledger is None:
+            # Ledger bookkeeping was unavailable for this transfer; the
+            # download still completes through the plain rename.
+            osutil.rename_file(temp_filename, final_filename)
+            return
+        # The credential is best effort.  A failure here must not block the
+        # download: the rename still delivers the bytes, and any record left
+        # behind (credential-less or with its staged file gone) is reclaimed
+        # metadata-only by the next cleanup pass.
+        try:
+            size = osutil.get_file_size(temp_filename)
+            digest = compute_file_digest(temp_filename, size=size)
+            ledger.attach_credential(staged_name, size, digest)
+        except OSError:
+            logger.debug(
+                'Could not attach a staging credential for %s.',
+                temp_filename,
+                exc_info=True,
+            )
+        # The rename is the critical operation and keeps its original
+        # failure semantics.
+        osutil.rename_file(temp_filename, final_filename)
+        try:
+            ledger.mark_archived(
+                staged_name,
+                evidence={
+                    'final_filename': final_filename,
+                    'size': osutil.get_file_size(final_filename),
+                },
+            )
+            # The rename is synchronous for local files, so the final bytes
+            # are observable now and the staging-only record has done its job.
+            ledger.remove_entry(staged_name)
+        except OSError:
+            logger.debug(
+                'Could not archive the staging record for %s; it will be '
+                'reclaimed by the next cleanup pass.',
+                temp_filename,
+                exc_info=True,
+            )
 
 
 class IOCloseTask(Task):

@@ -197,6 +197,7 @@ import collections
 import contextlib
 import logging
 import multiprocessing
+import os
 import signal
 import threading
 from copy import deepcopy
@@ -208,6 +209,11 @@ from s3transfer.compat import MAXINT, BaseManager
 from s3transfer.constants import ALLOWED_DOWNLOAD_ARGS, MB, PROCESS_USER_AGENT
 from s3transfer.exceptions import CancelledError, RetriesExceededError
 from s3transfer.futures import BaseTransferFuture, BaseTransferMeta
+from s3transfer.staging import (
+    KIND_DOWNLOAD,
+    compute_file_digest,
+    ledger_for_path,
+)
 from s3transfer.utils import (
     S3_RETRYABLE_DOWNLOAD_ERRORS,
     CallArgs,
@@ -840,6 +846,30 @@ class GetObjectSubmitter(BaseS3TransferProcess):
             download_file_request.filename
         )
         self._osutil.allocate(temp_filename, size)
+        # Record ownership before any GetObject job writes into the file so a
+        # worker that dies mid-download leaves an identifiable, unowned
+        # staging entry rather than an anonymous temp file.  The ledger lives
+        # on the shared filesystem and is read back by whichever worker
+        # finalizes the transfer.  Bookkeeping is best effort; the worker's
+        # finalize path tolerates a missing record.
+        try:
+            ledger = ledger_for_path(download_file_request.filename)
+            ledger.register_staged(
+                staged_name=os.path.basename(temp_filename),
+                kind=KIND_DOWNLOAD,
+                final_name=os.path.basename(
+                    download_file_request.filename
+                ),
+                owner=f'processpool-{download_file_request.transfer_id}',
+                owner_pid=os.getpid(),
+                size=size,
+            )
+        except OSError:
+            logger.debug(
+                'Could not register a staging record for %s.',
+                temp_filename,
+                exc_info=True,
+            )
         return temp_filename
 
     def _submit_single_get_object_job(
@@ -997,13 +1027,61 @@ class GetObjectWorker(BaseS3TransferProcess):
     def _finalize_download(self, transfer_id, temp_filename, filename):
         if self._transfer_monitor.get_exception(transfer_id):
             self._osutil.remove_file(temp_filename)
+            self._release_staging_owner(temp_filename)
         else:
             self._do_file_rename(transfer_id, temp_filename, filename)
         self._transfer_monitor.notify_done(transfer_id)
 
+    def _release_staging_owner(self, temp_filename):
+        ledger = ledger_for_path(temp_filename)
+        staged_name = os.path.basename(temp_filename)
+        try:
+            ledger.release_owner(staged_name, reason='download-failed')
+        except OSError:
+            logger.debug(
+                'No staging entry found for %s during failure cleanup.',
+                temp_filename,
+            )
+
     def _do_file_rename(self, transfer_id, temp_filename, filename):
+        ledger = ledger_for_path(temp_filename)
+        staged_name = os.path.basename(temp_filename)
+        size = None
+        digest = None
+        try:
+            # Capture the credential while the temp file still exists.  A
+            # missing ledger entry means this worker did not go through the
+            # submitting path, so fall back to a plain rename rather than
+            # failing the whole finalize.
+            size = self._osutil.get_file_size(temp_filename)
+            digest = compute_file_digest(temp_filename, size=size)
+            ledger.attach_credential(staged_name, size, digest)
+        except OSError:
+            logger.debug(
+                'No staging entry to attach a credential for %s.',
+                temp_filename,
+            )
         try:
             self._osutil.rename_file(temp_filename, filename)
         except Exception as e:
             self._transfer_monitor.notify_exception(transfer_id, e)
             self._osutil.remove_file(temp_filename)
+            self._release_staging_owner(temp_filename)
+            return
+        if size is not None and digest is not None:
+            try:
+                # Only after the final bytes are observable is the record
+                # marked archived and discarded.
+                ledger.mark_archived(
+                    staged_name,
+                    evidence={
+                        'final_filename': filename,
+                        'size': size,
+                        'digest': digest,
+                    },
+                )
+                ledger.remove_entry(staged_name)
+            except OSError:
+                logger.debug(
+                    'No staging entry to archive for %s.', temp_filename
+                )

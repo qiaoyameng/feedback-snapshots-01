@@ -10,12 +10,20 @@
 # distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF
 # ANY KIND, either express or implied. See the License for the specific
 # language governing permissions and limitations under the License.
+import logging
 import math
+import os
 from io import BytesIO
 
 from s3transfer.compat import readable, seekable
 from s3transfer.constants import FULL_OBJECT_CHECKSUM_ARGS
 from s3transfer.futures import IN_MEMORY_UPLOAD_TAG
+from s3transfer.staging import (
+    KIND_UPLOAD,
+    StagingFileMissingError,
+    check_source_available,
+    ledger_for_path,
+)
 from s3transfer.tasks import (
     CompleteMultipartUploadTask,
     CreateMultipartUploadTask,
@@ -28,6 +36,8 @@ from s3transfer.utils import (
     get_callbacks,
     get_filtered_dict,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class AggregatedProgressCallback:
@@ -233,6 +243,13 @@ class UploadInputManager:
 class UploadFilenameInputManager(UploadInputManager):
     """Upload utility for filenames"""
 
+    def __init__(self, osutil, transfer_coordinator, bandwidth_limiter=None):
+        super().__init__(osutil, transfer_coordinator, bandwidth_limiter)
+        self._staging_ledger = None
+        self._staged_name = None
+        self._registered_source = None
+        self._source_size = None
+
     @classmethod
     def is_compatible(cls, upload_source):
         return isinstance(upload_source, str)
@@ -245,11 +262,70 @@ class UploadFilenameInputManager(UploadInputManager):
             self._osutil.get_file_size(transfer_future.meta.call_args.fileobj)
         )
 
+    def _ensure_source_registered(self, filename, size=None):
+        # Lazily register the caller owned source on first open.  Only
+        # metadata is captured (no body read), so in-flight uploads carry an
+        # ownership credential and retries have a recorded attempt history.
+        # Open file objects are owned directly by the caller and cannot be
+        # stat-tracked here, so they skip the on-disk ledger.
+        if not isinstance(filename, str):
+            return
+        abspath = os.path.abspath(filename)
+        if self._registered_source == abspath:
+            return
+        if size is None:
+            size = self._osutil.get_file_size(filename)
+        self._source_size = size
+        self._registered_source = abspath
+        try:
+            ledger = ledger_for_path(filename)
+            ledger.register_staged(
+                staged_name=os.path.basename(filename),
+                kind=KIND_UPLOAD,
+                source_name=abspath,
+                owner=f'upload-pid{os.getpid()}',
+                owner_pid=os.getpid(),
+                size=size,
+            )
+        except OSError:
+            # Ledger bookkeeping is best effort.  Leave the ledger unset so
+            # the precondition and lifecycle callbacks are skipped and the
+            # transfer falls back to the original lazy-open behavior.
+            logger.debug(
+                'Could not register an upload staging record for %s.',
+                filename,
+                exc_info=True,
+            )
+            return
+        self._staging_ledger = ledger
+        self._staged_name = os.path.basename(filename)
+        self._transfer_coordinator.add_failure_cleanup(
+            self._release_source_owner
+        )
+        self._transfer_coordinator.add_done_callback(
+            self._finish_source_on_success
+        )
+
+    def _release_source_owner(self):
+        if self._staging_ledger is not None:
+            self._staging_ledger.release_owner(self._staged_name)
+
+    def _finish_source_on_success(self):
+        # The caller keeps their own source file regardless of outcome; once
+        # the transfer succeeded the in-flight ownership record has no further
+        # purpose.
+        if self._staging_ledger is None:
+            return
+        if self._transfer_coordinator.status == 'success':
+            self._staging_ledger.remove_entry(self._staged_name)
+
     def requires_multipart_upload(self, transfer_future, config):
         return transfer_future.meta.size >= config.multipart_threshold
 
     def get_put_object_body(self, transfer_future):
         # Get a file-like object for the given input
+        filename = transfer_future.meta.call_args.fileobj
+        self._ensure_source_registered(filename, transfer_future.meta.size)
         fileobj, full_size = self._get_put_object_fileobj_with_full_size(
             transfer_future
         )
@@ -275,6 +351,10 @@ class UploadFilenameInputManager(UploadInputManager):
     def yield_upload_part_bodies(self, transfer_future, chunksize):
         full_file_size = transfer_future.meta.size
         num_parts = self._get_num_parts(transfer_future, chunksize)
+        self._ensure_source_registered(
+            transfer_future.meta.call_args.fileobj,
+            transfer_future.meta.size,
+        )
         for part_number in range(1, num_parts + 1):
             callbacks = self._get_progress_callbacks(transfer_future)
             close_callbacks = self._get_close_callbacks(callbacks)
@@ -304,10 +384,20 @@ class UploadFilenameInputManager(UploadInputManager):
             yield part_number, read_file_chunk
 
     def _get_deferred_open_file(self, fileobj, start_byte):
-        fileobj = DeferredOpenFile(
+        # Runs for every attempt, including retries.  Stat the source before
+        # handing back a deferred handle so a cleaner that deleted or replaced
+        # the caller's file fails fast here, before any bytes are sent, rather
+        # than mid-stream.  This never opens or reads the body.
+        if self._staging_ledger is not None:
+            try:
+                check_source_available(fileobj, self._source_size)
+            except StagingFileMissingError:
+                self._staging_ledger.note_attempt(self._staged_name)
+                raise
+            self._staging_ledger.note_attempt(self._staged_name)
+        return DeferredOpenFile(
             fileobj, start_byte, open_function=self._osutil.open
         )
-        return fileobj
 
     def _get_put_object_fileobj_with_full_size(self, transfer_future):
         fileobj = transfer_future.meta.call_args.fileobj
