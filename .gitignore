@@ -12,3 +12,5 @@ doc
 pkg/
 spec/examples.txt
 /.rubocop-http*
+!diagnostics/bin/
+!diagnostics/bin/diagnose

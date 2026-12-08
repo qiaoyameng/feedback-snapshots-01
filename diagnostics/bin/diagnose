@@ -1,0 +1,82 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# 可重复核实的诊断：构建 60,000 件夹具（含 200 条同号补发/词义撤回），
+# 在三个“长得一样的成功标记”处中断并重开，然后：
+#   1. 用恢复诊断从实际签发材料给出 正在生效 / 待核 / 需重新处理 范围
+#   2. 用完全独立的全量对账复核
+#   3. 校验恢复读取量不超过全量对账的十分之一、已确认未换原件行零重校
+#
+# 用法:
+#   ruby diagnostics/bin/diagnose            # 重建夹具并运行（结果确定）
+#   ruby diagnostics/bin/diagnose --keep     # 复用 diagnostics/tmp/full-scale 现有数据
+
+require "json"
+require "fileutils"
+
+diag_home = File.expand_path("..", __dir__)
+repo_root = File.expand_path("..", diag_home)
+$LOAD_PATH.unshift(File.join(diag_home, "lib"))
+$LOAD_PATH.unshift(File.join(repo_root, "lib"))
+
+require "backfill"
+
+dir = File.join(diag_home, "tmp", "full-scale")
+keep = ARGV.include?("--keep")
+
+if keep && File.exist?(File.join(dir, "data.log"))
+  puts "== 复用现有数据: #{dir}"
+else
+  puts "== 构建夹具（60,000 件来件，200 条同号补发/词义撤回，含中断与重开）..."
+  started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+  Backfill::Fixture.new(dir).run
+  puts "   完成，耗时 #{format('%.1f', Process.clock_gettime(Process::CLOCK_MONOTONIC) - started)}s"
+end
+
+materials = Backfill::Fixture.load_materials(dir)
+expected = Backfill::Fixture.load_expected(dir)
+
+puts "== 恢复诊断（真实 Processor + 持久存储，从实际签发材料推导范围）..."
+store = Backfill::Store.open(dir)
+diagnostic = Backfill::Diagnostic.new(store: store, signed_materials: materials,
+                                      processor: Backfill::Processor.new).run
+
+puts "== 完全独立的全量对账..."
+full = Backfill::FullReconciliation.new(data_log_path: File.join(dir, "data.log"),
+                                        signed_materials: materials).run
+
+scopes = diagnostic.scopes
+puts
+puts "诊断范围（来自实际签发材料，共 #{materials.size} 个登记号）:"
+Backfill::Diagnostic::SCOPE_LABELS.each do |scope, label|
+  puts "  #{label} (#{scope}): #{scopes[scope].size}"
+end
+
+puts
+puts "需重新处理的原因细分:"
+scopes[:reprocess].group_by { |reg| diagnostic.details[reg][:reason] }.each do |reason, regs|
+  puts "  #{Backfill::Diagnostic::REASONS[reason]}: #{regs.size}"
+end
+traps = scopes[:reprocess].count { |reg| diagnostic.details[reg][:same_value_trap] }
+puts "  其中同值误判陷阱（旧事务已回滚、词表重新规范后同值）: #{traps}"
+
+reads = store.stats
+puts
+puts "持久读取: 诊断 #{reads.persistent_reads} 次（清单 #{reads.manifest_reads} + 日志尾部 #{reads.journal_reads} + 定点取回 #{reads.record_reads + reads.receipt_reads}）"
+puts "          全量对账 #{full.reads} 次；预算（十分之一）#{full.reads / 10} 次"
+puts "重新校验: 共 #{diagnostic.revalidations} 次（仅陈旧/孤儿载荷）；仍有效且未换原件的已确认行 #{diagnostic.revalidated_confirmed_unchanged} 次"
+
+failures = []
+failures << "诊断与全量对账不一致" unless diagnostic.classification == full.classification
+failures << "诊断与夹具预期不一致" unless diagnostic.classification == expected
+failures << "恢复读取超过全量对账的十分之一" unless reads.persistent_reads * 10 <= full.reads
+failures << "已确认未换原件行被重新校验" unless diagnostic.revalidated_confirmed_unchanged.zero?
+
+puts
+if failures.empty?
+  puts "PASS: 诊断与完全独立的全量对账一致；读取量与重校次数均在约束内。"
+  exit 0
+else
+  failures.each { |f| puts "FAIL: #{f}" }
+  exit 1
+end
