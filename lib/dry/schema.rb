@@ -107,6 +107,23 @@ module Dry
       define(**options, processor_type: JSON, &)
     end
 
+    # Stage a switch between processor variants in one process
+    #
+    # @example
+    #   Dry::Schema.migrate("A" => old_a, "B" => old_b).enable("B-json")
+    #
+    # @param [Hash{Symbol,String=>Processor}] processors variant id to processor
+    # @param [Symbol, String] default variant serving new credentials
+    #
+    # @return [Migration]
+    #
+    # @see Migration
+    #
+    # @api public
+    def self.migrate(processors, **options)
+      Migration.new(processors, **options)
+    end
+
     loader.setup
   end
 end

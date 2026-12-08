@@ -8,6 +8,28 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- `Dry::Schema.migrate` stages dialect switches between processor variants in a
+  persistent process. Variants are dispatched by receiving credential, so a
+  message keeps the dialect it arrived with across rollback and restart, and
+  completed credentials replay their historical receipt instead of being
+  processed twice.
+
+    ```ruby
+    migration = Dry::Schema.migrate("A" => old_a, "B" => old_b, default: "A")
+
+    migration.register("B-json", new_b)
+    migration.enable("B-json")
+    migration.call("B-1", {"sku" => "B-1", "weight_kg" => "2.5"})
+
+    migration.rollback("B-json")
+    migration.receipt("B-1").error?("weight_kg")
+    # => false
+    ```
+
+- Subclasses that do not call `define` themselves now inherit the nearest
+  ancestor's definition, so a new processor variant can reuse all rules and
+  change only processor settings.
+
 ### Changed
 
 ### Deprecated
@@ -15,6 +37,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Removed
 
 ### Fixed
+
+- `Result#error?` resolves receipts written in dot and bracket notation, so the
+  same error can be looked up as `"box[0].weight"`, `"box.0.weight"`, or
+  `[:box, 0, :weight]`, regardless of string/symbol or index/string-index
+  differences.
 
 ### Security
 

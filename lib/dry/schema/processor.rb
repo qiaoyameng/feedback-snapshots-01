@@ -29,9 +29,21 @@ module Dry
       class << self
         # Return DSL configured via #define
         #
-        # @return [DSL]
+        # When a subclass doesn't call #define itself, it inherits the definition
+        # of its nearest ancestor. This lets a new processor variant reuse all
+        # rules and only change processor settings.
+        #
+        # @return [DSL, nil]
         # @api private
-        attr_reader :definition
+        def definition
+          return @definition if @definition
+          return unless superclass.respond_to?(:definition)
+
+          parent = superclass.definition
+          return unless parent
+
+          @definition = DSL.new(processor_type: self, parent: parent)
+        end
 
         # Define a schema for your processor class
         #
