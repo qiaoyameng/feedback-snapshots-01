@@ -24,3 +24,11 @@ coverage.xml
 /pysqlite_test_schema.db
 *.sqlite3
 .mypy_cache/
+/coalesce_run/
+/.coalesce_run/
+/.coalesce_smoke*/
+/.coalesce_bench_test/
+/.proto/
+*.db-wal
+*.db-shm
+

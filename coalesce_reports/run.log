@@ -1,0 +1,19 @@
+[migration_coalescer] running C1 ...
+[migration_coalescer] C1 -> passed (27/27 checks passed)
+[migration_coalescer] running C2 ...
+[migration_coalescer] C2 -> passed (53/53 checks passed)
+[migration_coalescer] running C3 ...
+[migration_coalescer] C3 -> passed (9/9 checks passed)
+[migration_coalescer] running C4 ...
+[migration_coalescer] C4 -> passed (17/17 checks passed)
+[migration_coalescer] running C5 ...
+[migration_coalescer] C5 -> passed (4/4 checks passed)
+[migration_coalescer] report written to /Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62945/workspace/coalesce_reports/verification-report.json
+
+=== verification summary ===
+  [PASSED] C1_safe_pair_single_copy_equivalence — 27/27 checks
+  [PASSED] C2_observable_intermediate_preserved — 53/53 checks
+  [PASSED] C3_failing_rebuild_rollback — 9/9 checks
+  [PASSED] C4_restart_retry_reopen — 17/17 checks
+  [PASSED] C5_million_row_single_copy_write_economy — 4/4 checks
+overall: passed
