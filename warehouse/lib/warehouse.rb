@@ -1,0 +1,16 @@
+# frozen_string_literal: true
+
+require_relative "warehouse/schemas"
+require_relative "warehouse/disk"
+require_relative "warehouse/events"
+require_relative "warehouse/integration/gen2"
+require_relative "warehouse/projection"
+require_relative "warehouse/reports"
+require_relative "warehouse/documents"
+require_relative "warehouse/service"
+require_relative "warehouse/reader"
+require_relative "warehouse/archive"
+require_relative "warehouse/scenario"
+require_relative "warehouse/scenarios"
+require_relative "warehouse/judge"
+require_relative "warehouse/catalog"
