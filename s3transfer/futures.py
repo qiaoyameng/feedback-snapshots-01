@@ -135,6 +135,8 @@ class TransferMeta(BaseTransferMeta):
         self._size = None
         self._user_context = {}
         self._etag = None
+        self._download_response = None
+        self._bytes_written = None
 
     @property
     def call_args(self):
@@ -178,6 +180,31 @@ class TransferMeta(BaseTransferMeta):
         the etag as the value to GetObject requests.
         """
         self._etag = etag
+
+    @property
+    def download_response(self):
+        """A copy of the validated GET response headers for a download.
+
+        ``None`` until a download has validated its source response. The
+        ``Body`` is never retained.
+        """
+        return self._download_response
+
+    def provide_download_response(self, response):
+        """Record the validated response metadata for a download.
+
+        Only headers are retained so the full object never has to be held
+        in memory for verification.
+        """
+        self._download_response = dict(response)
+
+    @property
+    def bytes_written(self):
+        """The number of bytes written out for a completed download."""
+        return self._bytes_written
+
+    def provide_bytes_written(self, bytes_written):
+        self._bytes_written = bytes_written
 
 
 class TransferCoordinator:

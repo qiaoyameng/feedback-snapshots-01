@@ -1,0 +1,5 @@
+{
+  "category": "``s3``",
+  "description": "Verify download results end to end. Downloads now require every ranged response to prove its byte range and total object size, keep the source ETag consistent across chunks, reject response bodies that do not contain the declared number of bytes, and compare the real bytes written to the target against the established size. A completed download reports the size used, the source ETag, the response headers that established the source, and the number of bytes actually written.",
+  "type": "bugfix"
+}

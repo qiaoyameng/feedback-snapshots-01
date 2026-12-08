@@ -469,10 +469,18 @@ class TestDownloadSubmissionTask(BaseSubmissionTaskTest):
         for i in range(0, len(self.content), chunksize):
             if i + chunksize > len(self.content):
                 stream = BytesIO(self.content[i:])
-                self.stubber.add_response('get_object', {'Body': stream})
+                content_range = (
+                    f'bytes {i}-{len(self.content) - 1}/{len(self.content)}'
+                )
             else:
                 stream = BytesIO(self.content[i : i + chunksize])
-                self.stubber.add_response('get_object', {'Body': stream})
+                content_range = (
+                    f'bytes {i}-{i + chunksize - 1}/{len(self.content)}'
+                )
+            self.stubber.add_response(
+                'get_object',
+                {'Body': stream, 'ContentRange': content_range},
+            )
 
     def configure_for_ranged_get(self):
         self.config.multipart_threshold = 1
@@ -628,7 +636,10 @@ class TestGetObjectTask(BaseTaskTest):
     def test_extra_args(self):
         self.stubber.add_response(
             'get_object',
-            service_response={'Body': self.stream},
+            service_response={
+                'Body': self.stream,
+                'ContentRange': f'bytes 0-{len(self.content) - 1}/{len(self.content)}',
+            },
             expected_params={
                 'Bucket': self.bucket,
                 'Key': self.key,

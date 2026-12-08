@@ -39,6 +39,214 @@ from s3transfer.utils import (
 logger = logging.getLogger(__name__)
 
 
+def _normalize_etag(etag):
+    if etag is None:
+        return None
+    return etag.strip().strip('"')
+
+
+def _etags_match(expected, actual):
+    return _normalize_etag(expected) == _normalize_etag(actual)
+
+
+def _parse_content_range(content_range, requested_range=None):
+    """Parse an S3 ``Content-Range`` header into (start, end, total)."""
+    context = (
+        f" for requested range `{requested_range}`"
+        if requested_range is not None
+        else ""
+    )
+    try:
+        # Unparsed `ContentRange` looks like `bytes 0-8388607/39542919`.
+        units, range_and_total = content_range.split(' ', 1)
+        if units != 'bytes':
+            raise ValueError('unsupported range units')
+        range_part, total_part = range_and_total.split('/', 1)
+        start_part, end_part = range_part.split('-', 1)
+        return (
+            int(start_part),
+            int(end_part),
+            int(total_part),
+        )
+    except (AttributeError, TypeError, ValueError) as e:
+        raise S3ValidationError(
+            f"Unable to parse Content-Range `{content_range}`{context}: {e}"
+        ) from e
+
+
+def _parse_requested_range(requested_range, total_size):
+    """Parse a ``Range`` header into an inclusive (start, end) tuple."""
+    if not requested_range.startswith('bytes='):
+        raise S3ValidationError(
+            f"Unable to parse requested range `{requested_range}`"
+        )
+    range_part = requested_range[len('bytes=') :]
+    if '-' not in range_part:
+        raise S3ValidationError(
+            f"Unable to parse requested range `{requested_range}`"
+        )
+    start_part, end_part = range_part.split('-', 1)
+    try:
+        start = int(start_part)
+        end = int(end_part) if end_part else total_size - 1
+    except ValueError as e:
+        raise S3ValidationError(
+            f"Unable to parse requested range `{requested_range}`: {e}"
+        ) from e
+    return start, end
+
+
+def _get_response_total_size(response, requested_range=None):
+    """Get the object's total size from a GetObject response.
+
+    A ranged response must carry a ``Content-Range`` header to prove the
+    total object size. A zero length response is the one exception: some
+    S3-compatible implementations report an empty object with only
+    ``ContentLength=0``.
+    """
+    content_range = response.get('ContentRange')
+    if content_range is not None:
+        _, _, total_size = _parse_content_range(content_range, requested_range)
+        return total_size
+
+    content_length = response.get('ContentLength')
+    if content_length == 0:
+        return 0
+    if requested_range is not None:
+        raise S3ValidationError(
+            f"Response for requested range `{requested_range}` is missing "
+            'Content-Range; the total object size cannot be verified.'
+        )
+    if content_length is None:
+        raise S3ValidationError(
+            'Response is missing both Content-Range and ContentLength; '
+            'the object size cannot be verified.'
+        )
+    return content_length
+
+
+def _response_metadata(response):
+    """Return response metadata without retaining the streaming body."""
+    return {key: value for key, value in response.items() if key != 'Body'}
+
+
+class DownloadResult(dict):
+    """The verified outcome of a download.
+
+    Behaves like a mapping and also exposes the same fields as attributes so
+    callers can inspect exactly what was signed off without re-reading logs:
+
+    * ``size``: the total object size the download used.
+    * ``etag``: the source version (ETag) the download was pinned to.
+    * ``response``: the response headers that established the source.
+    * ``bytes_written``: the number of bytes that landed in the target.
+    """
+
+    def __init__(
+        self, size=None, etag=None, response=None, bytes_written=None
+    ):
+        super().__init__(
+            size=size,
+            etag=etag,
+            response=response,
+            bytes_written=bytes_written,
+        )
+
+    @property
+    def size(self):
+        return self['size']
+
+    @property
+    def etag(self):
+        return self['etag']
+
+    @property
+    def response(self):
+        return self['response']
+
+    @property
+    def bytes_written(self):
+        return self['bytes_written']
+
+
+def _build_download_result(transfer_future, bytes_written=None):
+    meta = transfer_future.meta
+    if bytes_written is None:
+        bytes_written = meta.bytes_written
+    if bytes_written is not None:
+        meta.provide_bytes_written(bytes_written)
+    return DownloadResult(
+        size=meta.size,
+        etag=meta.etag,
+        response=meta.download_response,
+        bytes_written=bytes_written,
+    )
+
+
+class DownloadResponseTracker:
+    """Binds every ranged response of one download to the same source.
+
+    All tasks for a download share this tracker. The first response that
+    reports a total size or ETag establishes the reference values; every
+    later response must agree with them. This catches a source object that
+    changed between ranges even when the caller did not supply an ETag, and
+    it reports the range whose response failed to match.
+    """
+
+    def __init__(self, size=None, etag=None):
+        self._lock = threading.Lock()
+        self._size = size
+        self._etag = etag
+
+    @property
+    def size(self):
+        with self._lock:
+            return self._size
+
+    @property
+    def etag(self):
+        with self._lock:
+            return self._etag
+
+    def check_response(self, response, requested_range):
+        content_range = response.get('ContentRange')
+        if content_range is not None:
+            _, _, total_size = _parse_content_range(
+                content_range, requested_range
+            )
+        else:
+            total_size = response.get('ContentLength')
+            if total_size and requested_range:
+                total_size = None
+        etag = response.get('ETag')
+        with self._lock:
+            if (
+                total_size is not None
+                and self._size is not None
+                and total_size != self._size
+            ):
+                raise S3ValidationError(
+                    f'Response total size `{total_size}` for range '
+                    f'`{requested_range}` does not match the size '
+                    f'`{self._size}` established by an earlier response.'
+                )
+            if total_size is not None and self._size is None:
+                self._size = total_size
+            if (
+                etag is not None
+                and self._etag is not None
+                and not _etags_match(self._etag, etag)
+            ):
+                raise S3DownloadFailedError(
+                    f'Response ETag `{etag}` for range `{requested_range}` '
+                    f'does not match the source ETag `{self._etag}` '
+                    'established by an earlier response.'
+                )
+            if etag is not None and self._etag is None:
+                self._etag = etag
+            return self._size, self._etag
+
+
 class DownloadOutputManager:
     """Base manager class for handling various types of files for downloads
 
@@ -57,6 +265,17 @@ class DownloadOutputManager:
         self._osutil = osutil
         self._transfer_coordinator = transfer_coordinator
         self._io_executor = io_executor
+        self._bytes_written = 0
+        self._highest_offset_written = 0
+
+    def record_write(self, offset, length):
+        self._track_write(offset, length)
+
+    def _track_write(self, offset, length):
+        end = offset + length
+        if end > self._highest_offset_written:
+            self._highest_offset_written = end
+        self._bytes_written += length
 
     @classmethod
     def is_compatible(cls, download_target, osutil):
@@ -99,6 +318,7 @@ class DownloadOutputManager:
         This method may defer submission to the IO executor if necessary.
 
         """
+        self._track_write(offset, len(data))
         self._transfer_coordinator.submit(
             self._io_executor, self.get_io_write_task(fileobj, data, offset)
         )
@@ -158,12 +378,14 @@ class DownloadFilenameOutputManager(DownloadOutputManager):
         self._final_filename = None
         self._temp_filename = None
         self._temp_fileobj = None
+        self._transfer_future = None
 
     @classmethod
     def is_compatible(cls, download_target, osutil):
         return isinstance(download_target, str)
 
     def get_fileobj_for_io_writes(self, transfer_future):
+        self._transfer_future = transfer_future
         fileobj = transfer_future.meta.call_args.fileobj
         self._final_filename = fileobj
         self._temp_filename = self._osutil.get_temp_filename(fileobj)
@@ -180,9 +402,16 @@ class DownloadFilenameOutputManager(DownloadOutputManager):
                 'fileobj': self._temp_fileobj,
                 'final_filename': self._final_filename,
                 'osutil': self._osutil,
+                'expected_size': self._get_expected_size(),
+                'transfer_future': self._transfer_future,
             },
             is_final=True,
         )
+
+    def _get_expected_size(self):
+        if self._transfer_future is None:
+            return None
+        return self._transfer_future.meta.size
 
     def _get_temp_fileobj(self):
         f = self._get_fileobj_from_filename(self._temp_filename)
@@ -193,19 +422,28 @@ class DownloadFilenameOutputManager(DownloadOutputManager):
 
 
 class DownloadSeekableOutputManager(DownloadOutputManager):
+    def __init__(self, osutil, transfer_coordinator, io_executor):
+        super().__init__(osutil, transfer_coordinator, io_executor)
+        self._transfer_future = None
+        self._fileobj = None
+
     @classmethod
     def is_compatible(cls, download_target, osutil):
         return seekable(download_target)
 
     def get_fileobj_for_io_writes(self, transfer_future):
         # Return the fileobj provided to the future.
-        return transfer_future.meta.call_args.fileobj
+        self._transfer_future = transfer_future
+        self._fileobj = transfer_future.meta.call_args.fileobj
+        return self._fileobj
 
     def get_final_io_task(self):
         # This task will serve the purpose of signaling when all of the io
         # writes have finished so done callbacks can be called.
         return CompleteDownloadNOOPTask(
-            transfer_coordinator=self._transfer_coordinator
+            transfer_coordinator=self._transfer_coordinator,
+            transfer_future=self._transfer_future,
+            bytes_written_getter=lambda: self._highest_offset_written,
         )
 
 
@@ -218,6 +456,7 @@ class DownloadNonSeekableOutputManager(DownloadOutputManager):
             defer_queue = DeferQueue()
         self._defer_queue = defer_queue
         self._io_submit_lock = threading.Lock()
+        self._transfer_future = None
 
     @classmethod
     def is_compatible(cls, download_target, osutil):
@@ -227,11 +466,14 @@ class DownloadNonSeekableOutputManager(DownloadOutputManager):
         return IN_MEMORY_DOWNLOAD_TAG
 
     def get_fileobj_for_io_writes(self, transfer_future):
+        self._transfer_future = transfer_future
         return transfer_future.meta.call_args.fileobj
 
     def get_final_io_task(self):
         return CompleteDownloadNOOPTask(
-            transfer_coordinator=self._transfer_coordinator
+            transfer_coordinator=self._transfer_coordinator,
+            transfer_future=self._transfer_future,
+            bytes_written_getter=lambda: self._highest_offset_written,
         )
 
     def queue_file_io_task(self, fileobj, data, offset):
@@ -244,7 +486,7 @@ class DownloadNonSeekableOutputManager(DownloadOutputManager):
                     write['offset'],
                     fileobj,
                 )
-                super().queue_file_io_task(fileobj, data, offset)
+                super().queue_file_io_task(fileobj, data, write['offset'])
 
     def get_io_write_task(self, fileobj, data, offset):
         return IOStreamingWriteTask(
@@ -264,6 +506,7 @@ class DownloadSpecialFilenameOutputManager(DownloadNonSeekableOutputManager):
             osutil, transfer_coordinator, io_executor, defer_queue
         )
         self._fileobj = None
+        self._transfer_future = None
 
     @classmethod
     def is_compatible(cls, download_target, osutil):
@@ -272,6 +515,7 @@ class DownloadSpecialFilenameOutputManager(DownloadNonSeekableOutputManager):
         )
 
     def get_fileobj_for_io_writes(self, transfer_future):
+        self._transfer_future = transfer_future
         filename = transfer_future.meta.call_args.fileobj
         self._fileobj = self._get_fileobj_from_filename(filename)
         return self._fileobj
@@ -281,7 +525,11 @@ class DownloadSpecialFilenameOutputManager(DownloadNonSeekableOutputManager):
         return IOCloseTask(
             transfer_coordinator=self._transfer_coordinator,
             is_final=True,
-            main_kwargs={'fileobj': self._fileobj},
+            main_kwargs={
+                'fileobj': self._fileobj,
+                'transfer_future': self._transfer_future,
+                'bytes_written': lambda: self._highest_offset_written,
+            },
         )
 
 
@@ -360,6 +608,26 @@ class DownloadSubmissionTask(SubmissionTask):
         # of response checksum validation. Otherwise we need the HEAD to
         # obtain the full-object ETag/size for checksum validation.
         if client.meta.config.response_checksum_validation == "when_required":
+            # If the caller supplied a size hint, honor it for the threshold
+            # decision but still verify it against the first response. When
+            # the hint is larger than one chunk the remaining chunks are
+            # scheduled directly, exactly like the HEAD path, instead of
+            # waiting to infer the total size from the first response.
+            if (
+                isinstance(transfer_future.meta.size, int)
+                and transfer_future.meta.size > config.multipart_chunksize
+            ):
+                self._submit_ranged_download_request(
+                    client,
+                    config,
+                    osutil,
+                    request_executor,
+                    io_executor,
+                    download_output_manager,
+                    transfer_future,
+                    bandwidth_limiter,
+                )
+                return
             self._submit_first_chunk_request(
                 client,
                 config,
@@ -381,14 +649,19 @@ class DownloadSubmissionTask(SubmissionTask):
                 Key=transfer_future.meta.call_args.key,
                 **transfer_future.meta.call_args.extra_args,
             )
-            # If a size was not provided figure out the size for the
-            # user.
-            transfer_future.meta.provide_transfer_size(
-                response['ContentLength']
+            if transfer_future.meta.size is None:
+                # If a size was not provided figure out the size for the
+                # user.
+                transfer_future.meta.provide_transfer_size(
+                    response['ContentLength']
+                )
+            if transfer_future.meta.etag is None:
+                # Provide an etag to ensure a stored object is not modified
+                # during a multipart download.
+                transfer_future.meta.provide_object_etag(response.get('ETag'))
+            transfer_future.meta.provide_download_response(
+                _response_metadata(response)
             )
-            # Provide an etag to ensure a stored object is not modified
-            # during a multipart download.
-            transfer_future.meta.provide_object_etag(response.get('ETag'))
 
         # If it is greater than threshold do a ranged download, otherwise
         # do a regular GetObject download.
@@ -459,6 +732,12 @@ class DownloadSubmissionTask(SubmissionTask):
                     'download_output_manager': download_output_manager,
                     'io_chunksize': config.io_chunksize,
                     'bandwidth_limiter': bandwidth_limiter,
+                    'expected_size': transfer_future.meta.size,
+                    'expected_etag': transfer_future.meta.etag,
+                    'download_response_tracker': DownloadResponseTracker(
+                        size=transfer_future.meta.size,
+                        etag=transfer_future.meta.etag,
+                    ),
                 },
                 done_callbacks=[final_task],
             ),
@@ -501,6 +780,10 @@ class DownloadSubmissionTask(SubmissionTask):
                 download_output_manager, io_executor
             )
         )
+        response_tracker = DownloadResponseTracker(
+            size=transfer_future.meta.size,
+            etag=transfer_future.meta.etag,
+        )
         for i in range(num_parts):
             # Calculate the range parameter
             range_parameter = calculate_range_parameter(
@@ -532,6 +815,10 @@ class DownloadSubmissionTask(SubmissionTask):
                         'download_output_manager': download_output_manager,
                         'io_chunksize': config.io_chunksize,
                         'bandwidth_limiter': bandwidth_limiter,
+                        'expected_size': transfer_future.meta.size,
+                        'expected_etag': transfer_future.meta.etag,
+                        'requested_range': range_parameter,
+                        'download_response_tracker': response_tracker,
                     },
                     done_callbacks=[finalize_download_invoker.decrement],
                 ),
@@ -620,6 +907,13 @@ class DownloadSubmissionTask(SubmissionTask):
                 'download_output_manager': download_output_manager,
                 'io_chunksize': config.io_chunksize,
                 'bandwidth_limiter': bandwidth_limiter,
+                'expected_size': transfer_future.meta.size,
+                'expected_etag': transfer_future.meta.etag,
+                'requested_range': extra_args['Range'],
+                'download_response_tracker': DownloadResponseTracker(
+                    size=transfer_future.meta.size,
+                    etag=transfer_future.meta.etag,
+                ),
             },
             done_callbacks=[on_done_callback],
         )
@@ -684,6 +978,7 @@ class GetObjectFirstChunkOnDoneCallback:
         size, etag = self._extract_metadata(response)
         self._transfer_future.meta.provide_transfer_size(size)
         self._transfer_future.meta.provide_object_etag(etag)
+        self._transfer_future.meta.provide_download_response(response)
 
         if size == 0:
             # Queue an empty write through the io executor so the
@@ -698,20 +993,58 @@ class GetObjectFirstChunkOnDoneCallback:
         if size > chunk_size:
             self._schedule_remaining_chunks(size, etag)
         else:
+            self._record_bytes_written(size)
             final_task = self._download_output_manager.get_final_io_task()
             self._transfer_coordinator.submit(self._io_executor, final_task)
+
+    def _record_bytes_written(self, size):
+        self._transfer_future.meta.provide_bytes_written(size)
 
     def set_task(self, task):
         self._task = task
 
     def _extract_metadata(self, response):
+        requested_range = self._task.get_requested_range()
+        if not isinstance(requested_range, str):
+            requested_range = None
+        size = _get_response_total_size(response, requested_range)
+        provided_size = self._transfer_future.meta.size
+        if isinstance(provided_size, int) and size != provided_size:
+            raise S3ValidationError(
+                f'Response total size `{size}` for range '
+                f'`{requested_range}` does not match the size '
+                f'`{provided_size}` previously provided by the caller.'
+            )
         content_range = response.get('ContentRange')
-        if content_range:
-            # Content-Range format: 'bytes 0-8388607/39542919'
-            # Extract total size from the part after the slash
-            size = int(content_range.split('/')[-1])
-        else:
-            size = response['ContentLength']
+        if content_range is not None:
+            start, end, _ = _parse_content_range(
+                content_range, requested_range
+            )
+            # The first chunk must start at offset zero; otherwise the bytes
+            # written at offset zero would come from the wrong source range.
+            if start != 0:
+                raise S3ValidationError(
+                    f'First response range start `{start}` does not match '
+                    f'requested start `0` for range `{requested_range}`.'
+                )
+            if end >= size:
+                raise S3ValidationError(
+                    f'First response range end `{end}` exceeds the '
+                    f'object size `{size}` for range `{requested_range}`.'
+                )
+        provided_etag = self._transfer_future.meta.etag
+        if not isinstance(provided_etag, str):
+            provided_etag = None
+        expected_etag = provided_etag or response.get('ETag')
+        if (
+            expected_etag is not None
+            and response.get('ETag') is not None
+            and not _etags_match(expected_etag, response.get('ETag'))
+        ):
+            raise S3DownloadFailedError(
+                f'Contents of stored object did not match the expected '
+                f'ETag `{expected_etag}` for range `{requested_range}`.'
+            )
         etag = response.get('ETag')
         return size, etag
 
@@ -761,6 +1094,9 @@ class GetObjectFirstChunkOnDoneCallback:
                         'download_output_manager': self._download_output_manager,
                         'io_chunksize': self._config.io_chunksize,
                         'bandwidth_limiter': self._bandwidth_limiter,
+                        'expected_size': size,
+                        'expected_etag': etag,
+                        'requested_range': range_parameter,
                     },
                     done_callbacks=[finalize_download_invoker.decrement],
                 ),
@@ -783,6 +1119,10 @@ class GetObjectTask(Task):
         io_chunksize,
         start_index=0,
         bandwidth_limiter=None,
+        expected_size=None,
+        expected_etag=None,
+        requested_range=None,
+        download_response_tracker=None,
     ):
         """Downloads an object and places content into io queue
 
@@ -801,6 +1141,22 @@ class GetObjectTask(Task):
             content of the key to.
         :param bandwidth_limiter: The bandwidth limiter to use when throttling
             the downloading of data in streams.
+        :param expected_size: The total object size previously verified for
+            this download. Responses that report a different total size are
+            rejected as a changed source.
+        :param expected_etag: The ETag previously verified for this download.
+            Every ranged response for the same download must report the same
+            ETag.
+        :param requested_range: The ``Range`` header sent for this request,
+            used to bind the response headers to the requested bytes.
+
+        Every response is verified against the range that was requested
+        before any of its body is written. Ranged responses must prove the
+        total object size with a ``Content-Range`` header, must report the
+        expected ETag, and must contain exactly the number of bytes the
+        requested range implies. If the body ends early or the declared size
+        does not match, the download fails rather than silently producing a
+        truncated object.
         """
         last_exception = None
         for i in range(max_attempts):
@@ -810,11 +1166,24 @@ class GetObjectTask(Task):
                     Bucket=bucket, Key=key, **extra_args
                 )
                 # Store response so callback can extract metadata
-                self._response = response
+                self._response = _response_metadata(response)
 
-                self._validate_content_range(
-                    extra_args.get('Range'),
-                    response.get('ContentRange'),
+                if requested_range is None:
+                    requested_range = extra_args.get('Range')
+                self._validate_response(
+                    response,
+                    requested_range=requested_range,
+                    expected_size=expected_size,
+                    expected_etag=expected_etag,
+                )
+                if download_response_tracker is not None:
+                    expected_size, expected_etag = (
+                        download_response_tracker.check_response(
+                            response, requested_range
+                        )
+                    )
+                verify_length = bool(
+                    requested_range or expected_size is not None
                 )
                 streaming_body = StreamReaderProgress(
                     response['Body'], callbacks
@@ -841,6 +1210,13 @@ class GetObjectTask(Task):
                         current_index += len(chunk)
                     else:
                         return
+                if verify_length:
+                    self._validate_bytes_received(
+                        current_index - start_index,
+                        response,
+                        requested_range=requested_range,
+                        expected_size=expected_size,
+                    )
                 return
             except ClientError as e:
                 error_code = e.response.get('Error', {}).get('Code')
@@ -883,40 +1259,131 @@ class GetObjectTask(Task):
     def get_response(self):
         return getattr(self, '_response', None)
 
+    def get_requested_range(self):
+        return self._main_kwargs.get('requested_range')
+
+    def _validate_response(
+        self,
+        response,
+        requested_range=None,
+        expected_size=None,
+        expected_etag=None,
+    ):
+        content_range = response.get('ContentRange')
+        content_length = response.get('ContentLength')
+        if content_range is None:
+            # Any ranged request must prove which bytes it returned. The
+            # sole exception is an explicitly empty response, which some
+            # S3-compatible implementations return for a zero-byte object.
+            if requested_range and content_length != 0:
+                raise S3ValidationError(
+                    f'Response for requested range `{requested_range}` is '
+                    'missing Content-Range; the returned bytes cannot be '
+                    'verified against the request.'
+                )
+        else:
+            resp_start, resp_end, total_size = _parse_content_range(
+                content_range, requested_range
+            )
+            self._validate_content_range(requested_range, content_range)
+            if expected_size is not None and total_size != expected_size:
+                raise S3ValidationError(
+                    f'Response total size `{total_size}` for range '
+                    f'`{requested_range}` does not match the previously '
+                    f'verified size `{expected_size}`.'
+                )
+            if (
+                resp_start > resp_end
+                or resp_end >= total_size
+                or total_size <= 0
+            ):
+                raise S3ValidationError(
+                    f'Response Content-Range `{content_range}` contains an '
+                    'invalid byte range.'
+                )
+            if (
+                content_length is not None
+                and content_length != resp_end - resp_start + 1
+            ):
+                raise S3ValidationError(
+                    f'Response ContentLength `{content_length}` does not '
+                    f'match the range length '
+                    f'`{resp_end - resp_start + 1}` declared by '
+                    f'`{content_range}`.'
+                )
+
+        if (
+            expected_etag is not None
+            and response.get('ETag') is not None
+            and not _etags_match(expected_etag, response.get('ETag'))
+        ):
+            raise S3DownloadFailedError(
+                f'Response ETag `{response.get("ETag")}` for range '
+                f'`{requested_range}` did not match the expected ETag '
+                f'`{expected_etag}` for the same download.'
+            )
+
+    def _validate_bytes_received(
+        self,
+        bytes_received,
+        response,
+        requested_range=None,
+        expected_size=None,
+    ):
+        content_range = response.get('ContentRange')
+        if content_range is not None:
+            resp_start, resp_end, _ = _parse_content_range(
+                content_range, requested_range
+            )
+            expected_bytes = resp_end - resp_start + 1
+        elif expected_size is not None and not requested_range:
+            expected_bytes = expected_size
+        else:
+            # Without a Content-Range there is no evidence for how many
+            # bytes this range should contain, so only the full response
+            # length can be checked.
+            expected_bytes = response.get('ContentLength')
+        if expected_bytes is None:
+            return
+        if bytes_received != expected_bytes:
+            raise S3ValidationError(
+                f'Downloaded `{bytes_received}` bytes for range '
+                f'`{requested_range}` but the response declared '
+                f'`{expected_bytes}` bytes.'
+            )
+
     def _validate_content_range(self, requested_range, content_range):
         if not requested_range or not content_range:
             return
         # Unparsed `ContentRange` looks like `bytes 0-8388607/39542919`,
         # where `0-8388607` is the fetched range and `39542919` is
         # the total object size.
-        response_range, total_size = content_range.split('/')
-        # Parse requested range: `bytes=0-8388607` -> start=0, end=8388607
-        req_range_part = requested_range[6:]  # Remove 'bytes='
-        if '-' not in req_range_part:
-            return
-        req_start, req_end = req_range_part.split('-', 1)
-        req_start = int(req_start)
-        # req_end might be empty for open-ended ranges
-        req_end = int(req_end) if req_end else int(total_size) - 1
-
-        # Parse response range: `bytes 0-8388607` -> start=0, end=8388607
-        resp_range_part = response_range[6:]  # Remove 'bytes '
-        resp_start, resp_end = resp_range_part.split('-', 1)
-        resp_start = int(resp_start)
-        resp_end = int(resp_end)
+        _, _, total_size = _parse_content_range(content_range, requested_range)
+        req_start, req_end = _parse_requested_range(
+            requested_range, total_size
+        )
+        resp_start, resp_end, _ = _parse_content_range(
+            content_range, requested_range
+        )
 
         # Validate that response starts where we requested
         if resp_start != req_start:
             raise S3ValidationError(
                 f"Response range start `{resp_start}` does not match "
-                f"requested start `{req_start}`"
+                f"requested start `{req_start}` for requested range "
+                f"`{requested_range}` (response range `{content_range}`)."
             )
 
-        # Validate that response doesn't exceed what we requested
-        if resp_end > req_end:
+        # The response must cover exactly the requested bytes. Ranges are
+        # shortened only when the request runs past the end of the object,
+        # so any other difference would leave a gap or overwrite the wrong
+        # offsets in the output.
+        expected_end = min(req_end, total_size - 1)
+        if resp_end != expected_end:
             raise S3ValidationError(
-                f"Response range end `{resp_end}` exceeds "
-                f"requested end `{req_end}`"
+                f"Response range end `{resp_end}` does not match "
+                f"requested end `{expected_end}` for requested range "
+                f"`{requested_range}` (response range `{content_range}`)."
             )
 
 
@@ -929,6 +1396,7 @@ class ImmediatelyWriteIOGetObjectTask(GetObjectTask):
     """
 
     def _handle_io(self, download_output_manager, fileobj, chunk, index):
+        download_output_manager.record_write(index, len(chunk))
         task = download_output_manager.get_io_write_task(fileobj, chunk, index)
         task()
 
@@ -968,11 +1436,32 @@ class IORenameFileTask(Task):
     :param final_filename: The final name of the file to rename to
         upon completion of writing the contents.
     :param osutil: OS utility
+    :param expected_size: The size the finished file must have. If set and
+        the temporary file has a different size, the download fails before
+        the file is published to its final filename.
     """
 
-    def _main(self, fileobj, final_filename, osutil):
+    def _main(
+        self,
+        fileobj,
+        final_filename,
+        osutil,
+        expected_size=None,
+        transfer_future=None,
+    ):
         fileobj.close()
+        actual_size = osutil.get_file_size(fileobj.name)
+        if expected_size is not None and actual_size != expected_size:
+            raise S3ValidationError(
+                f'Downloaded object size `{actual_size}` does not match '
+                f'expected size `{expected_size}` for '
+                f'`{final_filename}`.'
+            )
         osutil.rename_file(fileobj.name, final_filename)
+        if transfer_future is not None:
+            return _build_download_result(
+                transfer_future, bytes_written=actual_size
+            )
 
 
 class IOCloseTask(Task):
@@ -981,15 +1470,38 @@ class IOCloseTask(Task):
     :param fileobj: The fileobj to close.
     """
 
-    def _main(self, fileobj):
+    def _main(
+        self,
+        fileobj,
+        transfer_future=None,
+        bytes_written=None,
+        expected_size=None,
+    ):
         fileobj.close()
+        if transfer_future is not None:
+            if callable(bytes_written):
+                bytes_written = bytes_written()
+            if (
+                expected_size is not None
+                and bytes_written is not None
+                and bytes_written != expected_size
+            ):
+                raise S3ValidationError(
+                    f'Downloaded `{bytes_written}` bytes but the download '
+                    f'established a size of `{expected_size}` bytes.'
+                )
+            return _build_download_result(
+                transfer_future, bytes_written=bytes_written
+            )
 
 
 class CompleteDownloadNOOPTask(Task):
-    """A NOOP task to serve as an indicator that the download is complete
+    """A task to signal a download is complete and report its result.
 
     Note that the default for is_final is set to True because this should
-    always be the last task.
+    always be the last task. When a transfer future is provided the task
+    also verifies that the bytes produced match the size established for the
+    download and returns the signed-off result.
     """
 
     def __init__(
@@ -999,7 +1511,19 @@ class CompleteDownloadNOOPTask(Task):
         pending_main_kwargs=None,
         done_callbacks=None,
         is_final=True,
+        transfer_future=None,
+        bytes_written=None,
+        bytes_written_getter=None,
+        expected_size=None,
     ):
+        if main_kwargs is None:
+            main_kwargs = {}
+        main_kwargs.setdefault('transfer_future', transfer_future)
+        main_kwargs.setdefault(
+            'bytes_written',
+            bytes_written_getter if bytes_written_getter else bytes_written,
+        )
+        main_kwargs.setdefault('expected_size', expected_size)
         super().__init__(
             transfer_coordinator=transfer_coordinator,
             main_kwargs=main_kwargs,
@@ -1008,8 +1532,25 @@ class CompleteDownloadNOOPTask(Task):
             is_final=is_final,
         )
 
-    def _main(self):
-        pass
+    def _main(
+        self, transfer_future=None, bytes_written=None, expected_size=None
+    ):
+        if callable(bytes_written):
+            bytes_written = bytes_written()
+        if (
+            transfer_future is not None
+            and expected_size is not None
+            and bytes_written is not None
+            and bytes_written != expected_size
+        ):
+            raise S3ValidationError(
+                f'Downloaded `{bytes_written}` bytes but the download '
+                f'established a size of `{expected_size}` bytes.'
+            )
+        if transfer_future is not None:
+            return _build_download_result(
+                transfer_future, bytes_written=bytes_written
+            )
 
 
 class DownloadChunkIterator:

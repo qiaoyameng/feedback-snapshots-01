@@ -135,13 +135,20 @@ class BaseDownloadTest(BaseGeneralInterfaceTest):
             self.stubber.add_response(**stubbed_response)
 
     def add_n_retryable_get_object_responses(self, n, num_reads=0):
+        total = len(self.content)
+        if total >= self.config.multipart_threshold:
+            first_end = min(self.config.multipart_chunksize, total) - 1
+        else:
+            first_end = total - 1
         for _ in range(n):
             self.stubber.add_response(
                 method='get_object',
                 service_response={
                     'Body': StreamWithError(
                         copy.deepcopy(self.stream), SOCKET_ERROR, num_reads
-                    )
+                    ),
+                    'ContentRange': f'bytes 0-{first_end}/{total}',
+                    'ContentLength': first_end + 1,
                 },
             )
 
@@ -482,25 +489,35 @@ class TestRangedDownload(BaseDownloadTest):
         self._manager = TransferManager(self.client, self.config)
 
     def create_stubbed_responses(self):
+        total = len(self.content)
         return [
             {
                 'method': 'head_object',
                 'service_response': {
-                    'ContentLength': len(self.content),
+                    'ContentLength': total,
                     'ETag': self.etag,
                 },
             },
             {
                 'method': 'get_object',
-                'service_response': {'Body': BytesIO(self.content[0:4])},
+                'service_response': {
+                    'Body': BytesIO(self.content[0:4]),
+                    'ContentRange': f'bytes 0-3/{total}',
+                },
             },
             {
                 'method': 'get_object',
-                'service_response': {'Body': BytesIO(self.content[4:8])},
+                'service_response': {
+                    'Body': BytesIO(self.content[4:8]),
+                    'ContentRange': f'bytes 4-7/{total}',
+                },
             },
             {
                 'method': 'get_object',
-                'service_response': {'Body': BytesIO(self.content[8:])},
+                'service_response': {
+                    'Body': BytesIO(self.content[8:]),
+                    'ContentRange': f'bytes 8-{total - 1}/{total}',
+                },
             },
         ]
 
@@ -755,7 +772,10 @@ class TestDownloadResponseChecksumValidationWhenRequired(StubbedClientTest):
             )
             self.stubber.add_response(
                 method='get_object',
-                service_response={'Body': BytesIO(content[start : end + 1])},
+                service_response={
+                    'Body': BytesIO(content[start : end + 1]),
+                    'ContentRange': f'bytes {start}-{end}/{total_size}',
+                },
                 expected_params={
                     'Bucket': self.bucket,
                     'Key': self.key,
