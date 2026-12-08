@@ -1,3 +1,15 @@
+# Unreleased
+
+- Add the `msgpack.ledger` package for signed, re-partitioned monthly
+  ledger publications. It records every occurrence of a duplicate key, the
+  explicit last-wins adoption rule and exact integer-cent amounts, with
+  independently identified and HMAC-signed shard boundaries, an idempotent
+  signed event journal and a constant-memory key index for reverse lookup.
+  Regressions cover early-occurrence tampering, cross-shard duplicate keys,
+  identical-credential swaps, unfounded source fragments and interrupted
+  unsigned builds; a 256 MiB real-I/O test proves ten random lookups read
+  under one tenth of a sequential scan within a 32 MiB allocation budget.
+
 # 1.2.4
 
 Release Date: 2026-10-27

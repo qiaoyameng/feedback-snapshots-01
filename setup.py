@@ -28,5 +28,5 @@ del libraries, macros
 
 setup(
     ext_modules=ext_modules,
-    packages=["msgpack"],
+    packages=["msgpack", "msgpack.ledger"],
 )
