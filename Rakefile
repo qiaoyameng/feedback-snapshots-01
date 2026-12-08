@@ -11,3 +11,8 @@ task default: :spec
 
 desc "Run all specs in spec directory"
 RSpec::Core::RakeTask.new(:spec)
+
+desc "Run the data-dictionary Dry::Schema nested-rule terminal regression"
+task :regression do
+  sh File.expand_path("regression/run.sh", __dir__)
+end
