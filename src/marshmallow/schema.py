@@ -29,6 +29,18 @@ from marshmallow.decorators import (
     VALIDATES,
     VALIDATES_SCHEMA,
 )
+from marshmallow.diagnostics import (
+    STAGE_DESERIALIZE,
+    STAGE_FIELD_VALIDATE,
+    STAGE_POST_LOAD_COLLECTION,
+    STAGE_POST_LOAD_ITEM,
+    STAGE_PRE_LOAD_COLLECTION,
+    STAGE_PRE_LOAD_ITEM,
+    STAGE_VALIDATES_SCHEMA_COLLECTION,
+    STAGE_VALIDATES_SCHEMA_ITEM,
+    Diagnostics,
+    RunTrace,
+)
 from marshmallow.error_store import ErrorStore
 from marshmallow.exceptions import SCHEMA, StringNotCollectionError, ValidationError
 from marshmallow.orderedset import OrderedSet
@@ -36,6 +48,7 @@ from marshmallow.utils import (
     get_value,
     is_collection,
     is_sequence_but_not_string,
+    pop_value,
     set_value,
 )
 
@@ -508,7 +521,19 @@ class Schema(metaclass=SchemaMeta):
     ##### Serialization/Deserialization API #####
 
     @staticmethod
-    def _call_and_store(getter_func, data, *, field_name, error_store, index=None):
+    def _call_and_store(
+        getter_func,
+        data,
+        *,
+        field_name,
+        error_store,
+        index=None,
+        trace: RunTrace | None = None,
+        slot: int | None = None,
+        rule: str | None = None,
+        stage: str = STAGE_FIELD_VALIDATE,
+        cache_key: tuple[str, typing.Any, str] | None = None,
+    ):
         """Call ``getter_func`` with ``data`` as its argument, and store any `ValidationErrors`.
 
         :param getter_func: Function for getting the serialized/deserialized
@@ -522,9 +547,25 @@ class Schema(metaclass=SchemaMeta):
             value = getter_func(data)
         except ValidationError as error:
             error_store.store_error(error.messages, field_name, index=index)
+            if trace is not None and cache_key is not None:
+                trace.remember_failure(*cache_key)
+            if trace is not None:
+                trace.record_error(
+                    stage=stage,
+                    messages=error.messages,
+                    field=field_name,
+                    rule=rule,
+                    current_slot=index,
+                    original_slot=slot,
+                    exact_slot=index is not None,
+                    values=data,
+                    evidence=("message", "slot"),
+                )
             # When a Nested field fails validation, the marshalled data is stored
             # on the ValidationError's valid_data attribute
             return error.valid_data or missing
+        if trace is not None and cache_key is not None:
+            trace.remember_success(*cache_key)
         return value
 
     def _serialize(self, obj: typing.Any, *, many: bool = False):
@@ -594,7 +635,7 @@ class Schema(metaclass=SchemaMeta):
         serialized = self.dump(obj, many=many)
         return self.opts.render_module.dumps(serialized, *args, **kwargs)
 
-    def _deserialize(
+    def _deserialize(  # noqa: PLR0915
         self,
         data: Mapping[str, typing.Any] | Sequence[Mapping[str, typing.Any]],
         *,
@@ -603,6 +644,7 @@ class Schema(metaclass=SchemaMeta):
         partial=None,
         unknown: types.UnknownOption = RAISE,
         index=None,
+        trace: RunTrace | None = None,
     ) -> typing.Any | list[typing.Any]:
         """Deserialize ``data``.
 
@@ -621,22 +663,32 @@ class Schema(metaclass=SchemaMeta):
         instances if `many` is `True`.
         """
         index = index if self.opts.index_errors else None
+        if trace is not None:
+            if many and is_sequence_but_not_string(data):
+                trace.observe_order(data, stage=STAGE_DESERIALIZE)
+            elif not many:
+                trace.mark_stage(index, STAGE_DESERIALIZE)
         if many:
             if not is_sequence_but_not_string(data):
                 error_store.store_error([self.error_messages["type"]], index=index)
                 ret_l = []
             else:
-                ret_l = [
-                    self._deserialize(
+                ret_l = []
+                for idx, d in enumerate(data):
+                    item = self._deserialize(
                         d,
                         error_store=error_store,
                         many=False,
                         partial=partial,
                         unknown=unknown,
                         index=idx,
+                        trace=trace,
                     )
-                    for idx, d in enumerate(data)
-                ]
+                    if trace is not None:
+                        slot, _evidence = trace.resolve_input_slot(d, idx)
+                        if slot is not None:
+                            trace.bind_output(item, slot)
+                    ret_l.append(item)
             return ret_l
         ret_d = self.dict_class()
         # Check data is a dict
@@ -683,10 +735,30 @@ class Schema(metaclass=SchemaMeta):
                     field_name=field_name,
                     error_store=error_store,
                     index=index,
+                    trace=trace,
+                    slot=index,
+                    rule=_rule_name(attr_name),
+                    stage=STAGE_DESERIALIZE,
                 )
                 if value is not missing:
                     key = field_obj.attribute or attr_name
                     set_value(ret_d, key, value)
+                    if trace is not None:
+                        trace.record_write(
+                            slot=index,
+                            field_name=key,
+                            action="accept",
+                            stage=STAGE_DESERIALIZE,
+                            value=value,
+                        )
+                elif trace is not None and raw_value is not missing:
+                    trace.record_write(
+                        slot=index,
+                        field_name=field_obj.attribute or attr_name,
+                        action="drop",
+                        stage=STAGE_DESERIALIZE,
+                        value=raw_value,
+                    )
             if unknown != EXCLUDE:
                 fields = {
                     field_obj.data_key if field_obj.data_key is not None else field_name
@@ -711,6 +783,7 @@ class Schema(metaclass=SchemaMeta):
         many: bool | None = None,
         partial: bool | types.StrSequenceOrSet | None = None,
         unknown: types.UnknownOption | None = None,
+        diagnostics: Diagnostics | None = None,
     ):
         """Deserialize a data structure to an object defined by this Schema's fields.
 
@@ -724,15 +797,24 @@ class Schema(metaclass=SchemaMeta):
         :param unknown: Whether to exclude, include, or raise an error for unknown
             fields in the data. Use `EXCLUDE`, `INCLUDE` or `RAISE`.
             If `None`, the value for `self.unknown` is used.
+        :param diagnostics: Optional :class:`marshmallow.diagnostics.Diagnostics`
+            collector.  Diagnostics are opt-in and are not retained on the schema.
         :return: Deserialized data
 
         .. versionchanged:: 3.0.0b7
             This method returns the deserialized data rather than a ``(data, errors)`` tuple.
             A :exc:`ValidationError <marshmallow.exceptions.ValidationError>` is raised
             if invalid data are passed.
+        .. versionchanged:: 4.5.0
+            Add optional ``diagnostics``.
         """
         return self._do_load(
-            data, many=many, partial=partial, unknown=unknown, postprocess=True
+            data,
+            many=many,
+            partial=partial,
+            unknown=unknown,
+            postprocess=True,
+            diagnostics=diagnostics,
         )
 
     def loads(
@@ -782,6 +864,10 @@ class Schema(metaclass=SchemaMeta):
         unknown: types.UnknownOption | None,
         pass_original: bool,
         index: int | None = None,
+        trace: RunTrace | None = None,
+        original_slot: int | None = None,
+        rule: str | None = None,
+        stage: str = STAGE_VALIDATES_SCHEMA_ITEM,
     ):
         try:
             if pass_original:  # Pass original, raw data (before unmarshalling)
@@ -811,6 +897,29 @@ class Schema(metaclass=SchemaMeta):
                 else:
                     data_key = field_name
             error_store.store_error(err.messages, data_key, index=index)
+            # A schema-level validator that reports a field error has rejected
+            # that field.  It must not remain in ``valid_data``, otherwise a
+            # caller that persists ``valid_data`` after a partial failure would
+            # store the rejected value.
+            if (
+                field_name != SCHEMA
+                and field_obj is not None
+                and isinstance(output, Mapping)
+            ):
+                pop_value(output, field_obj.attribute or field_name)
+            if trace is not None:
+                trace.record_error(
+                    stage=stage,
+                    messages=err.messages,
+                    field=field_name if field_name != SCHEMA else None,
+                    data_key=data_key,
+                    rule=rule,
+                    current_slot=index,
+                    original_slot=original_slot,
+                    exact_slot=index is not None,
+                    values=output,
+                    evidence=("message",),
+                )
 
     def validate(
         self,
@@ -847,6 +956,7 @@ class Schema(metaclass=SchemaMeta):
         partial: bool | types.StrSequenceOrSet | None = None,
         unknown: types.UnknownOption | None = None,
         postprocess: bool = True,
+        diagnostics: Diagnostics | None = None,
     ):
         """Deserialize `data`, returning the deserialized result.
         This method is private API.
@@ -870,8 +980,61 @@ class Schema(metaclass=SchemaMeta):
         unknown = self.unknown if unknown is None else unknown
         if partial is None:
             partial = self.partial
+        trace: RunTrace | None = None
+        if diagnostics is not None:
+            trace = diagnostics.begin(self, many=many)
+            trace.begin(
+                data,
+                field_names=(
+                    field_obj.attribute or attr_name
+                    for attr_name, field_obj in self.load_fields.items()
+                ),
+            )
+        try:
+            return self._load_with_trace(
+                data,
+                many=many,
+                partial=partial,
+                unknown=unknown,
+                postprocess=postprocess,
+                trace=trace,
+                error_store=error_store,
+                errors=errors,
+            )
+        except ValidationError as exc:
+            if trace is not None:
+                _record_validation_error(trace, exc)
+                report = trace.finish(
+                    "validation_error",
+                    detail=str(exc),
+                    result=getattr(exc, "valid_data", None),
+                )
+                diagnostics.end(trace, report)
+            raise
+        except BaseException as exc:
+            if trace is not None:
+                trace.finish(
+                    "exception",
+                    detail=f"{type(exc).__name__}: {exc}",
+                )
+                diagnostics.end(trace, trace.build_report())
+            raise
+
+    def _load_with_trace(
+        self,
+        data,
+        *,
+        many: bool,
+        partial,
+        unknown,
+        postprocess: bool,
+        trace: RunTrace | None,
+        error_store: ErrorStore,
+        errors: dict[str, list[str]],
+    ):
         # Run preprocessors
         if self._hooks[PRE_LOAD]:
+            stage = STAGE_PRE_LOAD_COLLECTION if many else STAGE_PRE_LOAD_ITEM
             try:
                 processed_data = self._invoke_load_processors(
                     PRE_LOAD,
@@ -880,10 +1043,28 @@ class Schema(metaclass=SchemaMeta):
                     original_data=data,
                     partial=partial,
                     unknown=unknown,
+                    trace=trace,
                 )
+            except _ProcessorError as wrapped:
+                result = _item_failure_result(data, wrapped.index, wrapped.item)
+                errors = {wrapped.index: wrapped.error.normalized_messages()}
             except ValidationError as err:
                 errors = err.normalized_messages()
-                result: list | dict | None = None
+                result: list | dict | None = (
+                    err.valid_data if err.valid_data is not None else None
+                )
+                if trace is not None:
+                    _record_stage_error(
+                        trace,
+                        err,
+                        stage=stage,
+                        data=data,
+                        current_slot=None,
+                        rule=_rule_name("pre_load"),
+                    )
+            else:
+                if trace is not None and many:
+                    trace.observe_order(processed_data, stage=STAGE_PRE_LOAD_COLLECTION)
         else:
             processed_data = data
         if not errors:
@@ -894,10 +1075,11 @@ class Schema(metaclass=SchemaMeta):
                 many=many,
                 partial=partial,
                 unknown=unknown,
+                trace=trace,
             )
             # Run field-level validation
             self._invoke_field_validators(
-                error_store=error_store, data=result, many=many
+                error_store=error_store, data=result, many=many, trace=trace
             )
             # Run schema-level validation
             if self._hooks[VALIDATES_SCHEMA]:
@@ -911,6 +1093,7 @@ class Schema(metaclass=SchemaMeta):
                     partial=partial,
                     unknown=unknown,
                     field_errors=field_errors,
+                    trace=trace,
                 )
                 self._invoke_schema_validators(
                     error_store=error_store,
@@ -921,10 +1104,12 @@ class Schema(metaclass=SchemaMeta):
                     partial=partial,
                     unknown=unknown,
                     field_errors=field_errors,
+                    trace=trace,
                 )
             errors = error_store.errors
             # Run post processors
             if not errors and postprocess and self._hooks[POST_LOAD]:
+                stage = STAGE_POST_LOAD_COLLECTION if many else STAGE_POST_LOAD_ITEM
                 try:
                     result = self._invoke_load_processors(
                         POST_LOAD,
@@ -933,14 +1118,33 @@ class Schema(metaclass=SchemaMeta):
                         original_data=data,
                         partial=partial,
                         unknown=unknown,
+                        trace=trace,
                     )
+                except _ProcessorError as wrapped:
+                    errors = {wrapped.index: wrapped.error.normalized_messages()}
                 except ValidationError as err:
                     errors = err.normalized_messages()
+                    if trace is not None:
+                        _record_stage_error(
+                            trace,
+                            err,
+                            stage=stage,
+                            data=result,
+                            current_slot=None,
+                            rule=_rule_name("post_load"),
+                        )
+                else:
+                    if trace is not None and many:
+                        trace.observe_order(result, stage=STAGE_POST_LOAD_COLLECTION)
         if errors:
             exc = ValidationError(errors, data=data, valid_data=result)
             self.handle_error(exc, data, many=many, partial=partial)
             raise exc
 
+        if trace is not None:
+            report = trace.finish("ok", result=result)
+            diagnostics = trace.diagnostics
+            diagnostics.end(trace, report)
         return result
 
     def _normalize_nested_options(self) -> None:
@@ -1099,6 +1303,7 @@ class Schema(metaclass=SchemaMeta):
         original_data,
         partial: bool | types.StrSequenceOrSet | None,
         unknown: types.UnknownOption | None,
+        trace: RunTrace | None = None,
     ):
         # This has to invert the order of the dump processors, so run the pass_collection
         # processors first.
@@ -1108,6 +1313,7 @@ class Schema(metaclass=SchemaMeta):
             data=data,
             many=many,
             original_data=original_data,
+            trace=trace,
             partial=partial,
             unknown=unknown,
         )
@@ -1117,11 +1323,19 @@ class Schema(metaclass=SchemaMeta):
             data=data,
             many=many,
             original_data=original_data,
+            trace=trace,
             partial=partial,
             unknown=unknown,
         )
 
-    def _invoke_field_validators(self, *, error_store: ErrorStore, data, many: bool):
+    def _invoke_field_validators(
+        self,
+        *,
+        error_store: ErrorStore,
+        data,
+        many: bool,
+        trace: RunTrace | None = None,
+    ):
         for attr_name, _, validator_kwargs in self._hooks[VALIDATES]:
             validator = getattr(self, attr_name)
 
@@ -1139,37 +1353,78 @@ class Schema(metaclass=SchemaMeta):
                     field_obj.data_key if field_obj.data_key is not None else field_name
                 )
                 do_validate = functools.partial(validator, data_key=data_key)
+                output_key = field_obj.attribute or field_name
 
                 if many:
                     for idx, item in enumerate(data):
                         try:
-                            value = item[field_obj.attribute or field_name]
+                            value = item[output_key]
                         except KeyError:
                             pass
                         else:
+                            slot, _ = (
+                                trace.resolve_input_slot(item, idx)
+                                if trace is not None
+                                else (idx, ())
+                            )
+                            if trace is not None:
+                                trace.mark_stage(slot, STAGE_FIELD_VALIDATE)
+                            purpose = field_obj.attribute or field_name
+                            if trace is not None:
+                                if trace.was_cached(attr_name, value, purpose):
+                                    continue
+                                trace.count_rule()
                             validated_value = self._call_and_store(
                                 getter_func=do_validate,
                                 data=value,
                                 field_name=data_key,
                                 error_store=error_store,
                                 index=(idx if self.opts.index_errors else None),
+                                trace=trace,
+                                slot=slot,
+                                rule=_rule_name(attr_name),
+                                cache_key=(attr_name, value, purpose),
                             )
                             if validated_value is missing:
-                                item.pop(field_name, None)
+                                item.pop(output_key, None)
+                                if trace is not None:
+                                    trace.record_write(
+                                        slot=slot,
+                                        field_name=output_key,
+                                        action="drop",
+                                        stage=STAGE_FIELD_VALIDATE,
+                                        value=value,
+                                        current_slot=idx,
+                                        rule=_rule_name(attr_name),
+                                    )
                 else:
                     try:
-                        value = data[field_obj.attribute or field_name]
+                        value = data[output_key]
                     except KeyError:
                         pass
                     else:
+                        if trace is not None:
+                            trace.mark_stage(0, STAGE_FIELD_VALIDATE)
                         validated_value = self._call_and_store(
                             getter_func=do_validate,
                             data=value,
                             field_name=data_key,
                             error_store=error_store,
+                            trace=trace,
+                            slot=0,
+                            rule=_rule_name(attr_name),
                         )
                         if validated_value is missing:
-                            data.pop(field_name, None)
+                            data.pop(output_key, None)
+                            if trace is not None:
+                                trace.record_write(
+                                    slot=0,
+                                    field_name=output_key,
+                                    action="drop",
+                                    stage=STAGE_FIELD_VALIDATE,
+                                    value=value,
+                                    rule=_rule_name(attr_name),
+                                )
 
     def _invoke_schema_validators(
         self,
@@ -1182,6 +1437,7 @@ class Schema(metaclass=SchemaMeta):
         partial: bool | types.StrSequenceOrSet | None,
         field_errors: bool = False,
         unknown: types.UnknownOption | None,
+        trace: RunTrace | None = None,
     ):
         for attr_name, hook_many, validator_kwargs in self._hooks[VALIDATES_SCHEMA]:
             if hook_many != pass_collection:
@@ -1195,6 +1451,13 @@ class Schema(metaclass=SchemaMeta):
                 for idx, (item, orig) in enumerate(
                     zip(data, original_data, strict=True)
                 ):
+                    slot, _ = (
+                        trace.resolve_input_slot(item, idx)
+                        if trace is not None
+                        else (idx, ())
+                    )
+                    if trace is not None:
+                        trace.mark_stage(slot, STAGE_VALIDATES_SCHEMA_ITEM)
                     self._run_validator(
                         validator,
                         item,
@@ -1203,10 +1466,26 @@ class Schema(metaclass=SchemaMeta):
                         many=many,
                         partial=partial,
                         unknown=unknown,
-                        index=idx,
+                        index=(idx if self.opts.index_errors else None),
                         pass_original=pass_original,
+                        trace=trace,
+                        original_slot=slot,
+                        rule=_rule_name(attr_name),
+                        stage=STAGE_VALIDATES_SCHEMA_ITEM,
                     )
             else:
+                slot = None if pass_collection else 0
+                if trace is not None:
+                    trace.mark_stage(
+                        slot,
+                        STAGE_VALIDATES_SCHEMA_ITEM
+                        if not pass_collection
+                        else STAGE_VALIDATES_SCHEMA_COLLECTION,
+                    )
+                    if pass_collection and many:
+                        trace.observe_order(
+                            data, stage=STAGE_VALIDATES_SCHEMA_COLLECTION
+                        )
                 self._run_validator(
                     validator,
                     data,
@@ -1216,6 +1495,14 @@ class Schema(metaclass=SchemaMeta):
                     pass_original=pass_original,
                     partial=partial,
                     unknown=unknown,
+                    trace=trace,
+                    original_slot=slot,
+                    rule=_rule_name(attr_name),
+                    stage=(
+                        STAGE_VALIDATES_SCHEMA_COLLECTION
+                        if pass_collection
+                        else STAGE_VALIDATES_SCHEMA_ITEM
+                    ),
                 )
 
     def _invoke_processors(
@@ -1226,28 +1513,238 @@ class Schema(metaclass=SchemaMeta):
         data: Mapping[str, typing.Any] | Sequence[Mapping[str, typing.Any]],
         many: bool,
         original_data=None,
+        trace: RunTrace | None = None,
         **kwargs,
     ):
+        stage = (
+            (
+                STAGE_PRE_LOAD_COLLECTION
+                if tag == PRE_LOAD
+                else STAGE_POST_LOAD_COLLECTION
+            )
+            if pass_collection
+            else (STAGE_PRE_LOAD_ITEM if tag == PRE_LOAD else STAGE_POST_LOAD_ITEM)
+        )
         for attr_name, hook_many, processor_kwargs in self._hooks[tag]:
             if hook_many != pass_collection:
                 continue
             # This will be a bound method.
             processor = getattr(self, attr_name)
             pass_original = processor_kwargs.get("pass_original", False)
+            rule = _rule_name(attr_name)
+
+            if trace is None:
+                # Keep the historical behavior exactly when diagnostics are
+                # off: a per-item processor error aborts the whole collection
+                # and propagates unchanged.
+                if many and not pass_collection:
+                    if pass_original:
+                        data = [
+                            processor(item, original, many=many, **kwargs)
+                            for item, original in zip_longest(data, original_data)
+                        ]
+                    else:
+                        data = [processor(item, many=many, **kwargs) for item in data]
+                elif pass_original:
+                    data = processor(data, original_data, many=many, **kwargs)
+                else:
+                    data = processor(data, many=many, **kwargs)
+                continue
 
             if many and not pass_collection:
-                if pass_original:
-                    data = [
-                        processor(item, original, many=many, **kwargs)
-                        for item, original in zip_longest(data, original_data)
-                    ]
-                else:
-                    data = [processor(item, many=many, **kwargs) for item in data]
+                data = self._invoke_item_processor(
+                    processor,
+                    data,
+                    original_data if pass_original else None,
+                    many=many,
+                    trace=trace,
+                    stage=stage,
+                    rule=rule,
+                    pass_original=pass_original,
+                    **kwargs,
+                )
             elif pass_original:
                 data = processor(data, original_data, many=many, **kwargs)
             else:
                 data = processor(data, many=many, **kwargs)
+            if trace is not None and not pass_collection:
+                trace.mark_stage(0, stage)
         return data
+
+    def _invoke_item_processor(
+        self,
+        processor,
+        data,
+        original_data,
+        *,
+        many: bool,
+        trace: RunTrace | None,
+        stage: str,
+        rule: str,
+        pass_original: bool,
+        **kwargs,
+    ):
+        results = []
+        for idx, item in enumerate(data):
+            original = None
+            if pass_original and isinstance(original_data, Sequence):
+                original = original_data[idx] if idx < len(original_data) else None
+            if trace is None:
+                # No diagnostics: let the error propagate untouched.
+                if pass_original:
+                    value = processor(item, original, many=many, **kwargs)
+                else:
+                    value = processor(item, many=many, **kwargs)
+                results.append(value)
+                continue
+            try:
+                if pass_original:
+                    value = processor(item, original, many=many, **kwargs)
+                else:
+                    value = processor(item, many=many, **kwargs)
+            except ValidationError as err:
+                slot, _ = (
+                    trace.resolve_input_slot(item, idx)
+                    if trace is not None
+                    else (None, ())
+                )
+                if trace is not None:
+                    trace.record_error(
+                        stage=stage,
+                        messages=err.messages,
+                        field=None,
+                        data_key=None,
+                        rule=rule,
+                        current_slot=idx,
+                        original_slot=slot,
+                        values=item,
+                        evidence=("message", "input_row"),
+                        missing_evidence=(
+                            () if slot is not None else ("original_slot",)
+                        ),
+                    )
+                raise _ProcessorError(err, idx, slot, item) from err
+            results.append(value)
+            if trace is not None:
+                slot, _evidence = trace.resolve_input_slot(item, idx)
+                trace.record_write(
+                    slot=slot,
+                    field_name="<row>",
+                    action="replace",
+                    stage=stage,
+                    value=value,
+                    current_slot=idx,
+                    rule=rule,
+                )
+        return results
+
+
+class _ProcessorError(Exception):
+    """Internal wrapper carrying the offending slot for a processor error."""
+
+    def __init__(self, error, index: int, slot: int | None, item) -> None:
+        super().__init__(str(error))
+        self.error = error
+        self.index = index
+        self.slot = slot
+        self.item = item
+
+
+def _rule_name(attr_name: str) -> str:
+    return attr_name
+
+
+def _record_stage_error(
+    trace: RunTrace,
+    err: ValidationError,
+    *,
+    stage: str,
+    data,
+    current_slot: int | None,
+    rule: str | None,
+    original_slot: int | None = None,
+) -> None:
+    row, slot = _locate_stage_error(trace, err, data, current_slot)
+    if slot is None:
+        slot = original_slot
+    trace.record_error(
+        stage=stage,
+        messages=err.messages,
+        field=None if err.field_name == SCHEMA else err.field_name,
+        data_key=None,
+        rule=rule,
+        current_slot=current_slot,
+        original_slot=slot,
+        values=row,
+        evidence=("message",),
+        missing_evidence=() if slot is not None else ("original_slot",),
+    )
+
+
+def _locate_stage_error(trace: RunTrace, err: ValidationError, data, current_slot):
+    if isinstance(err.messages, Mapping):
+        for key in err.messages:
+            if isinstance(key, int) and isinstance(data, Sequence):
+                return data[key] if key < len(data) else None, key
+    return None, None
+
+
+def _record_validation_error(trace: RunTrace, exc: ValidationError) -> None:
+    """Record field errors that were merged by ``ErrorStore`` without tracing."""
+    existing = {(record.current_slot, record.message) for record in trace._records}
+    _walk_messages(trace, exc.messages, index=None, existing=existing, field=None)
+
+
+def _walk_messages(trace, messages, *, index, existing, field):
+    if isinstance(messages, Mapping):
+        for key, value in messages.items():
+            if isinstance(key, int):
+                _walk_messages(trace, value, index=key, existing=existing, field=field)
+            else:
+                _walk_messages(
+                    trace,
+                    value,
+                    index=index,
+                    existing=existing,
+                    field=None if key == SCHEMA else key,
+                )
+        return
+    message = _message_text(messages)
+    if (index, message) in existing:
+        return
+    existing.add((index, message))
+    exact = index is not None
+    slot = index if exact else (0 if not trace.many else None)
+    trace.record_error(
+        stage=STAGE_DESERIALIZE,
+        messages=messages,
+        field=field,
+        current_slot=index,
+        original_slot=slot,
+        exact_slot=exact,
+        evidence=("error_store",),
+    )
+
+
+def _message_text(messages) -> str:
+    if isinstance(messages, str):
+        return messages
+    if isinstance(messages, (list, tuple)):
+        return ", ".join(_message_text(item) for item in messages)
+    if isinstance(messages, Mapping):
+        return "; ".join(
+            f"{key}: {_message_text(val)}" for key, val in messages.items()
+        )
+    return str(messages)
 
 
 BaseSchema = Schema  # for backwards compatibility
+
+
+def _item_failure_result(data, index, item):
+    """Build a ``valid_data`` placeholder list when one item is rejected."""
+    if not isinstance(data, Sequence) or isinstance(data, (str, bytes)):
+        return None
+    result = [missing] * len(data)
+    result[index] = dict(item) if isinstance(item, Mapping) else item
+    return result

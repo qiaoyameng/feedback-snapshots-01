@@ -7,6 +7,7 @@ from marshmallow.decorators import (
     validates,
     validates_schema,
 )
+from marshmallow.diagnostics import Diagnostics, RuleCache
 from marshmallow.exceptions import ValidationError
 from marshmallow.schema import Schema, SchemaOpts
 
@@ -16,6 +17,8 @@ __all__ = [
     "EXCLUDE",
     "INCLUDE",
     "RAISE",
+    "Diagnostics",
+    "RuleCache",
     "Schema",
     "SchemaOpts",
     "ValidationError",

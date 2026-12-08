@@ -2549,3 +2549,68 @@ def test_set_dict_class(dict_cls):
     result = MySchema().dump({"foo": "bar"})
     assert result == {"foo": "bar"}
     assert isinstance(result, dict_cls)
+
+
+def test_schema_validator_field_error_is_removed_from_valid_data():
+    class RowSchema(Schema):
+        line = fields.Int()
+        part = fields.Str()
+        area = fields.Str()
+
+        @validates_schema(skip_on_field_errors=False)
+        def validate_area(self, data, **kwargs):
+            if data["area"] == "BAD":
+                raise ValidationError("Invalid area code.", field_name="area")
+
+    input_data = {"line": 7, "part": "P-1", "area": "BAD"}
+    with pytest.raises(ValidationError) as excinfo:
+        RowSchema().load(input_data)
+    assert excinfo.value.messages == {"area": ["Invalid area code."]}
+    assert excinfo.value.valid_data == {"line": 7, "part": "P-1"}
+
+
+def test_schema_validator_field_error_with_attribute_is_removed_from_valid_data():
+    class RowSchema(Schema):
+        line = fields.Int()
+        area = fields.Str(attribute="area_code")
+
+        @validates_schema(skip_on_field_errors=False)
+        def validate_area(self, data, **kwargs):
+            if data["area_code"] == "BAD":
+                raise ValidationError("Invalid area code.", field_name="area")
+
+    with pytest.raises(ValidationError) as excinfo:
+        RowSchema().load({"line": 7, "area": "BAD"})
+    assert excinfo.value.messages == {"area": ["Invalid area code."]}
+    assert excinfo.value.valid_data == {"line": 7}
+
+
+def test_schema_validator_respects_index_errors_false():
+    class NoIndexSchema(Schema):
+        line = fields.Int()
+
+        class Meta:
+            index_errors = False
+
+        @validates_schema(skip_on_field_errors=False)
+        def validate_line(self, data, **kwargs):
+            if data.get("line") == 1:
+                raise ValidationError("Invalid area code.")
+
+    with pytest.raises(ValidationError) as excinfo:
+        NoIndexSchema(many=True).load([{"line": 1}, {"line": 0}])
+    assert 0 not in excinfo.value.messages
+    assert excinfo.value.messages == {"_schema": ["Invalid area code."]}
+
+
+def test_field_validator_removes_aliased_attribute_from_valid_data():
+    class AliasedSchema(Schema):
+        line = fields.Int(attribute="line_no")
+
+        @validates("line")
+        def validate_line(self, value, **kwargs):
+            raise ValidationError("Invalid area code.")
+
+    with pytest.raises(ValidationError) as excinfo:
+        AliasedSchema(many=True).load([{"line": 1}, {"line": 2}])
+    assert excinfo.value.valid_data == [{}, {}]

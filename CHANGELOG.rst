@@ -1,6 +1,29 @@
 Changelog
 =========
 
+4.5.0 (unreleased)
+------------------
+
+Features:
+
+- Add opt-in, bounded load diagnostics (`marshmallow.diagnostics`).
+  ``Schema.load`` accepts ``diagnostics=`` to record which pipeline stage
+  produced each error, the original input slot (including after ``pre_load``
+  reorders rows), page-order/rule-generation/exit-status context, and
+  independent write receipts.  Reporting defaults to a 64 MiB budget and
+  records missing evidence when detail is truncated.  Replay reuses successful
+  per-item rule results so large pages are not re-validated row by row.
+
+Bug fixes:
+
+- Schema-level validators that report a field error now remove that field from
+  ``ValidationError.valid_data``.  Previously the rejected value remained in
+  ``valid_data`` and could be persisted after a partial failure.
+- ``@validates`` now removes the field's ``attribute``-mapped key from
+  ``valid_data`` when validation fails, rather than the schema field name.
+- Schema-level validators respect ``Meta.index_errors = False`` for per-item
+  errors.
+
 4.4.0 (2026-11-03)
 ------------------
 

@@ -54,6 +54,7 @@ Usage guide
     nesting
     custom_fields
     extending/index
+    diagnostics
     examples/index
 
 

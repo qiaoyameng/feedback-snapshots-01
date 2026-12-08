@@ -146,6 +146,20 @@ def set_value(dct: dict[str, typing.Any], key: str, value: typing.Any):
         dct[key] = value
 
 
+def pop_value(dct: dict[str, typing.Any], key: str) -> None:
+    """Remove a value from a dict, following a dot-delimited path.
+
+    Missing intermediate keys or values are ignored.
+    """
+    if "." in key:
+        head, rest = key.split(".", 1)
+        target = dct.get(head)
+        if isinstance(target, dict):
+            pop_value(target, rest)
+    else:
+        dct.pop(key, None)
+
+
 def callable_or_raise(obj):
     """Check that an object is callable, else raise a :exc:`TypeError`."""
     if not callable(obj):
