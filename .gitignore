@@ -124,3 +124,8 @@ ChangeLog
 AUTHORS
 .pytest_cache/
 .idea
+
+# GSB1109-PERSONAL-62933 site intake acceptance runtime artifacts
+.siteintake-state/
+.scratch-socketpair-state/
+acceptance-report.json
