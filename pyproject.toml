@@ -149,3 +149,6 @@ disable_error_code = ["call-overload", "index"]
 
 [tool.pytest.ini_options]
 norecursedirs = ".git .ropeproject .tox docs env venv tests/mypy_test_cases"
+markers = [
+    "benchmark: machine-local performance and memory gates",
+]
