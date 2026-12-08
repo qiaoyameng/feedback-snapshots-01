@@ -1,0 +1,37 @@
+# GSB1109-PERSONAL-62921 干线试车 · 旧柜台表单（CFORM/1）
+# 原签发格位的稳定身份是 "<gid>/<cell>"；显示号 no 只用于界面。
+# 注意：GA 组的 no=03（A-03）与 no=3（A-04）是两个不同工序；
+#       no=03 同时出现在 GA、GB、GC 三个组，是三个不同格位。
+# 编码约定：SLOT 行内 V= 空段 = 已登记空格；整行没有 V 段 = 原本没填的槽。
+CFORM/1
+FORM_ID=CF-62921
+TITLE=干线试车旧柜台表单-62921
+ISSUED_AT=2026-11-20
+GROUP|GA|主机试车组|1
+SLOT|GA|A-01|01|P-6201|主轴送电|T=120.0|V=ok
+SLOT|GA|A-02|02|P-6202|绝缘电阻|T=BAD|V=ok
+SLOT|GA|A-03|03|P-6203|力矩复核|V=
+SLOT|GA|A-04|3|P-6300|三号阀动作
+SLOT|GA|A-05|05|P-6205|冷却泵运行|T=7.5|V=fail
+SLOT|GA|A-06|06|P-6206|润滑油位检查|T=8.5|V=recheck
+SLOT|GA|A-07|07|P-6207|应急停机试验|V=oops
+SLOT|GA|A-08|08|P-6208|撤回备件|S=withdrawn|V=zzz
+GROUP|GB|辅机试车组|2
+SLOT|GB|B-01|01|P-6211|油泵启动|T=9.0|V=ok
+SLOT|GB|B-02|03|P-6213|油泵压力复核|T=9.2|V=ok
+SLOT|GB|B-03|04|P-6214|风机振动测量|T=3.1|V=
+SLOT|GB|B-04|05|P-6215|温控阀校验
+SLOT|GB|B-05|06|P-6216|备用电源切换|T=3.2|V=ok
+SLOT|GB|B-06|99|P-6299|豁免件|S=exempt|V=bad
+SLOT|GB|B-07|07|P-6217|跨组补件格-三号阀
+GROUP|GC|仪表校验组|3
+SLOT|GC|C-01|01|P-6221|压力表校验|V=ok
+SLOT|GC|C-02|02|P-6222|温度计校验|V=12
+SLOT|GC|C-03|03|P-6223|流量计标定|V=
+SLOT|GC|C-04|04|P-6224|记录仪核对
+SLOT|GC|C-05|05|P-6225|报警联锁试验|V=fail
+SLOT|GC|C-06|08|P-6226|退检仪表|S=withdrawn|V=zzz
+GROUP|GD|调度通讯组|4
+SLOT|GD|D-01|01|P-6231|调度通讯确认|V=ok
+SLOT|GD|D-02|02|P-6232|操作票核对
+SLOT|GD|D-03|03|P-6233|看板同步|V=ok

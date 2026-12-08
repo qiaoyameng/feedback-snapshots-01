@@ -1,0 +1,124 @@
+{
+  "case_id": "GSB1109-PERSONAL-62921",
+  "description": "干线试车双格式回归的原签发格位预期。回执坐标为稳定 uid=<gid>/<cell>；g_index/s_index 是该检查点【筛选+重排后视图】的下标，raw_path 由规格按格式段名（slots/processes）拼出。",
+  "documents": {
+    "counter_form": { "file": "counter_form_62921.cf", "format": "CFORM/1", "document_id": "CF-62921" },
+    "process_json": { "file": "process_sheet_62921.json", "format": "PROCESS_SHEET/1", "document_id": "JS-62921" }
+  },
+  "counts": {
+    "groups": 4,
+    "slots": 24,
+    "validated_after_filter": 21,
+    "filtered_out_uids": ["GA/A-08", "GB/B-06", "GC/C-06"]
+  },
+  "initial_state": {
+    "registered_blank_uids": ["GA/A-03", "GB/B-03", "GC/C-03"],
+    "missing_uids": ["GA/A-04", "GB/B-04", "GB/B-07", "GC/C-04", "GD/D-02"]
+  },
+  "correction": {
+    "id": "CORR-62921-01",
+    "target_uid": "GB/B-07",
+    "origin_uid": "GA/A-04",
+    "description": "跨组补件：GA/A-04（界面显示号 3，三号阀动作）的补件结论登记到相邻 GB 组的补件格 GB/B-07（界面显示号 07）。同一更正连续应用两次必须幂等。",
+    "attributes": {
+      "verdict": "ok",
+      "torque": 4.4,
+      "supplement_of": "GA/A-04",
+      "correction_id": "CORR-62921-01"
+    }
+  },
+  "final_state": {
+    "slot_count": 24,
+    "registered_blank_uids": ["GA/A-03", "GB/B-03", "GC/C-03"],
+    "missing_uids": ["GA/A-04", "GB/B-04", "GC/C-04", "GD/D-02"],
+    "corrected_uids": ["GB/B-07"],
+    "no_extra_registered_blank": true
+  },
+  "checkpoints": {
+    "rev-0-issued": {
+      "receipts": [
+        { "uid": "GA/A-02", "field": "torque", "kind": "type", "g_index": 0, "s_index": 1 },
+        { "uid": "GA/A-03", "field": "verdict", "kind": "registered_blank", "g_index": 0, "s_index": 2 },
+        { "uid": "GA/A-04", "field": "verdict", "kind": "missing", "g_index": 0, "s_index": 3 },
+        { "uid": "GA/A-07", "field": "verdict", "kind": "inclusion", "g_index": 0, "s_index": 6 },
+        { "uid": "GB/B-03", "field": "verdict", "kind": "registered_blank", "g_index": 1, "s_index": 2 },
+        { "uid": "GB/B-04", "field": "verdict", "kind": "missing", "g_index": 1, "s_index": 3 },
+        { "uid": "GB/B-07", "field": "verdict", "kind": "missing", "g_index": 1, "s_index": 5 },
+        { "uid": "GC/C-02", "field": "verdict", "kind": "inclusion", "g_index": 2, "s_index": 1 },
+        { "uid": "GC/C-03", "field": "verdict", "kind": "registered_blank", "g_index": 2, "s_index": 2 },
+        { "uid": "GC/C-04", "field": "verdict", "kind": "missing", "g_index": 2, "s_index": 3 },
+        { "uid": "GD/D-02", "field": "verdict", "kind": "missing", "g_index": 3, "s_index": 1 }
+      ]
+    },
+    "rev-1-reverse-slots": {
+      "receipts": [
+        { "uid": "GA/A-07", "field": "verdict", "kind": "inclusion", "g_index": 0, "s_index": 0 },
+        { "uid": "GA/A-04", "field": "verdict", "kind": "missing", "g_index": 0, "s_index": 3 },
+        { "uid": "GA/A-03", "field": "verdict", "kind": "registered_blank", "g_index": 0, "s_index": 4 },
+        { "uid": "GA/A-02", "field": "torque", "kind": "type", "g_index": 0, "s_index": 5 },
+        { "uid": "GB/B-07", "field": "verdict", "kind": "missing", "g_index": 1, "s_index": 0 },
+        { "uid": "GB/B-04", "field": "verdict", "kind": "missing", "g_index": 1, "s_index": 2 },
+        { "uid": "GB/B-03", "field": "verdict", "kind": "registered_blank", "g_index": 1, "s_index": 3 },
+        { "uid": "GC/C-04", "field": "verdict", "kind": "missing", "g_index": 2, "s_index": 1 },
+        { "uid": "GC/C-03", "field": "verdict", "kind": "registered_blank", "g_index": 2, "s_index": 2 },
+        { "uid": "GC/C-02", "field": "verdict", "kind": "inclusion", "g_index": 2, "s_index": 3 },
+        { "uid": "GD/D-02", "field": "verdict", "kind": "missing", "g_index": 3, "s_index": 1 }
+      ]
+    },
+    "rev-2-lex-display": {
+      "receipts": [
+        { "uid": "GD/D-02", "field": "verdict", "kind": "missing", "g_index": 0, "s_index": 1 },
+        { "uid": "GC/C-02", "field": "verdict", "kind": "inclusion", "g_index": 1, "s_index": 1 },
+        { "uid": "GC/C-03", "field": "verdict", "kind": "registered_blank", "g_index": 1, "s_index": 2 },
+        { "uid": "GC/C-04", "field": "verdict", "kind": "missing", "g_index": 1, "s_index": 3 },
+        { "uid": "GB/B-03", "field": "verdict", "kind": "registered_blank", "g_index": 2, "s_index": 2 },
+        { "uid": "GB/B-04", "field": "verdict", "kind": "missing", "g_index": 2, "s_index": 3 },
+        { "uid": "GB/B-07", "field": "verdict", "kind": "missing", "g_index": 2, "s_index": 5 },
+        { "uid": "GA/A-02", "field": "torque", "kind": "type", "g_index": 3, "s_index": 1 },
+        { "uid": "GA/A-03", "field": "verdict", "kind": "registered_blank", "g_index": 3, "s_index": 2 },
+        { "uid": "GA/A-07", "field": "verdict", "kind": "inclusion", "g_index": 3, "s_index": 5 },
+        { "uid": "GA/A-04", "field": "verdict", "kind": "missing", "g_index": 3, "s_index": 6 }
+      ]
+    },
+    "after-correction": {
+      "receipts": [
+        { "uid": "GA/A-02", "field": "torque", "kind": "type", "g_index": 0, "s_index": 1 },
+        { "uid": "GA/A-03", "field": "verdict", "kind": "registered_blank", "g_index": 0, "s_index": 2 },
+        { "uid": "GA/A-04", "field": "verdict", "kind": "missing", "g_index": 0, "s_index": 3 },
+        { "uid": "GA/A-07", "field": "verdict", "kind": "inclusion", "g_index": 0, "s_index": 6 },
+        { "uid": "GB/B-03", "field": "verdict", "kind": "registered_blank", "g_index": 1, "s_index": 2 },
+        { "uid": "GB/B-04", "field": "verdict", "kind": "missing", "g_index": 1, "s_index": 3 },
+        { "uid": "GC/C-02", "field": "verdict", "kind": "inclusion", "g_index": 2, "s_index": 1 },
+        { "uid": "GC/C-03", "field": "verdict", "kind": "registered_blank", "g_index": 2, "s_index": 2 },
+        { "uid": "GC/C-04", "field": "verdict", "kind": "missing", "g_index": 2, "s_index": 3 },
+        { "uid": "GD/D-02", "field": "verdict", "kind": "missing", "g_index": 3, "s_index": 1 }
+      ]
+    }
+  },
+  "final_slot_states": {
+    "GA/A-01": { "presence": "filled", "verdict": "ok", "torque": 120.0, "supplement_of": null, "correction_id": null },
+    "GA/A-02": { "presence": "filled", "verdict": "ok", "torque": "BAD", "supplement_of": null, "correction_id": null },
+    "GA/A-03": { "presence": "registered_blank", "verdict": "", "torque": null, "supplement_of": null, "correction_id": null },
+    "GA/A-04": { "presence": "missing", "verdict": null, "torque": null, "supplement_of": null, "correction_id": null },
+    "GA/A-05": { "presence": "filled", "verdict": "fail", "torque": 7.5, "supplement_of": null, "correction_id": null },
+    "GA/A-06": { "presence": "filled", "verdict": "recheck", "torque": 8.5, "supplement_of": null, "correction_id": null },
+    "GA/A-07": { "presence": "filled", "verdict": "oops", "torque": null, "supplement_of": null, "correction_id": null },
+    "GA/A-08": { "presence": "filled", "verdict": "zzz", "torque": null, "supplement_of": null, "correction_id": null },
+    "GB/B-01": { "presence": "filled", "verdict": "ok", "torque": 9.0, "supplement_of": null, "correction_id": null },
+    "GB/B-02": { "presence": "filled", "verdict": "ok", "torque": 9.2, "supplement_of": null, "correction_id": null },
+    "GB/B-03": { "presence": "registered_blank", "verdict": "", "torque": 3.1, "supplement_of": null, "correction_id": null },
+    "GB/B-04": { "presence": "missing", "verdict": null, "torque": null, "supplement_of": null, "correction_id": null },
+    "GB/B-05": { "presence": "filled", "verdict": "ok", "torque": 3.2, "supplement_of": null, "correction_id": null },
+    "GB/B-06": { "presence": "filled", "verdict": "bad", "torque": null, "supplement_of": null, "correction_id": null },
+    "GB/B-07": { "presence": "filled", "verdict": "ok", "torque": 4.4, "supplement_of": "GA/A-04", "correction_id": "CORR-62921-01" },
+    "GC/C-01": { "presence": "filled", "verdict": "ok", "torque": null, "supplement_of": null, "correction_id": null },
+    "GC/C-02": { "presence": "filled", "verdict": "12", "torque": null, "supplement_of": null, "correction_id": null },
+    "GC/C-03": { "presence": "registered_blank", "verdict": "", "torque": null, "supplement_of": null, "correction_id": null },
+    "GC/C-04": { "presence": "missing", "verdict": null, "torque": null, "supplement_of": null, "correction_id": null },
+    "GC/C-05": { "presence": "filled", "verdict": "fail", "torque": null, "supplement_of": null, "correction_id": null },
+    "GC/C-06": { "presence": "filled", "verdict": "zzz", "torque": null, "supplement_of": null, "correction_id": null },
+    "GD/D-01": { "presence": "filled", "verdict": "ok", "torque": null, "supplement_of": null, "correction_id": null },
+    "GD/D-02": { "presence": "missing", "verdict": null, "torque": null, "supplement_of": null, "correction_id": null },
+    "GD/D-03": { "presence": "filled", "verdict": "ok", "torque": null, "supplement_of": null, "correction_id": null }
+  }
+}

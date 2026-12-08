@@ -1,0 +1,60 @@
+{
+  "format": "PROCESS_SHEET/1",
+  "sheet_id": "JS-62921",
+  "title": "干线试车JSON工序表-62921",
+  "issued_at": "2026-11-20",
+  "groups": [
+    {
+      "group_id": "GA",
+      "group_title": "主机试车组",
+      "order": 1,
+      "processes": [
+        { "cell": "A-01", "display_no": "01", "code": "P-6201", "name": "主轴送电", "torque": 120.0, "verdict": "ok" },
+        { "cell": "A-02", "display_no": "02", "code": "P-6202", "name": "绝缘电阻", "torque": "BAD", "verdict": "ok" },
+        { "cell": "A-03", "display_no": "03", "code": "P-6203", "name": "力矩复核", "verdict": "" },
+        { "cell": "A-04", "display_no": "3", "code": "P-6300", "name": "三号阀动作" },
+        { "cell": "A-05", "display_no": "05", "code": "P-6205", "name": "冷却泵运行", "torque": 7.5, "verdict": "fail" },
+        { "cell": "A-06", "display_no": "06", "code": "P-6206", "name": "润滑油位检查", "torque": 8.5, "verdict": "recheck" },
+        { "cell": "A-07", "display_no": "07", "code": "P-6207", "name": "应急停机试验", "verdict": "oops" },
+        { "cell": "A-08", "display_no": "08", "code": "P-6208", "name": "撤回备件", "status": "withdrawn", "verdict": "zzz" }
+      ]
+    },
+    {
+      "group_id": "GB",
+      "group_title": "辅机试车组",
+      "order": 2,
+      "processes": [
+        { "cell": "B-01", "display_no": "01", "code": "P-6211", "name": "油泵启动", "torque": 9.0, "verdict": "ok" },
+        { "cell": "B-02", "display_no": "03", "code": "P-6213", "name": "油泵压力复核", "torque": 9.2, "verdict": "ok" },
+        { "cell": "B-03", "display_no": "04", "code": "P-6214", "name": "风机振动测量", "torque": 3.1, "verdict": "" },
+        { "cell": "B-04", "display_no": "05", "code": "P-6215", "name": "温控阀校验" },
+        { "cell": "B-05", "display_no": "06", "code": "P-6216", "name": "备用电源切换", "torque": 3.2, "verdict": "ok" },
+        { "cell": "B-06", "display_no": "99", "code": "P-6299", "name": "豁免件", "status": "exempt", "verdict": "bad" },
+        { "cell": "B-07", "display_no": "07", "code": "P-6217", "name": "跨组补件格-三号阀" }
+      ]
+    },
+    {
+      "group_id": "GC",
+      "group_title": "仪表校验组",
+      "order": 3,
+      "processes": [
+        { "cell": "C-01", "display_no": "01", "code": "P-6221", "name": "压力表校验", "verdict": "ok" },
+        { "cell": "C-02", "display_no": "02", "code": "P-6222", "name": "温度计校验", "verdict": "12" },
+        { "cell": "C-03", "display_no": "03", "code": "P-6223", "name": "流量计标定", "verdict": "" },
+        { "cell": "C-04", "display_no": "04", "code": "P-6224", "name": "记录仪核对" },
+        { "cell": "C-05", "display_no": "05", "code": "P-6225", "name": "报警联锁试验", "verdict": "fail" },
+        { "cell": "C-06", "display_no": "08", "code": "P-6226", "name": "退检仪表", "status": "withdrawn", "verdict": "zzz" }
+      ]
+    },
+    {
+      "group_id": "GD",
+      "group_title": "调度通讯组",
+      "order": 4,
+      "processes": [
+        { "cell": "D-01", "display_no": "01", "code": "P-6231", "name": "调度通讯确认", "verdict": "ok" },
+        { "cell": "D-02", "display_no": "02", "code": "P-6232", "name": "操作票核对" },
+        { "cell": "D-03", "display_no": "03", "code": "P-6233", "name": "看板同步", "verdict": "ok" }
+      ]
+    }
+  ]
+}
