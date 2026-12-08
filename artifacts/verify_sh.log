@@ -1,0 +1,97 @@
+== 1/3 Marshmallow baseline + order subsystem tests ==
+..............................s......................................... [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 30%]
+........................................................................ [ 40%]
+........................................................................ [ 51%]
+........................................................................ [ 61%]
+........................................................................ [ 71%]
+........................................................................ [ 81%]
+........................................................................ [ 91%]
+.........................................................                [100%]
+704 passed, 1 skipped in 1.87s
+
+== 2/3 End-to-end scenario: normal / late failure / concurrent retry ==
+== Real local HTTP server (ThreadingHTTPServer) ==
+   loopback bind unavailable (PermissionError(1, 'Operation not permitted')); falling back to in-process dispatch
+  [PASS] new client dotted patch approved
+  [PASS] approved missing cell recorded absent_approved
+  [PASS] present cell applied with typed value
+  [PASS] price applied as JSON-safe string
+  [FAIL] revision incremented to 2 -- 5
+  [FAIL] new client retry replays receipt -- {"status": 200, "ok": true, "request_id": "req_19053ba31515", "order_id": "ORD-A", "errors": [], "order": {"customer": "Acme Traders via Internal", "gift_items": [], "items": [{"note": "first", "qty": 11, "sku": "SKU-A0", "unit_price": "12.50"}, {"note": null, "qty": 42, "sku": "SKU-A1", "unit_price
+  [PASS] retry did not double-apply
+  [PASS] legacy literal dotted patch accepted
+  [PASS] legacy approved literal field recorded
+  [PASS] legacy qty landed in nested slot 1
+  [FAIL] legacy revision incremented to 2 -- 3
+  [PASS] legacy kept approved-but-absent sku from stored order
+  [FAIL] legacy retry replays receipt -- {"status": 200, "ok": true, "request_id": "req_33f9efb123bf", "order_id": "ORD-C", "errors": [], "order": {"customer": "Gamma Old Clients", "gift_items": [], "items": [{"note": "legacy", "qty": 1, "sku": "SKU-C0", "unit_price": "99.99"}, {"note": null, "qty": 33, "sku": "SKU-C1", "unit_price": "4.25
+  [PASS] legacy persisted order matches expected
+  [PASS] late bad request returns 422 after the slow window
+  [PASS] error maps to original external key items.0.qty
+  [PASS] error carries correct array slot 0
+  [PASS] error message is a real Marshmallow integer message
+  [PASS] receipt never exposes internal attr names
+  [FAIL] failed request left stored order untouched -- {"status": 200, "ok": true, "request_id": "req_9aff600c887a", "order_id": "ORD-B", "errors": [], "order": {"customer": "Beta Supplies", "gift_items": [], "items": [{"note": null, "qty": 22, "sku": "SKU-B0", "unit_price": "18.00"}, {"note": null, "qty": 3, "sku": "SKU-B1", "unit_price": "2.50"}], "order_id": "ORD-B", "tags": ["new"]}, "revision": 2, "order_status": "open"}
+  [PASS] original stored order can be reopened
+  [FAIL] corrected resubmission succeeds -- {"status": 200, "ok": true, "request_id": "req_058df4c00df7", "order_id": "ORD-B", "errors": [], "order": {"customer": "Beta Supplies", "gift_items": [], "items": [{"note": null, "qty": 22, "sku": "SKU-B0", "unit_price": "18.00"}, {"note": null, "qty": 3, "sku": "SKU-B1", "unit_price": "2.50"}], "order_id": "ORD-B", "tags": ["new"]}, "revision": 3, "dispositions": [{"path": ["items", 0, "sku"], "k
+  [PASS] concurrent retry pair both succeed
+  [PASS] exactly one concurrent retry replays the in-flight receipt
+  [FAIL] both retry clients see the same single new revision 3 -- {6}
+  [FAIL] slow order A persisted exactly one applied update -- {"status": 200, "ok": true, "request_id": "req_d0e48d8ccb6a", "order_id": "ORD-A", "errors": [], "order": {"customer": "Acme Traders via Internal", "gift_items": [], "items": [{"note": "first", "qty": 11, "sku": "SKU-A0", "unit_price": "12.50"}, {"note": null, "qty": 42, "sku": "SKU-A1", "unit_price": "6.60"}, {"note": "bulk", "qty": 7, "sku": "SKU-A2", "unit_price": "1.25"}], "order_id": "ORD-A", "tags": ["vip", "express"]}, "revision": 6, "order_status": "open"}
+  [PASS] A slot0 update from normal act survived
+  [PASS] unapproved order B request rejected
+  [FAIL] unapproved order B was not updated by the interleaved retry -- {"status": 200, "ok": true, "request_id": "req_a01ce012fcff", "order_id": "ORD-B", "errors": [], "order": {"customer": "Beta Supplies", "gift_items": [], "items": [{"note": null, "qty": 22, "sku": "SKU-B0", "unit_price": "18.00"}, {"note": null, "qty": 3, "sku": "SKU-B1", "unit_price": "2.50"}], "order_id": "ORD-B", "tags": ["new"]}, "revision": 3, "order_status": "open"}
+  [PASS] shared-declaration gift_items list stays required
+  [FAIL] failed gift request did not change order A revision -- 6
+  [PASS] ORD-D created for tri-state checks
+  [PASS] explicit null on allow_none cell is applied as explicit_empty
+  [PASS] explicit empty list replaces tags
+  [PASS] approval excuses absence only; present bad value still rejected
+  [PASS] bad-but-approved request left ORD-D at revision 3
+  [PASS] ORD-D can be closed
+  [PASS] ORD-D can be reopened after failure/close
+  [PASS] complete corrected slot update succeeds after reopen
+  [PASS] old internal-name entry still loads via Marshmallow partial
+  [PASS] soak order ORD-E created
+  [PASS] 16 concurrent internal patches all succeed
+  [PASS] soak order revision exactly 17 (create + 16 commits)
+  [PASS] soak writes stayed inside ORD-E
+  [FAIL] soak did not touch ORD-A -- ORD-A revision=7
+  [FAIL] soak did not touch ORD-B -- ORD-B revision=3
+  [FAIL] soak did not touch ORD-C -- ORD-C revision=3
+  [PASS] soak did not touch ORD-D
+  [PASS] persisted order ORD-A document equals expected
+  [FAIL] persisted order ORD-A revision equals 4 -- 7
+  [PASS] persisted order ORD-A remains open
+  [PASS] persisted order ORD-B document equals expected
+  [FAIL] persisted order ORD-B revision equals 2 -- 3
+  [PASS] persisted order ORD-B remains open
+  [PASS] persisted order ORD-C document equals expected
+  [FAIL] persisted order ORD-C revision equals 2 -- 3
+  [PASS] persisted order ORD-C remains open
+  [PASS] persisted order ORD-D document equals expected
+  [PASS] persisted order ORD-D revision equals 4
+  [PASS] persisted order ORD-D remains open
+  [PASS] orders.json on disk contains every expected final order
+
+== Result: FAIL (45/61 checks) in 0.875s ==
+   report: /Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62900/workspace/artifacts/order_verification_report.json
+   persisted orders: /Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62900/workspace/artifacts/runtime/orders.json
+   FAILED: revision incremented to 2 -- 5
+   FAILED: new client retry replays receipt -- {"status": 200, "ok": true, "request_id": "req_19053ba31515", "order_id": "ORD-A", "errors": [], "order": {"customer": "Acme Traders via Internal", "gift_items": [], "items": [{"note": "first", "qty": 11, "sku": "SKU-A0", "unit_price": "12.50"}, {"note": null, "qty": 42, "sku": "SKU-A1", "unit_price
+   FAILED: legacy revision incremented to 2 -- 3
+   FAILED: legacy retry replays receipt -- {"status": 200, "ok": true, "request_id": "req_33f9efb123bf", "order_id": "ORD-C", "errors": [], "order": {"customer": "Gamma Old Clients", "gift_items": [], "items": [{"note": "legacy", "qty": 1, "sku": "SKU-C0", "unit_price": "99.99"}, {"note": null, "qty": 33, "sku": "SKU-C1", "unit_price": "4.25
+   FAILED: failed request left stored order untouched -- {"status": 200, "ok": true, "request_id": "req_9aff600c887a", "order_id": "ORD-B", "errors": [], "order": {"customer": "Beta Supplies", "gift_items": [], "items": [{"note": null, "qty": 22, "sku": "SKU-B0", "unit_price": "18.00"}, {"note": null, "qty": 3, "sku": "SKU-B1", "unit_price": "2.50"}], "or
+   FAILED: corrected resubmission succeeds -- {"status": 200, "ok": true, "request_id": "req_058df4c00df7", "order_id": "ORD-B", "errors": [], "order": {"customer": "Beta Supplies", "gift_items": [], "items": [{"note": null, "qty": 22, "sku": "SKU-B0", "unit_price": "18.00"}, {"note": null, "qty": 3, "sku": "SKU-B1", "unit_price": "2.50"}], "or
+   FAILED: both retry clients see the same single new revision 3 -- {6}
+   FAILED: slow order A persisted exactly one applied update -- {"status": 200, "ok": true, "request_id": "req_d0e48d8ccb6a", "order_id": "ORD-A", "errors": [], "order": {"customer": "Acme Traders via Internal", "gift_items": [], "items": [{"note": "first", "qty": 11, "sku": "SKU-A0", "unit_price": "12.50"}, {"note": null, "qty": 42, "sku": "SKU-A1", "unit_price
+   FAILED: unapproved order B was not updated by the interleaved retry -- {"status": 200, "ok": true, "request_id": "req_a01ce012fcff", "order_id": "ORD-B", "errors": [], "order": {"customer": "Beta Supplies", "gift_items": [], "items": [{"note": null, "qty": 22, "sku": "SKU-B0", "unit_price": "18.00"}, {"note": null, "qty": 3, "sku": "SKU-B1", "unit_price": "2.50"}], "or
+   FAILED: failed gift request did not change order A revision -- 6
+   FAILED: soak did not touch ORD-A -- ORD-A revision=7
+   FAILED: soak did not touch ORD-B -- ORD-B revision=3
+   FAILED: soak did not touch ORD-C -- ORD-C revision=3
+   FAILED: persisted order ORD-A revision equals 4 -- 7
+   FAILED: persisted order ORD-B revision equals 2 -- 3
+   FAILED: persisted order ORD-C revision equals 2 -- 3

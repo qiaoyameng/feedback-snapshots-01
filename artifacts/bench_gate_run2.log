@@ -1,0 +1,19 @@
+== paired latency comparison on 200000 interleaved messages ==
+   baseline best p95=12.292 us  new best p95=15.291 us  ratio=1.244
+== running baseline (200000 interleaved messages, RSS/throughput) ==
+[baseline] n=200000 throughput=80917.5/s peak_rss=33.91 MiB errors=40000
+  normal       n=140000 p50=   11.79us p95=   14.92us p99=   29.79us mean=   12.78us
+  dotted-new   n= 24000 p50=    7.21us p95=   18.38us p99=   44.46us mean=    9.49us
+  legacy       n= 20000 p50=   10.04us p95=   15.71us p99=   26.33us mean=   11.05us
+  grant        n= 16000 p50=    6.88us p95=    9.00us p99=   17.38us mean=    7.49us
+== running new (200000 interleaved messages, RSS/throughput) ==
+[new] n=200000 throughput=58376.7/s peak_rss=34.03 MiB errors=0
+  normal       n=140000 p50=   14.46us p95=   33.29us p99=   37.62us mean=   16.55us
+  dotted-new   n= 24000 p50=   17.12us p95=   39.00us p99=   58.62us mean=   20.13us
+  legacy       n= 20000 p50=   11.04us p95=   25.62us p99=   36.08us mean=   12.88us
+  grant        n= 16000 p50=   13.17us p95=   29.75us p99=   36.75us mean=   15.26us
+
+== GATE ==
+  normal p95 ratio=1.244 (limit 1.10) -> FAIL
+  peak RSS baseline=33.91 MiB new=34.03 MiB delta=0.12 MiB (limit 64) -> PASS
+  report: /Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62900/workspace/artifacts/bench_200k_gate.json

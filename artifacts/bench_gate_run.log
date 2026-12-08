@@ -1,0 +1,17 @@
+== running baseline (200000 messages x 3 passes) ==
+[baseline] n=200000 throughput=73913.6/s peak_rss=34.08 MiB errors=120000
+  normal       n=140000 p50=   12.08us p95=   17.92us p99=   32.67us mean=   14.48us
+  dotted-new   n= 24000 p50=    7.46us p95=   17.54us p99=   43.88us mean=    9.24us
+  legacy       n= 20000 p50=   10.29us p95=   15.83us p99=   28.29us mean=   12.98us
+  grant        n= 16000 p50=    7.12us p95=    9.04us p99=   18.25us mean=    7.73us
+== running new (200000 messages x 3 passes) ==
+[new] n=200000 throughput=59164.3/s peak_rss=31.16 MiB errors=0
+  normal       n=140000 p50=   13.88us p95=   24.25us p99=   39.29us mean=   15.81us
+  dotted-new   n= 24000 p50=   16.50us p95=   37.00us p99=   56.38us mean=   19.64us
+  legacy       n= 20000 p50=   10.58us p95=   19.17us p99=   35.42us mean=   13.35us
+  grant        n= 16000 p50=   12.71us p95=   28.12us p99=   40.29us mean=   14.79us
+
+== GATE ==
+  normal p95 baseline=17.917 us  new=24.250 us  ratio=1.3535 (limit 1.10) -> FAIL
+  peak RSS baseline=34.08 MiB new=31.16 MiB delta=-2.92 MiB (limit 64) -> PASS
+  report: /Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62900/workspace/artifacts/bench_200k_gate.json

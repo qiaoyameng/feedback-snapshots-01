@@ -1,0 +1,110 @@
+== 1/3 Marshmallow baseline + order subsystem tests ==
+..............................s......................................... [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 30%]
+........................................................................ [ 40%]
+........................................................................ [ 51%]
+........................................................................ [ 61%]
+........................................................................ [ 71%]
+........................................................................ [ 81%]
+........................................................................ [ 91%]
+.........................................................                [100%]
+704 passed, 1 skipped in 1.75s
+
+== 2/3 End-to-end scenario: normal / late failure / concurrent retry ==
+== Real local HTTP server (ThreadingHTTPServer) ==
+   loopback bind unavailable (PermissionError(1, 'Operation not permitted')); falling back to in-process dispatch
+  [PASS] seed ORD-A accepted via real load
+  [PASS] seed ORD-B accepted via real load
+  [PASS] seed ORD-C accepted via real load
+  [PASS] new client dotted patch approved
+  [PASS] approved missing cell recorded absent_approved
+  [PASS] present cell applied with typed value
+  [PASS] price applied as JSON-safe string
+  [PASS] revision incremented to 2
+  [PASS] new client retry replays receipt
+  [PASS] retry did not double-apply
+  [PASS] legacy literal dotted patch accepted
+  [PASS] legacy approved literal field recorded
+  [PASS] legacy qty landed in nested slot 1
+  [PASS] legacy revision incremented to 2
+  [PASS] legacy kept approved-but-absent sku from stored order
+  [PASS] legacy retry replays receipt
+  [PASS] legacy persisted order matches expected
+  [PASS] late bad request returns 422 after the slow window
+  [PASS] error maps to original external key items.0.qty
+  [PASS] error carries correct array slot 0
+  [PASS] error message is a real Marshmallow integer message
+  [PASS] receipt never exposes internal attr names
+  [PASS] failed request left stored order untouched
+  [PASS] original stored order can be reopened
+  [PASS] corrected resubmission succeeds
+  [PASS] concurrent retry pair both succeed
+  [PASS] exactly one concurrent retry replays the in-flight receipt
+  [PASS] both retry clients see the same single new revision 3
+  [PASS] slow order A persisted exactly one applied update
+  [PASS] A slot0 update from normal act survived
+  [PASS] unapproved order B request rejected
+  [PASS] unapproved order B was not updated by the interleaved retry
+  [PASS] shared-declaration gift_items list stays required
+  [PASS] failed gift request did not change order A revision
+  [PASS] ORD-D created for tri-state checks
+  [PASS] explicit null on allow_none cell is applied as explicit_empty
+  [PASS] explicit empty list replaces tags
+  [PASS] approval excuses absence only; present bad value still rejected
+  [PASS] bad-but-approved request left ORD-D at revision 3
+  [PASS] ORD-D can be closed
+  [PASS] ORD-D can be reopened after failure/close
+  [PASS] complete corrected slot update succeeds after reopen
+  [PASS] old internal-name entry still loads via Marshmallow partial
+  [PASS] soak order ORD-E created
+  [PASS] 16 concurrent internal patches all succeed
+  [PASS] soak order revision exactly 17 (create + 16 commits)
+  [PASS] soak writes stayed inside ORD-E
+  [PASS] soak did not touch ORD-A
+  [PASS] soak did not touch ORD-B
+  [PASS] soak did not touch ORD-C
+  [PASS] soak did not touch ORD-D
+  [PASS] persisted order ORD-A document equals expected
+  [PASS] persisted order ORD-A revision equals 4
+  [PASS] persisted order ORD-A remains open
+  [PASS] persisted order ORD-B document equals expected
+  [PASS] persisted order ORD-B revision equals 2
+  [PASS] persisted order ORD-B remains open
+  [PASS] persisted order ORD-C document equals expected
+  [PASS] persisted order ORD-C revision equals 2
+  [PASS] persisted order ORD-C remains open
+  [PASS] persisted order ORD-D document equals expected
+  [PASS] persisted order ORD-D revision equals 4
+  [PASS] persisted order ORD-D remains open
+  [PASS] orders.json on disk contains every expected final order
+
+== Result: PASS (64/64 checks) in 0.883s ==
+   report: /Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62900/workspace/artifacts/order_verification_report.json
+   run state: /Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62900/workspace/artifacts/runs/20261209-012144-17944
+   persisted orders: /Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62900/workspace/artifacts/runs/20261209-012144-17944/orders.json
+
+== 3/3 200k interleaved messages: p95 overhead <= 10%, RSS delta <= 64 MiB ==
+== paired latency comparison on 200000 interleaved messages ==
+   aligned p95 ratios per repeat: [1.0753, 2.2663, 2.3835, 0.774, 1.0927, 1.0688, 1.0623]
+   median ratio=1.0753  best-min ratio=1.7179
+   baseline best p95=12.709 us  new best p95=21.833 us
+== running baseline (200000 interleaved messages, RSS/throughput) ==
+[baseline] n=200000 throughput=67519.3/s peak_rss=34.0 MiB errors=40000
+  normal       n=140000 p50=   11.62us p95=   29.50us p99=   58.71us mean=   15.14us
+  dotted-new   n= 24000 p50=    7.25us p95=   37.33us p99=   64.21us mean=   11.35us
+  legacy       n= 20000 p50=   10.00us p95=   26.38us p99=   55.08us mean=   14.13us
+  grant        n= 16000 p50=    7.00us p95=   17.25us p99=   36.88us mean=    9.13us
+== running new (200000 interleaved messages, RSS/throughput) ==
+[new] n=200000 throughput=53931.2/s peak_rss=33.58 MiB errors=0
+  normal       n=140000 p50=   13.04us p95=   32.67us p99=   62.83us mean=   17.20us
+  dotted-new   n= 24000 p50=   17.67us p95=   46.00us p99=   94.50us mean=   23.76us
+  legacy       n= 20000 p50=   10.88us p95=   28.08us p99=   56.17us mean=   14.73us
+  grant        n= 16000 p50=   13.58us p95=   35.08us p99=   68.08us mean=   18.21us
+
+== GATE ==
+  normal p95 ratio=1.0753 (limit 1.10) -> PASS
+  peak RSS baseline=34.0 MiB new=33.58 MiB delta=-0.42 MiB (limit 64) -> PASS
+  report: /Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62900/workspace/artifacts/bench_200k_gate.json
+
+All verification steps completed successfully.

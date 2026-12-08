@@ -116,6 +116,7 @@ ignore = [
   "PLR0915", # allow lots of statements
   "PT007",   # ignore false positives due to https://github.com/astral-sh/ruff/issues/14743
   "PT011",   # don't require match when using pytest.raises
+  "PT018",   # compound assertions in scenario/flow tests are readable
   "PLW0108", # allow lambda: MySchema, which is needed in some of the test cases
   "RUF043",  # allow metacharacters in match patterns
   "S",       # allow asserts
@@ -132,6 +133,39 @@ ignore = [
 "src/marshmallow/orderedset.py" = [
   "FBT002", # allow boolean positional argument
   "T",      # allow prints
+]
+"order_api/*" = [
+  "B007",     # classification loops may ignore a value
+  "B023",     # nested stats closures are invoked immediately
+  "FBT001",   # internal loader flags are explicit booleans
+  "FBT003",   # scenario/transport boolean hooks
+  "N815",     # do_GET/do_POST overrides required by BaseHTTPRequestHandler
+  "N818",     # domain exception names (ScenarioFault, OrderNotFound)
+  "PLC0415",  # deliberate local imports to keep module surface small
+  "PLR0911",  # routing/loading branches are explicit
+  "PLR0912",
+  "PLR0915",  # scripted scenario acts are long by design
+  "PLR1714",  # explicit empty-value comparisons read naturally
+  "RUF005",   # tuple path concatenation is clear
+  "S101",     # defensive invariants in the service
+  "S310",     # verification transport only opens local test URLs
+  "TC003",    # runtime/annotation imports are shared with isinstance checks
+  "T201",     # scenario progress output
+]
+"scripts/*" = [
+  "B007",
+  "B023",
+  "FBT003",
+  "PLC0415",  # subprocess/gc imported inside gate functions
+  "PLR0911",
+  "PLR0915",
+  "PLW0108",  # uniform runner callables for paired timing
+  "S110",     # warmup tolerates shape errors
+  "S310",     # local benchmark HTTP/process orchestration
+  "S603",     # benchmark spawns its own variants
+  "TC003",
+  "T201",     # CLI scripts report progress
+  "PLW1510",  # gate inspects child return codes explicitly
 ]
 
 [tool.mypy]

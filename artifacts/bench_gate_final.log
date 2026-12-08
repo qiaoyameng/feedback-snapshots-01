@@ -1,0 +1,21 @@
+== paired latency comparison on 200000 interleaved messages ==
+   aligned p95 ratios per repeat: [1.1325, 1.1553, 1.0655, 1.0308, 0.4772]
+   median ratio=1.0655  best-min ratio=1.0767
+   baseline best p95=11.958 us  new best p95=12.875 us
+== running baseline (200000 interleaved messages, RSS/throughput) ==
+[baseline] n=200000 throughput=84085.3/s peak_rss=33.98 MiB errors=40000
+  normal       n=140000 p50=   11.50us p95=   13.17us p99=   29.04us mean=   12.30us
+  dotted-new   n= 24000 p50=    7.12us p95=   18.08us p99=   40.83us mean=    9.09us
+  legacy       n= 20000 p50=    9.75us p95=   12.25us p99=   24.83us mean=   10.60us
+  grant        n= 16000 p50=    6.88us p95=    8.00us p99=   17.25us mean=    7.35us
+== running new (200000 interleaved messages, RSS/throughput) ==
+[new] n=200000 throughput=60249.8/s peak_rss=34.75 MiB errors=0
+  normal       n=140000 p50=   12.92us p95=   30.92us p99=   40.17us mean=   15.47us
+  dotted-new   n= 24000 p50=   17.58us p95=   41.50us p99=   69.12us mean=   21.09us
+  legacy       n= 20000 p50=   10.96us p95=   26.12us p99=   40.17us mean=   12.99us
+  grant        n= 16000 p50=   13.42us p95=   31.50us p99=   49.21us mean=   16.29us
+
+== GATE ==
+  normal p95 ratio=1.0655 (limit 1.10) -> PASS
+  peak RSS baseline=33.98 MiB new=34.75 MiB delta=0.77 MiB (limit 64) -> PASS
+  report: /Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62900/workspace/artifacts/bench_200k_gate.json

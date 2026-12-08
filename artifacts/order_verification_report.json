@@ -1,0 +1,479 @@
+{
+  "ok": true,
+  "passed_checks": 64,
+  "total_checks": 64,
+  "checks": [
+    {
+      "name": "seed ORD-A accepted via real load",
+      "passed": true,
+      "detail": "status=201 body={\"status\": 201, \"ok\": true, \"request_id\": \"req_1c4e249492b9\", \"order_id\": \"ORD-A\", \"errors\": [], \"order\": {\"order_id\": \"ORD-A\", \"customer\": \"Acme Traders\", \"items\": [{\"sku\": \"SKU-A0\", \"qty\": 2, \"unit_price\": \"10.00\", \"note\": \"first\"}, {\"sku\": \"SKU-A1\", \"qty\": 1, \"unit_price\": \"5.50\", \"note\": null}, "
+    },
+    {
+      "name": "seed ORD-B accepted via real load",
+      "passed": true,
+      "detail": "status=201 body={\"status\": 201, \"ok\": true, \"request_id\": \"req_1a3d84fcb292\", \"order_id\": \"ORD-B\", \"errors\": [], \"order\": {\"order_id\": \"ORD-B\", \"customer\": \"Beta Supplies\", \"items\": [{\"sku\": \"SKU-B0\", \"qty\": 4, \"unit_price\": \"20.00\", \"note\": null}, {\"sku\": \"SKU-B1\", \"qty\": 3, \"unit_price\": \"2.50\", \"note\": null}], \""
+    },
+    {
+      "name": "seed ORD-C accepted via real load",
+      "passed": true,
+      "detail": "status=201 body={\"status\": 201, \"ok\": true, \"request_id\": \"req_ffcec9a69f08\", \"order_id\": \"ORD-C\", \"errors\": [], \"order\": {\"order_id\": \"ORD-C\", \"customer\": \"Gamma Old Clients\", \"items\": [{\"sku\": \"SKU-C0\", \"qty\": 1, \"unit_price\": \"99.99\", \"note\": \"legacy\"}, {\"sku\": \"SKU-C1\", \"qty\": 2, \"unit_price\": \"0.99\", \"note\": n"
+    },
+    {
+      "name": "new client dotted patch approved",
+      "passed": true,
+      "detail": "status=200 {\"status\": 200, \"ok\": true, \"request_id\": \"req_9ae73dad54a6\", \"order_id\": \"ORD-A\", \"errors\": [], \"order\": {\"order_id\": \"ORD-A\", \"customer\": \"Acme Traders\", \"items\": [{\"sku\": \"SKU-A0\", \"qty\": 11, \"unit_price\": \"12.50\", \"note\": \"first\"}, {\"sku\": \"SKU-A1\", \"qty\": 1, \"unit_price\": \"5.50\", \"note\": null}, {\"sku\": \"SKU-A2\", \"qty\": 7, \"unit_price\": \"1.25\", \"note\": \"bulk\"}], \"tags\": [\"vip\", \"express\"], \"gi"
+    },
+    {
+      "name": "approved missing cell recorded absent_approved",
+      "passed": true,
+      "detail": "{\"items.0.qty\": {\"path\": [\"items\", 0, \"qty\"], \"key\": \"items.0.qty\", \"state\": \"applied\", \"value\": 11}, \"items.0.unit_price\": {\"path\": [\"items\", 0, \"unit_price\"], \"key\": \"items.0.unit_price\", \"state\": \"applied\", \"value\": \"12.50\"}, \"items.0.sku\": {\"path\": [\"items\", 0, \"sku\"], \"key\": \"items.0.sku\", \"state\": \"absent_approved\", \"value\": null}}"
+    },
+    {
+      "name": "present cell applied with typed value",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "price applied as JSON-safe string",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "revision incremented to 2",
+      "passed": true,
+      "detail": "2"
+    },
+    {
+      "name": "new client retry replays receipt",
+      "passed": true,
+      "detail": "{\"status\": 200, \"ok\": true, \"request_id\": \"req_9ae73dad54a6\", \"order_id\": \"ORD-A\", \"errors\": [], \"order\": {\"order_id\": \"ORD-A\", \"customer\": \"Acme Traders\", \"items\": [{\"sku\": \"SKU-A0\", \"qty\": 11, \"unit_price\": \"12.50\", \"note\": \"first\"}, {\"sku\": \"SKU-A1\", \"qty\": 1, \"unit_price\": \"5.50\", \"note\": null},"
+    },
+    {
+      "name": "retry did not double-apply",
+      "passed": true,
+      "detail": "{\"sku\": \"SKU-A0\", \"qty\": 11, \"unit_price\": \"12.50\", \"note\": \"first\"}"
+    },
+    {
+      "name": "legacy literal dotted patch accepted",
+      "passed": true,
+      "detail": "200 {\"status\": 200, \"ok\": true, \"request_id\": \"req_11c416644611\", \"order_id\": \"ORD-C\", \"errors\": [], \"order\": {\"order_id\": \"ORD-C\", \"customer\": \"Gamma Old Clients\", \"items\": [{\"sku\": \"SKU-C0\", \"qty\": 1, \"unit_price\": \"99.99\", \"note\": \"legacy\"}, {\"sku\": \"SKU-C1\", \"qty\": 33, \"unit_price\": \"4.25\", \"note\": null}], \"tags\": [\"legacy\"], \"gift_items\": []}, \"revision\": 2, \"dispositions\": [{\"path\": [\"items\", 1,"
+    },
+    {
+      "name": "legacy approved literal field recorded",
+      "passed": true,
+      "detail": "{\"items.1.qty\": {\"path\": [\"items\", 1, \"qty\"], \"key\": \"items.1.qty\", \"state\": \"applied\", \"value\": 33}, \"items.1.unit_price\": {\"path\": [\"items\", 1, \"unit_price\"], \"key\": \"items.1.unit_price\", \"state\": \"applied\", \"value\": \"4.25\"}, \"items.1.sku\": {\"path\": [\"items\", 1, \"sku\"], \"key\": \"items.1.sku\", \"state\": \"absent_approved\", \"value\": null}}"
+    },
+    {
+      "name": "legacy qty landed in nested slot 1",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "legacy revision incremented to 2",
+      "passed": true,
+      "detail": "2"
+    },
+    {
+      "name": "legacy kept approved-but-absent sku from stored order",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "legacy retry replays receipt",
+      "passed": true,
+      "detail": "{\"status\": 200, \"ok\": true, \"request_id\": \"req_11c416644611\", \"order_id\": \"ORD-C\", \"errors\": [], \"order\": {\"order_id\": \"ORD-C\", \"customer\": \"Gamma Old Clients\", \"items\": [{\"sku\": \"SKU-C0\", \"qty\": 1, \"unit_price\": \"99.99\", \"note\": \"legacy\"}, {\"sku\": \"SKU-C1\", \"qty\": 33, \"unit_price\": \"4.25\", \"note\": "
+    },
+    {
+      "name": "legacy persisted order matches expected",
+      "passed": true,
+      "detail": "{\"order_id\": \"ORD-C\", \"customer\": \"Gamma Old Clients\", \"items\": [{\"sku\": \"SKU-C0\", \"qty\": 1, \"unit_price\": \"99.99\", \"note\": \"legacy\"}, {\"sku\": \"SKU-C1\", \"qty\": 33, \"unit_price\": \"4.25\", \"note\": null}], \"tags\": [\"legacy\"], \"gift_items\": []}"
+    },
+    {
+      "name": "late bad request returns 422 after the slow window",
+      "passed": true,
+      "detail": "status=422 elapsed=0.36"
+    },
+    {
+      "name": "error maps to original external key items.0.qty",
+      "passed": true,
+      "detail": "{\"items.0.qty\": {\"code\": \"validation_failed\", \"key\": \"items.0.qty\", \"path\": [\"items\", 0, \"qty\"], \"slot\": 0, \"field\": \"qty\", \"messages\": [\"Not a valid integer.\"]}}"
+    },
+    {
+      "name": "error carries correct array slot 0",
+      "passed": true,
+      "detail": "{\"code\": \"validation_failed\", \"key\": \"items.0.qty\", \"path\": [\"items\", 0, \"qty\"], \"slot\": 0, \"field\": \"qty\", \"messages\": [\"Not a valid integer.\"]}"
+    },
+    {
+      "name": "error message is a real Marshmallow integer message",
+      "passed": true,
+      "detail": "{\"code\": \"validation_failed\", \"key\": \"items.0.qty\", \"path\": [\"items\", 0, \"qty\"], \"slot\": 0, \"field\": \"qty\", \"messages\": [\"Not a valid integer.\"]}"
+    },
+    {
+      "name": "receipt never exposes internal attr names",
+      "passed": true,
+      "detail": "{\"status\": 422, \"ok\": false, \"request_id\": \"req_e8281ef2560f\", \"order_id\": \"ORD-B\", \"errors\": [{\"code\": \"validation_failed\", \"key\": \"items.0.qty\", \"path\": [\"items\", 0, \"qty\"], \"slot\": 0, \"field\": \"qty\", \"messages\": [\"Not a valid integer.\"]}], \"dispositions\": [{\"path\": [\"items\", 0, \"sku\"], \"key\": \"items.0.sku\", \"state\": \"applied\", \"value\": \"SKU-B0\"}, {\"path\": [\"items\", 0, \"unit_price\"], \"key\": \"ite"
+    },
+    {
+      "name": "failed request left stored order untouched",
+      "passed": true,
+      "detail": "{\"status\": 200, \"ok\": true, \"request_id\": \"req_f3087c8487ee\", \"order_id\": \"ORD-B\", \"errors\": [], \"order\": {\"order_id\": \"ORD-B\", \"customer\": \"Beta Supplies\", \"items\": [{\"sku\": \"SKU-B0\", \"qty\": 4, \"unit_price\": \"20.00\", \"note\": null}, {\"sku\": \"SKU-B1\", \"qty\": 3, \"unit_price\": \"2.50\", \"note\": null}], \"tags\": [\"new\"], \"gift_items\": []}, \"revision\": 1, \"order_status\": \"open\"}"
+    },
+    {
+      "name": "original stored order can be reopened",
+      "passed": true,
+      "detail": "{\"status\": 200, \"ok\": true, \"request_id\": \"req_564eca91de21\", \"order_id\": \"ORD-B\", \"errors\": [], \"order\": {\"order_id\": \"ORD-B\", \"customer\": \"Beta Supplies\", \"items\": [{\"sku\": \"SKU-B0\", \"qty\": 4, \"unit"
+    },
+    {
+      "name": "corrected resubmission succeeds",
+      "passed": true,
+      "detail": "{\"status\": 200, \"ok\": true, \"request_id\": \"req_5a3148070cd5\", \"order_id\": \"ORD-B\", \"errors\": [], \"order\": {\"order_id\": \"ORD-B\", \"customer\": \"Beta Supplies\", \"items\": [{\"sku\": \"SKU-B0\", \"qty\": 22, \"unit_price\": \"18.00\", \"note\": null}, {\"sku\": \"SKU-B1\", \"qty\": 3, \"unit_price\": \"2.50\", \"note\": null}], \"tags\": [\"new\"], \"gift_items\": []}, \"revision\": 2, \"dispositions\": [{\"path\": [\"items\", 0, \"sku\"], \"k"
+    },
+    {
+      "name": "concurrent retry pair both succeed",
+      "passed": true,
+      "detail": "[200, 200]"
+    },
+    {
+      "name": "exactly one concurrent retry replays the in-flight receipt",
+      "passed": true,
+      "detail": "[False, True]"
+    },
+    {
+      "name": "both retry clients see the same single new revision 3",
+      "passed": true,
+      "detail": "{3}"
+    },
+    {
+      "name": "slow order A persisted exactly one applied update",
+      "passed": true,
+      "detail": "{\"status\": 200, \"ok\": true, \"request_id\": \"req_d5195c2457a7\", \"order_id\": \"ORD-A\", \"errors\": [], \"order\": {\"order_id\": \"ORD-A\", \"customer\": \"Acme Traders\", \"items\": [{\"sku\": \"SKU-A0\", \"qty\": 11, \"unit_price\": \"12.50\", \"note\": \"first\"}, {\"sku\": \"SKU-A1\", \"qty\": 42, \"unit_price\": \"6.60\", \"note\": null}, {\"sku\": \"SKU-A2\", \"qty\": 7, \"unit_price\": \"1.25\", \"note\": \"bulk\"}], \"tags\": [\"vip\", \"express\"], \"gift_items\": []}, \"revision\": 3, \"order_status\": \"open\"}"
+    },
+    {
+      "name": "A slot0 update from normal act survived",
+      "passed": true,
+      "detail": "{\"sku\": \"SKU-A0\", \"qty\": 11, \"unit_price\": \"12.50\", \"note\": \"first\"}"
+    },
+    {
+      "name": "unapproved order B request rejected",
+      "passed": true,
+      "detail": "status=422 {\"status\": 422, \"ok\": false, \"request_id\": \"req_9b11024368f2\", \"order_id\": \"ORD-B\", \"errors\": [{\"code\": \"required\", \"key\": \"items.0.sku\", \"path\": [\"items\", 0, \"sku\"], \"slot\": 0, \"field\": \"sku\", \"messages\": [\"Missing data for required field.\"]}], \"dispositions\": [{\"path\": [\"items\", 0, \"qty\"], \"key\": \"items.0.qty\", \"state\": \"applied\", \"value\": 99}, {\"path\": [\"items\", 0, \"unit_price\"], \"key\": \"items."
+    },
+    {
+      "name": "unapproved order B was not updated by the interleaved retry",
+      "passed": true,
+      "detail": "{\"status\": 200, \"ok\": true, \"request_id\": \"req_28e78640fa6f\", \"order_id\": \"ORD-B\", \"errors\": [], \"order\": {\"order_id\": \"ORD-B\", \"customer\": \"Beta Supplies\", \"items\": [{\"sku\": \"SKU-B0\", \"qty\": 22, \"unit_price\": \"18.00\", \"note\": null}, {\"sku\": \"SKU-B1\", \"qty\": 3, \"unit_price\": \"2.50\", \"note\": null}], \"tags\": [\"new\"], \"gift_items\": []}, \"revision\": 2, \"order_status\": \"open\"}"
+    },
+    {
+      "name": "shared-declaration gift_items list stays required",
+      "passed": true,
+      "detail": "status=422 {\"status\": 422, \"ok\": false, \"request_id\": \"req_84c4bf0dfb23\", \"order_id\": \"ORD-A\", \"errors\": [{\"code\": \"required\", \"key\": \"gift_items.0.sku\", \"path\": [\"gift_items\", 0, \"sku\"], \"slot\": 0, \"field\": \"sku\", \"messages\": [\"Missing data for required field.\"]}, {\"code\": \"required\", \"key\": \"gift_items.0.unit_price\", \"path\": [\"gift_items\", 0, \"unit_price\"], \"slot\": 0, \"field\": \"unit_price\", \"messages\": [\"M"
+    },
+    {
+      "name": "failed gift request did not change order A revision",
+      "passed": true,
+      "detail": "3"
+    },
+    {
+      "name": "ORD-D created for tri-state checks",
+      "passed": true,
+      "detail": "{\"status\": 201, \"ok\": true, \"request_id\": \"req_6f1ee1f29020\", \"order_id\": \"ORD-D\", \"errors\": [], \"order\": {\"order_id\": \"ORD-D\", \"customer\": \"Delta Empty States\", \"items\": [{\"sku\": \"SKU-D0\", \"qty\": 5, \"unit_price\": \"3.00\", \"note\": \"keep-me\"}, {\"sku\": \"SKU-D1\", \"qty\": 2, \"unit_price\": \"7.50\", \"note\": "
+    },
+    {
+      "name": "explicit null on allow_none cell is applied as explicit_empty",
+      "passed": true,
+      "detail": "{\"status\": 200, \"ok\": true, \"request_id\": \"req_a92930ce3e3b\", \"order_id\": \"ORD-D\", \"errors\": [], \"order\": {\"order_id\": \"ORD-D\", \"customer\": \"Delta Empty States\", \"items\": [{\"sku\": \"SKU-D0\", \"qty\": 5, \"unit_price\": \"3.00\", \"note\": null}, {\"sku\": \"SKU-D1\", \"qty\": 2, \"unit_price\": \"7.50\", \"note\": null}"
+    },
+    {
+      "name": "explicit empty list replaces tags",
+      "passed": true,
+      "detail": "{\"status\": 200, \"ok\": true, \"request_id\": \"req_f94b094c8ee4\", \"order_id\": \"ORD-D\", \"errors\": [], \"order\": {\"order_id\": \"ORD-D\", \"customer\": \"Delta Empty States\", \"items\": [{\"sku\": \"SKU-D0\", \"qty\": 5, \"unit_price\": \"3.00\", \"note\": null}, {\"sku\": \"SKU-D1\", \"qty\": 2, \"unit_price\": \"7.50\", \"note\": null}"
+    },
+    {
+      "name": "approval excuses absence only; present bad value still rejected",
+      "passed": true,
+      "detail": "status=422 {\"status\": 422, \"ok\": false, \"request_id\": \"req_6850f12dcc03\", \"order_id\": \"ORD-D\", \"errors\": [{\"code\": \"validation_failed\", \"key\": \"items.0.sku\", \"path\": [\"items\", 0, \"sku\"], \"slot\": 0, \"field\": \"sku\", \"messages\": [\"Length must be between 1 and 64.\"]}], \"dispositions\": [{\"path\": [\"items\", 0, \"qty\"], \"key\": \"items.0.qty\", \"state\": \"applied\", \"value\": 1}, {\"path\": [\"items\", 0, \"unit_price\"], \"key\":"
+    },
+    {
+      "name": "bad-but-approved request left ORD-D at revision 3",
+      "passed": true,
+      "detail": "{\"status\": 200, \"ok\": true, \"request_id\": \"req_c9cbb3db643e\", \"order_id\": \"ORD-D\", \"errors\": [], \"order\": {\"order_id\": \"ORD-D\", \"customer\": \"Delta Empty States\", \"items\": [{\"sku\": \"SKU-D0\", \"qty\": 5, \"unit_price\": \"3.00\", \"note\": null}, {\"sku\": \"SKU-D1\", \"qty\": 2, \"unit_price\": \"7.50\", \"note\": null}], \"tags\": [], \"gift_items\": []}, \"revision\": 3, \"order_status\": \"open\"}"
+    },
+    {
+      "name": "ORD-D can be closed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "ORD-D can be reopened after failure/close",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "complete corrected slot update succeeds after reopen",
+      "passed": true,
+      "detail": "{\"status\": 200, \"ok\": true, \"request_id\": \"req_d72b07eedcf9\", \"order_id\": \"ORD-D\", \"errors\": [], \"order\": {\"order_id\": \"ORD-D\", \"customer\": \"Delta Empty States\", \"items\": [{\"sku\": \"SKU-D0\", \"qty\": 7, \"unit_price\": \"3.25\", \"note\": \"fixed\"}, {\"sku\": \"SKU-D1\", \"qty\": 2, \"unit_price\": \"7.50\", \"note\": nu"
+    },
+    {
+      "name": "old internal-name entry still loads via Marshmallow partial",
+      "passed": true,
+      "detail": "{\"status\": 200, \"ok\": true, \"request_id\": \"req_6574dcd80bdc\", \"order_id\": \"ORD-A\", \"errors\": [], \"order\": {\"order_id\": \"ORD-A\", \"customer\": \"Acme Traders via Internal\", \"items\": [{\"sku\": \"SKU-A0\", \"qty\": 11, \"unit_price\": \"12.50\", \"note\": \"first\"}, {\"sku\": \"SKU-A1\", \"qty\": 42, \"unit_price\": \"6.60\", "
+    },
+    {
+      "name": "soak order ORD-E created",
+      "passed": true,
+      "detail": "{\"status\": 201, \"ok\": true, \"request_id\": \"req_97f9469ec51b\", \"order_id\": \"ORD-E\", \"errors\": [], \"order\": {\"order_id\": \"ORD-E\", \"customer\": \"Soak\", \"items\": [{\"sku\": \"SKU-E0\", \"qty\": 1, \"unit_price\": "
+    },
+    {
+      "name": "16 concurrent internal patches all succeed",
+      "passed": true,
+      "detail": "[200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200]"
+    },
+    {
+      "name": "soak order revision exactly 17 (create + 16 commits)",
+      "passed": true,
+      "detail": "17"
+    },
+    {
+      "name": "soak writes stayed inside ORD-E",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "soak did not touch ORD-A",
+      "passed": true,
+      "detail": "ORD-A revision=4"
+    },
+    {
+      "name": "soak did not touch ORD-B",
+      "passed": true,
+      "detail": "ORD-B revision=2"
+    },
+    {
+      "name": "soak did not touch ORD-C",
+      "passed": true,
+      "detail": "ORD-C revision=2"
+    },
+    {
+      "name": "soak did not touch ORD-D",
+      "passed": true,
+      "detail": "ORD-D revision=4"
+    },
+    {
+      "name": "persisted order ORD-A document equals expected",
+      "passed": true,
+      "detail": "{\"order_id\": \"ORD-A\", \"customer\": \"Acme Traders via Internal\", \"items\": [{\"sku\": \"SKU-A0\", \"qty\": 11, \"unit_price\": \"12.50\", \"note\": \"first\"}, {\"sku\": \"SKU-A1\", \"qty\": 42, \"unit_price\": \"6.60\", \"note\": null}, {\"sku\": \"SKU-A2\", \"qty\": 7, \"unit_price\": \"1.25\", \"note\": \"bulk\"}], \"tags\": [\"vip\", \"express\"], \"gift_items\": []}"
+    },
+    {
+      "name": "persisted order ORD-A revision equals 4",
+      "passed": true,
+      "detail": "4"
+    },
+    {
+      "name": "persisted order ORD-A remains open",
+      "passed": true,
+      "detail": "open"
+    },
+    {
+      "name": "persisted order ORD-B document equals expected",
+      "passed": true,
+      "detail": "{\"order_id\": \"ORD-B\", \"customer\": \"Beta Supplies\", \"items\": [{\"sku\": \"SKU-B0\", \"qty\": 22, \"unit_price\": \"18.00\", \"note\": null}, {\"sku\": \"SKU-B1\", \"qty\": 3, \"unit_price\": \"2.50\", \"note\": null}], \"tags\": [\"new\"], \"gift_items\": []}"
+    },
+    {
+      "name": "persisted order ORD-B revision equals 2",
+      "passed": true,
+      "detail": "2"
+    },
+    {
+      "name": "persisted order ORD-B remains open",
+      "passed": true,
+      "detail": "open"
+    },
+    {
+      "name": "persisted order ORD-C document equals expected",
+      "passed": true,
+      "detail": "{\"order_id\": \"ORD-C\", \"customer\": \"Gamma Old Clients\", \"items\": [{\"sku\": \"SKU-C0\", \"qty\": 1, \"unit_price\": \"99.99\", \"note\": \"legacy\"}, {\"sku\": \"SKU-C1\", \"qty\": 33, \"unit_price\": \"4.25\", \"note\": null}], \"tags\": [\"legacy\"], \"gift_items\": []}"
+    },
+    {
+      "name": "persisted order ORD-C revision equals 2",
+      "passed": true,
+      "detail": "2"
+    },
+    {
+      "name": "persisted order ORD-C remains open",
+      "passed": true,
+      "detail": "open"
+    },
+    {
+      "name": "persisted order ORD-D document equals expected",
+      "passed": true,
+      "detail": "{\"order_id\": \"ORD-D\", \"customer\": \"Delta Empty States\", \"items\": [{\"sku\": \"SKU-D0\", \"qty\": 7, \"unit_price\": \"3.25\", \"note\": \"fixed\"}, {\"sku\": \"SKU-D1\", \"qty\": 2, \"unit_price\": \"7.50\", \"note\": null}], \"tags\": [], \"gift_items\": []}"
+    },
+    {
+      "name": "persisted order ORD-D revision equals 4",
+      "passed": true,
+      "detail": "4"
+    },
+    {
+      "name": "persisted order ORD-D remains open",
+      "passed": true,
+      "detail": "open"
+    },
+    {
+      "name": "orders.json on disk contains every expected final order",
+      "passed": true,
+      "detail": "mismatched=[] path=/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62900/workspace/artifacts/runs/20261209-012144-17944/orders.json"
+    }
+  ],
+  "expected_orders": {
+    "ORD-A": {
+      "order_id": "ORD-A",
+      "customer": "Acme Traders via Internal",
+      "items": [
+        {
+          "sku": "SKU-A0",
+          "qty": 11,
+          "unit_price": "12.50",
+          "note": "first"
+        },
+        {
+          "sku": "SKU-A1",
+          "qty": 42,
+          "unit_price": "6.60",
+          "note": null
+        },
+        {
+          "sku": "SKU-A2",
+          "qty": 7,
+          "unit_price": "1.25",
+          "note": "bulk"
+        }
+      ],
+      "tags": [
+        "vip",
+        "express"
+      ],
+      "gift_items": []
+    },
+    "ORD-B": {
+      "order_id": "ORD-B",
+      "customer": "Beta Supplies",
+      "items": [
+        {
+          "sku": "SKU-B0",
+          "qty": 22,
+          "unit_price": "18.00",
+          "note": null
+        },
+        {
+          "sku": "SKU-B1",
+          "qty": 3,
+          "unit_price": "2.50",
+          "note": null
+        }
+      ],
+      "tags": [
+        "new"
+      ],
+      "gift_items": []
+    },
+    "ORD-C": {
+      "order_id": "ORD-C",
+      "customer": "Gamma Old Clients",
+      "items": [
+        {
+          "sku": "SKU-C0",
+          "qty": 1,
+          "unit_price": "99.99",
+          "note": "legacy"
+        },
+        {
+          "sku": "SKU-C1",
+          "qty": 33,
+          "unit_price": "4.25",
+          "note": null
+        }
+      ],
+      "tags": [
+        "legacy"
+      ],
+      "gift_items": []
+    },
+    "ORD-D": {
+      "order_id": "ORD-D",
+      "customer": "Delta Empty States",
+      "items": [
+        {
+          "sku": "SKU-D0",
+          "qty": 7,
+          "unit_price": "3.25",
+          "note": "fixed"
+        },
+        {
+          "sku": "SKU-D1",
+          "qty": 2,
+          "unit_price": "7.50",
+          "note": null
+        }
+      ],
+      "tags": [],
+      "gift_items": []
+    }
+  },
+  "expected_revisions": {
+    "ORD-A": 4,
+    "ORD-B": 2,
+    "ORD-C": 2,
+    "ORD-D": 4
+  },
+  "acts": [
+    {
+      "name": "seed orders through POST /orders",
+      "ok": true,
+      "elapsed_s": 0.0013
+    },
+    {
+      "name": "new client normal submission + retry",
+      "ok": true,
+      "elapsed_s": 0.0006
+    },
+    {
+      "name": "legacy client literal dotted submission + retry",
+      "ok": true,
+      "elapsed_s": 0.0004
+    },
+    {
+      "name": "late failure, exact error receipt, reopen and fix",
+      "ok": true,
+      "elapsed_s": 0.3613
+    },
+    {
+      "name": "concurrent retry + cross-order isolation",
+      "ok": true,
+      "elapsed_s": 0.5095
+    },
+    {
+      "name": "tri-state handling and reopen lifecycle",
+      "ok": true,
+      "elapsed_s": 0.0025
+    },
+    {
+      "name": "legacy internal-name entry",
+      "ok": true,
+      "elapsed_s": 0.0003
+    },
+    {
+      "name": "concurrent soak on dedicated order",
+      "ok": true,
+      "elapsed_s": 0.007
+    },
+    {
+      "name": "compare actual persisted orders",
+      "ok": true,
+      "elapsed_s": 0.0001
+    }
+  ],
+  "mode": "in-process (loopback unavailable)",
+  "state_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62900/workspace/artifacts/runs/20261209-012144-17944",
+  "persist_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261209/control/questions/GSB1109-PERSONAL-62900/workspace/artifacts/runs/20261209-012144-17944/orders.json",
+  "wall_s": 0.883
+}

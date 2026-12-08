@@ -1,0 +1,48 @@
+{
+  "variant": "baseline",
+  "n": 200000,
+  "repeats": 1,
+  "warmup": 5000,
+  "elapsed_s": 2.962,
+  "throughput_msg_s": 67519.3,
+  "errors": 40000,
+  "peak_rss_mib": 34.0,
+  "classes": {
+    "normal": {
+      "count": 140000,
+      "p50_us": 11.625,
+      "p95_us": 29.5,
+      "p99_us": 58.709,
+      "mean_us": 15.144
+    },
+    "dotted-new": {
+      "count": 24000,
+      "p50_us": 7.25,
+      "p95_us": 37.333,
+      "p99_us": 64.208,
+      "mean_us": 11.345
+    },
+    "legacy": {
+      "count": 20000,
+      "p50_us": 10.0,
+      "p95_us": 26.375,
+      "p99_us": 55.084,
+      "mean_us": 14.132
+    },
+    "grant": {
+      "count": 16000,
+      "p50_us": 7.0,
+      "p95_us": 17.25,
+      "p99_us": 36.875,
+      "mean_us": 9.134
+    }
+  },
+  "pass_p95_us": {
+    "0": {
+      "normal": 29.5,
+      "dotted-new": 37.333,
+      "legacy": 26.375,
+      "grant": 17.25
+    }
+  }
+}
