@@ -14,6 +14,8 @@ import copy
 import os
 import shutil
 import tempfile
+import threading
+import time
 from io import BytesIO
 from types import SimpleNamespace
 
@@ -22,8 +24,10 @@ import pytest
 from s3transfer.bandwidth import BandwidthLimiter
 from s3transfer.compat import SOCKET_ERROR
 from s3transfer.download import (
+    MAX_DOWNLOAD_BUFFER_BYTES,
     CompleteDownloadNOOPTask,
     DeferQueue,
+    DownloadBufferLimiter,
     DownloadChunkIterator,
     DownloadFilenameOutputManager,
     DownloadNonSeekableOutputManager,
@@ -37,8 +41,9 @@ from s3transfer.download import (
     IORenameFileTask,
     IOStreamingWriteTask,
     IOWriteTask,
+    WriteReceiptTracker,
 )
-from s3transfer.exceptions import RetriesExceededError
+from s3transfer.exceptions import RetriesExceededError, S3DownloadFailedError
 from s3transfer.futures import IN_MEMORY_DOWNLOAD_TAG, BoundedExecutor
 from s3transfer.utils import CallArgs, OSUtils
 from tests import (
@@ -1117,3 +1122,403 @@ def test_first_chunk_callback_when_transfer_done_submits_final_task(
     first_chunk_callback.transfer_coordinator.submit.assert_called_once_with(
         first_chunk_callback.io_executor, first_chunk_callback.final_task
     )
+
+
+class ShortWriteStream:
+    """A forward-only stream that acknowledges at most max_write bytes
+    per write call, simulating a target that short-writes."""
+
+    def __init__(self, max_write):
+        self._max_write = max_write
+        self.received = []
+
+    def write(self, data):
+        accepted = bytes(data[: self._max_write])
+        self.received.append(accepted)
+        return len(accepted)
+
+    @property
+    def content(self):
+        return b''.join(self.received)
+
+
+class ZeroWriteStream:
+    """A stream that never acknowledges any written bytes."""
+
+    def __init__(self):
+        self.received = []
+
+    def seek(self, pos, whence=0):
+        pass
+
+    def write(self, data):
+        return 0
+
+
+class TestWriteReceiptTracker(unittest.TestCase):
+    def setUp(self):
+        self.tracker = WriteReceiptTracker()
+
+    def test_initial_state(self):
+        receipt = self.tracker.receipt()
+        self.assertEqual(receipt.committed, 0)
+        self.assertEqual(receipt.written, 0)
+        self.assertEqual(receipt.pending, 0)
+        self.assertEqual(receipt.short_writes, 0)
+        self.assertEqual(receipt.failures, 0)
+        self.assertFalse(receipt.closed)
+
+    def test_committed_does_not_skip_over_holes(self):
+        self.tracker.note_written(10, 5)
+        self.assertEqual(self.tracker.committed, 0)
+        self.tracker.note_written(0, 10)
+        self.assertEqual(self.tracker.committed, 15)
+
+    def test_committed_advances_as_holes_fill(self):
+        self.tracker.note_written(0, 4)
+        self.tracker.note_written(8, 4)
+        self.assertEqual(self.tracker.committed, 4)
+        self.tracker.note_written(4, 4)
+        self.assertEqual(self.tracker.committed, 12)
+
+    def test_duplicate_writes_do_not_double_count(self):
+        self.tracker.note_written(0, 4)
+        self.tracker.note_written(0, 4)
+        self.assertEqual(self.tracker.committed, 4)
+        self.assertEqual(self.tracker.receipt().written, 4)
+
+    def test_overlapping_writes_coalesce(self):
+        self.tracker.note_written(0, 8)
+        self.tracker.note_written(4, 8)
+        self.assertEqual(self.tracker.committed, 12)
+
+    def test_pending_tracked_until_written(self):
+        self.tracker.note_pending(0, 8)
+        self.tracker.note_pending(16, 8)
+        self.assertEqual(self.tracker.receipt().pending, 16)
+        self.tracker.note_written(0, 8)
+        receipt = self.tracker.receipt()
+        self.assertEqual(receipt.pending, 8)
+        self.assertEqual(receipt.committed, 8)
+
+    def test_is_consumed_gives_definite_answers(self):
+        self.tracker.note_written(0, 8)
+        self.tracker.note_pending(8, 8)
+        self.assertTrue(self.tracker.is_consumed(0, 8))
+        self.assertTrue(self.tracker.is_consumed(2, 4))
+        # Pending ranges are not provably consumed.
+        self.assertFalse(self.tracker.is_consumed(8, 8))
+        # Ranges never seen are not provably consumed.
+        self.assertFalse(self.tracker.is_consumed(100, 1))
+        # A range spanning written and unwritten bytes is not consumed.
+        self.assertFalse(self.tracker.is_consumed(4, 8))
+
+    def test_failed_ranges_are_not_consumed(self):
+        self.tracker.note_pending(0, 8)
+        self.tracker.note_failure(0, 8)
+        receipt = self.tracker.receipt()
+        self.assertEqual(receipt.failures, 1)
+        self.assertEqual(receipt.pending, 0)
+        self.assertFalse(self.tracker.is_consumed(0, 8))
+        self.assertEqual(self.tracker.committed, 0)
+
+    def test_short_writes_counted(self):
+        self.tracker.note_short_write()
+        self.tracker.note_short_write()
+        self.assertEqual(self.tracker.receipt().short_writes, 2)
+
+    def test_closed_recorded(self):
+        self.assertFalse(self.tracker.closed)
+        self.tracker.note_closed()
+        self.assertTrue(self.tracker.closed)
+        self.assertTrue(self.tracker.receipt().closed)
+
+
+class TestDownloadBufferLimiter(unittest.TestCase):
+    def test_acquire_and_release(self):
+        limiter = DownloadBufferLimiter(10)
+        self.assertTrue(limiter.acquire(4))
+        self.assertEqual(limiter.buffered_bytes, 4)
+        limiter.release(4)
+        self.assertEqual(limiter.buffered_bytes, 0)
+
+    def test_acquire_blocks_until_release(self):
+        limiter = DownloadBufferLimiter(10)
+        self.assertTrue(limiter.acquire(10))
+        acquired = []
+
+        def acquire_more():
+            acquired.append(limiter.acquire(1))
+
+        thread = threading.Thread(target=acquire_more)
+        thread.start()
+        # Give the thread a chance to block on the limiter.
+        time.sleep(0.2)
+        self.assertEqual(acquired, [])
+        limiter.release(1)
+        thread.join(timeout=5)
+        self.assertEqual(acquired, [True])
+
+    def test_acquire_aborts_when_should_abort(self):
+        limiter = DownloadBufferLimiter(10)
+        self.assertTrue(limiter.acquire(10))
+        self.assertFalse(limiter.acquire(1, should_abort=lambda: True))
+
+    def test_oversized_acquire_allowed_when_nothing_buffered(self):
+        limiter = DownloadBufferLimiter(10)
+        self.assertTrue(limiter.acquire(11))
+        self.assertEqual(limiter.buffered_bytes, 11)
+
+
+class TestShortWriteIOTasks(BaseIOTaskTest):
+    def test_io_write_task_completes_short_writes(self):
+        fileobj = ShortWriteStream(max_write=2)
+        fileobj.seek = lambda pos, whence=0: None
+        tracker = WriteReceiptTracker()
+        task = self.get_task(
+            IOWriteTask,
+            main_kwargs={
+                'fileobj': fileobj,
+                'data': b'foobar',
+                'offset': 0,
+                'write_tracker': tracker,
+            },
+        )
+        task()
+        self.assertEqual(fileobj.content, b'foobar')
+        receipt = tracker.receipt()
+        self.assertEqual(receipt.committed, 6)
+        self.assertEqual(receipt.short_writes, 2)
+        self.assertTrue(tracker.is_consumed(0, 6))
+
+    def test_io_streaming_write_task_completes_short_writes(self):
+        fileobj = ShortWriteStream(max_write=2)
+        tracker = WriteReceiptTracker()
+        task = self.get_task(
+            IOStreamingWriteTask,
+            main_kwargs={
+                'fileobj': fileobj,
+                'data': b'foobar',
+                'offset': 0,
+                'write_tracker': tracker,
+            },
+        )
+        task()
+        self.assertEqual(fileobj.content, b'foobar')
+        self.assertEqual(tracker.committed, 6)
+        self.assertEqual(tracker.receipt().short_writes, 2)
+
+    def test_io_write_task_raises_when_target_acknowledges_nothing(self):
+        fileobj = ZeroWriteStream()
+        tracker = WriteReceiptTracker()
+        task = self.get_task(
+            IOWriteTask,
+            main_kwargs={
+                'fileobj': fileobj,
+                'data': b'foobar',
+                'offset': 0,
+                'write_tracker': tracker,
+            },
+        )
+        task()
+        self.assertIsInstance(
+            self.transfer_coordinator.exception, S3DownloadFailedError
+        )
+        receipt = tracker.receipt()
+        self.assertEqual(receipt.failures, 1)
+        self.assertEqual(receipt.committed, 0)
+        self.assertFalse(tracker.is_consumed(0, 6))
+
+    def test_io_streaming_write_task_raises_when_target_acknowledges_nothing(
+        self,
+    ):
+        fileobj = ZeroWriteStream()
+        tracker = WriteReceiptTracker()
+        task = self.get_task(
+            IOStreamingWriteTask,
+            main_kwargs={
+                'fileobj': fileobj,
+                'data': b'foobar',
+                'offset': 0,
+                'write_tracker': tracker,
+            },
+        )
+        task()
+        self.assertIsInstance(
+            self.transfer_coordinator.exception, S3DownloadFailedError
+        )
+        self.assertEqual(tracker.receipt().failures, 1)
+
+
+class TestDeferQueueBufferedBytes(unittest.TestCase):
+    def setUp(self):
+        self.q = DeferQueue()
+
+    def test_buffered_bytes_tracks_queued_data(self):
+        self.assertEqual(self.q.buffered_bytes, 0)
+        self.q.request_writes(offset=10, data='foo')
+        self.assertEqual(self.q.buffered_bytes, 3)
+        # This write is returned immediately and does not get buffered.
+        self.q.request_writes(offset=0, data='bar')
+        self.assertEqual(self.q.buffered_bytes, 3)
+        # This unlocks the buffered write, draining the queue.
+        self.q.request_writes(offset=3, data='x' * 7)
+        self.assertEqual(self.q.buffered_bytes, 0)
+
+    def test_buffered_bytes_unchanged_for_duplicate_writes(self):
+        self.q.request_writes(offset=0, data='foo')
+        self.q.request_writes(offset=0, data='foo')
+        self.assertEqual(self.q.buffered_bytes, 0)
+
+    def test_buffered_bytes_adjusts_on_overwrite(self):
+        self.q.request_writes(offset=1, data='b')
+        self.assertEqual(self.q.buffered_bytes, 1)
+        self.q.request_writes(offset=1, data='bar')
+        self.assertEqual(self.q.buffered_bytes, 3)
+
+
+class TestDownloadOutputManagerReceipts(BaseDownloadOutputManagerTest):
+    def test_queued_writes_update_receipt(self):
+        manager = DownloadSeekableOutputManager(
+            self.osutil, self.transfer_coordinator, self.io_executor
+        )
+        fileobj = WriteCollector()
+        manager.queue_file_io_task(fileobj=fileobj, data=b'foo', offset=0)
+        manager.queue_file_io_task(fileobj=fileobj, data=b'bar', offset=3)
+        self.io_executor.shutdown()
+        tracker = manager.write_receipt_tracker
+        receipt = tracker.receipt()
+        self.assertEqual(receipt.committed, 6)
+        self.assertEqual(receipt.pending, 0)
+        self.assertTrue(tracker.is_consumed(0, 6))
+
+    def test_final_task_marks_receipt_closed(self):
+        manager = DownloadSeekableOutputManager(
+            self.osutil, self.transfer_coordinator, self.io_executor
+        )
+        final_task = manager.get_final_io_task()
+        self.assertIsInstance(final_task, CompleteDownloadNOOPTask)
+        final_task()
+        self.assertTrue(manager.write_receipt_tracker.closed)
+
+    def test_filename_manager_final_task_marks_receipt_closed(self):
+        manager = DownloadFilenameOutputManager(
+            self.osutil, self.transfer_coordinator, self.io_executor
+        )
+        with manager.get_fileobj_for_io_writes(self.future):
+            final_task = manager.get_final_io_task()
+            self.assertIsInstance(final_task, IORenameFileTask)
+            final_task()
+            self.assertTrue(manager.write_receipt_tracker.closed)
+
+    def test_special_filename_manager_final_task_marks_receipt_closed(self):
+        manager = DownloadSpecialFilenameOutputManager(
+            AlwaysIndicatesSpecialFileOSUtils(),
+            self.transfer_coordinator,
+            self.io_executor,
+        )
+        manager.get_fileobj_for_io_writes(self.future)
+        final_task = manager.get_final_io_task()
+        self.assertIsInstance(final_task, IOCloseTask)
+        final_task()
+        self.assertTrue(manager.write_receipt_tracker.closed)
+
+    def test_buffer_capacity_released_once_writes_complete(self):
+        manager = DownloadSeekableOutputManager(
+            self.osutil,
+            self.transfer_coordinator,
+            self.io_executor,
+            max_buffered_bytes=10,
+        )
+        fileobj = WriteCollector()
+        # More data than the limit is queued; it still makes progress
+        # because capacity is handed back as writes complete.
+        for i in range(5):
+            manager.queue_file_io_task(
+                fileobj=fileobj, data=b'foo', offset=i * 3
+            )
+        self.io_executor.shutdown()
+        self.assertEqual(manager._buffer_limiter.buffered_bytes, 0)
+        self.assertEqual(manager.write_receipt_tracker.committed, 15)
+
+
+class TestDownloadNonSeekableOutputManagerReceipts(
+    BaseDownloadOutputManagerTest
+):
+    def setUp(self):
+        super().setUp()
+        self.io_executor = BoundedExecutor(1000, 1)
+        self.download_output_manager = DownloadNonSeekableOutputManager(
+            self.osutil,
+            self.transfer_coordinator,
+            io_executor=self.io_executor,
+        )
+
+    def test_short_write_and_resend_gives_no_duplicate_prefix(self):
+        fileobj = ShortWriteStream(max_write=2)
+        content = b'foobar'
+        # The target short-writes the chunk, so the write task has to
+        # push the remainder through before the chunk is consumed.
+        self.download_output_manager.queue_file_io_task(
+            fileobj=fileobj, data=content, offset=0
+        )
+        # The server resends the whole range (e.g. it retried the
+        # request). The already consumed prefix must not be delivered
+        # to the target a second time.
+        self.download_output_manager.queue_file_io_task(
+            fileobj=fileobj, data=content, offset=0
+        )
+        self.io_executor.shutdown()
+        self.assertEqual(fileobj.content, content)
+        tracker = self.download_output_manager.write_receipt_tracker
+        self.assertEqual(tracker.committed, len(content))
+        self.assertGreater(tracker.receipt().short_writes, 0)
+        self.assertTrue(tracker.is_consumed(0, len(content)))
+
+    def test_out_of_order_writes_commit_contiguous_prefix(self):
+        fileobj = ShortWriteStream(max_write=3)
+        content = b'foobar'
+        # The second half arrives before the first half. Nothing can be
+        # committed until the first half shows up.
+        self.download_output_manager.queue_file_io_task(
+            fileobj=fileobj, data=b'bar', offset=3
+        )
+        self.download_output_manager.queue_file_io_task(
+            fileobj=fileobj, data=b'foo', offset=0
+        )
+        self.io_executor.shutdown()
+        self.assertEqual(fileobj.content, content)
+        tracker = self.download_output_manager.write_receipt_tracker
+        self.assertEqual(tracker.committed, len(content))
+        self.assertEqual(tracker.receipt().pending, 0)
+
+
+class TestDownloadSubmissionTaskReceipts(TestDownloadSubmissionTask):
+    def test_provides_write_receipt_tracker_on_future_meta(self):
+        self.add_head_object_response()
+        self.add_get_responses()
+        self.submission_task = self.get_download_submission_task()
+        self.wait_and_assert_completed_successfully(self.submission_task)
+        tracker = self.transfer_future.meta.write_receipt_tracker
+        self.assertIsNotNone(tracker)
+        self.assertEqual(tracker.committed, len(self.content))
+        self.assertTrue(tracker.closed)
+
+    def test_write_receipt_tracker_for_ranged_nonseekable_download(self):
+        self.configure_for_ranged_get()
+        self.add_head_object_response()
+        self.add_get_responses()
+        with open(self.filename, 'wb') as f:
+            self.use_fileobj_in_call_args(NonSeekableWriter(f))
+            self.submission_task = self.get_download_submission_task()
+            self.wait_and_assert_completed_successfully(self.submission_task)
+        tracker = self.transfer_future.meta.write_receipt_tracker
+        self.assertIsNotNone(tracker)
+        self.assertEqual(tracker.committed, len(self.content))
+        self.assertTrue(tracker.closed)
+
+    def test_default_max_download_buffer_bytes_is_48_mib(self):
+        self.assertEqual(
+            self.config.max_download_buffer_bytes, MAX_DOWNLOAD_BUFFER_BYTES
+        )
+        self.assertEqual(MAX_DOWNLOAD_BUFFER_BYTES, 48 * 1024**2)

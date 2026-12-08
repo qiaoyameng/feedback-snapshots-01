@@ -15,6 +15,7 @@ import glob
 import os
 import shutil
 import tempfile
+import threading
 import time
 from io import BytesIO
 
@@ -23,6 +24,7 @@ from botocore.exceptions import ClientError
 
 from s3transfer.compat import SOCKET_ERROR
 from s3transfer.exceptions import (
+    CancelledError,
     RetriesExceededError,
     S3DownloadFailedError,
     S3ValidationError,
@@ -845,3 +847,284 @@ class TestDownloadResponseChecksumValidationWhenRequired(StubbedClientTest):
         with self.assertRaises(S3ValidationError) as e:
             future.result()
         self.assertIn('does not match requested start', str(e.exception))
+
+
+class GatedNonSeekableWriter:
+    """A forward-only target whose writes can be blocked and released.
+
+    Once ``block_after`` bytes have been written, subsequent writes
+    block until ``release()`` is called, simulating a stalled consumer.
+    """
+
+    def __init__(self, block_after=None):
+        self._gate = threading.Event()
+        self._gate.set()
+        self._block_after = block_after
+        self._lock = threading.Lock()
+        self.received = bytearray()
+
+    @property
+    def written_bytes(self):
+        with self._lock:
+            return len(self.received)
+
+    def write(self, data):
+        self._gate.wait()
+        with self._lock:
+            self.received += bytes(data)
+            should_block = (
+                self._block_after is not None
+                and len(self.received) >= self._block_after
+            )
+        if should_block:
+            self._gate.clear()
+        return len(data)
+
+    def release(self):
+        self._block_after = None
+        self._gate.set()
+
+
+class GatedSeekableWriter:
+    """A seekable target whose writes block until released."""
+
+    def __init__(self):
+        self._gate = threading.Event()
+        self._buffer = BytesIO()
+        self._lock = threading.Lock()
+        self._written = 0
+
+    def seekable(self):
+        return True
+
+    def seek(self, pos, whence=0):
+        return self._buffer.seek(pos, whence)
+
+    def tell(self):
+        return self._buffer.tell()
+
+    @property
+    def written_bytes(self):
+        with self._lock:
+            return self._written
+
+    def write(self, data):
+        self._gate.wait()
+        with self._lock:
+            written = self._buffer.write(data)
+            self._written += written
+        return written
+
+    def release(self):
+        self._gate.set()
+
+    def content(self):
+        return self._buffer.getvalue()
+
+
+class ProgressRecorder:
+    """A subscriber that records how many bytes were read from S3."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._bytes_transferred = 0
+
+    @property
+    def received(self):
+        with self._lock:
+            return self._bytes_transferred
+
+    def on_progress(self, future, bytes_transferred, **kwargs):
+        with self._lock:
+            self._bytes_transferred += bytes_transferred
+
+
+class TestDownloadBackpressureAndReceipts(StubbedClientTest):
+    def setUp(self):
+        super().setUp()
+        self.bucket = 'mybucket'
+        self.key = 'mykey'
+        self.etag = 'myetag'
+        self.tempdir = tempfile.mkdtemp()
+
+    def tearDown(self):
+        super().tearDown()
+        shutil.rmtree(self.tempdir)
+
+    def add_download_responses(self, content, chunksize):
+        self.stubber.add_response(
+            'head_object',
+            {'ContentLength': len(content), 'ETag': self.etag},
+        )
+        for i in range(0, len(content), chunksize):
+            self.stubber.add_response(
+                'get_object', {'Body': BytesIO(content[i : i + chunksize])}
+            )
+
+    def wait_until(self, condition, timeout=15):
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if condition():
+                return True
+            time.sleep(0.01)
+        return False
+
+    def make_config(self, chunk, buffer_bytes, concurrency=4):
+        return TransferConfig(
+            multipart_threshold=chunk,
+            multipart_chunksize=chunk,
+            max_request_concurrency=concurrency,
+            max_download_buffer_bytes=buffer_bytes,
+        )
+
+    def test_blocked_target_bounds_buffering_and_receipts_queryable(self):
+        chunk = 1024 * 1024
+        content = b'x' * (8 * chunk)
+        buffer_limit = chunk
+        concurrency = 4
+        io_chunksize = 256 * 1024
+        config = self.make_config(chunk, buffer_limit, concurrency)
+        config.io_chunksize = io_chunksize
+        manager = TransferManager(self.client, config)
+        self.add_download_responses(content, chunk)
+        progress = ProgressRecorder()
+        writer = GatedNonSeekableWriter(block_after=chunk)
+        future = manager.download(
+            self.bucket, self.key, writer, subscribers=[progress]
+        )
+        try:
+            # Wait until the consumer is stalled and the producers have
+            # filled the download buffer.
+            stalled = self.wait_until(
+                lambda: (
+                    writer.written_bytes >= chunk
+                    and progress.received - writer.written_bytes
+                    >= buffer_limit
+                )
+            )
+            self.assertTrue(
+                stalled, 'download did not stall on the blocked target'
+            )
+            # Data received but not yet consumed by the target must stay
+            # bounded by the buffer limit plus what the producer threads
+            # can hold in flight plus the single chunk the limiter lets
+            # through to keep the pipeline from deadlocking.
+            slack = (concurrency + 1) * io_chunksize
+            self.assertLessEqual(
+                progress.received - writer.written_bytes,
+                buffer_limit + slack,
+            )
+            # Receipts must be queryable in the middle of the download,
+            # not just once the whole object has been transferred.
+            self.assertFalse(future.done())
+            tracker = future.meta.write_receipt_tracker
+            self.assertIsNotNone(tracker)
+            receipt = tracker.receipt()
+            self.assertGreater(receipt.committed, 0)
+            self.assertLessEqual(receipt.committed, writer.written_bytes)
+            self.assertTrue(tracker.is_consumed(0, receipt.committed))
+            self.assertFalse(tracker.is_consumed(0, len(content)))
+        finally:
+            writer.release()
+        future.result()
+        self.assertEqual(bytes(writer.received), content)
+        receipt = future.meta.write_receipt_tracker.receipt()
+        self.assertEqual(receipt.committed, len(content))
+        self.assertEqual(receipt.pending, 0)
+        self.assertTrue(receipt.closed)
+
+    def test_seekable_target_receipts_track_proven_writes(self):
+        chunk = 1024 * 1024
+        content = b'y' * (4 * chunk)
+        config = self.make_config(chunk, chunk)
+        manager = TransferManager(self.client, config)
+        self.add_download_responses(content, chunk)
+        progress = ProgressRecorder()
+        writer = GatedSeekableWriter()
+        future = manager.download(
+            self.bucket, self.key, writer, subscribers=[progress]
+        )
+        try:
+            # The target never accepts a write until released, so the
+            # buffer fills up and nothing can be committed yet.
+            stalled = self.wait_until(lambda: progress.received >= chunk)
+            self.assertTrue(
+                stalled, 'download did not stall on the blocked target'
+            )
+            self.assertEqual(writer.written_bytes, 0)
+            tracker = future.meta.write_receipt_tracker
+            self.assertIsNotNone(tracker)
+            self.assertEqual(tracker.committed, 0)
+            self.assertFalse(tracker.is_consumed(0, 1))
+        finally:
+            writer.release()
+        future.result()
+        self.assertEqual(writer.content(), content)
+        tracker = future.meta.write_receipt_tracker
+        self.assertEqual(tracker.committed, len(content))
+        self.assertTrue(tracker.is_consumed(0, len(content)))
+        self.assertTrue(tracker.closed)
+
+    def test_cancel_provides_definite_resumable_position(self):
+        chunk = 1024 * 1024
+        content = b'z' * (8 * chunk)
+        config = self.make_config(chunk, chunk)
+        manager = TransferManager(self.client, config)
+        self.add_download_responses(content, chunk)
+        progress = ProgressRecorder()
+        writer = GatedNonSeekableWriter(block_after=chunk)
+        future = manager.download(
+            self.bucket, self.key, writer, subscribers=[progress]
+        )
+        stalled = self.wait_until(
+            lambda: (
+                writer.written_bytes >= chunk
+                and progress.received - writer.written_bytes >= chunk
+            )
+        )
+        self.assertTrue(stalled, 'download did not stall on the target')
+        future.cancel()
+        # Let the blocked and queued writes drain so the transfer can
+        # announce that it is done.
+        writer.release()
+        with self.assertRaises(CancelledError):
+            future.result()
+        # The committed prefix is the position a reopened download can
+        # resume from, and it matches what the target provably consumed.
+        tracker = future.meta.write_receipt_tracker
+        committed = tracker.committed
+        self.assertGreater(committed, 0)
+        self.assertLess(committed, len(content))
+        self.assertEqual(committed, writer.written_bytes)
+        self.assertTrue(tracker.is_consumed(0, committed))
+        self.assertFalse(
+            tracker.is_consumed(committed, len(content) - committed)
+        )
+
+    def test_unblocked_throughput_not_reduced_by_backpressure(self):
+        chunk = 1024 * 1024
+        content = b'w' * (32 * chunk)
+
+        def download_once(max_download_buffer_bytes):
+            config = self.make_config(chunk, max_download_buffer_bytes)
+            with TransferManager(self.client, config) as manager:
+                self.add_download_responses(content, chunk)
+                writer = NonSeekableWriter(BytesIO())
+                start = time.monotonic()
+                future = manager.download(self.bucket, self.key, writer)
+                future.result()
+                return time.monotonic() - start
+
+        # Warm up shared resources so both paths are measured equally.
+        download_once(48 * chunk)
+        # 32 MiB never reaches the 48 MiB limit, so the backpressure
+        # path must not materially slow the download down. The runs are
+        # interleaved and the best times are compared so incidental
+        # load does not skew the measurement: throughput with the
+        # limiter stays within 80% of throughput without it.
+        limited = []
+        unlimited = []
+        for _ in range(5):
+            limited.append(download_once(48 * chunk))
+            unlimited.append(download_once(None))
+        self.assertLessEqual(min(limited), min(unlimited) / 0.8)

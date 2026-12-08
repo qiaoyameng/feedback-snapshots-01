@@ -65,6 +65,7 @@ class TransferConfig:
         num_download_attempts=5,
         max_in_memory_upload_chunks=10,
         max_in_memory_download_chunks=10,
+        max_download_buffer_bytes=48 * MB,
         max_bandwidth=None,
     ):
         """Configurations for the transfer manager
@@ -134,6 +135,14 @@ class TransferConfig:
 
                 max_in_memory_download_chunks * multipart_chunksize
 
+        :param max_download_buffer_bytes: The maximum number of bytes
+            that may be buffered per download while waiting to be
+            written to the download target. Once this much data is
+            outstanding, producers of download data are blocked until
+            the target catches up, keeping the memory footprint of a
+            download bounded even if the target stalls. Set to None to
+            disable this limit.
+
         :param max_bandwidth: The maximum bandwidth that will be consumed
             in uploading and downloading file content. The value is in terms of
             bytes per second.
@@ -149,6 +158,7 @@ class TransferConfig:
         self.num_download_attempts = num_download_attempts
         self.max_in_memory_upload_chunks = max_in_memory_upload_chunks
         self.max_in_memory_download_chunks = max_in_memory_download_chunks
+        self.max_download_buffer_bytes = max_download_buffer_bytes
         self.max_bandwidth = max_bandwidth
         self._validate_attrs_are_nonzero()
 

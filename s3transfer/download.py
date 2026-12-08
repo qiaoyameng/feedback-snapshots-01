@@ -13,10 +13,12 @@
 import heapq
 import logging
 import threading
+from collections import namedtuple
 
 from botocore.exceptions import ClientError
 
 from s3transfer.compat import seekable
+from s3transfer.constants import MB
 from s3transfer.exceptions import (
     RetriesExceededError,
     S3DownloadFailedError,
@@ -38,6 +40,347 @@ from s3transfer.utils import (
 
 logger = logging.getLogger(__name__)
 
+# The maximum amount of downloaded data that may be buffered in memory
+# while waiting to be written to the download target. Once this much
+# data is outstanding, producers of download data are blocked until the
+# target catches up.
+MAX_DOWNLOAD_BUFFER_BYTES = 48 * MB
+
+
+class WriteReceipt(
+    namedtuple(
+        'WriteReceipt',
+        [
+            'committed',
+            'written',
+            'pending',
+            'short_writes',
+            'failures',
+            'closed',
+        ],
+    )
+):
+    """A point-in-time snapshot of what a download target has consumed.
+
+    :ivar committed: The length of the contiguous prefix (starting at
+        byte 0) that has been provably written to the target. This is
+        the portion of the object a consumer can safely use and, after
+        a cancellation, the position from which a download can be
+        resumed.
+    :ivar written: The total number of bytes provably written to the
+        target. This can exceed ``committed`` when later ranges were
+        written while earlier ranges are still outstanding.
+    :ivar pending: The number of bytes queued for writing but not yet
+        provably written to the target.
+    :ivar short_writes: The number of times the target accepted fewer
+        bytes than it was given in a single write call.
+    :ivar failures: The number of writes that failed to be acknowledged
+        by the target.
+    :ivar closed: Whether the final close of the target has completed.
+    """
+
+
+def _add_interval(intervals, start, end):
+    # Adds [start, end) to a sorted list of disjoint, coalesced
+    # [start, end) intervals, merging any overlapping or adjacent
+    # intervals. The list is mutated in place.
+    if end <= start:
+        return
+    merged = []
+    placed = False
+    for interval in intervals:
+        if interval[1] < start:
+            merged.append(interval)
+        elif end < interval[0]:
+            if not placed:
+                merged.append([start, end])
+                placed = True
+            merged.append(interval)
+        else:
+            start = min(start, interval[0])
+            end = max(end, interval[1])
+    if not placed:
+        merged.append([start, end])
+    intervals[:] = merged
+
+
+def _remove_interval(intervals, start, end):
+    # Removes [start, end) from a sorted list of disjoint, coalesced
+    # intervals. The list is mutated in place.
+    if end <= start:
+        return
+    remaining = []
+    for interval in intervals:
+        if interval[1] <= start or end <= interval[0]:
+            remaining.append(interval)
+            continue
+        if interval[0] < start:
+            remaining.append([interval[0], start])
+        if end < interval[1]:
+            remaining.append([end, interval[1]])
+    intervals[:] = remaining
+
+
+class WriteReceiptTracker:
+    """Tracks which byte ranges of a download target are provably written.
+
+    Download data can be received and written out of order (e.g. ranged
+    downloads) and individual writes may be short or fail. This tracker
+    only records what the target has provably consumed so that, at any
+    moment of the transfer, a consumer can query the contiguous prefix
+    of the object that is safe to commit instead of a position that may
+    skip over unwritten holes.
+
+    The tracker is safe to query while the transfer is still running as
+    well as after it completes, fails, or is cancelled. After a
+    cancellation, the committed prefix is the last position from which
+    a reopened download can resume.
+    """
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._written_intervals = []
+        self._pending_intervals = []
+        self._failed_intervals = []
+        self._short_writes = 0
+        self._failures = 0
+        self._closed = False
+
+    @property
+    def committed(self):
+        """The contiguous prefix length provably written to the target"""
+        with self._lock:
+            return self._get_committed()
+
+    @property
+    def closed(self):
+        """Whether the final close of the target has completed"""
+        with self._lock:
+            return self._closed
+
+    def is_consumed(self, offset, length):
+        """Determine if a range is provably written to the target.
+
+        Gives a definite answer even when consumption of the range is
+        uncertain: True is only returned when every byte in
+        ``[offset, offset + length)`` has been provably written. Any
+        range that is pending, failed, or never seen returns False.
+
+        :type offset: int
+        :param offset: The starting byte of the range to check
+
+        :type length: int
+        :param length: The length of the range to check
+
+        :returns: True if the entire range is provably consumed,
+            otherwise False.
+        """
+        if length <= 0:
+            return True
+        end = offset + length
+        with self._lock:
+            for interval in self._written_intervals:
+                if interval[0] > offset:
+                    break
+                if interval[1] >= end:
+                    return True
+            return False
+
+    def receipt(self):
+        """Get a snapshot of what the target has provably consumed
+
+        :rtype: WriteReceipt
+        :returns: A snapshot of the current state of the target. The
+            snapshot is consistent and can be taken at any point of the
+            transfer, including while it is still running.
+        """
+        with self._lock:
+            return WriteReceipt(
+                committed=self._get_committed(),
+                written=self._total_interval_bytes(self._written_intervals),
+                pending=self._total_interval_bytes(self._pending_intervals),
+                short_writes=self._short_writes,
+                failures=self._failures,
+                closed=self._closed,
+            )
+
+    def note_pending(self, offset, length):
+        """Record that a range has been queued to be written"""
+        with self._lock:
+            _add_interval(self._pending_intervals, offset, offset + length)
+
+    def note_written(self, offset, length):
+        """Record that a range has been provably written to the target"""
+        with self._lock:
+            _remove_interval(self._pending_intervals, offset, offset + length)
+            _add_interval(self._written_intervals, offset, offset + length)
+
+    def note_short_write(self):
+        """Record that the target accepted fewer bytes than it was given"""
+        with self._lock:
+            self._short_writes += 1
+
+    def note_failure(self, offset, length):
+        """Record that a range failed to be acknowledged by the target"""
+        with self._lock:
+            _remove_interval(self._pending_intervals, offset, offset + length)
+            _add_interval(self._failed_intervals, offset, offset + length)
+            self._failures += 1
+
+    def note_closed(self):
+        """Record that the final close of the target has completed"""
+        with self._lock:
+            self._closed = True
+
+    def _get_committed(self):
+        if self._written_intervals and self._written_intervals[0][0] == 0:
+            return self._written_intervals[0][1]
+        return 0
+
+    def _total_interval_bytes(self, intervals):
+        return sum(end - start for start, end in intervals)
+
+
+class DownloadBufferLimiter:
+    """Limits how many downloaded bytes can be outstanding at a time.
+
+    Downloaded data is considered outstanding from the moment it is
+    accepted for buffering until the moment it has been written to the
+    download target (or discarded as a duplicate). Once the limit is
+    reached, producers of download data block until the target catches
+    up, which keeps the memory footprint of a download bounded even if
+    the target stalls.
+    """
+
+    def __init__(self, max_buffered_bytes):
+        self._max_buffered_bytes = max_buffered_bytes
+        self._buffered_bytes = 0
+        self._bypass_outstanding = 0
+        self._condition = threading.Condition()
+
+    @property
+    def max_buffered_bytes(self):
+        """The maximum number of bytes that can be outstanding"""
+        return self._max_buffered_bytes
+
+    @property
+    def buffered_bytes(self):
+        """The number of bytes currently outstanding"""
+        with self._condition:
+            return self._buffered_bytes
+
+    def acquire(self, byte_count, should_abort=None, may_bypass=None):
+        """Acquire capacity to buffer the provided number of bytes.
+
+        Blocks until the bytes can be buffered without exceeding the
+        limit. A single acquisition larger than the limit is allowed
+        once nothing else is buffered so that an individual chunk can
+        never deadlock the transfer.
+
+        :type byte_count: int
+        :param byte_count: The number of bytes to buffer
+
+        :type should_abort: callable
+        :param should_abort: An optional callable that returns True if
+            the acquisition should be abandoned (e.g. the transfer was
+            cancelled while waiting for capacity).
+
+        :type may_bypass: callable
+        :param may_bypass: An optional callable that returns True when
+            the pipeline is directly waiting on this data to make
+            progress (e.g. it is the next contiguous chunk of a
+            non-seekable download). Such data is handed off to be
+            written immediately, so it is allowed to exceed the limit
+            rather than deadlock the transfer. Only one such bypass may
+            be outstanding at a time so the amount by which the limit
+            is exceeded stays bounded by a single acquisition.
+
+        :returns: True if the capacity was acquired, False if the
+            acquisition was aborted.
+        """
+        with self._condition:
+            while True:
+                if (
+                    self._buffered_bytes == 0
+                    or self._buffered_bytes + byte_count
+                    <= self._max_buffered_bytes
+                ):
+                    self._buffered_bytes += byte_count
+                    return True
+                if (
+                    may_bypass is not None
+                    and self._bypass_outstanding == 0
+                    and may_bypass()
+                ):
+                    self._bypass_outstanding = byte_count
+                    self._buffered_bytes += byte_count
+                    return True
+                if should_abort is not None and should_abort():
+                    return False
+                self._condition.wait(timeout=0.1)
+
+    def release(self, byte_count):
+        """Release previously acquired buffer capacity"""
+        with self._condition:
+            self._buffered_bytes = max(0, self._buffered_bytes - byte_count)
+            if self._bypass_outstanding > 0:
+                self._bypass_outstanding = max(
+                    0, self._bypass_outstanding - byte_count
+                )
+            self._condition.notify_all()
+
+
+def _write_all_to_fileobj(fileobj, data, write_tracker=None, offset=None):
+    """Write data to a fileobj until all of it is acknowledged.
+
+    Some file-like objects can acknowledge fewer bytes than they were
+    given (a short write). When that happens the remaining data is
+    written again so the target never silently loses bytes and a
+    retried download never has to resend a prefix the target already
+    consumed.
+
+    :type fileobj: file-like object
+    :param fileobj: The file-like object to write to
+
+    :type data: bytes
+    :param data: The data to write out
+
+    :type write_tracker: WriteReceiptTracker
+    :param write_tracker: An optional tracker to record what the target
+        provably consumed, including any short writes.
+
+    :type offset: int
+    :param offset: The offset the data belongs to. Only used for
+        tracking purposes; no seeking is performed.
+
+    :returns: The number of bytes written
+    """
+    total = 0
+    length = len(data)
+    while True:
+        chunk = data if total == 0 else data[total:]
+        written = fileobj.write(chunk)
+        if written is None or not isinstance(written, int):
+            # The fileobj does not report how much it consumed. Assume
+            # it accepted everything, which matches the behavior of
+            # common file-like objects such as BytesIO and buffered
+            # files.
+            written = len(chunk)
+        written = min(written, len(chunk))
+        if written <= 0 and len(chunk) > 0:
+            raise S3DownloadFailedError(
+                'The download target failed to acknowledge any of the '
+                f'{len(chunk)} bytes it was given to write.'
+            )
+        if write_tracker is not None:
+            if 0 < written < len(chunk):
+                write_tracker.note_short_write()
+            if written > 0 and offset is not None:
+                write_tracker.note_written(offset + total, written)
+        total += written
+        if total >= length:
+            return total
+
 
 class DownloadOutputManager:
     """Base manager class for handling various types of files for downloads
@@ -53,10 +396,32 @@ class DownloadOutputManager:
     public methods from this class.
     """
 
-    def __init__(self, osutil, transfer_coordinator, io_executor):
+    def __init__(
+        self,
+        osutil,
+        transfer_coordinator,
+        io_executor,
+        max_buffered_bytes=MAX_DOWNLOAD_BUFFER_BYTES,
+    ):
         self._osutil = osutil
         self._transfer_coordinator = transfer_coordinator
         self._io_executor = io_executor
+        self._write_receipt_tracker = WriteReceiptTracker()
+        if max_buffered_bytes is None:
+            self._buffer_limiter = None
+        else:
+            self._buffer_limiter = DownloadBufferLimiter(max_buffered_bytes)
+
+    @property
+    def write_receipt_tracker(self):
+        """The tracker recording what the target has provably consumed
+
+        :rtype: WriteReceiptTracker
+        :returns: The tracker associated to the download. It can be
+            queried at any point of the transfer, including while the
+            transfer is still running.
+        """
+        return self._write_receipt_tracker
 
     @classmethod
     def is_compatible(cls, download_target, osutil):
@@ -99,9 +464,33 @@ class DownloadOutputManager:
         This method may defer submission to the IO executor if necessary.
 
         """
-        self._transfer_coordinator.submit(
-            self._io_executor, self.get_io_write_task(fileobj, data, offset)
+        if not self._acquire_buffer_capacity(len(data)):
+            # The transfer finished (e.g. was cancelled) while waiting
+            # for buffer capacity, so the data is no longer needed.
+            return
+        self._submit_io_write_task(fileobj, data, offset)
+
+    def _submit_io_write_task(self, fileobj, data, offset):
+        """Submit an IO write whose buffer capacity is already acquired"""
+        self._write_receipt_tracker.note_pending(offset, len(data))
+        write_task = self.get_io_write_task(fileobj, data, offset)
+        future = self._transfer_coordinator.submit(
+            self._io_executor, write_task
         )
+        future.add_done_callback(
+            FunctionContainer(self._release_buffer_capacity, len(data))
+        )
+
+    def _acquire_buffer_capacity(self, byte_count):
+        if self._buffer_limiter is None or byte_count <= 0:
+            return True
+        return self._buffer_limiter.acquire(
+            byte_count, should_abort=self._transfer_coordinator.done
+        )
+
+    def _release_buffer_capacity(self, byte_count):
+        if self._buffer_limiter is not None and byte_count > 0:
+            self._buffer_limiter.release(byte_count)
 
     def get_io_write_task(self, fileobj, data, offset):
         """Get an IO write task for the requested set of data
@@ -126,6 +515,7 @@ class DownloadOutputManager:
                 'fileobj': fileobj,
                 'data': data,
                 'offset': offset,
+                'write_tracker': self._write_receipt_tracker,
             },
         )
 
@@ -153,8 +543,16 @@ class DownloadOutputManager:
 
 
 class DownloadFilenameOutputManager(DownloadOutputManager):
-    def __init__(self, osutil, transfer_coordinator, io_executor):
-        super().__init__(osutil, transfer_coordinator, io_executor)
+    def __init__(
+        self,
+        osutil,
+        transfer_coordinator,
+        io_executor,
+        max_buffered_bytes=MAX_DOWNLOAD_BUFFER_BYTES,
+    ):
+        super().__init__(
+            osutil, transfer_coordinator, io_executor, max_buffered_bytes
+        )
         self._final_filename = None
         self._temp_filename = None
         self._temp_fileobj = None
@@ -180,6 +578,7 @@ class DownloadFilenameOutputManager(DownloadOutputManager):
                 'fileobj': self._temp_fileobj,
                 'final_filename': self._final_filename,
                 'osutil': self._osutil,
+                'write_tracker': self._write_receipt_tracker,
             },
             is_final=True,
         )
@@ -205,15 +604,23 @@ class DownloadSeekableOutputManager(DownloadOutputManager):
         # This task will serve the purpose of signaling when all of the io
         # writes have finished so done callbacks can be called.
         return CompleteDownloadNOOPTask(
-            transfer_coordinator=self._transfer_coordinator
+            transfer_coordinator=self._transfer_coordinator,
+            main_kwargs={'write_tracker': self._write_receipt_tracker},
         )
 
 
 class DownloadNonSeekableOutputManager(DownloadOutputManager):
     def __init__(
-        self, osutil, transfer_coordinator, io_executor, defer_queue=None
+        self,
+        osutil,
+        transfer_coordinator,
+        io_executor,
+        defer_queue=None,
+        max_buffered_bytes=MAX_DOWNLOAD_BUFFER_BYTES,
     ):
-        super().__init__(osutil, transfer_coordinator, io_executor)
+        super().__init__(
+            osutil, transfer_coordinator, io_executor, max_buffered_bytes
+        )
         if defer_queue is None:
             defer_queue = DeferQueue()
         self._defer_queue = defer_queue
@@ -231,20 +638,65 @@ class DownloadNonSeekableOutputManager(DownloadOutputManager):
 
     def get_final_io_task(self):
         return CompleteDownloadNOOPTask(
-            transfer_coordinator=self._transfer_coordinator
+            transfer_coordinator=self._transfer_coordinator,
+            main_kwargs={'write_tracker': self._write_receipt_tracker},
         )
 
     def queue_file_io_task(self, fileobj, data, offset):
+        # Data at or below the offset the defer queue is waiting on is
+        # either handed off to be written straight away or discarded as
+        # a duplicate, so it always makes progress. The buffer limiter
+        # lets such data bypass the limit because blocking it could
+        # deadlock the transfer: the buffer may be full of later data
+        # that can only be drained once this data arrives. Whether this
+        # data is the one the queue is waiting on can change while
+        # waiting, so it is evaluated by the limiter itself.
+        if not self._acquire_buffer_capacity(len(data), offset):
+            # The transfer finished (e.g. was cancelled) while
+            # waiting for buffer capacity, so the data is no longer
+            # needed.
+            return
         with self._io_submit_lock:
+            received = len(data)
+            buffered_before = getattr(self._defer_queue, 'buffered_bytes', 0)
             writes = self._defer_queue.request_writes(offset, data)
+            buffered = (
+                getattr(self._defer_queue, 'buffered_bytes', 0)
+                - buffered_before
+            )
+            submitted = 0
             for write in writes:
-                data = write['data']
                 logger.debug(
                     "Queueing IO offset %s for fileobj: %s",
                     write['offset'],
                     fileobj,
                 )
-                super().queue_file_io_task(fileobj, data, offset)
+                self._submit_io_write_task(
+                    fileobj, write['data'], write['offset']
+                )
+                submitted += len(write['data'])
+            dropped = received - buffered - submitted
+            if dropped > 0:
+                # The defer queue discarded data it had already seen
+                # (e.g. a retried request resent it). Its buffer
+                # capacity is handed back straight away.
+                self._release_buffer_capacity(dropped)
+
+    def _acquire_buffer_capacity(self, byte_count, offset=None):
+        if self._buffer_limiter is None or byte_count <= 0:
+            return True
+        may_bypass = None
+        if offset is not None:
+            defer_queue = self._defer_queue
+
+            def may_bypass():
+                return offset <= getattr(defer_queue, 'next_offset', 0)
+
+        return self._buffer_limiter.acquire(
+            byte_count,
+            should_abort=self._transfer_coordinator.done,
+            may_bypass=may_bypass,
+        )
 
     def get_io_write_task(self, fileobj, data, offset):
         return IOStreamingWriteTask(
@@ -252,16 +704,27 @@ class DownloadNonSeekableOutputManager(DownloadOutputManager):
             main_kwargs={
                 'fileobj': fileobj,
                 'data': data,
+                'offset': offset,
+                'write_tracker': self._write_receipt_tracker,
             },
         )
 
 
 class DownloadSpecialFilenameOutputManager(DownloadNonSeekableOutputManager):
     def __init__(
-        self, osutil, transfer_coordinator, io_executor, defer_queue=None
+        self,
+        osutil,
+        transfer_coordinator,
+        io_executor,
+        defer_queue=None,
+        max_buffered_bytes=MAX_DOWNLOAD_BUFFER_BYTES,
     ):
         super().__init__(
-            osutil, transfer_coordinator, io_executor, defer_queue
+            osutil,
+            transfer_coordinator,
+            io_executor,
+            defer_queue,
+            max_buffered_bytes,
         )
         self._fileobj = None
 
@@ -281,7 +744,10 @@ class DownloadSpecialFilenameOutputManager(DownloadNonSeekableOutputManager):
         return IOCloseTask(
             transfer_coordinator=self._transfer_coordinator,
             is_final=True,
-            main_kwargs={'fileobj': self._fileobj},
+            main_kwargs={
+                'fileobj': self._fileobj,
+                'write_tracker': self._write_receipt_tracker,
+            },
         )
 
 
@@ -354,7 +820,22 @@ class DownloadSubmissionTask(SubmissionTask):
         """
         download_output_manager = self._get_download_output_manager_cls(
             transfer_future, osutil
-        )(osutil, self._transfer_coordinator, io_executor)
+        )(
+            osutil,
+            self._transfer_coordinator,
+            io_executor,
+            max_buffered_bytes=getattr(
+                config,
+                'max_download_buffer_bytes',
+                MAX_DOWNLOAD_BUFFER_BYTES,
+            ),
+        )
+        # Expose the tracker's view of what the target has provably
+        # consumed so consumers can query it at any point of the
+        # transfer, including while the transfer is still running.
+        transfer_future.meta.provide_write_receipt_tracker(
+            download_output_manager.write_receipt_tracker
+        )
 
         # Skip the HEAD request only when the caller has explicitly opted out
         # of response checksum validation. Otherwise we need the HEAD to
@@ -934,21 +1415,30 @@ class ImmediatelyWriteIOGetObjectTask(GetObjectTask):
 
 
 class IOWriteTask(Task):
-    def _main(self, fileobj, data, offset):
+    def _main(self, fileobj, data, offset, write_tracker=None):
         """Pulls off an io queue to write contents to a file
 
         :param fileobj: The file handle to write content to
         :param data: The data to write
         :param offset: The offset to write the data to.
+        :param write_tracker: An optional WriteReceiptTracker to record
+            what the fileobj provably consumed.
         """
-        fileobj.seek(offset)
-        fileobj.write(data)
+        try:
+            fileobj.seek(offset)
+            _write_all_to_fileobj(
+                fileobj, data, write_tracker=write_tracker, offset=offset
+            )
+        except Exception:
+            if write_tracker is not None:
+                write_tracker.note_failure(offset, len(data))
+            raise
 
 
 class IOStreamingWriteTask(Task):
     """Task for writing data to a non-seekable stream."""
 
-    def _main(self, fileobj, data):
+    def _main(self, fileobj, data, offset=None, write_tracker=None):
         """Write data to a fileobj.
 
         Data will be written directly to the fileobj without
@@ -956,9 +1446,19 @@ class IOStreamingWriteTask(Task):
 
         :param fileobj: The fileobj to write content to
         :param data: The data to write
-
+        :param offset: The offset the data belongs to. Only used for
+            tracking purposes; no seeking is performed.
+        :param write_tracker: An optional WriteReceiptTracker to record
+            what the fileobj provably consumed.
         """
-        fileobj.write(data)
+        try:
+            _write_all_to_fileobj(
+                fileobj, data, write_tracker=write_tracker, offset=offset
+            )
+        except Exception:
+            if write_tracker is not None and offset is not None:
+                write_tracker.note_failure(offset, len(data))
+            raise
 
 
 class IORenameFileTask(Task):
@@ -970,9 +1470,11 @@ class IORenameFileTask(Task):
     :param osutil: OS utility
     """
 
-    def _main(self, fileobj, final_filename, osutil):
+    def _main(self, fileobj, final_filename, osutil, write_tracker=None):
         fileobj.close()
         osutil.rename_file(fileobj.name, final_filename)
+        if write_tracker is not None:
+            write_tracker.note_closed()
 
 
 class IOCloseTask(Task):
@@ -981,8 +1483,10 @@ class IOCloseTask(Task):
     :param fileobj: The fileobj to close.
     """
 
-    def _main(self, fileobj):
+    def _main(self, fileobj, write_tracker=None):
         fileobj.close()
+        if write_tracker is not None:
+            write_tracker.note_closed()
 
 
 class CompleteDownloadNOOPTask(Task):
@@ -1008,8 +1512,9 @@ class CompleteDownloadNOOPTask(Task):
             is_final=is_final,
         )
 
-    def _main(self):
-        pass
+    def _main(self, write_tracker=None):
+        if write_tracker is not None:
+            write_tracker.note_closed()
 
 
 class DownloadChunkIterator:
@@ -1056,6 +1561,17 @@ class DeferQueue:
         self._writes = []
         self._pending_offsets = {}
         self._next_offset = 0
+        self._buffered_bytes = 0
+
+    @property
+    def buffered_bytes(self):
+        """The number of bytes currently buffered for deferred writes"""
+        return self._buffered_bytes
+
+    @property
+    def next_offset(self):
+        """The next offset the queue needs to make writes contiguous"""
+        return self._next_offset
 
     def request_writes(self, offset, data):
         """Request any available writes given new incoming data.
@@ -1105,14 +1621,17 @@ class DeferQueue:
                 # read, followed by a retry containing the full response
                 # body. In this case, we should overwrite the queued
                 # request with this one since it contains more data.
+                self._buffered_bytes += len(data) - len(queued_data)
                 self._pending_offsets[offset] = data
         else:
             heapq.heappush(self._writes, offset)
             self._pending_offsets[offset] = data
+            self._buffered_bytes += len(data)
         while self._writes and self._writes[0] == self._next_offset:
             next_write_offset = heapq.heappop(self._writes)
             next_write = self._pending_offsets[next_write_offset]
             writes.append({'offset': next_write_offset, 'data': next_write})
             del self._pending_offsets[next_write_offset]
+            self._buffered_bytes -= len(next_write)
             self._next_offset += len(next_write)
         return writes

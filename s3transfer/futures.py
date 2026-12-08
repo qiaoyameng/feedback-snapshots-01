@@ -135,6 +135,7 @@ class TransferMeta(BaseTransferMeta):
         self._size = None
         self._user_context = {}
         self._etag = None
+        self._write_receipt_tracker = None
 
     @property
     def call_args(self):
@@ -161,6 +162,20 @@ class TransferMeta(BaseTransferMeta):
         """The etag of the stored object for validating multipart downloads"""
         return self._etag
 
+    @property
+    def write_receipt_tracker(self):
+        """The tracker recording what a download target provably consumed
+
+        This is only set for downloads. It can be queried at any point
+        of the transfer, including while the transfer is still running,
+        to determine the contiguous prefix of the object that has been
+        provably written to the target. It is None for transfers that
+        do not provide one.
+
+        :rtype: s3transfer.download.WriteReceiptTracker
+        """
+        return self._write_receipt_tracker
+
     def provide_transfer_size(self, size):
         """A method to provide the size of a transfer request
 
@@ -178,6 +193,15 @@ class TransferMeta(BaseTransferMeta):
         the etag as the value to GetObject requests.
         """
         self._etag = etag
+
+    def provide_write_receipt_tracker(self, write_receipt_tracker):
+        """A method to provide the write receipt tracker for a transfer
+
+        By providing this value, consumers of the transfer can query
+        what the download target has provably consumed at any point of
+        the transfer through the ``write_receipt_tracker`` property.
+        """
+        self._write_receipt_tracker = write_receipt_tracker
 
 
 class TransferCoordinator:
