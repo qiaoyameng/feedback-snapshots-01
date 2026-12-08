@@ -183,8 +183,12 @@ class TransferMeta(BaseTransferMeta):
 class TransferCoordinator:
     """A helper class for managing TransferFuture"""
 
-    def __init__(self, transfer_id=None):
+    def __init__(self, transfer_id=None, accounting_ledger=None,
+                 accounting_job_id=None, accounting_target=None):
         self.transfer_id = transfer_id
+        self.accounting_ledger = accounting_ledger
+        self.accounting_job_id = accounting_job_id
+        self.accounting_target = accounting_target
         self._status = 'not-started'
         self._result = None
         self._exception = None
@@ -199,6 +203,16 @@ class TransferCoordinator:
 
     def __repr__(self):
         return f'{self.__class__.__name__}(transfer_id={self.transfer_id})'
+
+    @property
+    def accounting(self):
+        """The ledger associated with this transfer, if accounting is on."""
+        return self.accounting_ledger
+
+    @property
+    def accounting_job(self):
+        """The job id associated with this transfer, if accounting is on."""
+        return self.accounting_job_id
 
     @property
     def exception(self):

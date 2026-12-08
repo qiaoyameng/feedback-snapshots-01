@@ -1,0 +1,7 @@
+[
+  {
+    "category": "``accounting``",
+    "description": "Add a recomputable transfer ledger with separate wire and settlement measures, request and artifact evidence, backfillable receipts, and reopenable daily reports.",
+    "type": "feature"
+  }
+]

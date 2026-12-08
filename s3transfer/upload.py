@@ -14,6 +14,7 @@ import math
 from io import BytesIO
 
 from s3transfer.compat import readable, seekable
+from s3transfer.accounting import FAILED
 from s3transfer.constants import FULL_OBJECT_CHECKSUM_ARGS
 from s3transfer.futures import IN_MEMORY_UPLOAD_TAG
 from s3transfer.tasks import (
@@ -61,6 +62,8 @@ class AggregatedProgressCallback:
         for callback in self._callbacks:
             callback(bytes_transferred=self._bytes_seen)
         self._bytes_seen = 0
+
+
 
 
 class InterruptReader:
@@ -513,6 +516,8 @@ class UploadNonSeekableInputManager(UploadInputManager):
 class UploadSubmissionTask(SubmissionTask):
     """Task for submitting tasks to execute an upload"""
 
+    ACCOUNTING_OPERATION = 'upload'
+
     PUT_OBJECT_BLOCKLIST = ["ChecksumType", "MpuObjectSize"]
 
     CREATE_MULTIPART_BLOCKLIST = FULL_OBJECT_CHECKSUM_ARGS + ["MpuObjectSize"]
@@ -594,6 +599,9 @@ class UploadSubmissionTask(SubmissionTask):
         # Determine the size if it was not provided
         if transfer_future.meta.size is None:
             upload_input_manager.provide_transfer_size(transfer_future)
+        self._update_accounting_job(
+            expected_size=transfer_future.meta.size
+        )
 
         # Do a multipart upload if needed, otherwise do a regular put object.
         if not upload_input_manager.requires_multipart_upload(
@@ -650,6 +658,7 @@ class UploadSubmissionTask(SubmissionTask):
                     'bucket': call_args.bucket,
                     'key': call_args.key,
                     'extra_args': put_object_extra_args,
+                    'size': transfer_future.meta.size,
                 },
                 is_final=True,
             ),
@@ -705,6 +714,12 @@ class UploadSubmissionTask(SubmissionTask):
         )
 
         size = transfer_future.meta.size
+        accounting_job_id = self.accounting_job_id
+        accounting = None
+        if accounting_job_id is not None:
+            accounting = MultipartAccounting(
+                self.accounting_ledger, accounting_job_id
+            )
         adjuster = ChunksizeAdjuster()
         chunksize = adjuster.adjust_chunksize(config.multipart_chunksize, size)
         part_iterator = upload_input_manager.yield_upload_part_bodies(
@@ -712,6 +727,8 @@ class UploadSubmissionTask(SubmissionTask):
         )
 
         for part_number, fileobj in part_iterator:
+            if accounting is not None:
+                fileobj = accounting.attach_part_witness(part_number, fileobj)
             part_futures.append(
                 self._transfer_coordinator.submit(
                     request_executor,
@@ -741,19 +758,39 @@ class UploadSubmissionTask(SubmissionTask):
             request_executor,
             CompleteMultipartUploadTask(
                 transfer_coordinator=self._transfer_coordinator,
+                pending_main_kwargs={
+                    'upload_id': create_multipart_future,
+                    'parts': part_futures,
+                },
                 main_kwargs={
                     'client': client,
                     'bucket': call_args.bucket,
                     'key': call_args.key,
                     'extra_args': complete_multipart_extra_args,
-                },
-                pending_main_kwargs={
-                    'upload_id': create_multipart_future,
-                    'parts': part_futures,
+                    'expected_parts': self._expected_part_sizes(
+                        size, config
+                    ),
                 },
                 is_final=True,
             ),
         )
+
+    @staticmethod
+    def _expected_part_sizes(size, config):
+        if size is None:
+            return None
+        chunksize = ChunksizeAdjuster().adjust_chunksize(
+            config.multipart_chunksize, size
+        )
+        parts = []
+        remaining = size
+        part_number = 1
+        while remaining > 0:
+            part_size = min(chunksize, remaining)
+            parts.append((part_number, part_size))
+            remaining -= part_size
+            part_number += 1
+        return parts
 
     def _extra_upload_part_args(self, extra_args):
         # Only the args in UPLOAD_PART_ARGS actually need to be passed
@@ -783,7 +820,7 @@ class UploadSubmissionTask(SubmissionTask):
 class PutObjectTask(Task):
     """Task to do a nonmultipart upload"""
 
-    def _main(self, client, fileobj, bucket, key, extra_args):
+    def _main(self, client, fileobj, bucket, key, extra_args, size=None):
         """
         :param client: The client to use when calling PutObject
         :param fileobj: The file to upload.
@@ -792,8 +829,51 @@ class PutObjectTask(Task):
         :param extra_args: A dictionary of any extra arguments that may be
             used in the upload.
         """
-        with fileobj as body:
-            client.put_object(Bucket=bucket, Key=key, Body=body, **extra_args)
+        self._last_body = fileobj
+        witness = self._witness_body(fileobj, 'PutObject')
+        body = witness if witness is not None else fileobj
+        try:
+            with body:
+                response = client.put_object(
+                    Bucket=bucket, Key=key, Body=body, **extra_args
+                )
+        except Exception:
+            if witness is not None:
+                witness.finish(status=FAILED, failure='request-failed')
+            raise
+        if witness is not None:
+            witness.finish()
+        self._record_put_object_receipt(response, size)
+        return response
+
+    def _witness_body(self, body, operation):
+        if self.accounting_ledger is None or self.accounting_job_id is None:
+            return None
+        return self.accounting_ledger.witness_reader(
+            body,
+            job_id=self.accounting_job_id,
+            operation=operation,
+        )
+
+    def _record_put_object_receipt(self, response, size=None):
+        if response is None:
+            return
+        byte_count = size
+        if byte_count is None:
+            try:
+                byte_count = len(self._last_body)
+            except (AttributeError, TypeError):
+                byte_count = 0
+        etag = response.get('ETag')
+        version_id = response.get('VersionId')
+        checksum = response.get('ChecksumCRC32')
+        self._record_artifact(
+            byte_count=byte_count,
+            etag=etag,
+            version_id=version_id,
+            checksum=checksum,
+            signed=bool(etag or version_id or checksum),
+        )
 
 
 class UploadPartTask(Task):
@@ -822,14 +902,23 @@ class UploadPartTask(Task):
             the multipart upload.
         """
         with fileobj as body:
-            response = client.upload_part(
-                Bucket=bucket,
-                Key=key,
-                UploadId=upload_id,
-                PartNumber=part_number,
-                Body=body,
-                **extra_args,
-            )
+            try:
+                response = client.upload_part(
+                    Bucket=bucket,
+                    Key=key,
+                    UploadId=upload_id,
+                    PartNumber=part_number,
+                    Body=body,
+                    **extra_args,
+                )
+            except Exception:
+                witness = getattr(fileobj, 'accounting_witness', None)
+                if witness is not None:
+                    witness.finish(status=FAILED, failure='request-failed')
+                raise
+        witness = getattr(fileobj, 'accounting_witness', None)
+        if witness is not None:
+            witness.finish()
         etag = response['ETag']
         part_metadata = {'ETag': etag, 'PartNumber': part_number}
         if 'ChecksumAlgorithm' in extra_args:
@@ -837,4 +926,53 @@ class UploadPartTask(Task):
             checksum_member = f'Checksum{algorithm_name}'
             if checksum_member in response:
                 part_metadata[checksum_member] = response[checksum_member]
+        self._record_part_receipt(
+            part_metadata, self._part_size(fileobj, witness)
+        )
         return part_metadata
+
+    @staticmethod
+    def _part_size(fileobj, witness=None):
+        if witness is not None and witness.witnessed_bytes:
+            return witness.witnessed_bytes
+        try:
+            return len(fileobj)
+        except TypeError:
+            return None
+
+    def _record_part_receipt(self, part_metadata, byte_count=None):
+        if self.accounting_ledger is None or self.accounting_job_id is None:
+            return
+        checksum = None
+        for name, value in part_metadata.items():
+            if name.startswith('Checksum'):
+                checksum = value
+                break
+        self.accounting_ledger.note_part(
+            self.accounting_job_id,
+            part_metadata.get('PartNumber'),
+            byte_count=byte_count,
+            etag=part_metadata.get('ETag'),
+            checksum=checksum,
+            final=False,
+        )
+
+
+class MultipartAccounting:
+    """Attach a per-part wire witness to each multipart upload body."""
+
+    def __init__(self, ledger, job_id):
+        self._ledger = ledger
+        self._job_id = job_id
+
+    def attach_part_witness(self, part_number, body):
+        if self._ledger is None or self._job_id is None:
+            return body
+        witness = self._ledger.witness_reader(
+            body,
+            job_id=self._job_id,
+            operation='UploadPart',
+            part_number=part_number,
+        )
+        witness.accounting_witness = witness
+        return witness

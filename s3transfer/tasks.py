@@ -13,6 +13,7 @@
 import copy
 import logging
 
+from s3transfer.accounting import target_key
 from s3transfer.utils import get_callbacks
 
 try:
@@ -86,6 +87,44 @@ class Task:
             self._done_callbacks = []
 
         self._is_final = is_final
+
+    @property
+    def accounting_ledger(self):
+        return getattr(self._transfer_coordinator, 'accounting', None)
+
+    @property
+    def accounting_job_id(self):
+        coordinator = self._transfer_coordinator
+        return getattr(coordinator, 'accounting_job', None)
+
+    def _record_accepted_request(
+        self, operation=None, byte_count=0, digest=None, part_number=None,
+        **meta
+    ):
+        ledger = self.accounting_ledger
+        if ledger is None or self.accounting_job_id is None:
+            return None
+        return ledger.record_request(
+            job_id=self.accounting_job_id,
+            operation=operation,
+            byte_count=byte_count,
+            digest=digest,
+            part_number=part_number,
+            **meta,
+        )
+
+    def _record_artifact(self, **kwargs):
+        ledger = self.accounting_ledger
+        if ledger is None or self.accounting_job_id is None:
+            return None
+        kwargs.setdefault('job_id', self.accounting_job_id)
+        return ledger.record_artifact(**kwargs)
+
+    def _update_accounting_job(self, **fields):
+        ledger = self.accounting_ledger
+        if ledger is None or self.accounting_job_id is None:
+            return None
+        return ledger.update_job(self.accounting_job_id, **fields)
 
     def __repr__(self):
         # These are the general main_kwarg parameters that we want to
@@ -169,6 +208,26 @@ class Task:
             self._transfer_coordinator.set_result(return_value)
         return return_value
 
+    def _record_download_artifact(
+        self, bytes_count, etag=None, version_id=None, checksum=None,
+        target=None,
+    ):
+        if self.accounting_ledger is None or self.accounting_job_id is None:
+            return
+        if bytes_count is None:
+            bytes_count = self.accounting_ledger.settled_size(
+                self.accounting_job_id
+            )
+        self._record_artifact(
+            byte_count=bytes_count,
+            etag=etag,
+            version_id=version_id,
+            checksum=checksum,
+            target=target,
+            signed=True,
+        )
+
+
     def _log_and_set_exception(self, exception):
         # If an exception is ever thrown than set the exception for the
         # entire TransferFuture.
@@ -246,6 +305,8 @@ class SubmissionTask(Task):
     Submission tasks are the top-level task used to submit a series of tasks
     to execute a particular transfer.
     """
+
+    ACCOUNTING_OPERATION = None
 
     def _main(self, transfer_future, **kwargs):
         """
@@ -366,7 +427,8 @@ class CreateMultipartUploadTask(Task):
 class CompleteMultipartUploadTask(Task):
     """Task to complete a multipart upload"""
 
-    def _main(self, client, bucket, key, upload_id, parts, extra_args):
+    def _main(self, client, bucket, key, upload_id, parts, extra_args,
+              expected_parts=None):
         """
         :param client: The client to use when calling CompleteMultipartUpload
         :param bucket: The name of the bucket to upload to
@@ -381,10 +443,51 @@ class CompleteMultipartUploadTask(Task):
         :param extra_args:  A dictionary of any extra arguments that may be
             used in completing the multipart transfer.
         """
-        client.complete_multipart_upload(
+        response = client.complete_multipart_upload(
             Bucket=bucket,
             Key=key,
             UploadId=upload_id,
             MultipartUpload={'Parts': parts},
             **extra_args,
+        )
+        self._record_completion(
+            bucket, key, parts, response, expected_parts
+        )
+        return response
+
+    def _record_completion(self, bucket, key, parts, response, expected_parts):
+        ledger = self.accounting_ledger
+        if ledger is None or self.accounting_job_id is None:
+            return
+        selected = [dict(part) for part in parts]
+        if expected_parts:
+            sizes = dict(expected_parts)
+        else:
+            sizes = {
+                artifact.part_number: artifact.bytes
+                for artifact in ledger.provisional_parts(self.accounting_job_id)
+                if artifact.bytes is not None
+            }
+        for part in selected:
+            candidate = sizes.get(part.get('PartNumber'))
+            if candidate is not None:
+                part['bytes'] = candidate
+        total = sum(part.get('bytes', 0) for part in selected)
+        checksum = response.get('ChecksumSHA256') or response.get(
+            'ChecksumCRC32'
+        )
+        ledger.record_artifact(
+            job_id=self.accounting_job_id,
+            target=target_key(bucket, key),
+            byte_count=total,
+            etag=response.get('ETag'),
+            version_id=response.get('VersionId'),
+            checksum=checksum,
+            selected_parts=selected,
+            final=True,
+            signed=bool(
+                response.get('ETag')
+                or response.get('VersionId')
+                or checksum
+            ),
         )

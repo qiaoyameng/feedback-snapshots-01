@@ -12,10 +12,12 @@
 # language governing permissions and limitations under the License.
 import copy
 import logging
+import os
 import re
 import threading
 
 from s3transfer.bandwidth import BandwidthLimiter, LeakyBucket
+from s3transfer.accounting import SUCCESS, TransferLedger
 from s3transfer.constants import (
     ALLOWED_DOWNLOAD_ARGS,
     FULL_OBJECT_CHECKSUM_ARGS,
@@ -239,7 +241,15 @@ class TransferManager:
         ),
     }
 
-    def __init__(self, client, config=None, osutil=None, executor_cls=None):
+    def __init__(
+        self,
+        client,
+        config=None,
+        osutil=None,
+        executor_cls=None,
+        accounting_ledger=None,
+        accounting_journal_path=None,
+    ):
         """A transfer manager interface for Amazon S3
 
         :param client: Client to be used by the manager
@@ -250,8 +260,26 @@ class TransferManager:
         :type executor_cls: s3transfer.futures.BaseExecutor
         :param executor_cls: The class of executor to use with the transfer
             manager. By default, concurrent.futures.ThreadPoolExecutor is used.
+
+        :type accounting_ledger: s3transfer.accounting.TransferLedger
+        :param accounting_ledger: Ledger used to record wire and settlement
+            facts for transfers. If not provided, a private ledger is created.
+
+        :type accounting_journal_path: str
+        :param accounting_journal_path: Path used for the ledger journal when
+            no ledger is explicitly provided. Pass an empty string to keep
+            the journal in memory only.
         """
         self._client = client
+        if accounting_journal_path is None:
+            accounting_journal_path = os.environ.get(
+                'S3TRANSFER_ACCOUNTING_JOURNAL'
+            )
+        if accounting_ledger is None:
+            accounting_ledger = TransferLedger(
+                journal_path=accounting_journal_path
+            )
+        self._accounting_ledger = accounting_ledger
         self._config = config
         if config is None:
             self._config = TransferConfig()
@@ -312,6 +340,15 @@ class TransferManager:
     @property
     def config(self):
         return self._config
+
+    @property
+    def accounting(self):
+        """The ledger recording transfer accounting for this manager."""
+        return self._accounting_ledger
+
+    @property
+    def accounting_ledger(self):
+        return self._accounting_ledger
 
     def upload(self, fileobj, bucket, key, extra_args=None, subscribers=None):
         """Uploads a file to S3
@@ -567,9 +604,21 @@ class TransferManager:
         if not extra_main_kwargs:
             extra_main_kwargs = {}
 
+        job_view = self._accounting_ledger.start_job(
+            operation=submission_task_cls.ACCOUNTING_OPERATION,
+            bucket=getattr(call_args, 'bucket', None),
+            key=getattr(call_args, 'key', None),
+        )
+
         # Create a TransferFuture to return back to the user
         transfer_future, components = self._get_future_with_components(
-            call_args
+            call_args, accounting_job=job_view
+        )
+
+        components['coordinator'].add_done_callback(
+            self._finish_accounting_job,
+            job_view,
+            components['coordinator'],
         )
 
         # Add any provided done callbacks to the created transfer future
@@ -596,10 +645,29 @@ class TransferManager:
 
         return transfer_future
 
-    def _get_future_with_components(self, call_args):
+    @staticmethod
+    def _finish_accounting_job(job_view, coordinator):
+        error = coordinator.exception
+        if error is None and coordinator.status == SUCCESS:
+            job_view.finish()
+        elif coordinator.status == 'cancelled':
+            job_view.fail(error=repr(error), status='cancelled')
+        else:
+            job_view.fail(error=repr(error))
+
+    def _get_future_with_components(self, call_args, accounting_job=None):
         transfer_id = self._id_counter
         # Creates a new transfer future along with its components
-        transfer_coordinator = TransferCoordinator(transfer_id=transfer_id)
+        accounting_ledger = None
+        accounting_job_id = None
+        if accounting_job is not None:
+            accounting_ledger = accounting_job._ledger
+            accounting_job_id = accounting_job.job_id
+        transfer_coordinator = TransferCoordinator(
+            transfer_id=transfer_id,
+            accounting_ledger=accounting_ledger,
+            accounting_job_id=accounting_job_id,
+        )
         # Track the transfer coordinator for transfers to manage.
         self._coordinator_controller.add_transfer_coordinator(
             transfer_coordinator

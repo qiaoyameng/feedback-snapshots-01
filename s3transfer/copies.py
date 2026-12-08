@@ -17,6 +17,7 @@ from urllib.parse import parse_qsl
 from botocore.exceptions import ClientError
 
 from s3transfer.exceptions import S3CopyFailedError
+from s3transfer.accounting import target_key
 from s3transfer.tasks import (
     CompleteMultipartUploadTask,
     CreateMultipartUploadTask,
@@ -33,6 +34,8 @@ from s3transfer.utils import (
 
 class CopySubmissionTask(SubmissionTask):
     """Task for submitting tasks to execute a copy"""
+
+    ACCOUNTING_OPERATION = 'copy'
 
     EXTRA_ARGS_TO_HEAD_ARGS_MAPPING = {
         'CopySourceIfMatch': 'IfMatch',
@@ -190,6 +193,9 @@ class CopySubmissionTask(SubmissionTask):
         self, client, config, osutil, request_executor, transfer_future
     ):
         call_args = transfer_future.meta.call_args
+        if self.accounting_ledger is not None and self.accounting_job_id:
+            if transfer_future.meta.etag is not None:
+                self._record_etag_basis(transfer_future.meta.etag)
 
         # Get the needed progress callbacks for the task
         progress_callbacks = get_callbacks(transfer_future, 'progress')
@@ -212,6 +218,15 @@ class CopySubmissionTask(SubmissionTask):
             ),
         )
 
+    def _record_etag_basis(self, etag):
+        self._record_accepted_request(
+            operation='CopyObject',
+            byte_count=0,
+            digest=etag,
+            body_present=False,
+            evidence=True,
+        )
+
     def _submit_multipart_request(
         self,
         client,
@@ -223,6 +238,8 @@ class CopySubmissionTask(SubmissionTask):
         source_version_id=None,
     ):
         call_args = transfer_future.meta.call_args
+        if transfer_future.meta.etag is not None:
+            self._record_etag_basis(transfer_future.meta.etag)
         merged_extra_args = self._apply_preserved_metadata(
             call_args.extra_args, preserved_metadata or {}
         )
@@ -316,6 +333,16 @@ class CopySubmissionTask(SubmissionTask):
             call_args.extra_args
         )
 
+        expected_parts = []
+        part_size_for_plan = part_size
+        remaining = transfer_future.meta.size
+        part_number = 1
+        while remaining > 0:
+            next_size = min(part_size_for_plan, remaining)
+            expected_parts.append((part_number, next_size))
+            remaining -= next_size
+            part_number += 1
+
         # Submit the request to complete the multipart upload.
         self._transfer_coordinator.submit(
             request_executor,
@@ -328,6 +355,7 @@ class CopySubmissionTask(SubmissionTask):
                     'extra_args': complete_multipart_extra_args,
                     'call_args': call_args,
                     'source_version_id': source_version_id,
+                    'expected_parts': expected_parts,
                 },
                 pending_main_kwargs={
                     'upload_id': create_multipart_future,
@@ -403,6 +431,7 @@ class CopyCompleteMultipartUploadTask(CompleteMultipartUploadTask):
         extra_args,
         call_args,
         source_version_id,
+        expected_parts=None,
     ):
         response = client.complete_multipart_upload(
             Bucket=bucket,
@@ -410,6 +439,9 @@ class CopyCompleteMultipartUploadTask(CompleteMultipartUploadTask):
             UploadId=upload_id,
             MultipartUpload={'Parts': parts},
             **extra_args,
+        )
+        self._record_completion(
+            bucket, key, parts, response, expected_parts
         )
         dest_etag = response.get('ETag')
         dest_version_id = response.get('VersionId')
@@ -550,11 +582,34 @@ class CopyObjectTask(Task):
             the callbacks
 
         """
-        client.copy_object(
+        response = client.copy_object(
             CopySource=copy_source, Bucket=bucket, Key=key, **extra_args
         )
+        self._record_copy_artifact(response, bucket, key, size)
         for callback in callbacks:
             callback(bytes_transferred=size)
+        return response
+
+    def _record_copy_artifact(self, response, bucket, key, size):
+        if self.accounting_ledger is None or self.accounting_job_id is None:
+            return
+        self.accounting_ledger.record_artifact(
+            job_id=self.accounting_job_id,
+            target=target_key(bucket, key),
+            byte_count=size,
+            etag=response.get('CopyObjectResult', {}).get('ETag')
+            or response.get('ETag'),
+            version_id=response.get('VersionId'),
+            checksum=response.get('CopyObjectResult', {}).get(
+                'ChecksumCRC32'
+            ),
+            final=True,
+            signed=bool(
+                response.get('CopyObjectResult', {}).get('ETag')
+                or response.get('ETag')
+                or response.get('VersionId')
+            ),
+        )
 
 
 class CopyPartTask(Task):
@@ -629,4 +684,22 @@ class CopyPartTask(Task):
                 part_metadata[checksum_member] = response['CopyPartResult'][
                     checksum_member
                 ]
+        self._record_part_receipt(part_metadata, size)
         return part_metadata
+
+    def _record_part_receipt(self, part_metadata, size):
+        if self.accounting_ledger is None or self.accounting_job_id is None:
+            return
+        checksum = None
+        for name, value in part_metadata.items():
+            if name.startswith('Checksum'):
+                checksum = value
+                break
+        self.accounting_ledger.note_part(
+            self.accounting_job_id,
+            part_metadata.get('PartNumber'),
+            byte_count=size,
+            etag=part_metadata.get('ETag'),
+            checksum=checksum,
+            final=False,
+        )

@@ -2,6 +2,11 @@
 CHANGELOG
 =========
 
+0.20.0
+======
+
+* feature:``accounting``: Add a recomputable transfer ledger with separate wire and settlement measures, request and artifact evidence, backfillable receipts, and reopenable daily reports.
+
 0.19.3
 ======
 

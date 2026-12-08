@@ -16,6 +16,7 @@ import threading
 
 from botocore.exceptions import ClientError
 
+from s3transfer.accounting import _Digester
 from s3transfer.compat import seekable
 from s3transfer.exceptions import (
     RetriesExceededError,
@@ -35,8 +36,64 @@ from s3transfer.utils import (
     get_callbacks,
     invoke_progress_callbacks,
 )
+from s3transfer.accounting import target_key
 
 logger = logging.getLogger(__name__)
+
+
+class _AccountingStream:
+    """Tee reads from a response stream into a receive witness."""
+
+    def __init__(self, stream, witness):
+        self._stream = stream
+        self._witness = witness
+
+    def read(self, amount=None):
+        if amount is None:
+            data = self._stream.read()
+        else:
+            data = self._stream.read(amount)
+        self._witness.update(data)
+        return data
+
+    def __getattr__(self, name):
+        return getattr(self._stream, name)
+
+
+class _ReceiveWitness:
+    """Accumulate response payload bytes for a single GET attempt."""
+
+    def __init__(self, ledger, job_id, start_index=0, operation='GetObject'):
+        self._ledger = ledger
+        self._job_id = job_id
+        self._start_index = start_index
+        self._operation = operation
+        self._digester = _Digester()
+        self._finished = False
+
+    @property
+    def byte_count(self):
+        return self._digester.count
+
+    def update(self, data):
+        if data:
+            self._digester.update(data)
+
+    def finish(self):
+        if self._finished:
+            return None
+        self._finished = True
+        if self._ledger is None or self._job_id is None:
+            return None
+        return self._ledger.record_request(
+            job_id=self._job_id,
+            operation=self._operation,
+            direction='receive',
+            byte_count=self._digester.count,
+            digest=self._digester.hexdigest(),
+            body_present=self._digester.count > 0,
+            start_index=self._start_index,
+        )
 
 
 class DownloadOutputManager:
@@ -288,6 +345,8 @@ class DownloadSpecialFilenameOutputManager(DownloadNonSeekableOutputManager):
 class DownloadSubmissionTask(SubmissionTask):
     """Task for submitting tasks to execute a download"""
 
+    ACCOUNTING_OPERATION = 'download'
+
     def _get_download_output_manager_cls(self, transfer_future, osutil):
         """Retrieves a class for managing output for a download
 
@@ -386,6 +445,11 @@ class DownloadSubmissionTask(SubmissionTask):
             transfer_future.meta.provide_transfer_size(
                 response['ContentLength']
             )
+            if self.accounting_ledger is not None:
+                self.accounting_ledger.update_job(
+                    self.accounting_job_id,
+                    expected_size=response['ContentLength'],
+                )
             # Provide an etag to ensure a stored object is not modified
             # during a multipart download.
             transfer_future.meta.provide_object_etag(response.get('ETag'))
@@ -684,6 +748,11 @@ class GetObjectFirstChunkOnDoneCallback:
         size, etag = self._extract_metadata(response)
         self._transfer_future.meta.provide_transfer_size(size)
         self._transfer_future.meta.provide_object_etag(etag)
+        if self._transfer_coordinator.accounting_ledger is not None:
+            self._transfer_coordinator.accounting_ledger.update_job(
+                self._transfer_coordinator.accounting_job_id,
+                expected_size=size,
+            )
 
         if size == 0:
             # Queue an empty write through the io executor so the
@@ -826,7 +895,13 @@ class GetObjectTask(Task):
                         )
                     )
 
-                chunks = DownloadChunkIterator(streaming_body, io_chunksize)
+                accounting_receipt = _ReceiveWitness(
+                    self.accounting_ledger, self.accounting_job_id, start_index
+                )
+                accounting_stream = _AccountingStream(
+                    streaming_body, accounting_receipt
+                )
+                chunks = DownloadChunkIterator(accounting_stream, io_chunksize)
                 for chunk in chunks:
                     # If the transfer is done because of a cancellation
                     # or error somewhere else, stop trying to submit more
@@ -841,6 +916,7 @@ class GetObjectTask(Task):
                         current_index += len(chunk)
                     else:
                         return
+                accounting_receipt.finish()
                 return
             except ClientError as e:
                 error_code = e.response.get('Error', {}).get('Code')
@@ -855,6 +931,11 @@ class GetObjectTask(Task):
                         'ContentRange': None,
                         'ETag': None,
                     }
+                    _ReceiveWitness(
+                        self.accounting_ledger,
+                        self.accounting_job_id,
+                        start_index,
+                    ).finish()
                     return
                 else:
                     raise
@@ -868,6 +949,8 @@ class GetObjectTask(Task):
                     exc_info=True,
                 )
                 last_exception = e
+                if 'accounting_receipt' in locals():
+                    accounting_receipt.finish()
                 # Also invoke the progress callbacks to indicate that we
                 # are trying to download the stream again and all progress
                 # for this GetObject has been lost.
@@ -876,6 +959,16 @@ class GetObjectTask(Task):
                 )
                 continue
         raise RetriesExceededError(last_exception)
+
+    def _record_zero_byte_receive(self, start_index):
+        if self.accounting_ledger is None or self.accounting_job_id is None:
+            return
+        self._record_accepted_request(
+            operation='GetObject',
+            direction='receive',
+            byte_count=0,
+            body_present=False,
+        )
 
     def _handle_io(self, download_output_manager, fileobj, chunk, index):
         download_output_manager.queue_file_io_task(fileobj, chunk, index)
@@ -973,6 +1066,19 @@ class IORenameFileTask(Task):
     def _main(self, fileobj, final_filename, osutil):
         fileobj.close()
         osutil.rename_file(fileobj.name, final_filename)
+        self._record_download_from_job(final_filename)
+
+    def _record_download_from_job(self, final_filename=None):
+        ledger = self.accounting_ledger
+        job_id = self.accounting_job_id
+        if ledger is None or job_id is None:
+            return
+        if final_filename is not None:
+            ledger.rename_target(job_id, final_filename)
+        self._record_download_artifact(
+            bytes_count=ledger.settled_size(job_id),
+            target=final_filename,
+        )
 
 
 class IOCloseTask(Task):
@@ -983,6 +1089,17 @@ class IOCloseTask(Task):
 
     def _main(self, fileobj):
         fileobj.close()
+        self._record_download_from_job(getattr(fileobj, 'name', None))
+
+    def _record_download_from_job(self, final_filename=None):
+        ledger = self.accounting_ledger
+        job_id = self.accounting_job_id
+        if ledger is None or job_id is None:
+            return
+        self._record_download_artifact(
+            bytes_count=ledger.settled_size(job_id),
+            target=final_filename,
+        )
 
 
 class CompleteDownloadNOOPTask(Task):
@@ -1009,7 +1126,12 @@ class CompleteDownloadNOOPTask(Task):
         )
 
     def _main(self):
-        pass
+        ledger = self.accounting_ledger
+        job_id = self.accounting_job_id
+        if ledger is None or job_id is None:
+            return
+        job = ledger.get_job(job_id)
+        self._record_download_artifact(bytes_count=job.expected_size)
 
 
 class DownloadChunkIterator:

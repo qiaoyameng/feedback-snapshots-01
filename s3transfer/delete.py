@@ -16,6 +16,8 @@ from s3transfer.tasks import SubmissionTask, Task
 class DeleteSubmissionTask(SubmissionTask):
     """Task for submitting tasks to execute an object deletion."""
 
+    ACCOUNTING_OPERATION = 'delete'
+
     def _submit(self, client, request_executor, transfer_future, **kwargs):
         """
         :param client: The client associated with the transfer manager
