@@ -1,3 +1,16 @@
+# Unreleased
+
+- Add selective projection unpacking (`unpackb_projected()` and
+  `Unpacker.unpack_projected()`) for extracting a few deep paths without
+  building the whole object. Each result carries its physical byte range;
+  repeated map keys and nested selected paths are resolved with the
+  `duplicate_keys` (`"all"`/`"first"`/`"last"`) and `path_overlap`
+  (`"all"`/`"ancestor"`/`"descendant"`) options. Unselected values, including
+  large unselected raw/bin/ext payloads, are skipped without constructing
+  Python objects or calling hooks, and chunk-fed streams keep their memory
+  footprint bounded. Incomplete reads raise `OutOfData` and resume after
+  feeding more bytes without returning partial results.
+
 # 1.2.4
 
 Release Date: 2026-10-27

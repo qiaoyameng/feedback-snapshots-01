@@ -19,6 +19,11 @@ API reference
 
 ``loads()`` is an alias for :func:`unpackb`
 
+.. autofunction:: unpackb_projected
+
+.. autoclass:: ProjectedValue
+    :members:
+
 .. autoclass:: Packer
     :members:
 

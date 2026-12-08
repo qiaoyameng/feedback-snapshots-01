@@ -3,18 +3,32 @@ import os
 
 from .exceptions import *  # noqa: F403
 from .ext import ExtType, Timestamp
+from .projection import (
+    DUPLICATE_ALL,
+    DUPLICATE_FIRST,
+    DUPLICATE_LAST,
+    OVERLAP_ALL,
+    OVERLAP_ANCESTOR,
+    OVERLAP_DESCENDANT,
+    ProjectedValue,
+    compile_paths,
+)
 
 version = (1, 2, 4)
 __version__ = "1.2.4"
 
 
 if os.environ.get("MSGPACK_PUREPYTHON"):
-    from .fallback import Packer, Unpacker, unpackb
+    from .fallback import Packer, Unpacker, unpackb, unpackb_projected
 else:
     try:
         from ._cmsgpack import Packer, Unpacker, unpackb
     except ImportError:
-        from .fallback import Packer, Unpacker, unpackb
+        from .fallback import Packer, Unpacker, unpackb, unpackb_projected
+    else:
+        # The projection engine lives in the pure-Python implementation and is
+        # offered alongside the accelerated one-shot/streaming entry points.
+        from .fallback import unpackb_projected
 
 
 def pack(o, stream, **kwargs):

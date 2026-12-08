@@ -50,6 +50,18 @@ else:
 
 from .exceptions import BufferFull, ExtraData, FormatError, OutOfData, StackError
 from .ext import ExtType, Timestamp
+from .projection import (
+    DUPLICATE_ALL,
+    DUPLICATE_FIRST,
+    DUPLICATE_LAST,
+    OVERLAP_ALL,
+    OVERLAP_ANCESTOR,
+    OVERLAP_DESCENDANT,
+    ProjectedValue,
+    ProjectionExtractor,
+    compile_paths,
+    terminal_paths,
+)
 
 EX_SKIP = 0
 EX_CONSTRUCT = 1
@@ -96,6 +108,35 @@ def unpackb(packed, **kwargs):
     unpacker.feed(packed)
     try:
         ret = unpacker._unpack()
+    except OutOfData:
+        raise ValueError("Unpack failed: incomplete input")
+    except RecursionError:
+        raise StackError
+    if unpacker._got_extradata():
+        raise ExtraData(ret, unpacker._get_extradata())
+    return ret
+
+
+def unpackb_projected(packed, projection, **kwargs):
+    """Projected counterpart of :func:`unpackb`.
+
+    Returns the list of :class:`ProjectedValue` for *projection* and raises
+    the same exceptions as :func:`unpackb` for incomplete input or trailing
+    bytes.
+    """
+    duplicate_keys = kwargs.pop("duplicate_keys", DUPLICATE_ALL)
+    path_overlap = kwargs.pop("path_overlap", OVERLAP_ALL)
+    unpacker = Unpacker(
+        None,
+        max_buffer_size=len(packed),
+        projection=projection,
+        duplicate_keys=duplicate_keys,
+        path_overlap=path_overlap,
+        **kwargs,
+    )
+    unpacker.feed(packed)
+    try:
+        ret = unpacker.unpack_projected()
     except OutOfData:
         raise ValueError("Unpack failed: incomplete input")
     except RecursionError:
@@ -210,6 +251,23 @@ class Unpacker:
         Deprecated, use *max_buffer_size* instead.
         Limits max size of ext type.  (default: max_buffer_size)
 
+    :param projection:
+        Optional selector of paths to extract instead of building the whole
+        object.  A path is a tuple of map keys (``str``/``bytes``) and array
+        indices (``int``); pass a single path tuple or an iterable of them.
+        Unselected values are skipped without being constructed.
+        Only used by :meth:`unpack_projected`.
+
+    :param str duplicate_keys:
+        How to retain values whose path repeats because a map contains the same
+        key more than once: ``"all"`` (default), ``"first"`` or ``"last"``.
+
+    :param str path_overlap:
+        How to resolve selected paths nested inside another selected path:
+        ``"all"`` (default, every match is returned), ``"ancestor"`` (keep only
+        the outermost selected value) or ``"descendant"`` (keep the nested
+        matches and drop their selected ancestors).
+
     Example of streaming deserialize from file-like object::
 
         unpacker = Unpacker(file_like)
@@ -254,6 +312,9 @@ class Unpacker:
         max_array_len=-1,
         max_map_len=-1,
         max_ext_len=-1,
+        projection=None,
+        duplicate_keys=DUPLICATE_ALL,
+        path_overlap=OVERLAP_ALL,
     ):
         if unicode_errors is None:
             unicode_errors = "strict"
@@ -325,6 +386,24 @@ class Unpacker:
             raise TypeError("object_pairs_hook and object_hook are mutually exclusive")
         if not callable(ext_hook):
             raise TypeError("`ext_hook` is not callable")
+
+        if duplicate_keys not in (DUPLICATE_ALL, DUPLICATE_FIRST, DUPLICATE_LAST):
+            raise ValueError(
+                "duplicate_keys must be one of 'all', 'first' or 'last', not %r"
+                % (duplicate_keys,)
+            )
+        if path_overlap not in (OVERLAP_ALL, OVERLAP_ANCESTOR, OVERLAP_DESCENDANT):
+            raise ValueError(
+                "path_overlap must be one of 'all', 'ancestor' or 'descendant', not %r"
+                % (path_overlap,)
+            )
+        self._projection = compile_paths(projection) if projection is not None else None
+        self._duplicate_keys = duplicate_keys
+        self._path_overlap = path_overlap
+        self._projector = None
+        # Resumable skip state used by the projection engine.
+        self._skip_stack = None
+        self._skip_drain = 0
 
     def feed(self, next_bytes):
         assert self._feeding
@@ -403,7 +482,7 @@ class Unpacker:
             self._buff_i = 0  # rollback
             raise OutOfData
 
-    def _read_header(self):
+    def _read_header(self, read_payload=True):
         typ = TYPE_IMMEDIATE
         n = 0
         obj = None
@@ -419,7 +498,8 @@ class Unpacker:
             typ = TYPE_RAW
             if n > self._max_str_len:
                 raise ValueError(f"{n} exceeds max_str_len({self._max_str_len})")
-            obj = self._read(n)
+            if read_payload:
+                obj = self._read(n)
         elif b & 0b11110000 == 0b10010000:
             n = b & 0b00001111
             typ = TYPE_ARRAY
@@ -446,7 +526,8 @@ class Unpacker:
             self._buff_i += size
             if n > self._max_bin_len:
                 raise ValueError(f"{n} exceeds max_bin_len({self._max_bin_len})")
-            obj = self._read(n)
+            if read_payload:
+                obj = self._read(n)
         elif 0xC7 <= b <= 0xC9:
             size, fmt, typ = _MSGPACK_HEADERS[b]
             self._reserve(size)
@@ -454,7 +535,12 @@ class Unpacker:
             self._buff_i += size
             if L > self._max_ext_len:
                 raise ValueError(f"{L} exceeds max_ext_len({self._max_ext_len})")
-            obj = self._read(L)
+            if read_payload:
+                obj = self._read(L)
+            else:
+                # The typecode is part of the header bytes; only the L data
+                # bytes still need to be drained.
+                n = L
         elif 0xCA <= b <= 0xD3:
             size, fmt = _MSGPACK_HEADERS[b]
             self._reserve(size)
@@ -468,7 +554,11 @@ class Unpacker:
             if self._max_ext_len < size:
                 raise ValueError(f"{size} exceeds max_ext_len({self._max_ext_len})")
             self._reserve(size + 1)
-            n, obj = struct.unpack_from(fmt, self._buffer, self._buff_i)
+            if read_payload:
+                n, obj = struct.unpack_from(fmt, self._buffer, self._buff_i)
+            else:
+                # Fixext payloads are tiny and fully consumed with the header.
+                n = 0
             self._buff_i += size + 1
         elif 0xD9 <= b <= 0xDB:
             size, fmt, typ = _MSGPACK_HEADERS[b]
@@ -480,7 +570,8 @@ class Unpacker:
             self._buff_i += size
             if n > self._max_str_len:
                 raise ValueError(f"{n} exceeds max_str_len({self._max_str_len})")
-            obj = self._read(n)
+            if read_payload:
+                obj = self._read(n)
         elif 0xDC <= b <= 0xDD:
             size, fmt, typ = _MSGPACK_HEADERS[b]
             self._reserve(size)
@@ -498,6 +589,60 @@ class Unpacker:
         else:
             raise FormatError("Unknown header: 0x%x" % b)
         return typ, n, obj
+
+    def _drain_bytes(self, count):
+        """Advance over *count* payload bytes without materializing them.
+
+        Consumed prefixes are checkpointed immediately, so chunk-fed streams
+        can discard already-skipped bytes instead of buffering a whole large
+        payload.  Remaining bytes are remembered in ``_skip_drain`` when more
+        data is required, making the drain resumable after :class:`OutOfData`.
+        """
+        while count > 0:
+            available = len(self._buffer) - self._buff_i
+            if available <= 0:
+                if self._feeding:
+                    self._skip_drain = count
+                    raise OutOfData
+                # File-backed unpacker blocks until more data arrives or EOF.
+                self._reserve(1)
+                continue
+            take = min(count, available)
+            self._buff_i += take
+            count -= take
+            self._consume()
+        self._skip_drain = 0
+
+    def _skip_pump(self):
+        """Resumable whole-object skip that never builds payload objects."""
+        stack = self._skip_stack
+        if self._skip_drain:
+            self._drain_bytes(self._skip_drain)
+        while stack:
+            if stack[-1] <= 0:
+                stack.pop()
+                continue
+            # The header read rolls back to the checkpoint on OutOfData, so the
+            # pending child count must only be decremented once it succeeded.
+            typ, n, _obj = self._read_header(read_payload=False)
+            stack[-1] -= 1
+            # Keep the checkpoint current: tell() must report the real
+            # position and a later OutOfData rollback must not replay skipped
+            # bytes.
+            self._consume()
+            if typ == TYPE_ARRAY:
+                stack.append(n)
+            elif typ == TYPE_MAP:
+                stack.append(n * 2)
+            elif n:
+                self._drain_bytes(n)
+        self._skip_stack = None
+        self._skip_drain = 0
+
+    def begin_skip(self):
+        if self._skip_stack is None:
+            self._skip_stack = [1]
+            self._skip_drain = 0
 
     def _unpack(self, execute=EX_CONSTRUCT):
         typ, n, obj = self._read_header()
@@ -622,6 +767,58 @@ class Unpacker:
         ret = self._unpack(EX_READ_MAP_HEADER)
         self._consume()
         return ret
+
+    def unpack_projected(self, projection=None, *, duplicate_keys=None, path_overlap=None):
+        """Extract only the selected paths from one object.
+
+        Returns a list of :class:`ProjectedValue`, each carrying the unpacked
+        value and its physical byte range in the stream.  Unselected values
+        are skipped without constructing Python objects or calling hooks.
+
+        If the object is incomplete, :class:`OutOfData` is raised; after
+        feeding more bytes, call this method again to resume.  No partial
+        result is returned before the whole object has been received.
+
+        :param projection: selector paths; defaults to the *projection*
+            argument given to the constructor.
+        """
+        if projection is not None:
+            root = compile_paths(projection)
+        elif self._projection is not None:
+            root = self._projection
+        else:
+            raise ValueError("no projection paths were specified")
+        if duplicate_keys is None:
+            duplicate_keys = self._duplicate_keys
+        if path_overlap is None:
+            path_overlap = self._path_overlap
+
+        if self._projector is not None and (
+            terminal_paths(root) != terminal_paths(self._projector._root)
+            or duplicate_keys != self._projector._duplicates
+            or path_overlap != self._projector._overlap
+        ):
+            raise ValueError(
+                "cannot change the projection while an object is incomplete; "
+                "resume with the same paths and options"
+            )
+
+        if self._projector is None:
+            self._projector = ProjectionExtractor(self, root, duplicate_keys, path_overlap)
+        try:
+            result = self._projector.run()
+        except RecursionError:
+            raise StackError
+        except OutOfData:
+            raise
+        except BaseException:
+            # A failure (bad format, hook error, ...) leaves the unpacker
+            # unusable, matching the behavior of unpack()/skip().
+            self._projector = None
+            raise
+        # The object is complete; the next call reads the following object.
+        self._projector = None
+        return result
 
     def tell(self):
         return self._stream_offset
