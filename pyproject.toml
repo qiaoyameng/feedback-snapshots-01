@@ -130,6 +130,12 @@ select = [
 testpaths = [
     "tests",
 ]
+markers = [
+    "scale: full-year 200k-event load test; run with -m scale (slow, memory heavy)",
+]
+addopts = [
+    "-m", "not scale",
+]
 
 [tool.mypy]
 python_version = "3.10"
