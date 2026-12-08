@@ -31,6 +31,17 @@ class S3CopyFailedError(Exception):
     pass
 
 
+class S3CopyVerificationPendingError(Exception):
+    """A copy may have completed but its exact version could not be claimed.
+
+    Raised when the outcome of a final copy request cannot be determined
+    (for example the completion response was lost) and the object
+    currently at the destination is not provably the batch's own product.
+    The copy checkpoint is retained, no checkpoint is advanced, and the
+    caller may retry to finish the verification.
+    """
+
+
 class InvalidSubscriberMethodError(Exception):
     pass
 

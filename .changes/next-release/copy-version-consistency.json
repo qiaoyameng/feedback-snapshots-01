@@ -1,0 +1,5 @@
+{
+  "category": "``copy``",
+  "description": "Pin both single-request and multipart copies to the source generation observed at start, record the exact source version and published bytes through a local object service, and reconcile lost completion responses by read-back so a copy only claims its own destination version. Unverifiable outcomes stay pending without advancing a checkpoint, and retries finish retained multipart uploads without re-uploading parts that S3 already holds or blocking other keys.",
+  "type": "bugfix"
+}

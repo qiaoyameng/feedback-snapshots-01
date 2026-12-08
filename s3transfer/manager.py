@@ -23,6 +23,7 @@ from s3transfer.constants import (
     MB,
 )
 from s3transfer.copies import CopySubmissionTask
+from s3transfer.copystate import LocalObjectService
 from s3transfer.delete import DeleteSubmissionTask
 from s3transfer.download import DownloadSubmissionTask
 from s3transfer.exceptions import CancelledError, FatalError
@@ -239,7 +240,14 @@ class TransferManager:
         ),
     }
 
-    def __init__(self, client, config=None, osutil=None, executor_cls=None):
+    def __init__(
+        self,
+        client,
+        config=None,
+        osutil=None,
+        executor_cls=None,
+        local_object_service=None,
+    ):
         """A transfer manager interface for Amazon S3
 
         :param client: Client to be used by the manager
@@ -250,6 +258,13 @@ class TransferManager:
         :type executor_cls: s3transfer.futures.BaseExecutor
         :param executor_cls: The class of executor to use with the transfer
             manager. By default, concurrent.futures.ThreadPoolExecutor is used.
+
+        :type local_object_service: s3transfer.copystate.LocalObjectService
+        :param local_object_service: Local bookkeeping shared across copies
+            handled by this manager. It records the exact source version each
+            copy pins, the part requests and published bytes, and the exact
+            destination version each batch writes. A new service is created
+            when one is not provided.
         """
         self._client = client
         self._config = config
@@ -258,6 +273,9 @@ class TransferManager:
         self._osutil = osutil
         if osutil is None:
             self._osutil = OSUtils()
+        if local_object_service is None:
+            local_object_service = LocalObjectService()
+        self._local_object_service = local_object_service
         self._coordinator_controller = TransferCoordinatorController()
         # A counter to create unique id's for each transfer submitted.
         self._id_counter = 0
@@ -494,7 +512,11 @@ class TransferManager:
             subscribers=subscribers,
             source_client=source_client,
         )
-        return self._submit_transfer(call_args, CopySubmissionTask)
+        return self._submit_transfer(
+            call_args,
+            CopySubmissionTask,
+            {'local_object_service': self._local_object_service},
+        )
 
     def delete(self, bucket, key, extra_args=None, subscribers=None):
         """Delete an S3 object.
