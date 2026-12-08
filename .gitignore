@@ -124,3 +124,6 @@ ChangeLog
 AUTHORS
 .pytest_cache/
 .idea
+
+# kafka-consumer-recovery local artifacts
+samples/kafka-consumer-recovery/_artifacts/
