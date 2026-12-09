@@ -391,3 +391,65 @@ transactional DDL.
 Note that also as is the case with SQLite, CHECK constraints need to be
 moved over between old and new table manually using the
 :paramref:`.Operations.batch_alter_table.table_args` parameter.
+
+.. _batch_data_provenance:
+
+Auditing Data Origins Across Recreates
+--------------------------------------
+
+A "move and copy" recreate drops the old table and inserts a new one, so two
+successive recreates can leave the same final value while the rows arrived
+by different routes: copied from a renamed column, computed by a cast or
+expression, or supplied by the new column's server default.  The same is true
+of a value written by migration code *between* two recreates.  A schema-only
+inspection of the final table cannot distinguish these cases, and it cannot
+distinguish a stored ``NULL`` from a column the ``INSERT ... SELECT`` never
+addressed.
+
+For regressions that need this distinction, the audit helpers in
+``alembic.testing.batch_provenance`` record a :class:`.Trace` while the
+migration runs.  The trace keeps the rebuild's insert plan plus a snapshot of
+only the primary keys selected for the sample; it never scans the whole table
+again, so a 1% sample stays proportionate on large tables::
+
+    from alembic.testing.batch_provenance import record_rebuilds
+    from alembic.testing.batch_provenance import install_update_journal
+    from alembic.testing.batch_provenance import audit_reopened_database
+    from alembic.testing.batch_provenance import sample_keys_by_modulus
+
+    keys = sample_keys_by_modulus(connection, "account", 100)
+    first, _ = record_rebuilds(
+        connection, do_first_rebuild, table="account", sample_keys=keys
+    )
+
+    install_update_journal(
+        connection, "account", ["balance"],
+        phase="between rebuild 1 and 2",
+    )
+    ...  # migration code that may update rows between the two recreates
+    journal, _ = read_journal(connection, keys=keys)
+
+    second, _ = record_rebuilds(
+        connection, do_second_rebuild, table="account",
+        sample_keys=keys, journal=journal,
+    )
+    trace = first.advance(
+        plans=second.plans, snapshots=second.snapshots, journal=journal
+    )
+
+Each audit states which claims its artifact can support:
+
+* :func:`~alembic.testing.batch_provenance.audit_reopened_database` reads
+  only the selected keys from the actual file after the migration connection
+  is closed; this is the strongest claim.
+* :func:`~alembic.testing.batch_provenance.audit_offline_sql` parses
+  ``--sql`` output and proves the emitted plan, but not values in a database.
+* :func:`~alembic.testing.batch_provenance.audit_incomplete_migration`
+  reads a leftover ``_alembic_tmp_`` table and proves only the insert it
+  performed, not a final table that was never produced.
+
+The resulting :class:`.Audit` reports one :class:`.Finding` per final cell with
+the origin, the source column's identity through each rename, the rebuild at
+which the new basis took effect, and the evidence class that supports the
+claim.
+
