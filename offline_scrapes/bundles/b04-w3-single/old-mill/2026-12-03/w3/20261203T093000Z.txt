@@ -1,0 +1,17 @@
+# HELP factory_wait_duration_ms Waiting time of completed factory work orders (milliseconds).
+# TYPE factory_wait_duration_ms histogram
+factory_wait_duration_ms_bucket{le="100.0",station="old-mill"} 0.0
+factory_wait_duration_ms_bucket{le="200.0",station="old-mill"} 2.0
+factory_wait_duration_ms_bucket{le="300.0",station="old-mill"} 3.0
+factory_wait_duration_ms_bucket{le="500.0",station="old-mill"} 3.0
+factory_wait_duration_ms_bucket{le="1000.0",station="old-mill"} 3.0
+factory_wait_duration_ms_bucket{le="2000.0",station="old-mill"} 3.0
+factory_wait_duration_ms_bucket{le="+Inf",station="old-mill"} 3.0
+factory_wait_duration_ms_count{station="old-mill"} 3.0
+factory_wait_duration_ms_sum{station="old-mill"} 560.0
+# HELP factory_wait_duration_ms_created Waiting time of completed factory work orders (milliseconds).
+# TYPE factory_wait_duration_ms_created gauge
+factory_wait_duration_ms_created{station="old-mill"} 1.7968379840231302e+09
+# HELP process_start_time_seconds Start time of the process since unix epoch in seconds.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds 1.7962866e+09

@@ -1,0 +1,83 @@
+{
+  "schema": "waiting-compliance-spec/1",
+  "title": "两座工厂等候时长达标合报表（阈值 0.25 秒）",
+  "threshold_seconds": 0.25,
+  "threshold_display": "等候时长 ≤ 0.25 秒（旧站桶单位为毫秒，即 250 ms；新站桶单位为秒）",
+  "offline_scrapes_dir": "offline_scrapes",
+  "reports_dir": "reports/issues",
+  "station_order": ["old-mill", "new-line"],
+  "stations": {
+    "old-mill": {
+      "display_name": "旧站",
+      "factory": "old-factory",
+      "metric": "factory_wait_duration_ms",
+      "bucket_unit": "ms",
+      "bucket_unit_display": "ms",
+      "to_seconds": 0.001,
+      "note": "Prometheus Histogram，桶标签 le 以毫秒计：100/200/300/500/1000/2000（W1 更正档增补 250）"
+    },
+    "new-line": {
+      "display_name": "新站",
+      "factory": "new-factory",
+      "metric": "factory_wait_duration_seconds",
+      "bucket_unit": "s",
+      "bucket_unit_display": "s",
+      "to_seconds": 1.0,
+      "note": "Prometheus Histogram，桶标签 le 以秒计：0.05/0.1/0.25/0.5/1/2"
+    }
+  },
+  "periods": [
+    {
+      "id": "w1-20261201",
+      "label": "排名时段 W1 · 2026-12-01 00:00–01:00 UTC",
+      "start": "2026-12-01T00:00:00Z",
+      "end": "2026-12-01T01:00:00Z"
+    },
+    {
+      "id": "w2-20261202",
+      "label": "排名时段 W2 · 2026-12-02 09:00–10:00 UTC",
+      "start": "2026-12-02T09:00:00Z",
+      "end": "2026-12-02T10:00:00Z"
+    },
+    {
+      "id": "w3-20261203",
+      "label": "观测窗 W3 · 2026-12-03 09:00–10:00 UTC（仅旧站，不跨站点）",
+      "start": "2026-12-03T09:00:00Z",
+      "end": "2026-12-03T10:00:00Z"
+    }
+  ],
+  "issues": [
+    {
+      "id": "WRR-20261201-W1-V1",
+      "edition": "v1 · 更正前区间档",
+      "bundles": ["b01-w1-interval"],
+      "periods": ["w1-20261201"],
+      "issued_at": "2026-12-01T02:30:00Z",
+      "summary_note": "旧站缺少 250 ms 对齐认证档；两站共有窗合计只可证 9–13 件，不发布确定值。"
+    },
+    {
+      "id": "WRR-20261201-W1-V2",
+      "edition": "v2 · 更正版（250 ms 认证档）",
+      "bundles": ["b01-w1-interval", "b02-w1-cert250"],
+      "periods": ["w1-20261201"],
+      "issued_at": "2026-12-01T03:15:00Z",
+      "summary_note": "旧站晚到的 250 ms 认证档证明同段 6 件；6 + 新站 5 = 11 件确数。"
+    },
+    {
+      "id": "WRR-20261202-W2",
+      "edition": "v1 · W2 排名日报（含已更正 W1）",
+      "bundles": ["b01-w1-interval", "b02-w1-cert250", "b03-w2-break"],
+      "periods": ["w1-20261201", "w2-20261202"],
+      "issued_at": "2026-12-02T11:00:00Z",
+      "summary_note": "W2 新站窗口中段更换进程身份且缺一次抓取；跨断点增长未获认证，不计两站共有窗。"
+    },
+    {
+      "id": "WRR-20261203-ALL",
+      "edition": "v1 · 补入 W3 单站窗后的合报",
+      "bundles": ["b01-w1-interval", "b02-w1-cert250", "b03-w2-break", "b04-w3-single"],
+      "periods": ["w1-20261201", "w2-20261202", "w3-20261203"],
+      "issued_at": "2026-12-03T11:00:00Z",
+      "summary_note": "仅补一个不跨站点的旧站 W3 观测窗；未触及的 W1/W2 各站与日期沿用原报表口径。"
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "canonical_reports_identical_across_runs": true,
+  "denominator_signature_runs": [
+    [
+      {
+        "joint_bounds": {
+          "lower": 11,
+          "upper": 11
+        },
+        "joint_exact": 11,
+        "joint_status": "exact",
+        "period_id": "w1-20261201",
+        "stations": {
+          "new-line": {
+            "denominator": 8,
+            "exact": 5,
+            "primary": {
+              "exact": 5,
+              "lower": 5,
+              "status": "exact",
+              "upper": 5
+            }
+          },
+          "old-mill": {
+            "denominator": 10,
+            "exact": 6,
+            "primary": {
+              "exact": 6,
+              "lower": 6,
+              "status": "exact",
+              "upper": 6
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "joint_bounds": {
+          "lower": 11,
+          "upper": 11
+        },
+        "joint_exact": 11,
+        "joint_status": "exact",
+        "period_id": "w1-20261201",
+        "stations": {
+          "new-line": {
+            "denominator": 8,
+            "exact": 5,
+            "primary": {
+              "exact": 5,
+              "lower": 5,
+              "status": "exact",
+              "upper": 5
+            }
+          },
+          "old-mill": {
+            "denominator": 10,
+            "exact": 6,
+            "primary": {
+              "exact": 6,
+              "lower": 6,
+              "status": "exact",
+              "upper": 6
+            }
+          }
+        }
+      }
+    ]
+  ],
+  "denominators_identical_across_runs": true,
+  "issue_id": "WRR-20261201-W1-V2",
+  "pinned_bundles": [
+    "b01-w1-interval",
+    "b02-w1-cert250"
+  ],
+  "replay_ok": true,
+  "stored_issue_matches_replay": true,
+  "times": 2
+}

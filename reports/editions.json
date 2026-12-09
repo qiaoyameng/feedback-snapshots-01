@@ -1,0 +1,121 @@
+{
+  "editions": [
+    {
+      "bundles": [
+        "b01-w1-interval"
+      ],
+      "edition": "v1 · 更正前区间档",
+      "input_fingerprint": "e0f3ccfa6bb36a69e60b5bf3960c09b81632204e63d7410893ec73a09089805e",
+      "issued_at": "2026-12-01T02:30:00Z",
+      "period_headlines": {
+        "w1-20261201": {
+          "bounds": {
+            "lower": 9,
+            "upper": 13
+          },
+          "exact": null,
+          "status": "interval"
+        }
+      },
+      "report_id": "WRR-20261201-W1-V1",
+      "report_json": "reports/issues/WRR-20261201-W1-V1/report.json",
+      "report_markdown": "reports/issues/WRR-20261201-W1-V1/report.md"
+    },
+    {
+      "bundles": [
+        "b01-w1-interval",
+        "b02-w1-cert250"
+      ],
+      "edition": "v2 · 更正版（250 ms 认证档）",
+      "input_fingerprint": "64ed91a48f62cf71bccf0a67da573d922471450960af987bac526a79031b4d85",
+      "issued_at": "2026-12-01T03:15:00Z",
+      "period_headlines": {
+        "w1-20261201": {
+          "bounds": {
+            "lower": 11,
+            "upper": 11
+          },
+          "exact": 11,
+          "status": "exact"
+        }
+      },
+      "report_id": "WRR-20261201-W1-V2",
+      "report_json": "reports/issues/WRR-20261201-W1-V2/report.json",
+      "report_markdown": "reports/issues/WRR-20261201-W1-V2/report.md"
+    },
+    {
+      "bundles": [
+        "b01-w1-interval",
+        "b02-w1-cert250",
+        "b03-w2-break"
+      ],
+      "edition": "v1 · W2 排名日报（含已更正 W1）",
+      "input_fingerprint": "01cba9e9222336b10a1885926395eec87e31cc36e9f75b7c468c6bcd65b554ee",
+      "issued_at": "2026-12-02T11:00:00Z",
+      "period_headlines": {
+        "w1-20261201": {
+          "bounds": {
+            "lower": 11,
+            "upper": 11
+          },
+          "exact": 11,
+          "status": "exact"
+        },
+        "w2-20261202": {
+          "bounds": {
+            "lower": 10,
+            "upper": 14
+          },
+          "exact": null,
+          "status": "interval"
+        }
+      },
+      "report_id": "WRR-20261202-W2",
+      "report_json": "reports/issues/WRR-20261202-W2/report.json",
+      "report_markdown": "reports/issues/WRR-20261202-W2/report.md"
+    },
+    {
+      "bundles": [
+        "b01-w1-interval",
+        "b02-w1-cert250",
+        "b03-w2-break",
+        "b04-w3-single"
+      ],
+      "edition": "v1 · 补入 W3 单站窗后的合报",
+      "input_fingerprint": "fb78bfab0f30c9ecda48b26611f87ead969ee238f5ac3a235ff3014969f4cb6b",
+      "issued_at": "2026-12-03T11:00:00Z",
+      "period_headlines": {
+        "w1-20261201": {
+          "bounds": {
+            "lower": 11,
+            "upper": 11
+          },
+          "exact": 11,
+          "status": "exact"
+        },
+        "w2-20261202": {
+          "bounds": {
+            "lower": 10,
+            "upper": 14
+          },
+          "exact": null,
+          "status": "interval"
+        },
+        "w3-20261203": {
+          "bounds": {
+            "lower": 2,
+            "upper": 4
+          },
+          "exact": null,
+          "status": "single_station_window"
+        }
+      },
+      "report_id": "WRR-20261203-ALL",
+      "report_json": "reports/issues/WRR-20261203-ALL/report.json",
+      "report_markdown": "reports/issues/WRR-20261203-ALL/report.md"
+    }
+  ],
+  "schema": "waiting-editions-index/1",
+  "threshold_seconds": 0.25,
+  "title": "两座工厂等候时长达标合报表（阈值 0.25 秒）"
+}

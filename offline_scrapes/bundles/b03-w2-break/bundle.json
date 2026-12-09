@@ -1,0 +1,170 @@
+{
+  "bundle_id": "b03-w2-break",
+  "cadence_seconds": 600,
+  "created_at": "2026-12-02T10:05:00Z",
+  "description": "新站 09:30 抓取缺失，进程在 09:20-09:40 之间以新身份重启；头尾累计桶仍递增但跨断点增长未获认证。旧站七拍完整同身份。",
+  "files": [
+    {
+      "captured_at": "2026-12-02T09:00:00Z",
+      "identity_at": "2026-12-02T08:00:00Z",
+      "metric": "factory_wait_duration_ms",
+      "path": "old-mill/2026-12-02/w2/20261202T090000Z.txt",
+      "period": "w2-20261202",
+      "role": "scrape",
+      "sha256": "86970df69adf52ed0955cf5f76034c780fd219e3b70957a9286320c00e41fc38",
+      "station": "old-mill"
+    },
+    {
+      "captured_at": "2026-12-02T09:10:00Z",
+      "identity_at": "2026-12-02T08:00:00Z",
+      "metric": "factory_wait_duration_ms",
+      "path": "old-mill/2026-12-02/w2/20261202T091000Z.txt",
+      "period": "w2-20261202",
+      "role": "scrape",
+      "sha256": "88f1ad6216e1990bcc172310adc2fb4a805f6b23e08b46ed3e03d026b7b0dd2b",
+      "station": "old-mill"
+    },
+    {
+      "captured_at": "2026-12-02T09:20:00Z",
+      "identity_at": "2026-12-02T08:00:00Z",
+      "metric": "factory_wait_duration_ms",
+      "path": "old-mill/2026-12-02/w2/20261202T092000Z.txt",
+      "period": "w2-20261202",
+      "role": "scrape",
+      "sha256": "72a4f32184666c6b917677b871002edeeb41bfdac586dabf2e4af0f816be5954",
+      "station": "old-mill"
+    },
+    {
+      "captured_at": "2026-12-02T09:30:00Z",
+      "identity_at": "2026-12-02T08:00:00Z",
+      "metric": "factory_wait_duration_ms",
+      "path": "old-mill/2026-12-02/w2/20261202T093000Z.txt",
+      "period": "w2-20261202",
+      "role": "scrape",
+      "sha256": "669714658c3208a0c13198fb805c10d7ed5b9f5155bfb5b187545e7dd37c45c3",
+      "station": "old-mill"
+    },
+    {
+      "captured_at": "2026-12-02T09:40:00Z",
+      "identity_at": "2026-12-02T08:00:00Z",
+      "metric": "factory_wait_duration_ms",
+      "path": "old-mill/2026-12-02/w2/20261202T094000Z.txt",
+      "period": "w2-20261202",
+      "role": "scrape",
+      "sha256": "d17211ccd2dab2327d4b8db1a51ceddfca2cdf66111a76f4b86c23ef083b0d4a",
+      "station": "old-mill"
+    },
+    {
+      "captured_at": "2026-12-02T09:50:00Z",
+      "identity_at": "2026-12-02T08:00:00Z",
+      "metric": "factory_wait_duration_ms",
+      "path": "old-mill/2026-12-02/w2/20261202T095000Z.txt",
+      "period": "w2-20261202",
+      "role": "scrape",
+      "sha256": "02c4c86f2071b745d306419046d40678712393d5a437ce7c20b928ea64fcc45d",
+      "station": "old-mill"
+    },
+    {
+      "captured_at": "2026-12-02T10:00:00Z",
+      "identity_at": "2026-12-02T08:00:00Z",
+      "metric": "factory_wait_duration_ms",
+      "path": "old-mill/2026-12-02/w2/20261202T100000Z.txt",
+      "period": "w2-20261202",
+      "role": "scrape",
+      "sha256": "fee45dd6c14b38e0c08c43e3e78773753b0035c9668d18f0aaac09fc7f0e849b",
+      "station": "old-mill"
+    },
+    {
+      "captured_at": "2026-12-02T09:00:00Z",
+      "identity_at": "2026-12-02T09:00:00Z",
+      "metric": "factory_wait_duration_seconds",
+      "path": "new-line/2026-12-02/w2/20261202T090000Z.txt",
+      "period": "w2-20261202",
+      "role": "scrape",
+      "sha256": "b1feae10196287bbb1227db47d12cff4347ea58350d40e3e382b089f8cf0dfe2",
+      "station": "new-line"
+    },
+    {
+      "captured_at": "2026-12-02T09:10:00Z",
+      "identity_at": "2026-12-02T09:00:00Z",
+      "metric": "factory_wait_duration_seconds",
+      "path": "new-line/2026-12-02/w2/20261202T091000Z.txt",
+      "period": "w2-20261202",
+      "role": "scrape",
+      "sha256": "1b07922356b818f75514037a7ca49af3dff185aa15c71add72c45ce07fed9a17",
+      "station": "new-line"
+    },
+    {
+      "captured_at": "2026-12-02T09:20:00Z",
+      "identity_at": "2026-12-02T09:00:00Z",
+      "metric": "factory_wait_duration_seconds",
+      "path": "new-line/2026-12-02/w2/20261202T092000Z.txt",
+      "period": "w2-20261202",
+      "role": "scrape",
+      "sha256": "6cb76f858b4fd54906975e8f416f7225413f49558024411fb3d19ed97b1c9578",
+      "station": "new-line"
+    },
+    {
+      "captured_at": "2026-12-02T09:40:00Z",
+      "identity_at": "2026-12-02T09:25:00Z",
+      "metric": "factory_wait_duration_seconds",
+      "path": "new-line/2026-12-02/w2/20261202T094000Z.txt",
+      "period": "w2-20261202",
+      "role": "scrape",
+      "sha256": "0c9dc4944132ff77db8edd356e04712d6012ce8c3776e320582f7fc12b977936",
+      "station": "new-line"
+    },
+    {
+      "captured_at": "2026-12-02T09:50:00Z",
+      "identity_at": "2026-12-02T09:25:00Z",
+      "metric": "factory_wait_duration_seconds",
+      "path": "new-line/2026-12-02/w2/20261202T095000Z.txt",
+      "period": "w2-20261202",
+      "role": "scrape",
+      "sha256": "7993afdbf3861fc10703fdcbaf7aafdf26d229b38ef6ce7d15df497485697a2f",
+      "station": "new-line"
+    },
+    {
+      "captured_at": "2026-12-02T10:00:00Z",
+      "identity_at": "2026-12-02T09:25:00Z",
+      "metric": "factory_wait_duration_seconds",
+      "path": "new-line/2026-12-02/w2/20261202T100000Z.txt",
+      "period": "w2-20261202",
+      "role": "scrape",
+      "sha256": "59eab68bcb290d0b4593a423f23bc1b5f6c2db5021ef692da0c88264a4d0bec4",
+      "station": "new-line"
+    }
+  ],
+  "format": "prometheus-text-exposition",
+  "generator": "waiting_report.fixtures via prometheus_client.Histogram + generate_latest",
+  "schedule": {
+    "identity_breaks": [
+      {
+        "between": [
+          "2026-12-02T09:20:00Z",
+          "2026-12-02T09:40:00Z"
+        ],
+        "identity_from_at": "2026-12-02T09:00:00Z",
+        "identity_to_at": "2026-12-02T09:25:00Z",
+        "station": "new-line"
+      }
+    ],
+    "missing": [
+      {
+        "reason": "scrape_missing",
+        "slot": "2026-12-02T09:30:00Z",
+        "station": "new-line"
+      }
+    ],
+    "slots": [
+      "2026-12-02T09:00:00Z",
+      "2026-12-02T09:10:00Z",
+      "2026-12-02T09:20:00Z",
+      "2026-12-02T09:30:00Z",
+      "2026-12-02T09:40:00Z",
+      "2026-12-02T09:50:00Z",
+      "2026-12-02T10:00:00Z"
+    ]
+  },
+  "title": "W2 下一排名时段：新站身份换程 + 一次抓取缺失"
+}

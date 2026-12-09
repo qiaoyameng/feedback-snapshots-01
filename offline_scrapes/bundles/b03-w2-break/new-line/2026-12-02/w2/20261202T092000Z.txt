@@ -1,0 +1,17 @@
+# HELP factory_wait_duration_seconds Waiting time of completed factory work orders (seconds).
+# TYPE factory_wait_duration_seconds histogram
+factory_wait_duration_seconds_bucket{le="0.05",station="new-line"} 1.0
+factory_wait_duration_seconds_bucket{le="0.1",station="new-line"} 2.0
+factory_wait_duration_seconds_bucket{le="0.25",station="new-line"} 5.0
+factory_wait_duration_seconds_bucket{le="0.5",station="new-line"} 6.0
+factory_wait_duration_seconds_bucket{le="1.0",station="new-line"} 7.0
+factory_wait_duration_seconds_bucket{le="2.0",station="new-line"} 7.0
+factory_wait_duration_seconds_bucket{le="+Inf",station="new-line"} 7.0
+factory_wait_duration_seconds_count{station="new-line"} 7.0
+factory_wait_duration_seconds_sum{station="new-line"} 1.75
+# HELP factory_wait_duration_seconds_created Waiting time of completed factory work orders (seconds).
+# TYPE factory_wait_duration_seconds_created gauge
+factory_wait_duration_seconds_created{station="new-line"} 1.796837984021971e+09
+# HELP process_start_time_seconds Start time of the process since unix epoch in seconds.
+# TYPE process_start_time_seconds gauge
+process_start_time_seconds 1.796202e+09

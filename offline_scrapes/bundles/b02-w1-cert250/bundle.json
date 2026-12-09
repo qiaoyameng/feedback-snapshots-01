@@ -1,0 +1,24 @@
+{
+  "bundle_id": "b02-w1-cert250",
+  "created_at": "2026-12-01T02:05:00Z",
+  "description": "对同一 W1 段补充含 le=250 的认证直方图；与 b01 常规档的 _count=10、le=200 累计 4、le=300 累计 8 完全一致。",
+  "files": [
+    {
+      "applies_to_period": "w1-20261201",
+      "applies_to_segment": "w1-main",
+      "arrived_at": "2026-12-01T02:00:00Z",
+      "captured_at": "2026-12-01T02:00:00Z",
+      "identity_at": "2026-12-01T00:00:00Z",
+      "metric": "factory_wait_duration_ms",
+      "note": "晚到的更完整 250ms 认证档，证明同段 <=250ms 为 6 件。",
+      "path": "old-mill/2026-12-01/w1/certified-250ms-20261201T020000Z.txt",
+      "period": "w1-20261201",
+      "role": "certified_profile",
+      "sha256": "8624707687e31dc892193d304347bcb27f48ca1e29f3733bef2143a563e8890c",
+      "station": "old-mill"
+    }
+  ],
+  "format": "prometheus-text-exposition",
+  "generator": "waiting_report.fixtures via prometheus_client.Histogram + generate_latest",
+  "title": "W1 旧站晚到的 250ms 认证档"
+}

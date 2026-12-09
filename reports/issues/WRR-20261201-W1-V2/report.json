@@ -1,0 +1,1120 @@
+{
+  "bundles": [
+    {
+      "bundle_id": "b01-w1-interval",
+      "created_at": "2026-12-01T01:05:00Z",
+      "description": "2026-12-01 排名时段 W1 的三拍抓取；旧站毫秒桶缺少 250ms 对齐档，0.25s 阈值只能由 200ms/300ms 两档夹住。",
+      "files": [
+        {
+          "captured_at": "2026-12-01T00:00:00Z",
+          "path": "old-mill/2026-12-01/w1/20261201T000000Z.txt",
+          "period": "w1-20261201",
+          "role": "scrape",
+          "sha256": "394167f589027b3dfd954b9157833b7419b964fc4a922ecde8cda9e5394c08e1",
+          "station": "old-mill"
+        },
+        {
+          "captured_at": "2026-12-01T00:30:00Z",
+          "path": "old-mill/2026-12-01/w1/20261201T003000Z.txt",
+          "period": "w1-20261201",
+          "role": "scrape",
+          "sha256": "ae9e4d9f2c33ecaa994e268663c7e4453788e5fc284b5d5a131c583c5c6c595b",
+          "station": "old-mill"
+        },
+        {
+          "captured_at": "2026-12-01T01:00:00Z",
+          "path": "old-mill/2026-12-01/w1/20261201T010000Z.txt",
+          "period": "w1-20261201",
+          "role": "scrape",
+          "sha256": "5e054d85cfc45fad4d73d871c7952dce1623d4913b9b6d2550d3196f697ed568",
+          "station": "old-mill"
+        },
+        {
+          "captured_at": "2026-12-01T00:00:00Z",
+          "path": "new-line/2026-12-01/w1/20261201T000000Z.txt",
+          "period": "w1-20261201",
+          "role": "scrape",
+          "sha256": "276df822f1e89c3254c8d1c576cc3dcf1c20b261faaaa74743ca50c21f69b219",
+          "station": "new-line"
+        },
+        {
+          "captured_at": "2026-12-01T00:30:00Z",
+          "path": "new-line/2026-12-01/w1/20261201T003000Z.txt",
+          "period": "w1-20261201",
+          "role": "scrape",
+          "sha256": "77c0057dade2452513c52f6adeca7b9d24bf26b08d8ab86f7018e5e15598b124",
+          "station": "new-line"
+        },
+        {
+          "captured_at": "2026-12-01T01:00:00Z",
+          "path": "new-line/2026-12-01/w1/20261201T010000Z.txt",
+          "period": "w1-20261201",
+          "role": "scrape",
+          "sha256": "9411d3a1ac750680d204d4863f80019709a0579426b4484a34b54fb377c14ede",
+          "station": "new-line"
+        }
+      ],
+      "format": "prometheus-text-exposition",
+      "title": "W1 两站常规桶离线抓取（旧站无 250ms 阈值档）"
+    },
+    {
+      "bundle_id": "b02-w1-cert250",
+      "created_at": "2026-12-01T02:05:00Z",
+      "description": "对同一 W1 段补充含 le=250 的认证直方图；与 b01 常规档的 _count=10、le=200 累计 4、le=300 累计 8 完全一致。",
+      "files": [
+        {
+          "captured_at": "2026-12-01T02:00:00Z",
+          "path": "old-mill/2026-12-01/w1/certified-250ms-20261201T020000Z.txt",
+          "period": "w1-20261201",
+          "role": "certified_profile",
+          "sha256": "8624707687e31dc892193d304347bcb27f48ca1e29f3733bef2143a563e8890c",
+          "station": "old-mill"
+        }
+      ],
+      "format": "prometheus-text-exposition",
+      "title": "W1 旧站晚到的 250ms 认证档"
+    }
+  ],
+  "caliber": {
+    "break_rule": "cross-identity / missing-scrape growth is never certified",
+    "joint_basis": "intersection of certified scrape intervals on the shared boundary grid",
+    "source": "offline Prometheus text exposition dumps re-parsed with prometheus_client"
+  },
+  "edition": "v2 · 更正版（250 ms 认证档）",
+  "input_fingerprint": "64ed91a48f62cf71bccf0a67da573d922471450960af987bac526a79031b4d85",
+  "issued_at": "2026-12-01T03:15:00Z",
+  "periods": [
+    {
+      "end": "2026-12-01T01:00:00Z",
+      "joint": {
+        "arithmetic": {
+          "exact": {
+            "new-line": 5,
+            "old-mill": 6
+          },
+          "lower": {
+            "new-line": 5,
+            "old-mill": 6
+          },
+          "upper": {
+            "new-line": 5,
+            "old-mill": 6
+          }
+        },
+        "bounds": {
+          "lower": 11,
+          "upper": 11
+        },
+        "compliant_exact": 11,
+        "constraints": [],
+        "denominators_by_station": {
+          "new-line": 8,
+          "old-mill": 10
+        },
+        "display": "两站共有窗内达标确数 11 件",
+        "excluded_intervals": [],
+        "participating_stations": [
+          "old-mill",
+          "new-line"
+        ],
+        "period_id": "w1-20261201",
+        "shared_window": {
+          "basis": "两站在相同抓取边界上均连续认证的相邻段交集",
+          "end": "2026-12-01T01:00:00Z",
+          "intervals": [
+            [
+              "2026-12-01T00:00:00Z",
+              "2026-12-01T00:30:00Z"
+            ],
+            [
+              "2026-12-01T00:30:00Z",
+              "2026-12-01T01:00:00Z"
+            ]
+          ],
+          "start": "2026-12-01T00:00:00Z"
+        },
+        "station_verdicts": {
+          "new-line": {
+            "basis": "shared_certified_pair_deltas",
+            "display_name": "新站",
+            "exact": 5,
+            "exact_reason": "aligned_certified_bucket",
+            "headline": "精确 5 件",
+            "lower": 5,
+            "lower_bucket": {
+              "boundary_seconds": 0.25,
+              "cumulative": 5,
+              "display": "0.25 s",
+              "le_label": "0.25",
+              "le_value": 0.25,
+              "unit": "s"
+            },
+            "station_id": "new-line",
+            "status": "exact",
+            "target": {
+              "display": "0.25 s",
+              "target_in_bucket_unit": 0.25,
+              "threshold_seconds": 0.25
+            },
+            "upper": 5,
+            "upper_bucket": {
+              "boundary_seconds": 0.25,
+              "cumulative": 5,
+              "display": "0.25 s",
+              "le_label": "0.25",
+              "le_value": 0.25,
+              "unit": "s"
+            }
+          },
+          "old-mill": {
+            "basis": "certified_profile_over_shared_segment",
+            "display_name": "旧站",
+            "exact": 6,
+            "exact_reason": "aligned_certified_bucket",
+            "headline": "精确 6 件",
+            "lower": 6,
+            "lower_bucket": {
+              "boundary_seconds": 0.25,
+              "cumulative": 6,
+              "display": "250 ms",
+              "le_label": "250.0",
+              "le_value": 250.0,
+              "unit": "ms"
+            },
+            "station_id": "old-mill",
+            "status": "exact",
+            "target": {
+              "display": "250 ms",
+              "target_in_bucket_unit": 250.0,
+              "threshold_seconds": 0.25
+            },
+            "upper": 6,
+            "upper_bucket": {
+              "boundary_seconds": 0.25,
+              "cumulative": 6,
+              "display": "250 ms",
+              "le_label": "250.0",
+              "le_value": 250.0,
+              "unit": "ms"
+            }
+          }
+        },
+        "status": "exact",
+        "threshold_seconds": 0.25
+      },
+      "label": "排名时段 W1 · 2026-12-01 00:00–01:00 UTC",
+      "period_id": "w1-20261201",
+      "start": "2026-12-01T00:00:00Z",
+      "station_order": [
+        "old-mill",
+        "new-line"
+      ],
+      "stations": {
+        "new-line": {
+          "breaks": [],
+          "bucket_tier_verdict": {
+            "exact": 5,
+            "exact_boundary": {
+              "boundary_seconds": 0.25,
+              "cumulative": 5,
+              "display": "0.25 s",
+              "le_label": "0.25",
+              "le_value": 0.25,
+              "unit": "s"
+            },
+            "exact_reason": "aligned_certified_bucket",
+            "lower": 5,
+            "lower_bucket": {
+              "boundary_seconds": 0.25,
+              "cumulative": 5,
+              "display": "0.25 s",
+              "le_label": "0.25",
+              "le_value": 0.25,
+              "unit": "s"
+            },
+            "status": "exact",
+            "target": {
+              "display": "0.25 s",
+              "target_in_bucket_unit": 0.25,
+              "threshold_seconds": 0.25
+            },
+            "upper": 5,
+            "upper_bucket": {
+              "boundary_seconds": 0.25,
+              "cumulative": 5,
+              "display": "0.25 s",
+              "le_label": "0.25",
+              "le_value": 0.25,
+              "unit": "s"
+            }
+          },
+          "bucket_unit": "s",
+          "bucket_unit_display": "s",
+          "certified_exact_compliant": 5,
+          "certified_profile": null,
+          "chains": [
+            {
+              "denominator": 8,
+              "identity": "2026-12-01T00:00:00Z",
+              "interval": [
+                "2026-12-01T00:00:00Z",
+                "2026-12-01T01:00:00Z"
+              ],
+              "opening_snapshot": {
+                "captured_at": "2026-12-01T00:00:00Z",
+                "count": 0,
+                "source_ref": "offline_scrapes/bundles/b01-w1-interval/new-line/2026-12-01/w1/20261201T000000Z.txt"
+              },
+              "pair_indices": [
+                0,
+                1
+              ],
+              "verdict": {
+                "exact": 5,
+                "exact_boundary": {
+                  "boundary_seconds": 0.25,
+                  "cumulative": 5,
+                  "display": "0.25 s",
+                  "le_label": "0.25",
+                  "le_value": 0.25,
+                  "unit": "s"
+                },
+                "exact_reason": "aligned_certified_bucket",
+                "lower": 5,
+                "lower_bucket": {
+                  "boundary_seconds": 0.25,
+                  "cumulative": 5,
+                  "display": "0.25 s",
+                  "le_label": "0.25",
+                  "le_value": 0.25,
+                  "unit": "s"
+                },
+                "status": "exact",
+                "target": {
+                  "display": "0.25 s",
+                  "target_in_bucket_unit": 0.25,
+                  "threshold_seconds": 0.25
+                },
+                "upper": 5,
+                "upper_bucket": {
+                  "boundary_seconds": 0.25,
+                  "cumulative": 5,
+                  "display": "0.25 s",
+                  "le_label": "0.25",
+                  "le_value": 0.25,
+                  "unit": "s"
+                }
+              }
+            }
+          ],
+          "coverage": {
+            "certified_intervals": [
+              [
+                "2026-12-01T00:00:00Z",
+                "2026-12-01T00:30:00Z"
+              ],
+              [
+                "2026-12-01T00:30:00Z",
+                "2026-12-01T01:00:00Z"
+              ]
+            ],
+            "first_capture": "2026-12-01T00:00:00Z",
+            "last_capture": "2026-12-01T01:00:00Z",
+            "period_end": "2026-12-01T01:00:00Z",
+            "period_start": "2026-12-01T00:00:00Z"
+          },
+          "denominator_certified": 8,
+          "display_name": "新站",
+          "metric": "factory_wait_duration_seconds",
+          "missing_slots": [],
+          "naive_head_tail": null,
+          "note": "Prometheus Histogram，桶标签 le 以秒计：0.05/0.1/0.25/0.5/1/2",
+          "pairs": [
+            {
+              "buckets_delta": [
+                {
+                  "cumulative": 1,
+                  "le_label": "0.05",
+                  "le_value": 0.05
+                },
+                {
+                  "cumulative": 2,
+                  "le_label": "0.1",
+                  "le_value": 0.1
+                },
+                {
+                  "cumulative": 4,
+                  "le_label": "0.25",
+                  "le_value": 0.25
+                },
+                {
+                  "cumulative": 4,
+                  "le_label": "0.5",
+                  "le_value": 0.5
+                },
+                {
+                  "cumulative": 4,
+                  "le_label": "1.0",
+                  "le_value": 1.0
+                },
+                {
+                  "cumulative": 4,
+                  "le_label": "2.0",
+                  "le_value": 2.0
+                }
+              ],
+              "cadence_seconds": 1800.0,
+              "certified": true,
+              "count_delta": 4,
+              "end": "2026-12-01T00:30:00Z",
+              "end_source_ref": "offline_scrapes/bundles/b01-w1-interval/new-line/2026-12-01/w1/20261201T003000Z.txt",
+              "estimated_missing_slots": [],
+              "gap_seconds": 1800.0,
+              "identity_changed": false,
+              "identity_from": "2026-12-01T00:00:00Z",
+              "identity_to": "2026-12-01T00:00:00Z",
+              "index": 0,
+              "missing_slots_estimated": 0,
+              "reasons": [],
+              "start": "2026-12-01T00:00:00Z",
+              "start_source_ref": "offline_scrapes/bundles/b01-w1-interval/new-line/2026-12-01/w1/20261201T000000Z.txt"
+            },
+            {
+              "buckets_delta": [
+                {
+                  "cumulative": 0,
+                  "le_label": "0.05",
+                  "le_value": 0.05
+                },
+                {
+                  "cumulative": 0,
+                  "le_label": "0.1",
+                  "le_value": 0.1
+                },
+                {
+                  "cumulative": 1,
+                  "le_label": "0.25",
+                  "le_value": 0.25
+                },
+                {
+                  "cumulative": 2,
+                  "le_label": "0.5",
+                  "le_value": 0.5
+                },
+                {
+                  "cumulative": 3,
+                  "le_label": "1.0",
+                  "le_value": 1.0
+                },
+                {
+                  "cumulative": 4,
+                  "le_label": "2.0",
+                  "le_value": 2.0
+                }
+              ],
+              "cadence_seconds": 1800.0,
+              "certified": true,
+              "count_delta": 4,
+              "end": "2026-12-01T01:00:00Z",
+              "end_source_ref": "offline_scrapes/bundles/b01-w1-interval/new-line/2026-12-01/w1/20261201T010000Z.txt",
+              "estimated_missing_slots": [],
+              "gap_seconds": 1800.0,
+              "identity_changed": false,
+              "identity_from": "2026-12-01T00:00:00Z",
+              "identity_to": "2026-12-01T00:00:00Z",
+              "index": 1,
+              "missing_slots_estimated": 0,
+              "reasons": [],
+              "start": "2026-12-01T00:30:00Z",
+              "start_source_ref": "offline_scrapes/bundles/b01-w1-interval/new-line/2026-12-01/w1/20261201T003000Z.txt"
+            }
+          ],
+          "primary_evidence": "certified_pair_deltas",
+          "primary_verdict": {
+            "exact": 5,
+            "exact_boundary": {
+              "boundary_seconds": 0.25,
+              "cumulative": 5,
+              "display": "0.25 s",
+              "le_label": "0.25",
+              "le_value": 0.25,
+              "unit": "s"
+            },
+            "exact_reason": "aligned_certified_bucket",
+            "lower": 5,
+            "lower_bucket": {
+              "boundary_seconds": 0.25,
+              "cumulative": 5,
+              "display": "0.25 s",
+              "le_label": "0.25",
+              "le_value": 0.25,
+              "unit": "s"
+            },
+            "status": "exact",
+            "target": {
+              "display": "0.25 s",
+              "target_in_bucket_unit": 0.25,
+              "threshold_seconds": 0.25
+            },
+            "upper": 5,
+            "upper_bucket": {
+              "boundary_seconds": 0.25,
+              "cumulative": 5,
+              "display": "0.25 s",
+              "le_label": "0.25",
+              "le_value": 0.25,
+              "unit": "s"
+            }
+          },
+          "scrapes": [
+            {
+              "buckets": [
+                {
+                  "cumulative": 0,
+                  "le_label": "0.05",
+                  "le_value": 0.05
+                },
+                {
+                  "cumulative": 0,
+                  "le_label": "0.1",
+                  "le_value": 0.1
+                },
+                {
+                  "cumulative": 0,
+                  "le_label": "0.25",
+                  "le_value": 0.25
+                },
+                {
+                  "cumulative": 0,
+                  "le_label": "0.5",
+                  "le_value": 0.5
+                },
+                {
+                  "cumulative": 0,
+                  "le_label": "1.0",
+                  "le_value": 1.0
+                },
+                {
+                  "cumulative": 0,
+                  "le_label": "2.0",
+                  "le_value": 2.0
+                }
+              ],
+              "bundle_id": "b01-w1-interval",
+              "captured_at": "2026-12-01T00:00:00Z",
+              "count": 0,
+              "identity": "2026-12-01T00:00:00Z",
+              "identity_epoch": 1796083200.0,
+              "role": "scrape",
+              "source_ref": "offline_scrapes/bundles/b01-w1-interval/new-line/2026-12-01/w1/20261201T000000Z.txt",
+              "sum": 0.0
+            },
+            {
+              "buckets": [
+                {
+                  "cumulative": 1,
+                  "le_label": "0.05",
+                  "le_value": 0.05
+                },
+                {
+                  "cumulative": 2,
+                  "le_label": "0.1",
+                  "le_value": 0.1
+                },
+                {
+                  "cumulative": 4,
+                  "le_label": "0.25",
+                  "le_value": 0.25
+                },
+                {
+                  "cumulative": 4,
+                  "le_label": "0.5",
+                  "le_value": 0.5
+                },
+                {
+                  "cumulative": 4,
+                  "le_label": "1.0",
+                  "le_value": 1.0
+                },
+                {
+                  "cumulative": 4,
+                  "le_label": "2.0",
+                  "le_value": 2.0
+                }
+              ],
+              "bundle_id": "b01-w1-interval",
+              "captured_at": "2026-12-01T00:30:00Z",
+              "count": 4,
+              "identity": "2026-12-01T00:00:00Z",
+              "identity_epoch": 1796083200.0,
+              "role": "scrape",
+              "source_ref": "offline_scrapes/bundles/b01-w1-interval/new-line/2026-12-01/w1/20261201T003000Z.txt",
+              "sum": 0.42
+            },
+            {
+              "buckets": [
+                {
+                  "cumulative": 1,
+                  "le_label": "0.05",
+                  "le_value": 0.05
+                },
+                {
+                  "cumulative": 2,
+                  "le_label": "0.1",
+                  "le_value": 0.1
+                },
+                {
+                  "cumulative": 5,
+                  "le_label": "0.25",
+                  "le_value": 0.25
+                },
+                {
+                  "cumulative": 6,
+                  "le_label": "0.5",
+                  "le_value": 0.5
+                },
+                {
+                  "cumulative": 7,
+                  "le_label": "1.0",
+                  "le_value": 1.0
+                },
+                {
+                  "cumulative": 8,
+                  "le_label": "2.0",
+                  "le_value": 2.0
+                }
+              ],
+              "bundle_id": "b01-w1-interval",
+              "captured_at": "2026-12-01T01:00:00Z",
+              "count": 8,
+              "identity": "2026-12-01T00:00:00Z",
+              "identity_epoch": 1796083200.0,
+              "role": "scrape",
+              "source_ref": "offline_scrapes/bundles/b01-w1-interval/new-line/2026-12-01/w1/20261201T010000Z.txt",
+              "sum": 2.98
+            }
+          ],
+          "station_id": "new-line"
+        },
+        "old-mill": {
+          "breaks": [],
+          "bucket_tier_verdict": {
+            "exact": null,
+            "exact_boundary": null,
+            "exact_reason": null,
+            "lower": 4,
+            "lower_bucket": {
+              "boundary_seconds": 0.2,
+              "cumulative": 4,
+              "display": "200 ms",
+              "le_label": "200.0",
+              "le_value": 200.0,
+              "unit": "ms"
+            },
+            "status": "interval",
+            "target": {
+              "display": "250 ms",
+              "target_in_bucket_unit": 250.0,
+              "threshold_seconds": 0.25
+            },
+            "upper": 8,
+            "upper_bucket": {
+              "boundary_seconds": 0.3,
+              "cumulative": 8,
+              "display": "300 ms",
+              "le_label": "300.0",
+              "le_value": 300.0,
+              "unit": "ms"
+            }
+          },
+          "bucket_unit": "ms",
+          "bucket_unit_display": "ms",
+          "certified_exact_compliant": 6,
+          "certified_profile": {
+            "applies_to_period": "w1-20261201",
+            "applies_to_segment": "w1-main",
+            "arrived_at": "2026-12-01T02:00:00Z",
+            "bundle_id": "b02-w1-cert250",
+            "captured_at": "2026-12-01T02:00:00Z",
+            "checks": [
+              {
+                "check": "profile_count_matches_certified_segment_denominator",
+                "ok": true,
+                "profile_count": 10,
+                "segment_denominator": 10
+              },
+              {
+                "check": "shared_bucket_le=100.0",
+                "ok": true,
+                "profile_cumulative": 1,
+                "regular_cumulative": 1
+              },
+              {
+                "check": "shared_bucket_le=200.0",
+                "ok": true,
+                "profile_cumulative": 4,
+                "regular_cumulative": 4
+              },
+              {
+                "check": "shared_bucket_le=300.0",
+                "ok": true,
+                "profile_cumulative": 8,
+                "regular_cumulative": 8
+              },
+              {
+                "check": "shared_bucket_le=500.0",
+                "ok": true,
+                "profile_cumulative": 9,
+                "regular_cumulative": 9
+              },
+              {
+                "check": "shared_bucket_le=1000.0",
+                "ok": true,
+                "profile_cumulative": 10,
+                "regular_cumulative": 10
+              },
+              {
+                "check": "shared_bucket_le=2000.0",
+                "ok": true,
+                "profile_cumulative": 10,
+                "regular_cumulative": 10
+              },
+              {
+                "check": "shared_bucket_counts_consistent",
+                "ok": true
+              }
+            ],
+            "consistent": true,
+            "count": 10,
+            "source_ref": "offline_scrapes/bundles/b02-w1-cert250/old-mill/2026-12-01/w1/certified-250ms-20261201T020000Z.txt",
+            "verdict": {
+              "exact": 6,
+              "exact_boundary": {
+                "boundary_seconds": 0.25,
+                "cumulative": 6,
+                "display": "250 ms",
+                "le_label": "250.0",
+                "le_value": 250.0,
+                "unit": "ms"
+              },
+              "exact_reason": "aligned_certified_bucket",
+              "lower": 6,
+              "lower_bucket": {
+                "boundary_seconds": 0.25,
+                "cumulative": 6,
+                "display": "250 ms",
+                "le_label": "250.0",
+                "le_value": 250.0,
+                "unit": "ms"
+              },
+              "status": "exact",
+              "target": {
+                "display": "250 ms",
+                "target_in_bucket_unit": 250.0,
+                "threshold_seconds": 0.25
+              },
+              "upper": 6,
+              "upper_bucket": {
+                "boundary_seconds": 0.25,
+                "cumulative": 6,
+                "display": "250 ms",
+                "le_label": "250.0",
+                "le_value": 250.0,
+                "unit": "ms"
+              }
+            }
+          },
+          "chains": [
+            {
+              "denominator": 10,
+              "identity": "2026-12-01T00:00:00Z",
+              "interval": [
+                "2026-12-01T00:00:00Z",
+                "2026-12-01T01:00:00Z"
+              ],
+              "opening_snapshot": {
+                "captured_at": "2026-12-01T00:00:00Z",
+                "count": 0,
+                "source_ref": "offline_scrapes/bundles/b01-w1-interval/old-mill/2026-12-01/w1/20261201T000000Z.txt"
+              },
+              "pair_indices": [
+                0,
+                1
+              ],
+              "verdict": {
+                "exact": null,
+                "exact_boundary": null,
+                "exact_reason": null,
+                "lower": 4,
+                "lower_bucket": {
+                  "boundary_seconds": 0.2,
+                  "cumulative": 4,
+                  "display": "200 ms",
+                  "le_label": "200.0",
+                  "le_value": 200.0,
+                  "unit": "ms"
+                },
+                "status": "interval",
+                "target": {
+                  "display": "250 ms",
+                  "target_in_bucket_unit": 250.0,
+                  "threshold_seconds": 0.25
+                },
+                "upper": 8,
+                "upper_bucket": {
+                  "boundary_seconds": 0.3,
+                  "cumulative": 8,
+                  "display": "300 ms",
+                  "le_label": "300.0",
+                  "le_value": 300.0,
+                  "unit": "ms"
+                }
+              }
+            }
+          ],
+          "coverage": {
+            "certified_intervals": [
+              [
+                "2026-12-01T00:00:00Z",
+                "2026-12-01T00:30:00Z"
+              ],
+              [
+                "2026-12-01T00:30:00Z",
+                "2026-12-01T01:00:00Z"
+              ]
+            ],
+            "first_capture": "2026-12-01T00:00:00Z",
+            "last_capture": "2026-12-01T01:00:00Z",
+            "period_end": "2026-12-01T01:00:00Z",
+            "period_start": "2026-12-01T00:00:00Z"
+          },
+          "denominator_certified": 10,
+          "display_name": "旧站",
+          "metric": "factory_wait_duration_ms",
+          "missing_slots": [],
+          "naive_head_tail": null,
+          "note": "Prometheus Histogram，桶标签 le 以毫秒计：100/200/300/500/1000/2000（W1 更正档增补 250）",
+          "pairs": [
+            {
+              "buckets_delta": [
+                {
+                  "cumulative": 1,
+                  "le_label": "100.0",
+                  "le_value": 100.0
+                },
+                {
+                  "cumulative": 4,
+                  "le_label": "200.0",
+                  "le_value": 200.0
+                },
+                {
+                  "cumulative": 5,
+                  "le_label": "300.0",
+                  "le_value": 300.0
+                },
+                {
+                  "cumulative": 5,
+                  "le_label": "500.0",
+                  "le_value": 500.0
+                },
+                {
+                  "cumulative": 5,
+                  "le_label": "1000.0",
+                  "le_value": 1000.0
+                },
+                {
+                  "cumulative": 5,
+                  "le_label": "2000.0",
+                  "le_value": 2000.0
+                }
+              ],
+              "cadence_seconds": 1800.0,
+              "certified": true,
+              "count_delta": 5,
+              "end": "2026-12-01T00:30:00Z",
+              "end_source_ref": "offline_scrapes/bundles/b01-w1-interval/old-mill/2026-12-01/w1/20261201T003000Z.txt",
+              "estimated_missing_slots": [],
+              "gap_seconds": 1800.0,
+              "identity_changed": false,
+              "identity_from": "2026-12-01T00:00:00Z",
+              "identity_to": "2026-12-01T00:00:00Z",
+              "index": 0,
+              "missing_slots_estimated": 0,
+              "reasons": [],
+              "start": "2026-12-01T00:00:00Z",
+              "start_source_ref": "offline_scrapes/bundles/b01-w1-interval/old-mill/2026-12-01/w1/20261201T000000Z.txt"
+            },
+            {
+              "buckets_delta": [
+                {
+                  "cumulative": 0,
+                  "le_label": "100.0",
+                  "le_value": 100.0
+                },
+                {
+                  "cumulative": 0,
+                  "le_label": "200.0",
+                  "le_value": 200.0
+                },
+                {
+                  "cumulative": 3,
+                  "le_label": "300.0",
+                  "le_value": 300.0
+                },
+                {
+                  "cumulative": 4,
+                  "le_label": "500.0",
+                  "le_value": 500.0
+                },
+                {
+                  "cumulative": 5,
+                  "le_label": "1000.0",
+                  "le_value": 1000.0
+                },
+                {
+                  "cumulative": 5,
+                  "le_label": "2000.0",
+                  "le_value": 2000.0
+                }
+              ],
+              "cadence_seconds": 1800.0,
+              "certified": true,
+              "count_delta": 5,
+              "end": "2026-12-01T01:00:00Z",
+              "end_source_ref": "offline_scrapes/bundles/b01-w1-interval/old-mill/2026-12-01/w1/20261201T010000Z.txt",
+              "estimated_missing_slots": [],
+              "gap_seconds": 1800.0,
+              "identity_changed": false,
+              "identity_from": "2026-12-01T00:00:00Z",
+              "identity_to": "2026-12-01T00:00:00Z",
+              "index": 1,
+              "missing_slots_estimated": 0,
+              "reasons": [],
+              "start": "2026-12-01T00:30:00Z",
+              "start_source_ref": "offline_scrapes/bundles/b01-w1-interval/old-mill/2026-12-01/w1/20261201T003000Z.txt"
+            }
+          ],
+          "primary_evidence": "certified_profile",
+          "primary_verdict": {
+            "exact": 6,
+            "exact_boundary": {
+              "boundary_seconds": 0.25,
+              "cumulative": 6,
+              "display": "250 ms",
+              "le_label": "250.0",
+              "le_value": 250.0,
+              "unit": "ms"
+            },
+            "exact_reason": "aligned_certified_bucket",
+            "lower": 6,
+            "lower_bucket": {
+              "boundary_seconds": 0.25,
+              "cumulative": 6,
+              "display": "250 ms",
+              "le_label": "250.0",
+              "le_value": 250.0,
+              "unit": "ms"
+            },
+            "status": "exact",
+            "target": {
+              "display": "250 ms",
+              "target_in_bucket_unit": 250.0,
+              "threshold_seconds": 0.25
+            },
+            "upper": 6,
+            "upper_bucket": {
+              "boundary_seconds": 0.25,
+              "cumulative": 6,
+              "display": "250 ms",
+              "le_label": "250.0",
+              "le_value": 250.0,
+              "unit": "ms"
+            }
+          },
+          "scrapes": [
+            {
+              "buckets": [
+                {
+                  "cumulative": 0,
+                  "le_label": "100.0",
+                  "le_value": 100.0
+                },
+                {
+                  "cumulative": 0,
+                  "le_label": "200.0",
+                  "le_value": 200.0
+                },
+                {
+                  "cumulative": 0,
+                  "le_label": "300.0",
+                  "le_value": 300.0
+                },
+                {
+                  "cumulative": 0,
+                  "le_label": "500.0",
+                  "le_value": 500.0
+                },
+                {
+                  "cumulative": 0,
+                  "le_label": "1000.0",
+                  "le_value": 1000.0
+                },
+                {
+                  "cumulative": 0,
+                  "le_label": "2000.0",
+                  "le_value": 2000.0
+                }
+              ],
+              "bundle_id": "b01-w1-interval",
+              "captured_at": "2026-12-01T00:00:00Z",
+              "count": 0,
+              "identity": "2026-12-01T00:00:00Z",
+              "identity_epoch": 1796083200.0,
+              "role": "scrape",
+              "source_ref": "offline_scrapes/bundles/b01-w1-interval/old-mill/2026-12-01/w1/20261201T000000Z.txt",
+              "sum": 0.0
+            },
+            {
+              "buckets": [
+                {
+                  "cumulative": 1,
+                  "le_label": "100.0",
+                  "le_value": 100.0
+                },
+                {
+                  "cumulative": 4,
+                  "le_label": "200.0",
+                  "le_value": 200.0
+                },
+                {
+                  "cumulative": 5,
+                  "le_label": "300.0",
+                  "le_value": 300.0
+                },
+                {
+                  "cumulative": 5,
+                  "le_label": "500.0",
+                  "le_value": 500.0
+                },
+                {
+                  "cumulative": 5,
+                  "le_label": "1000.0",
+                  "le_value": 1000.0
+                },
+                {
+                  "cumulative": 5,
+                  "le_label": "2000.0",
+                  "le_value": 2000.0
+                }
+              ],
+              "bundle_id": "b01-w1-interval",
+              "captured_at": "2026-12-01T00:30:00Z",
+              "count": 5,
+              "identity": "2026-12-01T00:00:00Z",
+              "identity_epoch": 1796083200.0,
+              "role": "scrape",
+              "source_ref": "offline_scrapes/bundles/b01-w1-interval/old-mill/2026-12-01/w1/20261201T003000Z.txt",
+              "sum": 830.0
+            },
+            {
+              "buckets": [
+                {
+                  "cumulative": 1,
+                  "le_label": "100.0",
+                  "le_value": 100.0
+                },
+                {
+                  "cumulative": 4,
+                  "le_label": "200.0",
+                  "le_value": 200.0
+                },
+                {
+                  "cumulative": 8,
+                  "le_label": "300.0",
+                  "le_value": 300.0
+                },
+                {
+                  "cumulative": 9,
+                  "le_label": "500.0",
+                  "le_value": 500.0
+                },
+                {
+                  "cumulative": 10,
+                  "le_label": "1000.0",
+                  "le_value": 1000.0
+                },
+                {
+                  "cumulative": 10,
+                  "le_label": "2000.0",
+                  "le_value": 2000.0
+                }
+              ],
+              "bundle_id": "b01-w1-interval",
+              "captured_at": "2026-12-01T01:00:00Z",
+              "count": 10,
+              "identity": "2026-12-01T00:00:00Z",
+              "identity_epoch": 1796083200.0,
+              "role": "scrape",
+              "source_ref": "offline_scrapes/bundles/b01-w1-interval/old-mill/2026-12-01/w1/20261201T010000Z.txt",
+              "sum": 2948.0
+            },
+            {
+              "buckets": [
+                {
+                  "cumulative": 1,
+                  "le_label": "100.0",
+                  "le_value": 100.0
+                },
+                {
+                  "cumulative": 4,
+                  "le_label": "200.0",
+                  "le_value": 200.0
+                },
+                {
+                  "cumulative": 6,
+                  "le_label": "250.0",
+                  "le_value": 250.0
+                },
+                {
+                  "cumulative": 8,
+                  "le_label": "300.0",
+                  "le_value": 300.0
+                },
+                {
+                  "cumulative": 9,
+                  "le_label": "500.0",
+                  "le_value": 500.0
+                },
+                {
+                  "cumulative": 10,
+                  "le_label": "1000.0",
+                  "le_value": 1000.0
+                },
+                {
+                  "cumulative": 10,
+                  "le_label": "2000.0",
+                  "le_value": 2000.0
+                }
+              ],
+              "bundle_id": "b02-w1-cert250",
+              "captured_at": "2026-12-01T02:00:00Z",
+              "count": 10,
+              "identity": "2026-12-01T00:00:00Z",
+              "identity_epoch": 1796083200.0,
+              "role": "certified_profile",
+              "source_ref": "offline_scrapes/bundles/b02-w1-cert250/old-mill/2026-12-01/w1/certified-250ms-20261201T020000Z.txt",
+              "sum": 2948.0
+            }
+          ],
+          "station_id": "old-mill"
+        }
+      }
+    }
+  ],
+  "report_id": "WRR-20261201-W1-V2",
+  "report_schema": "waiting-compliance-report/1",
+  "summary_note": "旧站晚到的 250 ms 认证档证明同段 6 件；6 + 新站 5 = 11 件确数。",
+  "threshold_display": "等候时长 ≤ 0.25 秒（旧站桶单位为毫秒，即 250 ms；新站桶单位为秒）",
+  "threshold_seconds": 0.25,
+  "title": "两座工厂等候时长达标合报表（阈值 0.25 秒）"
+}

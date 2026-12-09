@@ -1,0 +1,42 @@
+{
+  "bundle_id": "b04-w3-single",
+  "cadence_seconds": 1800,
+  "created_at": "2026-12-03T10:05:00Z",
+  "cross_station": false,
+  "description": "2026-12-03 的一个观测窗只有旧站抓取；用于验证只补单站窗时，未触及的 W1/W2 各站与日期沿用原报表口径。",
+  "files": [
+    {
+      "captured_at": "2026-12-03T09:00:00Z",
+      "identity_at": "2026-12-03T08:30:00Z",
+      "metric": "factory_wait_duration_ms",
+      "path": "old-mill/2026-12-03/w3/20261203T090000Z.txt",
+      "period": "w3-20261203",
+      "role": "scrape",
+      "sha256": "5fe37653e785dd25bdf1061a3958f83b0460cf726ed6130f314b3455b8571715",
+      "station": "old-mill"
+    },
+    {
+      "captured_at": "2026-12-03T09:30:00Z",
+      "identity_at": "2026-12-03T08:30:00Z",
+      "metric": "factory_wait_duration_ms",
+      "path": "old-mill/2026-12-03/w3/20261203T093000Z.txt",
+      "period": "w3-20261203",
+      "role": "scrape",
+      "sha256": "58f2762fccf57d5db20ad0ad5fe1ef1b62d5143f26af0671b02e0021f129f6ac",
+      "station": "old-mill"
+    },
+    {
+      "captured_at": "2026-12-03T10:00:00Z",
+      "identity_at": "2026-12-03T08:30:00Z",
+      "metric": "factory_wait_duration_ms",
+      "path": "old-mill/2026-12-03/w3/20261203T100000Z.txt",
+      "period": "w3-20261203",
+      "role": "scrape",
+      "sha256": "201faf0d44262568f070f3b65af43485d6a1a8b2ef51dac4e9f6021c26025552",
+      "station": "old-mill"
+    }
+  ],
+  "format": "prometheus-text-exposition",
+  "generator": "waiting_report.fixtures via prometheus_client.Histogram + generate_latest",
+  "title": "W3 补窗：仅旧站的单站观测窗（不跨站点）"
+}

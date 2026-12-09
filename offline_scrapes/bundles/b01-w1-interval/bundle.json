@@ -1,0 +1,71 @@
+{
+  "bundle_id": "b01-w1-interval",
+  "cadence_seconds": 1800,
+  "created_at": "2026-12-01T01:05:00Z",
+  "description": "2026-12-01 排名时段 W1 的三拍抓取；旧站毫秒桶缺少 250ms 对齐档，0.25s 阈值只能由 200ms/300ms 两档夹住。",
+  "files": [
+    {
+      "captured_at": "2026-12-01T00:00:00Z",
+      "identity_at": "2026-12-01T00:00:00Z",
+      "metric": "factory_wait_duration_ms",
+      "path": "old-mill/2026-12-01/w1/20261201T000000Z.txt",
+      "period": "w1-20261201",
+      "role": "scrape",
+      "sha256": "394167f589027b3dfd954b9157833b7419b964fc4a922ecde8cda9e5394c08e1",
+      "station": "old-mill"
+    },
+    {
+      "captured_at": "2026-12-01T00:30:00Z",
+      "identity_at": "2026-12-01T00:00:00Z",
+      "metric": "factory_wait_duration_ms",
+      "path": "old-mill/2026-12-01/w1/20261201T003000Z.txt",
+      "period": "w1-20261201",
+      "role": "scrape",
+      "sha256": "ae9e4d9f2c33ecaa994e268663c7e4453788e5fc284b5d5a131c583c5c6c595b",
+      "station": "old-mill"
+    },
+    {
+      "captured_at": "2026-12-01T01:00:00Z",
+      "identity_at": "2026-12-01T00:00:00Z",
+      "metric": "factory_wait_duration_ms",
+      "path": "old-mill/2026-12-01/w1/20261201T010000Z.txt",
+      "period": "w1-20261201",
+      "role": "scrape",
+      "sha256": "5e054d85cfc45fad4d73d871c7952dce1623d4913b9b6d2550d3196f697ed568",
+      "station": "old-mill"
+    },
+    {
+      "captured_at": "2026-12-01T00:00:00Z",
+      "identity_at": "2026-12-01T00:00:00Z",
+      "metric": "factory_wait_duration_seconds",
+      "path": "new-line/2026-12-01/w1/20261201T000000Z.txt",
+      "period": "w1-20261201",
+      "role": "scrape",
+      "sha256": "276df822f1e89c3254c8d1c576cc3dcf1c20b261faaaa74743ca50c21f69b219",
+      "station": "new-line"
+    },
+    {
+      "captured_at": "2026-12-01T00:30:00Z",
+      "identity_at": "2026-12-01T00:00:00Z",
+      "metric": "factory_wait_duration_seconds",
+      "path": "new-line/2026-12-01/w1/20261201T003000Z.txt",
+      "period": "w1-20261201",
+      "role": "scrape",
+      "sha256": "77c0057dade2452513c52f6adeca7b9d24bf26b08d8ab86f7018e5e15598b124",
+      "station": "new-line"
+    },
+    {
+      "captured_at": "2026-12-01T01:00:00Z",
+      "identity_at": "2026-12-01T00:00:00Z",
+      "metric": "factory_wait_duration_seconds",
+      "path": "new-line/2026-12-01/w1/20261201T010000Z.txt",
+      "period": "w1-20261201",
+      "role": "scrape",
+      "sha256": "9411d3a1ac750680d204d4863f80019709a0579426b4484a34b54fb377c14ede",
+      "station": "new-line"
+    }
+  ],
+  "format": "prometheus-text-exposition",
+  "generator": "waiting_report.fixtures via prometheus_client.Histogram + generate_latest",
+  "title": "W1 两站常规桶离线抓取（旧站无 250ms 阈值档）"
+}
