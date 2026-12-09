@@ -329,6 +329,7 @@ For a fixed baseline instead of `native` (e.g. a portable-but-newer instruction 
   * [The Basic Read API](docs/basic_read_api.md)
   * [The Basic Write API](docs/basic_write_api.md)
   * [Batch Processing](docs/batch_processing.md)
+  * [Box / Loose-Batch Reconciliation](docs/box_reconciliation.md)
   * [Configuration Options](docs/options.md)
   * [Row and Column Separators](docs/row_col_sep.md)
   * [Header Transformations](docs/header_transformations.md)
