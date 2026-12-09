@@ -128,6 +128,12 @@ from .parallel import (
     parallel_config,
     register_parallel_backend,
 )
+from .queue_report import (
+    QueueReport,
+    QueueReportBuilder,
+    QueueReportStore,
+    build_queue_report,
+)
 
 __all__ = [
     # On-disk result caching
@@ -156,6 +162,11 @@ __all__ = [
     "hash",
     "dump",
     "load",
+    # Sharded queue-wait event reconciliation and daily/monthly reports
+    "QueueReport",
+    "QueueReportBuilder",
+    "QueueReportStore",
+    "build_queue_report",
 ]
 
 
