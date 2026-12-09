@@ -1,0 +1,9 @@
+# errata_id | page | sheet | cell | txn | old | new | side | pair | document | approval | ticket
+ERR-100 | MAIN | JOURNAL | D10 | T-100 | 120.00 | 150.00 | debit | P-100 | DOC-100 | A-100 | TICK-100
+ERR-102 | JOURNAL | JOURNAL | D10 | T-100 | 120.00 | 150.00 | debit | P-102 | DOC-100 | A-102 | TICK-102
+ERR-200 | MAIN | JOURNAL | D15 | T-200 | 310.00 | 340.00 | debit | P-200 | DOC-200 | A-200 | TICK-200
+ERR-201 | MAIN | JOURNAL | D16 | T-201 | 300.00 | 340.00 | credit | P-200 | DOC-201 | A-200 | TICK-200
+ERR-300 | MAIN | JOURNAL | D17 | T-300 | 400.00 | 430.00 | debit | P-300 | DOC-300 | A-300 | TICK-300
+ERR-301 | MAIN | JOURNAL | D18 | T-301 | 400.00 | 430.00 | credit | P-300 | DOC-301 | A-300 | TICK-300
+ERR-400 | MISSING | JOURNAL | D40 | T-500 | 500.00 | 550.00 | debit | P-400 | DOC-500 | A-400 | TICK-400
+ERR-500 | MAIN | JOURNAL | D12 | T-102 | 90.00 | 99.00 | debit | P-500 | DOC-102 | A-500 | TICK-500

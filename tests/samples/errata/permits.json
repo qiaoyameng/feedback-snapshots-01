@@ -1,0 +1,20 @@
+[
+  {
+    "amount": "120.00",
+    "document": "DOC-100",
+    "from_cell": "D10",
+    "page_id": "MAIN",
+    "permit_id": "PM-100",
+    "scope": [
+      "TICK-100",
+      "P-100",
+      "ERR-100"
+    ],
+    "sheet": "JOURNAL",
+    "signature": "f902d1a50e67584e6db992e9aa756bb83edce4d5f29409cd046d98cf7f720536",
+    "signed_at": "2026-12-01T09:00:00+00:00",
+    "signed_by": "gsb-ledger-control",
+    "to_cell": "D11",
+    "txn": "T-100"
+  }
+]

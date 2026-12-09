@@ -1,0 +1,36 @@
+{
+  "cells": [
+    {
+      "amount": "120.00",
+      "cell": "D10",
+      "document": "DOC-100",
+      "page_id": "MAIN",
+      "sheet": "JOURNAL",
+      "txn": "T-100"
+    },
+    {
+      "amount": "310.00",
+      "cell": "D20",
+      "document": "DOC-200",
+      "page_id": "MAIN",
+      "sheet": "JOURNAL",
+      "txn": "T-200"
+    },
+    {
+      "amount": "300.00",
+      "cell": "D21",
+      "document": "DOC-201",
+      "page_id": "MAIN",
+      "sheet": "JOURNAL",
+      "txn": "T-201"
+    },
+    {
+      "amount": "100.00",
+      "cell": "D2",
+      "document": "DOC-001",
+      "page_id": "MAIN",
+      "sheet": "JOURNAL",
+      "txn": "T-001"
+    }
+  ]
+}

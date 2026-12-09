@@ -1,0 +1,13 @@
+[
+  {
+    "amount": "300.00",
+    "approval_id": "A-200",
+    "approval_key": "A-200",
+    "document": "DOC-200",
+    "pair_id": "P-200",
+    "processed_at": "2026-12-02T10:00:00+00:00",
+    "side": "debit",
+    "status": "processed",
+    "ticket_id": "TICK-200"
+  }
+]
