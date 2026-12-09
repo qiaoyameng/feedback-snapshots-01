@@ -79,6 +79,8 @@ packages = [
     "joblib.externals",
     "joblib.externals.loky",
     "joblib.externals.loky.backend",
+    "daily_pivot",
+    "daily_pivot.tests",
 ]
 platforms = ["any"]
 include-package-data = false
