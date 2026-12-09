@@ -16,3 +16,6 @@ msgpack/*.cpp
 /docs/_build
 .cache
 uv.lock
+
+# delivery recovery scratch runs
+/runs/
