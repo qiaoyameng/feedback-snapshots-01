@@ -1,0 +1,4 @@
+业务号,供应商,下游净重(千克),净量依据,发布状态,凭据编号,血缘类型,参与原值数,备注
+BIZ-BF-002,SUP-HH-001 华衡计量供应商,20,同业务号毛皮重核净,已发布,WL-CRED-CT-GSB1109-PERSONAL-63004-CASE-BACKFILL-BIZ-BF-002-6b5e51fe,计算-毛皮重核净,2,
+BIZ-BF-NEW,SUP-HH-001 华衡计量供应商,,无有效依据,待核,WL-CRED-CT-GSB1109-PERSONAL-63004-CASE-BACKFILL-BIZ-BF-NEW-396042ee,未发布,0,换算凭据存在但未签批（CV-T2026-KG-DECL），不能证实 t2026→kg
+BIZ-BF-OK,SUP-HH-001 华衡计量供应商,25,同业务号毛皮重核净,已发布,WL-CRED-CT-GSB1109-PERSONAL-63004-CASE-BACKFILL-BIZ-BF-OK-3b06a188,计算-毛皮重核净,2,

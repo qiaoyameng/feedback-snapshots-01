@@ -1,0 +1,32 @@
+{
+  "stage": "stage2_pending_amendment",
+  "label": "stage2_pending_amendment",
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "第三方 4kg 皮重未签批时被登记为忽略依赖",
+      "passed": true,
+      "detail": "依赖单据状态为 received_pending_approval，尚未签批，不能作为净量依据"
+    },
+    {
+      "name": "无签批仍沿旧凭据: BIZ-002 净重保持 20 且血缘仍是 V1 5kg",
+      "passed": true,
+      "detail": "net=20 tare_source=DOC-TARE-001 raw=5"
+    },
+    {
+      "name": "BIZ-001 来源不动且判定复用",
+      "passed": true,
+      "detail": "reused=true"
+    },
+    {
+      "name": "增量跑只读取新增的待批来件 1 个，其余 4 个命中解析缓存",
+      "passed": true,
+      "detail": "reads=1 cache_hits=4"
+    },
+    {
+      "name": "待批件本身经 SmarterCSV 真实读取但不参与发布",
+      "passed": true,
+      "detail": "[\"DOC-TARE-02-PENDING\"]"
+    }
+  ]
+}

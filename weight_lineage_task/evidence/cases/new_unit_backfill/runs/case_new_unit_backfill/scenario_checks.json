@@ -1,0 +1,32 @@
+{
+  "case": "new_unit_backfill",
+  "label": "case_new_unit_backfill",
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "声明新版单位 UNIT-KG-2026-V2 的回填件中旧交易 BIZ-BF-002 仍按合同实际单位吨与 CV-T-KG-V1 换算",
+      "passed": true,
+      "detail": "net=20 gross=0.025t via CV-T-KG-V1"
+    },
+    {
+      "name": "回填旧交易保留原始凭证号与原版次来源",
+      "passed": true,
+      "detail": "{\"original_voucher\" => \"GROSS-DOC-002\", \"original_tare_voucher\" => \"TARE-DOC-002-V1\", \"original_version\" => \"V1\", \"declaration\" => \"UNIT-KG-2026-V2\"}"
+    },
+    {
+      "name": "新版单位声明被记录但不覆盖合同实际单位",
+      "passed": true,
+      "detail": "UNIT-KG-2026-V2"
+    },
+    {
+      "name": "另一回填旧交易 BIZ-BF-OK 核得 25kg",
+      "passed": true,
+      "detail": "net=25"
+    },
+    {
+      "name": "新版单位换算凭据仅待批时 BIZ-BF-NEW 待核且不发布",
+      "passed": true,
+      "detail": "hold=换算凭据存在但未签批（CV-T2026-KG-DECL），不能证实 t2026→kg"
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "label": "stage1_baseline",
+  "generated_at": "2026-12-09T20:55:12Z",
+  "contract_id": "CT-GSB1109-PERSONAL-63004",
+  "contract_fingerprint": "98fbe677d18abb61",
+  "io": {
+    "label": "stage1_baseline",
+    "smarter_csv_read_count": 4,
+    "cache_hit_count": 0,
+    "smarter_csv_reads": [
+      {
+        "engine": "SmarterCSV::Reader",
+        "smarter_csv_version": "1.19.0",
+        "source_id": "DOC-NET-001",
+        "path": "sources/net_signed_biz001.csv",
+        "sha256": "9aceded75a9b5faa77f5f2ad5420de97619d2a4152c126de1c87d4c6a1aef3d7",
+        "row_count": 1,
+        "header_count": 6,
+        "read_at": "2026-12-09T20:55:12Z"
+      },
+      {
+        "engine": "SmarterCSV::Reader",
+        "smarter_csv_version": "1.19.0",
+        "source_id": "DOC-GROSS-002",
+        "path": "sources/gross_tickets.csv",
+        "sha256": "c94dbf54cc128e744879b601eb47336a32e50cf1928cdfafc650f8b76feec126",
+        "row_count": 2,
+        "header_count": 4,
+        "read_at": "2026-12-09T20:55:12Z"
+      },
+      {
+        "engine": "SmarterCSV::Reader",
+        "smarter_csv_version": "1.19.0",
+        "source_id": "DOC-TARE-001",
+        "path": "sources/tare_tickets_v1.csv",
+        "sha256": "49138b707065b4c63fc4d40e9da5253812fd944267b393ec591c002ce36135a3",
+        "row_count": 3,
+        "header_count": 4,
+        "read_at": "2026-12-09T20:55:12Z"
+      },
+      {
+        "engine": "SmarterCSV::Reader",
+        "smarter_csv_version": "1.19.0",
+        "source_id": "DOC-GROSS-004",
+        "path": "sources/gross_tickets_extra.csv",
+        "sha256": "6d23e428b8e79f0ddc15fa77a83219aa138a18c8609d28f4f79359651f20da68",
+        "row_count": 1,
+        "header_count": 4,
+        "read_at": "2026-12-09T20:55:12Z"
+      }
+    ],
+    "cache_hits": [],
+    "credential_files": [
+      {
+        "path": "sources/credentials/conversions_v1.json",
+        "sha256": "2792a11016c6966404f9d612a4c1c380c9533f8b0813806e501fc3c9ea3c262e"
+      }
+    ],
+    "notes": []
+  },
+  "reused_determinations": [],
+  "computed_determinations": [
+    {
+      "business_number": "BIZ-001",
+      "status": "published",
+      "net_kg": "20",
+      "fingerprint": "3b191d27ff72c09a"
+    },
+    {
+      "business_number": "BIZ-002",
+      "status": "published",
+      "net_kg": "20",
+      "fingerprint": "96ef7165c1aedd36"
+    },
+    {
+      "business_number": "BIZ-003",
+      "status": "published",
+      "net_kg": "25",
+      "fingerprint": "3d0dc3634c704b8e"
+    },
+    {
+      "business_number": "BIZ-004",
+      "status": "held",
+      "net_kg": null,
+      "fingerprint": "b726fe8af4301b8b"
+    }
+  ],
+  "changes": [],
+  "outputs": {
+    "downstream_net_list.csv": {
+      "path": "runs/stage1_baseline/downstream_net_list.csv",
+      "sha256": "9679ef2c6320fc8b9a14e5dd3f09743dd7fc258686644ccffc832463e6a9b624",
+      "bytes": 760
+    },
+    "lineage_fields.csv": {
+      "path": "runs/stage1_baseline/lineage_fields.csv",
+      "sha256": "28c25cd851c5c8443367ff24497314ed851f35a09cd589d8066f4488f3839857",
+      "bytes": 1294
+    },
+    "reconciliation.csv": {
+      "path": "runs/stage1_baseline/reconciliation.csv",
+      "sha256": "d7dc154aa31d9506af45b282504d9954af027d8344ff76111afe7137c9184b5f",
+      "bytes": 1186
+    },
+    "lineage_credential.json": {
+      "path": "runs/stage1_baseline/lineage_credential.json",
+      "sha256": "07bf228f3de4dfae1dc031cb2452ef19f18521c1682f9defe1d13dfcf6f3e561",
+      "bytes": 20458
+    },
+    "source_provenance.json": {
+      "path": "runs/stage1_baseline/source_provenance.json",
+      "sha256": "ea2b38bba7889c17bb6acabd4cb0c8205bba1f365e691b2b670d02ed4bbb3169",
+      "bytes": 5988
+    }
+  },
+  "state_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63004/workspace/weight_lineage_task/evidence/main/state.json"
+}

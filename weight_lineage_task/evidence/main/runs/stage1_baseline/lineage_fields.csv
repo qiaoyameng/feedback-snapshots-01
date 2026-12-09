@@ -1,0 +1,6 @@
+业务号,发布状态,成品净重(千克),结果类型,参与角色,来源单据,来源文件,CSV行,实际表头,原值,原单位,单据版次,单据状态,签订批准时间,批次,换算凭据,换算版次,换算系数,换算后千克,参与指纹
+BIZ-001,已发布,20,原样直传(已签原净重),净重(已签原值),DOC-NET-001,sources/net_signed_biz001.csv,2,净重,20,kg,NET-V1,signed,2026-11-18,BATCH-NET-SIGNED-20261118,IDENTITY_SAME_UNIT,self,1,20,0e9b8500f3372803
+BIZ-002,已发布,20,计算结果(毛皮重核净),毛重,DOC-GROSS-002,sources/gross_tickets.csv,2,毛重,0.025,t,GROSS-V1,signed,2026-11-20,BATCH-WEIGH-20261120,CV-T-KG-V1,V1,1000,25,533870c9e5bece2a
+BIZ-002,已发布,20,计算结果(毛皮重核净),皮重,DOC-TARE-001,sources/tare_tickets_v1.csv,2,皮重,5,kg,TARE-V1,approved,2026-11-21,BATCH-TARE-20261121,IDENTITY_SAME_UNIT,self,1,5,b41509572ce409a9
+BIZ-003,已发布,25,计算结果(毛皮重核净),毛重,DOC-GROSS-002,sources/gross_tickets.csv,3,毛重,0.03,t,GROSS-V1,signed,2026-11-20,BATCH-WEIGH-20261120,CV-T-KG-V1,V1,1000,30,6fafa031076e1c04
+BIZ-003,已发布,25,计算结果(毛皮重核净),皮重,DOC-TARE-001,sources/tare_tickets_v1.csv,3,皮重,5,kg,TARE-V1,approved,2026-11-21,BATCH-TARE-20261121,IDENTITY_SAME_UNIT,self,1,5,dfb4ca297903b797

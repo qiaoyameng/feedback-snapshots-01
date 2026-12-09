@@ -1,0 +1,47 @@
+{
+  "stage": "stage3_approved_v2",
+  "label": "stage3_approved_v2",
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "审批新版后 BIZ-002 净重改为 21（25−4）",
+      "passed": true,
+      "detail": "net=21 formula=净量 = 毛重[0.025 t × 1000（CV-T-KG-V1）] = 25kg − 皮重[同单位直取 4kg] = 4kg = 21kg"
+    },
+    {
+      "name": "BIZ-002 血缘一起改到已批准 TARE-V2 的 4kg 皮重",
+      "passed": true,
+      "detail": "tare=[\"DOC-TARE-02-APPROVED\", \"4\", \"TARE-V2\"]"
+    },
+    {
+      "name": "BIZ-002 毛重来源与换算不变（0.025 吨→25kg）",
+      "passed": true,
+      "detail": "CV-T-KG-V1"
+    },
+    {
+      "name": "旧 V1 皮重 5kg 作为实际依赖保留在新版血缘链中",
+      "passed": true,
+      "detail": "{\"record_id\" => \"53de2a9c9617\", \"source_id\" => \"DOC-TARE-001\", \"source_path\" => \"sources/tare_tickets_v1.csv\", \"csv_row\" => 2, \"actual_header\" => \"皮重\", \"raw_value\" => \"5\", \"unit\" => \"kg\", \"document_version\" => \"TARE-V1\", \"document_status\" => \"approved\", \"batch_id\" => \"BATCH-TARE-20261121\", \"superseded_by\" => nil, \"trace_note\" => \"旧版实际依赖，已被审批确认的新版替代，仍保留血缘\"}"
+    },
+    {
+      "name": "变更记录写明 20→21 且归档旧报告依赖",
+      "passed": true,
+      "detail": "20→21 审批确认新版单据，新版原值替换旧版依赖，净重与血缘同步更新"
+    },
+    {
+      "name": "第一条 BIZ-001 来源不动、数值仍 20 且复用",
+      "passed": true,
+      "detail": "net=20 reused=true"
+    },
+    {
+      "name": "BIZ-003 不受 BIZ-002 新版影响仍为 25 且复用",
+      "passed": true,
+      "detail": "net=25 reused=true"
+    },
+    {
+      "name": "本阶段仅真实读取新版皮重件 1 个，其余缓存命中",
+      "passed": true,
+      "detail": "reads=1 hits=4"
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "label": "stage4_add_conversion",
+  "generated_at": "2026-12-09T20:55:12Z",
+  "contract_id": "CT-GSB1109-PERSONAL-63004",
+  "contract_fingerprint": "12677126a8278dab",
+  "io": {
+    "label": "stage4_add_conversion",
+    "smarter_csv_read_count": 0,
+    "cache_hit_count": 5,
+    "smarter_csv_reads": [],
+    "cache_hits": [
+      {
+        "source_id": "DOC-NET-001",
+        "path": "sources/net_signed_biz001.csv",
+        "sha256": "9aceded75a9b5faa77f5f2ad5420de97619d2a4152c126de1c87d4c6a1aef3d7",
+        "row_count": 1,
+        "basis": "sha256 内容寻址解析缓存，未再次调用 SmarterCSV"
+      },
+      {
+        "source_id": "DOC-GROSS-002",
+        "path": "sources/gross_tickets.csv",
+        "sha256": "c94dbf54cc128e744879b601eb47336a32e50cf1928cdfafc650f8b76feec126",
+        "row_count": 2,
+        "basis": "sha256 内容寻址解析缓存，未再次调用 SmarterCSV"
+      },
+      {
+        "source_id": "DOC-TARE-001",
+        "path": "sources/tare_tickets_v1.csv",
+        "sha256": "49138b707065b4c63fc4d40e9da5253812fd944267b393ec591c002ce36135a3",
+        "row_count": 3,
+        "basis": "sha256 内容寻址解析缓存，未再次调用 SmarterCSV"
+      },
+      {
+        "source_id": "DOC-TARE-02-APPROVED",
+        "path": "sources/tare_tickets_v2_approved.csv",
+        "sha256": "c29efc3a7feec1e15d9b9ad9a80bdadb07ee0766594c11c11fb85950b7dee5cc",
+        "row_count": 1,
+        "basis": "sha256 内容寻址解析缓存，未再次调用 SmarterCSV"
+      },
+      {
+        "source_id": "DOC-GROSS-004",
+        "path": "sources/gross_tickets_extra.csv",
+        "sha256": "6d23e428b8e79f0ddc15fa77a83219aa138a18c8609d28f4f79359651f20da68",
+        "row_count": 1,
+        "basis": "sha256 内容寻址解析缓存，未再次调用 SmarterCSV"
+      }
+    ],
+    "credential_files": [
+      {
+        "path": "sources/credentials/conversions_v1.json",
+        "sha256": "2792a11016c6966404f9d612a4c1c380c9533f8b0813806e501fc3c9ea3c262e"
+      },
+      {
+        "path": "sources/credentials/conversion_later_g_to_kg.json",
+        "sha256": "d5f24e66b63e8f3d0170da740c67000e03f399027ff8b5225a9edc3afb48b9b3"
+      }
+    ],
+    "notes": []
+  },
+  "reused_determinations": [
+    {
+      "business_number": "BIZ-001",
+      "credential_id": "WL-CRED-CT-GSB1109-PERSONAL-63004-BIZ-001-3b191d27",
+      "fingerprint": "3b191d27ff72c09a",
+      "net_kg": "20"
+    },
+    {
+      "business_number": "BIZ-002",
+      "credential_id": "WL-CRED-CT-GSB1109-PERSONAL-63004-BIZ-002-b61073b1",
+      "fingerprint": "b61073b1f16387e7",
+      "net_kg": "21"
+    },
+    {
+      "business_number": "BIZ-003",
+      "credential_id": "WL-CRED-CT-GSB1109-PERSONAL-63004-BIZ-003-3d0dc363",
+      "fingerprint": "3d0dc3634c704b8e",
+      "net_kg": "25"
+    }
+  ],
+  "computed_determinations": [
+    {
+      "business_number": "BIZ-004",
+      "status": "published",
+      "net_kg": "25",
+      "fingerprint": "745b5a5f02d995f5"
+    }
+  ],
+  "changes": [
+    {
+      "business_number": "BIZ-004",
+      "label": "stage4_add_conversion",
+      "previous_status": "held",
+      "previous_net_kg": null,
+      "previous_credential_id": "WL-CRED-CT-GSB1109-PERSONAL-63004-BIZ-004-b726fe8a",
+      "previous_fingerprint": "b726fe8af4301b8b",
+      "current_status": "published",
+      "current_net_kg": "25",
+      "current_fingerprint": "745b5a5f02d995f5",
+      "changed_at": "2026-12-09T20:55:12Z",
+      "reason": "待核项在新增/变更凭据后重新核算并发布"
+    }
+  ],
+  "outputs": {
+    "downstream_net_list.csv": {
+      "path": "runs/stage4_add_conversion/downstream_net_list.csv",
+      "sha256": "0500f158f1a93bb5f9327ed87b6bf6d0e3dd75b462c6982583211ebb96c8f500",
+      "bytes": 1010
+    },
+    "lineage_fields.csv": {
+      "path": "runs/stage4_add_conversion/lineage_fields.csv",
+      "sha256": "aa8bbb2a0531d390d81716c8fc0b228b2c8f2db817b99cf66fb460c346cf3ebf",
+      "bytes": 1750
+    },
+    "reconciliation.csv": {
+      "path": "runs/stage4_add_conversion/reconciliation.csv",
+      "sha256": "1d7d1cebfa0989c33231d44e21374ad7ef63fb8f23c473927dd97b2189c3a793",
+      "bytes": 1661
+    },
+    "lineage_credential.json": {
+      "path": "runs/stage4_add_conversion/lineage_credential.json",
+      "sha256": "fd6580f97c82e99e9f0546ff8de9fa79433c92d38b1c8ab4969889f762f1a57a",
+      "bytes": 34225
+    },
+    "source_provenance.json": {
+      "path": "runs/stage4_add_conversion/source_provenance.json",
+      "sha256": "3f941fbdad823b6a3cdb5099e1ec72dc8980652636801a447262ad276c693179",
+      "bytes": 7707
+    }
+  },
+  "state_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63004/workspace/weight_lineage_task/evidence/main/state.json"
+}

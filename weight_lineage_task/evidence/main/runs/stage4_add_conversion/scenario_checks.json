@@ -1,0 +1,32 @@
+{
+  "stage": "stage4_add_conversion",
+  "label": "stage4_add_conversion",
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "后续补入克→千克换算凭据后 BIZ-004 由待核转发布 25kg",
+      "passed": true,
+      "detail": "net=25 gross=30000g→30 via CV-G-KG-V1"
+    },
+    {
+      "name": "BIZ-001/BIZ-002/BIZ-003 已通过重量全部复用且数值不变",
+      "passed": true,
+      "detail": "001=20/true 002=21/true 003=25/true"
+    },
+    {
+      "name": "补换算凭据当跑零次 SmarterCSV 来件读取，5 个原文件全部缓存命中",
+      "passed": true,
+      "detail": "reads=0 hits=5"
+    },
+    {
+      "name": "新增换算凭据文件进入凭据台账",
+      "passed": true,
+      "detail": "[\"sources/credentials/conversions_v1.json\", \"sources/credentials/conversion_later_g_to_kg.json\"]"
+    },
+    {
+      "name": "BIZ-004 待核→发布留有变更归档",
+      "passed": true,
+      "detail": "待核项在新增/变更凭据后重新核算并发布"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+业务号,发布状态,成品净重(千克),结果类型,参与角色,来源单据,来源文件,CSV行,实际表头,原值,原单位,单据版次,单据状态,签订批准时间,批次,换算凭据,换算版次,换算系数,换算后千克,参与指纹
+BIZ-BF-002,已发布,20,计算结果(毛皮重核净),毛重,DOC-BF-BACKFILL-01,inbox/arrival_backfill.csv,2,毛重数值,0.025,t,BACKFILL-V1,signed,2026-12-09,BATCH-BACKFILL-OLD-TRADES-20261209,CV-T-KG-V1,V1,1000,25,5fe82661a76fa248
+BIZ-BF-002,已发布,20,计算结果(毛皮重核净),皮重,DOC-BF-BACKFILL-01,inbox/arrival_backfill.csv,2,皮重数值,5,kg,BACKFILL-V1,signed,2026-12-09,BATCH-BACKFILL-OLD-TRADES-20261209,IDENTITY_SAME_UNIT,self,1,5,8a8d447ff7232e76
+BIZ-BF-OK,已发布,25,计算结果(毛皮重核净),毛重,DOC-BF-BACKFILL-01,inbox/arrival_backfill.csv,3,毛重数值,0.03,t,BACKFILL-V1,signed,2026-12-09,BATCH-BACKFILL-OLD-TRADES-20261209,CV-T-KG-V1,V1,1000,30,959e7e1c487436db
+BIZ-BF-OK,已发布,25,计算结果(毛皮重核净),皮重,DOC-BF-BACKFILL-01,inbox/arrival_backfill.csv,3,皮重数值,5,kg,BACKFILL-V1,signed,2026-12-09,BATCH-BACKFILL-OLD-TRADES-20261209,IDENTITY_SAME_UNIT,self,1,5,fea14dcad53e5336

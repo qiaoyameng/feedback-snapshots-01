@@ -1,0 +1,49 @@
+{
+  "contract_id": "CT-GSB1109-PERSONAL-63004-CASE-CSWAP",
+  "task_id": "GSB1109-PERSONAL-63004",
+  "schema_version": "1.0",
+  "contract_title": "出件核文件一：真实来件换列（表头顺序与合同计量列顺序不一致，按列名语义映射）",
+  "supplier": {
+    "code": "SUP-HH-001",
+    "name": "华衡计量供应商",
+    "aliases": ["华衡计量供应商", "华衡", "SUP-HH-001"]
+  },
+  "unified_unit": "kg",
+  "business_number_column": ["业务号", "业务单号", "biz_no"],
+  "supplier_column": ["供应商", "供应商名称", "supplier"],
+  "measurement_columns": {
+    "net": { "aliases": ["净重", "净重(千克)", "net_weight"] },
+    "gross": { "aliases": ["毛重", "毛重(吨)", "毛重_吨", "毛重数值", "gross_weight"] },
+    "tare": { "aliases": ["皮重", "皮重(千克)", "皮重_千克", "皮重数值", "tare_weight"] }
+  },
+  "units": {
+    "kg": { "label": "千克", "aliases": ["千克", "kg"] },
+    "t": { "label": "吨", "aliases": ["吨", "公吨", "t"] }
+  },
+  "conversions": [
+    {
+      "id": "CV-T-KG-V1",
+      "version": "V1",
+      "from_unit": "t",
+      "to_unit": "kg",
+      "factor": "1000",
+      "status": "approved",
+      "approved_at": "2026-01-05",
+      "issued_by": "华衡计量供应商 计量凭据组",
+      "basis": "1 吨 = 1000 千克"
+    }
+  ],
+  "sources": [
+    {
+      "id": "DOC-CS-SWAP-01",
+      "path": "inbox/arrival_swapped.csv",
+      "kind": "weighing",
+      "status": "signed",
+      "version": "SWAP-V1",
+      "signed_at": "2026-12-09",
+      "batch_id": "BATCH-ARRIVAL-SWAP-20261209",
+      "units": { "gross": "t", "tare": "kg" },
+      "note": "真实来件列序为 供应商,业务单号,皮重_千克,毛重_吨；皮重列在毛重列之前，必须按合同计量列别名定位"
+    }
+  ]
+}

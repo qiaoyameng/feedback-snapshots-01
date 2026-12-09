@@ -1,0 +1,238 @@
+{
+  "generated_at": "2026-12-09T20:55:12Z",
+  "task_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63004/workspace/weight_lineage_task/.work/task",
+  "sources": [
+    {
+      "source_id": "DOC-NET-001",
+      "contract_path": "sources/net_signed_biz001.csv",
+      "absolute_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63004/workspace/weight_lineage_task/.work/task/sources/net_signed_biz001.csv",
+      "kind": "net",
+      "status": "signed",
+      "version": "NET-V1",
+      "batch_id": "BATCH-NET-SIGNED-20261118",
+      "sha256": "9aceded75a9b5faa77f5f2ad5420de97619d2a4152c126de1c87d4c6a1aef3d7",
+      "read_engine": "SmarterCSV::Reader",
+      "read_from_cache": true,
+      "data_row_count": 1,
+      "header_order_as_received": [
+        "业务号",
+        "供应商",
+        "净重",
+        "凭证号",
+        "签署时间",
+        "签署批次"
+      ],
+      "raw_header_line": "业务号,供应商,净重,凭证号,签署时间,签署批次\n",
+      "column_resolution": {
+        "header_order": [
+          "业务号",
+          "供应商",
+          "净重",
+          "凭证号",
+          "签署时间",
+          "签署批次"
+        ],
+        "business_number_header": "业务号",
+        "supplier_header": "供应商",
+        "columns": {
+          "net": {
+            "role": "net",
+            "actual_header": "净重",
+            "normalized_header": "净重",
+            "position": 3,
+            "matched_alias": "净重"
+          }
+        },
+        "unmapped_headers": [
+          "凭证号",
+          "签署时间",
+          "签署批次"
+        ]
+      }
+    },
+    {
+      "source_id": "DOC-GROSS-002",
+      "contract_path": "sources/gross_tickets.csv",
+      "absolute_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63004/workspace/weight_lineage_task/.work/task/sources/gross_tickets.csv",
+      "kind": "gross",
+      "status": "signed",
+      "version": "GROSS-V1",
+      "batch_id": "BATCH-WEIGH-20261120",
+      "sha256": "c94dbf54cc128e744879b601eb47336a32e50cf1928cdfafc650f8b76feec126",
+      "read_engine": "SmarterCSV::Reader",
+      "read_from_cache": true,
+      "data_row_count": 2,
+      "header_order_as_received": [
+        "业务号",
+        "供应商",
+        "毛重",
+        "凭证号"
+      ],
+      "raw_header_line": "业务号,供应商,毛重,凭证号\n",
+      "column_resolution": {
+        "header_order": [
+          "业务号",
+          "供应商",
+          "毛重",
+          "凭证号"
+        ],
+        "business_number_header": "业务号",
+        "supplier_header": "供应商",
+        "columns": {
+          "gross": {
+            "role": "gross",
+            "actual_header": "毛重",
+            "normalized_header": "毛重",
+            "position": 3,
+            "matched_alias": "毛重"
+          }
+        },
+        "unmapped_headers": [
+          "凭证号"
+        ]
+      }
+    },
+    {
+      "source_id": "DOC-TARE-001",
+      "contract_path": "sources/tare_tickets_v1.csv",
+      "absolute_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63004/workspace/weight_lineage_task/.work/task/sources/tare_tickets_v1.csv",
+      "kind": "tare",
+      "status": "approved",
+      "version": "TARE-V1",
+      "batch_id": "BATCH-TARE-20261121",
+      "sha256": "49138b707065b4c63fc4d40e9da5253812fd944267b393ec591c002ce36135a3",
+      "read_engine": "SmarterCSV::Reader",
+      "read_from_cache": true,
+      "data_row_count": 3,
+      "header_order_as_received": [
+        "业务号",
+        "供应商",
+        "皮重",
+        "凭证号"
+      ],
+      "raw_header_line": "业务号,供应商,皮重,凭证号\n",
+      "column_resolution": {
+        "header_order": [
+          "业务号",
+          "供应商",
+          "皮重",
+          "凭证号"
+        ],
+        "business_number_header": "业务号",
+        "supplier_header": "供应商",
+        "columns": {
+          "tare": {
+            "role": "tare",
+            "actual_header": "皮重",
+            "normalized_header": "皮重",
+            "position": 3,
+            "matched_alias": "皮重"
+          }
+        },
+        "unmapped_headers": [
+          "凭证号"
+        ]
+      }
+    },
+    {
+      "source_id": "DOC-TARE-02-APPROVED",
+      "contract_path": "sources/tare_tickets_v2_approved.csv",
+      "absolute_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63004/workspace/weight_lineage_task/.work/task/sources/tare_tickets_v2_approved.csv",
+      "kind": "tare",
+      "status": "approved",
+      "version": "TARE-V2",
+      "batch_id": "BATCH-TARE-V2-APPROVED-20261208",
+      "sha256": "c29efc3a7feec1e15d9b9ad9a80bdadb07ee0766594c11c11fb85950b7dee5cc",
+      "read_engine": "SmarterCSV::Reader",
+      "read_from_cache": true,
+      "data_row_count": 1,
+      "header_order_as_received": [
+        "业务号",
+        "供应商",
+        "皮重",
+        "凭证号",
+        "批准时间",
+        "批准批次"
+      ],
+      "raw_header_line": "业务号,供应商,皮重,凭证号,批准时间,批准批次\n",
+      "column_resolution": {
+        "header_order": [
+          "业务号",
+          "供应商",
+          "皮重",
+          "凭证号",
+          "批准时间",
+          "批准批次"
+        ],
+        "business_number_header": "业务号",
+        "supplier_header": "供应商",
+        "columns": {
+          "tare": {
+            "role": "tare",
+            "actual_header": "皮重",
+            "normalized_header": "皮重",
+            "position": 3,
+            "matched_alias": "皮重"
+          }
+        },
+        "unmapped_headers": [
+          "凭证号",
+          "批准时间",
+          "批准批次"
+        ]
+      }
+    },
+    {
+      "source_id": "DOC-GROSS-004",
+      "contract_path": "sources/gross_tickets_extra.csv",
+      "absolute_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63004/workspace/weight_lineage_task/.work/task/sources/gross_tickets_extra.csv",
+      "kind": "gross",
+      "status": "signed",
+      "version": "GROSS-EXTRA-V1",
+      "batch_id": "BATCH-WEIGH-EXTRA-20261122",
+      "sha256": "6d23e428b8e79f0ddc15fa77a83219aa138a18c8609d28f4f79359651f20da68",
+      "read_engine": "SmarterCSV::Reader",
+      "read_from_cache": true,
+      "data_row_count": 1,
+      "header_order_as_received": [
+        "业务号",
+        "供应商",
+        "毛重",
+        "凭证号"
+      ],
+      "raw_header_line": "业务号,供应商,毛重,凭证号\n",
+      "column_resolution": {
+        "header_order": [
+          "业务号",
+          "供应商",
+          "毛重",
+          "凭证号"
+        ],
+        "business_number_header": "业务号",
+        "supplier_header": "供应商",
+        "columns": {
+          "gross": {
+            "role": "gross",
+            "actual_header": "毛重",
+            "normalized_header": "毛重",
+            "position": 3,
+            "matched_alias": "毛重"
+          }
+        },
+        "unmapped_headers": [
+          "凭证号"
+        ]
+      }
+    }
+  ],
+  "credential_files": [
+    {
+      "path": "sources/credentials/conversions_v1.json",
+      "sha256": "2792a11016c6966404f9d612a4c1c380c9533f8b0813806e501fc3c9ea3c262e"
+    },
+    {
+      "path": "sources/credentials/conversion_later_g_to_kg.json",
+      "sha256": "d5f24e66b63e8f3d0170da740c67000e03f399027ff8b5225a9edc3afb48b9b3"
+    }
+  ]
+}

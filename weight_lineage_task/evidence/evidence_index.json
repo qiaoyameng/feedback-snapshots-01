@@ -1,0 +1,523 @@
+{
+  "task_id": "GSB1109-PERSONAL-63004",
+  "credential": "净重反查原字段血缘凭据（SmarterCSV 真实收发）",
+  "generated_at": "2026-12-09T20:55:12Z",
+  "overall_passed": true,
+  "stages": [
+    {
+      "stage": "stage1_baseline",
+      "all_passed": true,
+      "check_count": 8,
+      "failed_checks": [],
+      "smarter_csv_reads": 4,
+      "cache_hits": 0,
+      "published": [
+        {
+          "business_number": "BIZ-001",
+          "net_kg": "20",
+          "reused": false
+        },
+        {
+          "business_number": "BIZ-002",
+          "net_kg": "20",
+          "reused": false
+        },
+        {
+          "business_number": "BIZ-003",
+          "net_kg": "25",
+          "reused": false
+        }
+      ],
+      "held": [
+        {
+          "business_number": "BIZ-004",
+          "reasons": [
+            "缺少已批准的 g→kg 换算凭据"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "stage2_pending_amendment",
+      "all_passed": true,
+      "check_count": 5,
+      "failed_checks": [],
+      "smarter_csv_reads": 1,
+      "cache_hits": 4,
+      "published": [
+        {
+          "business_number": "BIZ-001",
+          "net_kg": "20",
+          "reused": true
+        },
+        {
+          "business_number": "BIZ-002",
+          "net_kg": "20",
+          "reused": true
+        },
+        {
+          "business_number": "BIZ-003",
+          "net_kg": "25",
+          "reused": true
+        }
+      ],
+      "held": [
+        {
+          "business_number": "BIZ-004",
+          "reasons": [
+            "缺少已批准的 g→kg 换算凭据"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "stage3_approved_v2",
+      "all_passed": true,
+      "check_count": 8,
+      "failed_checks": [],
+      "smarter_csv_reads": 1,
+      "cache_hits": 4,
+      "published": [
+        {
+          "business_number": "BIZ-001",
+          "net_kg": "20",
+          "reused": true
+        },
+        {
+          "business_number": "BIZ-002",
+          "net_kg": "21",
+          "reused": false
+        },
+        {
+          "business_number": "BIZ-003",
+          "net_kg": "25",
+          "reused": true
+        }
+      ],
+      "held": [
+        {
+          "business_number": "BIZ-004",
+          "reasons": [
+            "缺少已批准的 g→kg 换算凭据"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": "stage4_add_conversion",
+      "all_passed": true,
+      "check_count": 5,
+      "failed_checks": [],
+      "smarter_csv_reads": 0,
+      "cache_hits": 5,
+      "published": [
+        {
+          "business_number": "BIZ-001",
+          "net_kg": "20",
+          "reused": true
+        },
+        {
+          "business_number": "BIZ-002",
+          "net_kg": "21",
+          "reused": true
+        },
+        {
+          "business_number": "BIZ-003",
+          "net_kg": "25",
+          "reused": true
+        },
+        {
+          "business_number": "BIZ-004",
+          "net_kg": "25",
+          "reused": false
+        }
+      ],
+      "held": []
+    }
+  ],
+  "cases": [
+    {
+      "case": "column_swap",
+      "all_passed": true,
+      "check_count": 6,
+      "failed_checks": [],
+      "published": [
+        {
+          "business_number": "BIZ-CS-01",
+          "net_kg": "20"
+        },
+        {
+          "business_number": "BIZ-CS-02",
+          "net_kg": "25.5"
+        }
+      ],
+      "held": []
+    },
+    {
+      "case": "new_unit_backfill",
+      "all_passed": true,
+      "check_count": 5,
+      "failed_checks": [],
+      "published": [
+        {
+          "business_number": "BIZ-BF-002",
+          "net_kg": "20"
+        },
+        {
+          "business_number": "BIZ-BF-OK",
+          "net_kg": "25"
+        }
+      ],
+      "held": [
+        {
+          "business_number": "BIZ-BF-NEW",
+          "reasons": [
+            "换算凭据存在但未签批（CV-T2026-KG-DECL），不能证实 t2026→kg"
+          ]
+        }
+      ]
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "cases/column_swap/current/downstream_net_list.csv",
+      "sha256": "3637e960e7963dade6c953ccd658ef96afef7a1d6fd2779d47a5669fc7244266",
+      "bytes": 466
+    },
+    {
+      "path": "cases/column_swap/current/lineage_credential.json",
+      "sha256": "de27280544fd38767d243e4303a576f9125b7ba00552169d2679b2e8a6ad9b2f",
+      "bytes": 12945
+    },
+    {
+      "path": "cases/column_swap/current/lineage_fields.csv",
+      "sha256": "1b325e04a45e81e5ad8f4a87053797a29d5800c7b21245a1d86d7ac8e3516a40",
+      "bytes": 1132
+    },
+    {
+      "path": "cases/column_swap/current/manifest.json",
+      "sha256": "85e785f2c24f0369e646fe91eaf0f8421ad64f443064e939d3120c3450657db9",
+      "bytes": 2333
+    },
+    {
+      "path": "cases/column_swap/current/reconciliation.csv",
+      "sha256": "6401b14b19aa87cdecc9443ca3f935a2a81a8cbcb72e17c0eeac43c57d615c6c",
+      "bytes": 933
+    },
+    {
+      "path": "cases/column_swap/current/source_provenance.json",
+      "sha256": "7aabd87170a672e811cbe4889c40ba8c545f2f5964eb9a646202a776e1e2cb5e",
+      "bytes": 1863
+    },
+    {
+      "path": "cases/column_swap/runs/case_column_swap/downstream_net_list.csv",
+      "sha256": "3637e960e7963dade6c953ccd658ef96afef7a1d6fd2779d47a5669fc7244266",
+      "bytes": 466
+    },
+    {
+      "path": "cases/column_swap/runs/case_column_swap/lineage_credential.json",
+      "sha256": "de27280544fd38767d243e4303a576f9125b7ba00552169d2679b2e8a6ad9b2f",
+      "bytes": 12945
+    },
+    {
+      "path": "cases/column_swap/runs/case_column_swap/lineage_fields.csv",
+      "sha256": "1b325e04a45e81e5ad8f4a87053797a29d5800c7b21245a1d86d7ac8e3516a40",
+      "bytes": 1132
+    },
+    {
+      "path": "cases/column_swap/runs/case_column_swap/manifest.json",
+      "sha256": "85e785f2c24f0369e646fe91eaf0f8421ad64f443064e939d3120c3450657db9",
+      "bytes": 2333
+    },
+    {
+      "path": "cases/column_swap/runs/case_column_swap/reconciliation.csv",
+      "sha256": "6401b14b19aa87cdecc9443ca3f935a2a81a8cbcb72e17c0eeac43c57d615c6c",
+      "bytes": 933
+    },
+    {
+      "path": "cases/column_swap/runs/case_column_swap/scenario_checks.json",
+      "sha256": "aa584e1de951900f8280748874a4a9961c51019d38023ff7ff8e74994daad6db",
+      "bytes": 1642
+    },
+    {
+      "path": "cases/column_swap/runs/case_column_swap/source_provenance.json",
+      "sha256": "7aabd87170a672e811cbe4889c40ba8c545f2f5964eb9a646202a776e1e2cb5e",
+      "bytes": 1863
+    },
+    {
+      "path": "cases/column_swap/state.json",
+      "sha256": "43f136f2fbb0d3cea56f55416f3d42b1ab1085070fd7329b9f5394b1a1b8ad60",
+      "bytes": 10679
+    },
+    {
+      "path": "cases/new_unit_backfill/current/downstream_net_list.csv",
+      "sha256": "9a40d085b5e3631646bd0247798dba646c540e16e67b03a04d0f387745bccc52",
+      "bytes": 699
+    },
+    {
+      "path": "cases/new_unit_backfill/current/lineage_credential.json",
+      "sha256": "8aee0cf0c39be8db6eb5e400bb6333430fd16772854e047594650673b8d05a33",
+      "bytes": 16856
+    },
+    {
+      "path": "cases/new_unit_backfill/current/lineage_fields.csv",
+      "sha256": "9cd3dc8721f42f5ea0e8df9413ea8ffe87d1d12056f667937b32344850e080bc",
+      "bytes": 1192
+    },
+    {
+      "path": "cases/new_unit_backfill/current/manifest.json",
+      "sha256": "e1dc8d7764c64fef9a6e9c4c5017973a5bcadae8d722a4857b51e37704073135",
+      "bytes": 2912
+    },
+    {
+      "path": "cases/new_unit_backfill/current/reconciliation.csv",
+      "sha256": "e5fd6e08befe919f99a8989ee1863388167b99fbb2c15ebefde9514b20f718ad",
+      "bytes": 1135
+    },
+    {
+      "path": "cases/new_unit_backfill/current/source_provenance.json",
+      "sha256": "0dfaad553ed959ff1d80722534b912068fef4165c66a379e7258456cb967066e",
+      "bytes": 4176
+    },
+    {
+      "path": "cases/new_unit_backfill/runs/case_new_unit_backfill/downstream_net_list.csv",
+      "sha256": "9a40d085b5e3631646bd0247798dba646c540e16e67b03a04d0f387745bccc52",
+      "bytes": 699
+    },
+    {
+      "path": "cases/new_unit_backfill/runs/case_new_unit_backfill/lineage_credential.json",
+      "sha256": "8aee0cf0c39be8db6eb5e400bb6333430fd16772854e047594650673b8d05a33",
+      "bytes": 16856
+    },
+    {
+      "path": "cases/new_unit_backfill/runs/case_new_unit_backfill/lineage_fields.csv",
+      "sha256": "9cd3dc8721f42f5ea0e8df9413ea8ffe87d1d12056f667937b32344850e080bc",
+      "bytes": 1192
+    },
+    {
+      "path": "cases/new_unit_backfill/runs/case_new_unit_backfill/manifest.json",
+      "sha256": "e1dc8d7764c64fef9a6e9c4c5017973a5bcadae8d722a4857b51e37704073135",
+      "bytes": 2912
+    },
+    {
+      "path": "cases/new_unit_backfill/runs/case_new_unit_backfill/reconciliation.csv",
+      "sha256": "e5fd6e08befe919f99a8989ee1863388167b99fbb2c15ebefde9514b20f718ad",
+      "bytes": 1135
+    },
+    {
+      "path": "cases/new_unit_backfill/runs/case_new_unit_backfill/scenario_checks.json",
+      "sha256": "7b71b064316afbcb32436351ba4a11b90c33ab069fcf063798cc9febb2a5f6b5",
+      "bytes": 1112
+    },
+    {
+      "path": "cases/new_unit_backfill/runs/case_new_unit_backfill/source_provenance.json",
+      "sha256": "0dfaad553ed959ff1d80722534b912068fef4165c66a379e7258456cb967066e",
+      "bytes": 4176
+    },
+    {
+      "path": "cases/new_unit_backfill/state.json",
+      "sha256": "e0f56dff285cbc299f840653855ff5c8734c59413c4fb4bff8b6304c2876331e",
+      "bytes": 14503
+    },
+    {
+      "path": "evidence_index.json",
+      "sha256": "546747f29d4a088d55f0855ffeaf618708bb12a8b601839bb089d7f6f16c83cb",
+      "bytes": 16564
+    },
+    {
+      "path": "main/current/downstream_net_list.csv",
+      "sha256": "0500f158f1a93bb5f9327ed87b6bf6d0e3dd75b462c6982583211ebb96c8f500",
+      "bytes": 1010
+    },
+    {
+      "path": "main/current/lineage_credential.json",
+      "sha256": "fd6580f97c82e99e9f0546ff8de9fa79433c92d38b1c8ab4969889f762f1a57a",
+      "bytes": 34225
+    },
+    {
+      "path": "main/current/lineage_fields.csv",
+      "sha256": "aa8bbb2a0531d390d81716c8fc0b228b2c8f2db817b99cf66fb460c346cf3ebf",
+      "bytes": 1750
+    },
+    {
+      "path": "main/current/manifest.json",
+      "sha256": "ff80ed14bdb86c1ae3c2068f911cc885079bec223df265fe9295ad46d8f5c11f",
+      "bytes": 4743
+    },
+    {
+      "path": "main/current/reconciliation.csv",
+      "sha256": "1d7d1cebfa0989c33231d44e21374ad7ef63fb8f23c473927dd97b2189c3a793",
+      "bytes": 1661
+    },
+    {
+      "path": "main/current/source_provenance.json",
+      "sha256": "3f941fbdad823b6a3cdb5099e1ec72dc8980652636801a447262ad276c693179",
+      "bytes": 7707
+    },
+    {
+      "path": "main/runs/stage1_baseline/downstream_net_list.csv",
+      "sha256": "9679ef2c6320fc8b9a14e5dd3f09743dd7fc258686644ccffc832463e6a9b624",
+      "bytes": 760
+    },
+    {
+      "path": "main/runs/stage1_baseline/lineage_credential.json",
+      "sha256": "07bf228f3de4dfae1dc031cb2452ef19f18521c1682f9defe1d13dfcf6f3e561",
+      "bytes": 20458
+    },
+    {
+      "path": "main/runs/stage1_baseline/lineage_fields.csv",
+      "sha256": "28c25cd851c5c8443367ff24497314ed851f35a09cd589d8066f4488f3839857",
+      "bytes": 1294
+    },
+    {
+      "path": "main/runs/stage1_baseline/manifest.json",
+      "sha256": "b6ef107f4f6df27073ab4c997d9e34b50cc35db2afd659390a26355b0b829f51",
+      "bytes": 3825
+    },
+    {
+      "path": "main/runs/stage1_baseline/reconciliation.csv",
+      "sha256": "d7dc154aa31d9506af45b282504d9954af027d8344ff76111afe7137c9184b5f",
+      "bytes": 1186
+    },
+    {
+      "path": "main/runs/stage1_baseline/scenario_checks.json",
+      "sha256": "9e6d0fe21eb92dbf5233cf6baaf22d70cfb1f869671b4ad70fa963786a9a0123",
+      "bytes": 1500
+    },
+    {
+      "path": "main/runs/stage1_baseline/source_provenance.json",
+      "sha256": "ea2b38bba7889c17bb6acabd4cb0c8205bba1f365e691b2b670d02ed4bbb3169",
+      "bytes": 5988
+    },
+    {
+      "path": "main/runs/stage2_pending_amendment/downstream_net_list.csv",
+      "sha256": "b78d94e4ac970f41bf0aa6538af018a21fe5886d2505b60c129d43a8c80be19e",
+      "bytes": 1015
+    },
+    {
+      "path": "main/runs/stage2_pending_amendment/lineage_credential.json",
+      "sha256": "98f50931bcad29f0dec8353f101245b6ed7996599f6346d9c0be850a88d5bd05",
+      "bytes": 21799
+    },
+    {
+      "path": "main/runs/stage2_pending_amendment/lineage_fields.csv",
+      "sha256": "28c25cd851c5c8443367ff24497314ed851f35a09cd589d8066f4488f3839857",
+      "bytes": 1294
+    },
+    {
+      "path": "main/runs/stage2_pending_amendment/manifest.json",
+      "sha256": "eb4db5cbdd40ef200026b3dd8c7ed02cfb9b2bbf5725b3b15115796eed351e44",
+      "bytes": 4136
+    },
+    {
+      "path": "main/runs/stage2_pending_amendment/reconciliation.csv",
+      "sha256": "4c9d2073ee062e4a16e9d2e3ecf7e68cb1a00c51612673a96f0b64044e24bb6a",
+      "bytes": 1441
+    },
+    {
+      "path": "main/runs/stage2_pending_amendment/scenario_checks.json",
+      "sha256": "54df5c35df7268865004538e84028ecab401189e7756812bd0f4ae5b5ae526a5",
+      "bytes": 963
+    },
+    {
+      "path": "main/runs/stage2_pending_amendment/source_provenance.json",
+      "sha256": "3344ae3a2e400d96053d8fc97f7ee2fa1e28e21e998c4a6d18c88a9a2dfbc45d",
+      "bytes": 7532
+    },
+    {
+      "path": "main/runs/stage3_approved_v2/downstream_net_list.csv",
+      "sha256": "fce5ddde7c35942ae0f0e81c125b2eb571289c45ccbbd889ee1c5ef264894de1",
+      "bytes": 940
+    },
+    {
+      "path": "main/runs/stage3_approved_v2/lineage_credential.json",
+      "sha256": "6f4b15d623bfff80c806fc8e50c664dc452fc81ccd409f8eca91fcdbcdeae20b",
+      "bytes": 28430
+    },
+    {
+      "path": "main/runs/stage3_approved_v2/lineage_fields.csv",
+      "sha256": "360bfb3272237ff2db8046bd45f7b3968ef7490a8ad3ca6636a6e4b7e2ee0948",
+      "bytes": 1323
+    },
+    {
+      "path": "main/runs/stage3_approved_v2/manifest.json",
+      "sha256": "36dd8ed123cb073ea4f7335d59afb3b5d1cb59ca9a5ab2d8e30017f4692fa584",
+      "bytes": 4605
+    },
+    {
+      "path": "main/runs/stage3_approved_v2/reconciliation.csv",
+      "sha256": "6a36ae6563c839f36b0d9629e42bb6ffc472724b1fd6d1bf694f1e3444b9f933",
+      "bytes": 1374
+    },
+    {
+      "path": "main/runs/stage3_approved_v2/scenario_checks.json",
+      "sha256": "4b0c0b49a07990a62c0e015ee8a8d96d7e99efaec9c5a0b4d5b458195e2228e6",
+      "bytes": 1914
+    },
+    {
+      "path": "main/runs/stage3_approved_v2/source_provenance.json",
+      "sha256": "106824e55ce6b951b5c5eea8a5916a76728813be0bec9847db1f708d78d10028",
+      "bytes": 7545
+    },
+    {
+      "path": "main/runs/stage4_add_conversion/downstream_net_list.csv",
+      "sha256": "0500f158f1a93bb5f9327ed87b6bf6d0e3dd75b462c6982583211ebb96c8f500",
+      "bytes": 1010
+    },
+    {
+      "path": "main/runs/stage4_add_conversion/lineage_credential.json",
+      "sha256": "fd6580f97c82e99e9f0546ff8de9fa79433c92d38b1c8ab4969889f762f1a57a",
+      "bytes": 34225
+    },
+    {
+      "path": "main/runs/stage4_add_conversion/lineage_fields.csv",
+      "sha256": "aa8bbb2a0531d390d81716c8fc0b228b2c8f2db817b99cf66fb460c346cf3ebf",
+      "bytes": 1750
+    },
+    {
+      "path": "main/runs/stage4_add_conversion/manifest.json",
+      "sha256": "ff80ed14bdb86c1ae3c2068f911cc885079bec223df265fe9295ad46d8f5c11f",
+      "bytes": 4743
+    },
+    {
+      "path": "main/runs/stage4_add_conversion/reconciliation.csv",
+      "sha256": "1d7d1cebfa0989c33231d44e21374ad7ef63fb8f23c473927dd97b2189c3a793",
+      "bytes": 1661
+    },
+    {
+      "path": "main/runs/stage4_add_conversion/scenario_checks.json",
+      "sha256": "bee5b3fdd330a02d0dbd7e05f06bec2d93f3c26cbeebde1e8576a18f40420286",
+      "bytes": 1023
+    },
+    {
+      "path": "main/runs/stage4_add_conversion/source_provenance.json",
+      "sha256": "3f941fbdad823b6a3cdb5099e1ec72dc8980652636801a447262ad276c693179",
+      "bytes": 7707
+    },
+    {
+      "path": "main/stage_contracts/stage1_baseline.contract.json",
+      "sha256": "9743eba0d35d5438654a2a5707850f85e63aeeb221c94476e7c0e6d439c86270",
+      "bytes": 2669
+    },
+    {
+      "path": "main/stage_contracts/stage2_pending_amendment.contract.json",
+      "sha256": "47be28602c40af591b3ce03b207520a788a5e427a1c19095df999b70e18cbd32",
+      "bytes": 3200
+    },
+    {
+      "path": "main/stage_contracts/stage3_approved_v2.contract.json",
+      "sha256": "12f6cbe7c677a90305b1cdf9c70bf343ba630ab9874d281fbde78d469518f698",
+      "bytes": 3181
+    },
+    {
+      "path": "main/stage_contracts/stage4_add_conversion.contract.json",
+      "sha256": "fdf269d08914a806296dbe6d9af537bad9b610e75c6d9f26a4f28fbac5c9d005",
+      "bytes": 3148
+    },
+    {
+      "path": "main/state.json",
+      "sha256": "ee147581664bbc40d52f999cff92e0683a2c85e7311d508cf5d3476d7adbb4b6",
+      "bytes": 35327
+    }
+  ]
+}

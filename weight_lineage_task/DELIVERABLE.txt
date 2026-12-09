@@ -1,0 +1,148 @@
+GSB1109-PERSONAL-63004 净重反查原字段血缘凭据 — 交付说明
+================================================================
+
+任务：下游清单两条净重都显示 20 千克，需要在 SmarterCSV 真实收发的作业中，
+交出一份能从成品净重反查到参加原值、原字段、单据版次与换算凭据的凭据，
+并覆盖签批版次、同业务号匹配、独立批重复/冲突、换算闸门与增量复用。
+
+一、一键复现
+----------------------------------------------------------------
+在仓库根目录（本文件所在目录的上一级，即 smarter_csv 工作区）执行：
+
+  ruby bin/weight-lineage demo
+      按时间线重跑四个阶段 + 两个出件案例，重新生成 evidence/ 下全部核文件。
+      进程退出码 0 表示 6 组共 42 条叙事核验全部通过。
+
+  ruby bin/weight-lineage verify weight_lineage_task/evidence/main
+  ruby bin/weight-lineage verify weight_lineage_task/evidence/cases/column_swap
+  ruby bin/weight-lineage verify weight_lineage_task/evidence/cases/new_unit_backfill
+      从 current/lineage_credential.json 反向校验：每个已发布净量的参与字段
+      齐备来源文件/实际表头/CSV 行/版次/换算凭据，且按参与原值反算等于成品净量。
+
+  bundle exec rspec -Ilib -Ispec --options /dev/null -r ./spec/spec_helper spec/weight_lineage/
+      14 个示例覆盖时间线、规则闸门、重复/冲突、跨业务号、换列、增量缓存与 CLI。
+
+二、样件结论（与题面数字逐一对应）
+----------------------------------------------------------------
+业务号 BIZ-001（样件一，已签原净重）
+  来件 sources/net_signed_biz001.csv 第 2 行，实际表头“净重”，原值 20 千克，
+  单据版次 NET-V1，签署批次 BATCH-NET-SIGNED-20261118。
+  处置：有已签原净重，以该原值为主，原样直传，成品净重 = 20 千克。
+  四个阶段凭据编号后缀始终为 3b191d27，来源从未改动。
+
+业务号 BIZ-002（样件二，毛皮重核净 + 版次审批）
+  毛重 sources/gross_tickets.csv 第 2 行，表头“毛重”，原值 0.025 吨（GROSS-V1），
+  经已批准换算凭据 CV-T-KG-V1（V1，系数 1000，2026-01-05 签批）换到 25 千克。
+  旧皮重 sources/tare_tickets_v1.csv 第 2 行，表头“皮重”，原值 5 千克（TARE-V1，
+  凭证 TARE-DOC-002-V1）。阶段一/二：25 − 5 = 20 千克，凭据后缀 96ef7165。
+  第三方后来补 sources/tare_tickets_v2_received.csv 的 4 千克（TARE-V2，
+  BATCH-THIRD-PARTY-20261205），状态 received_pending_approval：阶段二只登记为
+  “忽略依赖”，仍沿旧凭据发布 20。
+  审批确认新版（sources/tare_tickets_v2_approved.csv，状态 approved，
+  2026-12-08，supersedes DOC-TARE-001）后阶段三：25 − 4 = 21 千克，
+  净重与血缘一起切换到新凭据后缀 b61073b1，TARE-V2 的 4 千克成为皮重参与字段；
+  旧 TARE-V1 的 5 千克保留在 determination.superseded_chain 与
+  state.json 的 history 归档（旧报告 runs/stage1、stage2 快照原样保留实际依赖）。
+
+业务号 BIZ-003（同值不同业务号陷阱）
+  sources/tare_tickets_v1.csv 第 3 行同样是皮重 5 千克，但业务号 BIZ-003、
+  凭证 TARE-DOC-003-V1；配其本人毛重 0.03 吨 → 30 − 5 = 25 千克。
+  BIZ-002 的血缘只引用 BIZ-002 自己的记录（record_id/CSV 行/凭证号均不同），
+  字段名与数值相似不构成依赖。该规则另由 spec 中“皮重数值相同但业务号不同”用例
+  以“另一业务号存在同值皮重时 BIZ-2 仍因缺少本人皮重而待核”强制验证。
+
+业务号 BIZ-004（换算闸门 + 后续补凭据的增量证据）
+  毛重 sources/gross_tickets_extra.csv 为 30000 克；阶段一至三只有吨→千克凭据，
+  缺少已批准 g→kg 换算，置“待核”不发布（hold_reasons 明示缺少 g→kg 凭据）。
+  阶段四合同补入 sources/credentials/conversion_later_g_to_kg.json
+  （CV-G-KG-V1，系数 0.001，2026-12-10 批准）：30000g → 30kg，30 − 5 = 25。
+
+三、两个“出件核文件与来源”案例
+----------------------------------------------------------------
+1) 真实来件换列：weight_lineage_task/cases/column_swap/
+   来件 inbox/arrival_swapped.csv 经 SmarterCSV::Reader 真实读取，表头顺序为
+   “供应商,业务单号,皮重_千克,毛重_吨”（皮重列在第 3 列、毛重列在第 4 列，与合同
+   计量列顺序相反且使用别名表头）。合同 contracts 式 contract.json 用
+   measurement_columns 别名 + HeaderNormalizer 按列名语义定位，不依赖位置：
+   BIZ-CS-01：毛重“毛重_吨”0.025t→25kg、皮重“皮重_千克”5kg → 20；
+   BIZ-CS-02：0.03t→30kg − 4.5kg → 25.5。
+   核文件：evidence/cases/column_swap/current/reconciliation.csv（逐列算式）、
+   lineage_fields.csv（逐参与字段反查行）、source_provenance.json（实际表头顺序、
+   列映射、sha256、读取引擎、是否缓存）、lineage_credential.json。
+   另有 spec 用 SmarterCSV.generate 当场写出一份换列来件再跑作业，证明真实收发闭环。
+
+2) 声明新版单位但回填旧交易：weight_lineage_task/cases/new_unit_backfill/
+   inbox/arrival_backfill.csv 每行带“单位版次声明=UNIT-KG-2026-V2”，回填的是
+   旧交易 BIZ-BF-002（原始凭证 GROSS-DOC-002 / TARE-DOC-002-V1，原交易版次 V1）
+   与 BIZ-BF-OK。合同载明毛重实际单位为吨，作业记录新版声明但不允许它覆盖合同
+   实际单位：仍用已批准 CV-T-KG-V1（×1000）换算，BIZ-BF-002 核得 20、
+   BIZ-BF-OK 核得 25，血缘保留原始凭证号与原版次。
+   同包 inbox/arrival_new_version_unverifiable.csv 声明 t2026 新版吨，对应
+   CV-T2026-KG-DECL 仅 pending（未签批）：BIZ-BF-NEW 置待核、不发布，
+   原因写入核文件。
+
+四、凭据（可反查）长什么样
+----------------------------------------------------------------
+主成品凭据：weight_lineage_task/evidence/main/current/lineage_credential.json
+  - determinations[].credential_id（含合同号+业务号+依赖指纹短码）
+  - net_weight.value/unit、status（已发布/待核）、basis
+  - participants[]：每个参加的原值字段含 source_id、source_path、source_sha256、
+    csv_row、actual_header、raw_value、unit、document_version、document_status、
+    signed_at/approved_at、batch_id、reference_refs（凭证号/原版次）、
+    conversion{id,version,factor,status,applied_factor}、normalized_value_kg、
+    participant_fingerprint。
+  - superseded_chain：被新版替代的旧版实际依赖（如 TARE-V1 的 5kg）。
+  - ignored_dependencies：未签批/不可用依赖（如阶段二的 4kg 待批件）及原因。
+  - run_changes / preserved_history：20→21、待核→25 的变更与旧报告完整快照。
+  - io_ledger：每次运行 SmarterCSV 真实读取清单与缓存命中清单。
+  - invariants：每条已发布净量的参与字段齐备性/角色齐备性机器核验结果。
+扁平反查表：同目录 lineage_fields.csv（一行一个参加原值，SmarterCSV 写出）。
+下游清单：同目录 downstream_net_list.csv（当前成品；阶段快照在 runs/<阶段>/）。
+逐票核净算式：reconciliation.csv；来源与列解析：source_provenance.json；
+运行台账：runs/<阶段>/manifest.json；总册：evidence/evidence_index.json
+（68 个产物逐个 sha256 + 6 组核验结论，overall_passed=true）。
+
+五、增量复用（“补一条换算凭据时，已通过且不依赖它的重量与原文件不再读取”）
+----------------------------------------------------------------
+状态文件 evidence/main/state.json 保存：来件 sha256 内容寻址解析缓存 parsed、
+每个业务号最新判定 determinations（含 dependency_fingerprint）、history 归档、
+文件台账。每阶段真实 SmarterCSV 读取次数（见各 manifest 与 evidence_index）：
+  stage1 基线            reads=4 cache_hits=0（4 个来件首次真实读取）
+  stage2 待批 4kg 皮重   reads=1 cache_hits=4（只读新增待批件）
+  stage3 批准 V2         reads=1 cache_hits=4（只读新批准皮重件）
+  stage4 补 g→kg 凭据     reads=0 cache_hits=5（5 个原文件全部命中缓存；
+                         BIZ-001/002/003 判定指纹不变，整单复用；
+                         仅 BIZ-004 用缓存原值 + 新凭据重算解锁为 25）
+判定指纹只覆盖发布所依赖的参与原值/版次/换算；未签批观察件不改变已发布判定指纹。
+旧报告 runs/stage1..stage4 各自的 credential/CSV 不可变快照保留当时实际依赖。
+
+六、代码与测试位置
+----------------------------------------------------------------
+实现（纯 Ruby + 本仓 SmarterCSV，无新增运行时依赖）：
+  lib/weight_lineage.rb                 入口与 WeightLineage.run
+  lib/weight_lineage/contract.rb         输入合同、供应商/计量列别名/实际单位/版次/来源
+  lib/weight_lineage/conversion.rb       换算凭据版次、批准状态、单位归一与 Registry
+  lib/weight_lineage/csv_source.rb       SmarterCSV::Reader 真实收件、sha256 解析缓存、读取台账
+  lib/weight_lineage/model.rb            FieldRecord/Participant/Determination 与指纹
+  lib/weight_lineage/engine.rb           原净重优先、同业务号毛皮核净、版次替代、
+                                         独立批重复可追/冲突待核、发布闸门、复用与归档
+  lib/weight_lineage/state.rb            增量状态与历史
+  lib/weight_lineage/reporter.rb         SmarterCSV.generate 出下游清单/血缘 CSV/核文件/凭据
+  lib/weight_lineage/demo.rb             四阶段时间线 + 两案例 + 叙事核验 + 证据总册
+  lib/weight_lineage/cli.rb             run / demo / verify 命令
+  bin/weight-lineage                     可执行入口
+测试：
+  spec/weight_lineage/narrative_package_spec.rb   交付包端到端（Demo + 全部核验 + 产物哈希）
+  spec/weight_lineage/engine_rules_spec.rb         10 组规则用例（含 SmarterCSV 当场写换列件）
+  spec/weight_lineage/cli_spec.rb                  CLI run/verify 与篡改反算失败
+  spec/weight_lineage/lineage_helper.rb            临时作业目录/合同构造助手
+样件数据与合同：
+  weight_lineage_task/contracts/stage1_baseline.json .. stage4_add_conversion.json
+  weight_lineage_task/sources/            六个真实来件 CSV + 两份换算凭据 JSON
+  weight_lineage_task/cases/column_swap/  换列出件输入合同与来件
+  weight_lineage_task/cases/new_unit_backfill/  新版单位声明回填出件输入
+  weight_lineage_task/evidence/           本次运行生成的全部核文件与来源（可随时 demo 重生成）
+
+说明：在本沙箱内运行全量 rspec 时，spec/smarter_csv/writer* 中 39 个硬编码
+/tmp 路径的既有用例会因沙箱禁止写 /tmp 报 Errno::EPERM，与本作业无关；
+本作业 14 个新示例、以及题述基线 value_converters + chunked 共 72 个示例均通过。

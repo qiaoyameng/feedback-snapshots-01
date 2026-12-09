@@ -1,0 +1,37 @@
+{
+  "case": "column_swap",
+  "label": "case_column_swap",
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "换列来件表头顺序确为供应商,业务单号,皮重_千克,毛重_吨",
+      "passed": true,
+      "detail": "[\"供应商\", \"业务单号\", \"皮重_千克\", \"毛重_吨\"]"
+    },
+    {
+      "name": "按合同计量列别名语义定位毛重到第4列实际表头 毛重_吨（不依赖位置）",
+      "passed": true,
+      "detail": "{role: \"gross\", actual_header: \"毛重_吨\", normalized_header: \"毛重吨\", position: 4, matched_alias: \"毛重(吨)\"}"
+    },
+    {
+      "name": "皮重定位到第3列实际表头 皮重_千克",
+      "passed": true,
+      "detail": "{role: \"tare\", actual_header: \"皮重_千克\", normalized_header: \"皮重千克\", position: 3, matched_alias: \"皮重(千克)\"}"
+    },
+    {
+      "name": "换列件 BIZ-CS-01 仍核得 20kg（0.025t×1000−5）",
+      "passed": true,
+      "detail": "net=20 formula=净量 = 毛重[0.025 t × 1000（CV-T-KG-V1）] = 25kg − 皮重[同单位直取 5kg] = 5kg = 20kg"
+    },
+    {
+      "name": "换列件 BIZ-CS-02 核得 25.5kg（0.03t−4.5kg）",
+      "passed": true,
+      "detail": "net=25.5"
+    },
+    {
+      "name": "核文件与来源由 SmarterCSV 真实读取生成",
+      "passed": true,
+      "detail": "[{engine: \"SmarterCSV::Reader\", smarter_csv_version: \"1.19.0\", source_id: \"DOC-CS-SWAP-01\", path: \"inbox/arrival_swapped.csv\", sha256: \"0d1a2ae1dc64b96df403e60d1c2751ee5dcce7af4e1ac49a986b3438d057378f\", row_count: 2, header_count: 4, read_at: \"2026-12-09T20:55:12Z\"}]"
+    }
+  ]
+}

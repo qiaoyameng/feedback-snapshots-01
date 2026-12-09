@@ -1,0 +1,54 @@
+{
+  "generated_at": "2026-12-09T20:55:12Z",
+  "task_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63004/workspace/weight_lineage_task/cases/column_swap",
+  "sources": [
+    {
+      "source_id": "DOC-CS-SWAP-01",
+      "contract_path": "inbox/arrival_swapped.csv",
+      "absolute_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63004/workspace/weight_lineage_task/cases/column_swap/inbox/arrival_swapped.csv",
+      "kind": "weighing",
+      "status": "signed",
+      "version": "SWAP-V1",
+      "batch_id": "BATCH-ARRIVAL-SWAP-20261209",
+      "sha256": "0d1a2ae1dc64b96df403e60d1c2751ee5dcce7af4e1ac49a986b3438d057378f",
+      "read_engine": "SmarterCSV::Reader",
+      "read_from_cache": false,
+      "data_row_count": 2,
+      "header_order_as_received": [
+        "供应商",
+        "业务单号",
+        "皮重_千克",
+        "毛重_吨"
+      ],
+      "raw_header_line": "供应商,业务单号,皮重_千克,毛重_吨\n",
+      "column_resolution": {
+        "header_order": [
+          "供应商",
+          "业务单号",
+          "皮重_千克",
+          "毛重_吨"
+        ],
+        "business_number_header": "业务单号",
+        "supplier_header": "供应商",
+        "columns": {
+          "gross": {
+            "role": "gross",
+            "actual_header": "毛重_吨",
+            "normalized_header": "毛重吨",
+            "position": 4,
+            "matched_alias": "毛重(吨)"
+          },
+          "tare": {
+            "role": "tare",
+            "actual_header": "皮重_千克",
+            "normalized_header": "皮重千克",
+            "position": 3,
+            "matched_alias": "皮重(千克)"
+          }
+        },
+        "unmapped_headers": []
+      }
+    }
+  ],
+  "credential_files": []
+}

@@ -1,0 +1,5 @@
+业务号,发布状态,成品净重(千克),结果类型,参与角色,来源单据,来源文件,CSV行,实际表头,原值,原单位,单据版次,单据状态,签订批准时间,批次,换算凭据,换算版次,换算系数,换算后千克,参与指纹
+BIZ-CS-01,已发布,20,计算结果(毛皮重核净),毛重,DOC-CS-SWAP-01,inbox/arrival_swapped.csv,2,毛重_吨,0.025,t,SWAP-V1,signed,2026-12-09,BATCH-ARRIVAL-SWAP-20261209,CV-T-KG-V1,V1,1000,25,75213217fe8555b0
+BIZ-CS-01,已发布,20,计算结果(毛皮重核净),皮重,DOC-CS-SWAP-01,inbox/arrival_swapped.csv,2,皮重_千克,5,kg,SWAP-V1,signed,2026-12-09,BATCH-ARRIVAL-SWAP-20261209,IDENTITY_SAME_UNIT,self,1,5,c8c1c4077982ce84
+BIZ-CS-02,已发布,25.5,计算结果(毛皮重核净),毛重,DOC-CS-SWAP-01,inbox/arrival_swapped.csv,3,毛重_吨,0.03,t,SWAP-V1,signed,2026-12-09,BATCH-ARRIVAL-SWAP-20261209,CV-T-KG-V1,V1,1000,30,25830c5c2a5a11da
+BIZ-CS-02,已发布,25.5,计算结果(毛皮重核净),皮重,DOC-CS-SWAP-01,inbox/arrival_swapped.csv,3,皮重_千克,4.5,kg,SWAP-V1,signed,2026-12-09,BATCH-ARRIVAL-SWAP-20261209,IDENTITY_SAME_UNIT,self,1,4.5,71aaab3e9262929e

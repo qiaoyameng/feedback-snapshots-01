@@ -1,0 +1,70 @@
+{
+  "label": "case_column_swap",
+  "generated_at": "2026-12-09T20:55:12Z",
+  "contract_id": "CT-GSB1109-PERSONAL-63004-CASE-CSWAP",
+  "contract_fingerprint": "964f978eea10c7da",
+  "io": {
+    "label": "case_column_swap",
+    "smarter_csv_read_count": 1,
+    "cache_hit_count": 0,
+    "smarter_csv_reads": [
+      {
+        "engine": "SmarterCSV::Reader",
+        "smarter_csv_version": "1.19.0",
+        "source_id": "DOC-CS-SWAP-01",
+        "path": "inbox/arrival_swapped.csv",
+        "sha256": "0d1a2ae1dc64b96df403e60d1c2751ee5dcce7af4e1ac49a986b3438d057378f",
+        "row_count": 2,
+        "header_count": 4,
+        "read_at": "2026-12-09T20:55:12Z"
+      }
+    ],
+    "cache_hits": [],
+    "credential_files": [],
+    "notes": []
+  },
+  "reused_determinations": [],
+  "computed_determinations": [
+    {
+      "business_number": "BIZ-CS-01",
+      "status": "published",
+      "net_kg": "20",
+      "fingerprint": "fc5c87191f3d8cf3"
+    },
+    {
+      "business_number": "BIZ-CS-02",
+      "status": "published",
+      "net_kg": "25.5",
+      "fingerprint": "edeefaa23655192f"
+    }
+  ],
+  "changes": [],
+  "outputs": {
+    "downstream_net_list.csv": {
+      "path": "runs/case_column_swap/downstream_net_list.csv",
+      "sha256": "3637e960e7963dade6c953ccd658ef96afef7a1d6fd2779d47a5669fc7244266",
+      "bytes": 466
+    },
+    "lineage_fields.csv": {
+      "path": "runs/case_column_swap/lineage_fields.csv",
+      "sha256": "1b325e04a45e81e5ad8f4a87053797a29d5800c7b21245a1d86d7ac8e3516a40",
+      "bytes": 1132
+    },
+    "reconciliation.csv": {
+      "path": "runs/case_column_swap/reconciliation.csv",
+      "sha256": "6401b14b19aa87cdecc9443ca3f935a2a81a8cbcb72e17c0eeac43c57d615c6c",
+      "bytes": 933
+    },
+    "lineage_credential.json": {
+      "path": "runs/case_column_swap/lineage_credential.json",
+      "sha256": "de27280544fd38767d243e4303a576f9125b7ba00552169d2679b2e8a6ad9b2f",
+      "bytes": 12945
+    },
+    "source_provenance.json": {
+      "path": "runs/case_column_swap/source_provenance.json",
+      "sha256": "7aabd87170a672e811cbe4889c40ba8c545f2f5964eb9a646202a776e1e2cb5e",
+      "bytes": 1863
+    }
+  },
+  "state_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63004/workspace/weight_lineage_task/evidence/cases/column_swap/state.json"
+}

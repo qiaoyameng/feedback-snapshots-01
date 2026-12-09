@@ -1,0 +1,82 @@
+{
+  "contract_id": "CT-GSB1109-PERSONAL-63004-CASE-BACKFILL",
+  "task_id": "GSB1109-PERSONAL-63004",
+  "schema_version": "1.0",
+  "contract_title": "出件核文件二：声明新版单位但回填旧交易（新版声明不覆盖合同载明的实际单位与旧版换算凭据）",
+  "supplier": {
+    "code": "SUP-HH-001",
+    "name": "华衡计量供应商",
+    "aliases": ["华衡计量供应商", "华衡", "SUP-HH-001"]
+  },
+  "unified_unit": "kg",
+  "business_number_column": ["业务号", "业务单号", "biz_no"],
+  "supplier_column": ["供应商", "供应商名称", "supplier"],
+  "measurement_columns": {
+    "net": { "aliases": ["净重", "净重(千克)", "net_weight"] },
+    "gross": {
+      "aliases": ["毛重", "毛重(吨)", "毛重_吨", "毛重数值", "gross_weight", "毛重_吨(2026新版)"]
+    },
+    "tare": { "aliases": ["皮重", "皮重(千克)", "皮重_千克", "皮重数值", "tare_weight"] }
+  },
+  "reference_columns": {
+    "original_voucher": ["原始毛重凭证"],
+    "original_tare_voucher": ["原始皮重凭证"],
+    "original_version": ["原交易版次", "原版次"],
+    "declaration": ["单位版次声明", "新版单位声明"]
+  },
+  "units": {
+    "kg": { "label": "千克", "aliases": ["千克", "kg"] },
+    "t": { "label": "吨", "aliases": ["吨", "公吨", "t"] },
+    "t2026": { "label": "2026新版吨（来件声明，换算凭据待批）", "aliases": ["吨(2026新版)", "t2026", "t_v2"] }
+  },
+  "conversions": [
+    {
+      "id": "CV-T-KG-V1",
+      "version": "V1",
+      "from_unit": "t",
+      "to_unit": "kg",
+      "factor": "1000",
+      "status": "approved",
+      "approved_at": "2026-01-05",
+      "issued_by": "华衡计量供应商 计量凭据组",
+      "basis": "旧交易实际单位吨对应的已批准换算 1 吨 = 1000 千克"
+    },
+    {
+      "id": "CV-T2026-KG-DECL",
+      "version": "V2-DECL",
+      "from_unit": "t2026",
+      "to_unit": "kg",
+      "factor": "1000",
+      "status": "pending",
+      "received_at": "2026-12-09",
+      "issued_by": "第三方计量声明（尚未签批）",
+      "basis": "来件声明的 2026 新版吨换算，缺少已签批凭据，不能据此发布"
+    }
+  ],
+  "sources": [
+    {
+      "id": "DOC-BF-BACKFILL-01",
+      "path": "inbox/arrival_backfill.csv",
+      "kind": "weighing",
+      "status": "signed",
+      "version": "BACKFILL-V1",
+      "signed_at": "2026-12-09",
+      "batch_id": "BATCH-BACKFILL-OLD-TRADES-20261209",
+      "declared_unit_version": "UNIT-KG-2026-V2",
+      "units": { "gross": "t", "tare": "kg" },
+      "note": "来件声明按 UNIT-KG-2026-V2 新版单位回填，但行内携带旧交易原始凭证与 V1 版次；合同载明毛重实际单位仍为吨，须沿用 CV-T-KG-V1 换算并保留原始来源"
+    },
+    {
+      "id": "DOC-BF-NEW-VERSION-02",
+      "path": "inbox/arrival_new_version_unverifiable.csv",
+      "kind": "weighing",
+      "status": "signed",
+      "version": "NEW-UNIT-V2",
+      "signed_at": "2026-12-09",
+      "batch_id": "BATCH-NEW-UNIT-DECL-20261209",
+      "declared_unit_version": "UNIT-T2026-V2",
+      "units": { "gross": "t2026", "tare": "kg" },
+      "note": "声明使用 2026 新版吨单位，对应换算凭据仅为待批状态；无法证实的换算不得发布净量，该业务号置待核"
+    }
+  ]
+}

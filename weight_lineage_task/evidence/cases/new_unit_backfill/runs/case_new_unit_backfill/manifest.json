@@ -1,0 +1,86 @@
+{
+  "label": "case_new_unit_backfill",
+  "generated_at": "2026-12-09T20:55:12Z",
+  "contract_id": "CT-GSB1109-PERSONAL-63004-CASE-BACKFILL",
+  "contract_fingerprint": "2c5fbb6a90a0a51d",
+  "io": {
+    "label": "case_new_unit_backfill",
+    "smarter_csv_read_count": 2,
+    "cache_hit_count": 0,
+    "smarter_csv_reads": [
+      {
+        "engine": "SmarterCSV::Reader",
+        "smarter_csv_version": "1.19.0",
+        "source_id": "DOC-BF-BACKFILL-01",
+        "path": "inbox/arrival_backfill.csv",
+        "sha256": "9b00759ecc823a41e6b64ac8659c72c2df76c8737b1076586973d79ba4e879b8",
+        "row_count": 2,
+        "header_count": 8,
+        "read_at": "2026-12-09T20:55:12Z"
+      },
+      {
+        "engine": "SmarterCSV::Reader",
+        "smarter_csv_version": "1.19.0",
+        "source_id": "DOC-BF-NEW-VERSION-02",
+        "path": "inbox/arrival_new_version_unverifiable.csv",
+        "sha256": "ad3810019d342bba3c3a13a26982da08abf5056ebc51d7f6681204ffd97758cc",
+        "row_count": 1,
+        "header_count": 5,
+        "read_at": "2026-12-09T20:55:12Z"
+      }
+    ],
+    "cache_hits": [],
+    "credential_files": [],
+    "notes": []
+  },
+  "reused_determinations": [],
+  "computed_determinations": [
+    {
+      "business_number": "BIZ-BF-002",
+      "status": "published",
+      "net_kg": "20",
+      "fingerprint": "6b5e51fe63852368"
+    },
+    {
+      "business_number": "BIZ-BF-NEW",
+      "status": "held",
+      "net_kg": null,
+      "fingerprint": "396042eecf6f8b7c"
+    },
+    {
+      "business_number": "BIZ-BF-OK",
+      "status": "published",
+      "net_kg": "25",
+      "fingerprint": "3b06a188772c7a6a"
+    }
+  ],
+  "changes": [],
+  "outputs": {
+    "downstream_net_list.csv": {
+      "path": "runs/case_new_unit_backfill/downstream_net_list.csv",
+      "sha256": "9a40d085b5e3631646bd0247798dba646c540e16e67b03a04d0f387745bccc52",
+      "bytes": 699
+    },
+    "lineage_fields.csv": {
+      "path": "runs/case_new_unit_backfill/lineage_fields.csv",
+      "sha256": "9cd3dc8721f42f5ea0e8df9413ea8ffe87d1d12056f667937b32344850e080bc",
+      "bytes": 1192
+    },
+    "reconciliation.csv": {
+      "path": "runs/case_new_unit_backfill/reconciliation.csv",
+      "sha256": "e5fd6e08befe919f99a8989ee1863388167b99fbb2c15ebefde9514b20f718ad",
+      "bytes": 1135
+    },
+    "lineage_credential.json": {
+      "path": "runs/case_new_unit_backfill/lineage_credential.json",
+      "sha256": "8aee0cf0c39be8db6eb5e400bb6333430fd16772854e047594650673b8d05a33",
+      "bytes": 16856
+    },
+    "source_provenance.json": {
+      "path": "runs/case_new_unit_backfill/source_provenance.json",
+      "sha256": "0dfaad553ed959ff1d80722534b912068fef4165c66a379e7258456cb967066e",
+      "bytes": 4176
+    }
+  },
+  "state_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63004/workspace/weight_lineage_task/evidence/cases/new_unit_backfill/state.json"
+}

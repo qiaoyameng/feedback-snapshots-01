@@ -1,0 +1,320 @@
+{
+  "schema": "weight_lineage_state/1",
+  "created_at": "2026-12-09T20:55:12Z",
+  "files": {
+    "inbox/arrival_swapped.csv": {
+      "sha256": "0d1a2ae1dc64b96df403e60d1c2751ee5dcce7af4e1ac49a986b3438d057378f",
+      "size": 129,
+      "mtime": "2026-12-10T04:42:35+08:00"
+    }
+  },
+  "parsed": {
+    "0d1a2ae1dc64b96df403e60d1c2751ee5dcce7af4e1ac49a986b3438d057378f": {
+      "path": "inbox/arrival_swapped.csv",
+      "sha256": "0d1a2ae1dc64b96df403e60d1c2751ee5dcce7af4e1ac49a986b3438d057378f",
+      "headers": [
+        "供应商",
+        "业务单号",
+        "皮重_千克",
+        "毛重_吨"
+      ],
+      "raw_header": "供应商,业务单号,皮重_千克,毛重_吨\n",
+      "rows": [
+        {
+          "供应商": "华衡计量供应商",
+          "业务单号": "BIZ-CS-01",
+          "皮重_千克": "5",
+          "毛重_吨": "0.025"
+        },
+        {
+          "供应商": "华衡计量供应商",
+          "业务单号": "BIZ-CS-02",
+          "皮重_千克": "4.5",
+          "毛重_吨": "0.03"
+        }
+      ]
+    }
+  },
+  "determinations": {
+    "CT-GSB1109-PERSONAL-63004-CASE-CSWAP::BIZ-CS-01": {
+      "key": "CT-GSB1109-PERSONAL-63004-CASE-CSWAP::BIZ-CS-01",
+      "contract_id": "CT-GSB1109-PERSONAL-63004-CASE-CSWAP",
+      "credential_id": "WL-CRED-CT-GSB1109-PERSONAL-63004-CASE-CSWAP-BIZ-CS-01-fc5c8719",
+      "business_number": "BIZ-CS-01",
+      "supplier": {
+        "code": "SUP-HH-001",
+        "name": "华衡计量供应商",
+        "aliases": [
+          "华衡计量供应商",
+          "华衡计量供应商",
+          "华衡",
+          "SUP-HH-001"
+        ]
+      },
+      "status": "published",
+      "status_label": "已发布",
+      "basis": "gross_minus_tare",
+      "basis_label": "同业务号毛皮重核净",
+      "net_weight": {
+        "value": "20",
+        "unit": "kg"
+      },
+      "formula": "净量 = 毛重[0.025 t × 1000（CV-T-KG-V1）] = 25kg − 皮重[同单位直取 5kg] = 5kg = 20kg",
+      "participants": [
+        {
+          "record_id": "034f8b24bb56",
+          "business_number": "BIZ-CS-01",
+          "supplier_raw": "华衡计量供应商",
+          "role": "gross",
+          "raw_value": "0.025",
+          "raw_value_decimal": "0.025",
+          "unit": "t",
+          "source_id": "DOC-CS-SWAP-01",
+          "source_path": "inbox/arrival_swapped.csv",
+          "source_sha256": "0d1a2ae1dc64b96df403e60d1c2751ee5dcce7af4e1ac49a986b3438d057378f",
+          "csv_row": 2,
+          "actual_header": "毛重_吨",
+          "header_position": 4,
+          "document_version": "SWAP-V1",
+          "document_status": "signed",
+          "signed_at": "2026-12-09",
+          "approved_at": null,
+          "batch_id": "BATCH-ARRIVAL-SWAP-20261209",
+          "chain": "DOC-CS-SWAP-01",
+          "sequence": 1,
+          "supersedes": null,
+          "declared_unit_version": null,
+          "reference_refs": {},
+          "normalized_value_kg": "25",
+          "normalized_unit": "kg",
+          "conversion": {
+            "id": "CV-T-KG-V1",
+            "version": "V1",
+            "from_unit": "t",
+            "to_unit": "kg",
+            "factor": "1000",
+            "status": "approved",
+            "approved": true,
+            "approved_at": "2026-01-05",
+            "issued_by": "华衡计量供应商 计量凭据组",
+            "basis": "1 吨 = 1000 千克",
+            "batch_id": null,
+            "source_file": null,
+            "fingerprint": "cc790ff8402bfea8",
+            "applied_factor": "1000"
+          },
+          "participant_fingerprint": "75213217fe8555b0",
+          "effect": "gross"
+        },
+        {
+          "record_id": "d0ccd5624e06",
+          "business_number": "BIZ-CS-01",
+          "supplier_raw": "华衡计量供应商",
+          "role": "tare",
+          "raw_value": "5",
+          "raw_value_decimal": "5",
+          "unit": "kg",
+          "source_id": "DOC-CS-SWAP-01",
+          "source_path": "inbox/arrival_swapped.csv",
+          "source_sha256": "0d1a2ae1dc64b96df403e60d1c2751ee5dcce7af4e1ac49a986b3438d057378f",
+          "csv_row": 2,
+          "actual_header": "皮重_千克",
+          "header_position": 3,
+          "document_version": "SWAP-V1",
+          "document_status": "signed",
+          "signed_at": "2026-12-09",
+          "approved_at": null,
+          "batch_id": "BATCH-ARRIVAL-SWAP-20261209",
+          "chain": "DOC-CS-SWAP-01",
+          "sequence": 1,
+          "supersedes": null,
+          "declared_unit_version": null,
+          "reference_refs": {},
+          "normalized_value_kg": "5",
+          "normalized_unit": "kg",
+          "conversion": {
+            "id": "IDENTITY_SAME_UNIT",
+            "version": "self",
+            "from_unit": "kg",
+            "to_unit": "kg",
+            "factor": "1",
+            "status": "approved",
+            "approved": true,
+            "approved_at": null,
+            "issued_by": null,
+            "basis": "同一计量单位，无需换算凭据",
+            "batch_id": null,
+            "source_file": null,
+            "fingerprint": "b79dec27daf8dff6",
+            "applied_factor": "1"
+          },
+          "participant_fingerprint": "c8c1c4077982ce84",
+          "effect": "tare"
+        }
+      ],
+      "duplicates": [],
+      "superseded_chain": [],
+      "ignored_dependencies": [],
+      "warnings": [],
+      "hold_reasons": [],
+      "cross_check": null,
+      "dependency_fingerprint": "fc5c87191f3d8cf3",
+      "reused_from_previous_report": false,
+      "computed_at": "2026-12-09T20:55:12Z",
+      "last_seen_label": "case_column_swap",
+      "changes": []
+    },
+    "CT-GSB1109-PERSONAL-63004-CASE-CSWAP::BIZ-CS-02": {
+      "key": "CT-GSB1109-PERSONAL-63004-CASE-CSWAP::BIZ-CS-02",
+      "contract_id": "CT-GSB1109-PERSONAL-63004-CASE-CSWAP",
+      "credential_id": "WL-CRED-CT-GSB1109-PERSONAL-63004-CASE-CSWAP-BIZ-CS-02-edeefaa2",
+      "business_number": "BIZ-CS-02",
+      "supplier": {
+        "code": "SUP-HH-001",
+        "name": "华衡计量供应商",
+        "aliases": [
+          "华衡计量供应商",
+          "华衡计量供应商",
+          "华衡",
+          "SUP-HH-001"
+        ]
+      },
+      "status": "published",
+      "status_label": "已发布",
+      "basis": "gross_minus_tare",
+      "basis_label": "同业务号毛皮重核净",
+      "net_weight": {
+        "value": "25.5",
+        "unit": "kg"
+      },
+      "formula": "净量 = 毛重[0.03 t × 1000（CV-T-KG-V1）] = 30kg − 皮重[同单位直取 4.5kg] = 4.5kg = 25.5kg",
+      "participants": [
+        {
+          "record_id": "4ca528ef2037",
+          "business_number": "BIZ-CS-02",
+          "supplier_raw": "华衡计量供应商",
+          "role": "gross",
+          "raw_value": "0.03",
+          "raw_value_decimal": "0.03",
+          "unit": "t",
+          "source_id": "DOC-CS-SWAP-01",
+          "source_path": "inbox/arrival_swapped.csv",
+          "source_sha256": "0d1a2ae1dc64b96df403e60d1c2751ee5dcce7af4e1ac49a986b3438d057378f",
+          "csv_row": 3,
+          "actual_header": "毛重_吨",
+          "header_position": 4,
+          "document_version": "SWAP-V1",
+          "document_status": "signed",
+          "signed_at": "2026-12-09",
+          "approved_at": null,
+          "batch_id": "BATCH-ARRIVAL-SWAP-20261209",
+          "chain": "DOC-CS-SWAP-01",
+          "sequence": 1,
+          "supersedes": null,
+          "declared_unit_version": null,
+          "reference_refs": {},
+          "normalized_value_kg": "30",
+          "normalized_unit": "kg",
+          "conversion": {
+            "id": "CV-T-KG-V1",
+            "version": "V1",
+            "from_unit": "t",
+            "to_unit": "kg",
+            "factor": "1000",
+            "status": "approved",
+            "approved": true,
+            "approved_at": "2026-01-05",
+            "issued_by": "华衡计量供应商 计量凭据组",
+            "basis": "1 吨 = 1000 千克",
+            "batch_id": null,
+            "source_file": null,
+            "fingerprint": "cc790ff8402bfea8",
+            "applied_factor": "1000"
+          },
+          "participant_fingerprint": "25830c5c2a5a11da",
+          "effect": "gross"
+        },
+        {
+          "record_id": "160d6d968984",
+          "business_number": "BIZ-CS-02",
+          "supplier_raw": "华衡计量供应商",
+          "role": "tare",
+          "raw_value": "4.5",
+          "raw_value_decimal": "4.5",
+          "unit": "kg",
+          "source_id": "DOC-CS-SWAP-01",
+          "source_path": "inbox/arrival_swapped.csv",
+          "source_sha256": "0d1a2ae1dc64b96df403e60d1c2751ee5dcce7af4e1ac49a986b3438d057378f",
+          "csv_row": 3,
+          "actual_header": "皮重_千克",
+          "header_position": 3,
+          "document_version": "SWAP-V1",
+          "document_status": "signed",
+          "signed_at": "2026-12-09",
+          "approved_at": null,
+          "batch_id": "BATCH-ARRIVAL-SWAP-20261209",
+          "chain": "DOC-CS-SWAP-01",
+          "sequence": 1,
+          "supersedes": null,
+          "declared_unit_version": null,
+          "reference_refs": {},
+          "normalized_value_kg": "4.5",
+          "normalized_unit": "kg",
+          "conversion": {
+            "id": "IDENTITY_SAME_UNIT",
+            "version": "self",
+            "from_unit": "kg",
+            "to_unit": "kg",
+            "factor": "1",
+            "status": "approved",
+            "approved": true,
+            "approved_at": null,
+            "issued_by": null,
+            "basis": "同一计量单位，无需换算凭据",
+            "batch_id": null,
+            "source_file": null,
+            "fingerprint": "b79dec27daf8dff6",
+            "applied_factor": "1"
+          },
+          "participant_fingerprint": "71aaab3e9262929e",
+          "effect": "tare"
+        }
+      ],
+      "duplicates": [],
+      "superseded_chain": [],
+      "ignored_dependencies": [],
+      "warnings": [],
+      "hold_reasons": [],
+      "cross_check": null,
+      "dependency_fingerprint": "edeefaa23655192f",
+      "reused_from_previous_report": false,
+      "computed_at": "2026-12-09T20:55:12Z",
+      "last_seen_label": "case_column_swap",
+      "changes": []
+    }
+  },
+  "history": [],
+  "runs": [
+    {
+      "label": "case_column_swap",
+      "generated_at": "2026-12-09T20:55:12Z",
+      "smarter_csv_read_count": 1,
+      "cache_hit_count": 0,
+      "published": [
+        [
+          "BIZ-CS-01",
+          "20",
+          false
+        ],
+        [
+          "BIZ-CS-02",
+          "25.5",
+          false
+        ]
+      ],
+      "held": [],
+      "changes": []
+    }
+  ],
+  "updated_at": "2026-12-09T20:55:12Z"
+}

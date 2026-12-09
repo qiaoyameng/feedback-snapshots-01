@@ -1,0 +1,47 @@
+{
+  "stage": "stage1_baseline",
+  "label": "stage1_baseline",
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "样件一: BIZ-001 已签原净重发布 20kg",
+      "passed": true,
+      "detail": "status=published net=20 basis=signed_original_net"
+    },
+    {
+      "name": "样件一: 血缘回到 net_signed_biz001.csv 实际表头 净重 原值 20 与 NET-V1 版次",
+      "passed": true,
+      "detail": "sources/net_signed_biz001.csv:净重=20@NET-V1"
+    },
+    {
+      "name": "样件二: BIZ-002 毛皮重核净得 20kg",
+      "passed": true,
+      "detail": "net=20 formula=净量 = 毛重[0.025 t × 1000（CV-T-KG-V1）] = 25kg − 皮重[同单位直取 5kg] = 5kg = 20kg"
+    },
+    {
+      "name": "样件二: 毛重 0.025 吨经 CV-T-KG-V1×1000 换到 25kg",
+      "passed": true,
+      "detail": "raw=0.025t norm=25 via CV-T-KG-V1"
+    },
+    {
+      "name": "样件二: 皮重 5kg 来自同一业务号 TARE-DOC-002-V1",
+      "passed": true,
+      "detail": "voucher=TARE-DOC-002-V1 row=2"
+    },
+    {
+      "name": "另一业务号 BIZ-003 同值皮重 5 不得配给 BIZ-002",
+      "passed": true,
+      "detail": "BIZ-003 tare record=77b4313c829b voucher=TARE-DOC-003-V1"
+    },
+    {
+      "name": "缺换算凭据的 BIZ-004 不得发布净量",
+      "passed": true,
+      "detail": "hold=缺少已批准的 g→kg 换算凭据"
+    },
+    {
+      "name": "首跑真实 SmarterCSV 读取 4 个来件",
+      "passed": true,
+      "detail": "reads=4"
+    }
+  ]
+}

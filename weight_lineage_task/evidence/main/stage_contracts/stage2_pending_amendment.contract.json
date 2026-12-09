@@ -1,0 +1,92 @@
+{
+  "contract_id": "CT-GSB1109-PERSONAL-63004",
+  "task_id": "GSB1109-PERSONAL-63004",
+  "schema_version": "1.0",
+  "contract_title": "华衡计量供应商 净重反查血缘作业合同（第二阶段：第三方补 4kg 皮重，尚无签批）",
+  "supplier": {
+    "code": "SUP-HH-001",
+    "name": "华衡计量供应商",
+    "aliases": ["华衡计量供应商", "华衡", "SUP-HH-001"]
+  },
+  "unified_unit": "kg",
+  "business_number_column": ["业务号", "业务单号", "biz_no"],
+  "supplier_column": ["供应商", "供应商名称", "supplier"],
+  "measurement_columns": {
+    "net": { "aliases": ["净重", "净重(千克)", "净重_千克", "已签原净重", "net_weight"] },
+    "gross": { "aliases": ["毛重", "毛重(吨)", "毛重_吨", "毛重数值", "gross_weight"] },
+    "tare": { "aliases": ["皮重", "皮重(千克)", "皮重_千克", "皮重数值", "tare_weight"] }
+  },
+  "unit_columns": {
+    "gross": ["毛重单位", "毛重实际单位"],
+    "tare": ["皮重单位", "皮重实际单位"],
+    "net": ["净重单位"]
+  },
+  "reference_columns": {
+    "voucher": ["凭证号", "凭证编号", "原始毛重凭证", "原始皮重凭证"],
+    "original_voucher": ["原始毛重凭证"],
+    "original_version": ["原交易版次", "原版次"],
+    "declaration": ["单位版次声明", "新版单位声明"]
+  },
+  "units": {
+    "kg": { "label": "千克", "aliases": ["千克", "公斤", "kg"] },
+    "t": { "label": "吨", "aliases": ["吨", "公吨", "t"] },
+    "g": { "label": "克", "aliases": ["克", "g"] }
+  },
+  "conversion_files": ["sources/credentials/conversions_v1.json"],
+  "sources": [
+    {
+      "id": "DOC-NET-001",
+      "path": "sources/net_signed_biz001.csv",
+      "kind": "net",
+      "status": "signed",
+      "version": "NET-V1",
+      "signed_at": "2026-11-18",
+      "batch_id": "BATCH-NET-SIGNED-20261118",
+      "unit": "kg"
+    },
+    {
+      "id": "DOC-GROSS-002",
+      "path": "sources/gross_tickets.csv",
+      "kind": "gross",
+      "status": "signed",
+      "version": "GROSS-V1",
+      "signed_at": "2026-11-20",
+      "batch_id": "BATCH-WEIGH-20261120",
+      "unit": "t"
+    },
+    {
+      "id": "DOC-TARE-001",
+      "path": "sources/tare_tickets_v1.csv",
+      "kind": "tare",
+      "status": "approved",
+      "version": "TARE-V1",
+      "approved_at": "2026-11-21",
+      "batch_id": "BATCH-TARE-20261121",
+      "unit": "kg"
+    },
+    {
+      "id": "DOC-TARE-02-PENDING",
+      "path": "sources/tare_tickets_v2_received.csv",
+      "kind": "tare",
+      "status": "received_pending_approval",
+      "version": "TARE-V2",
+      "received_at": "2026-12-05",
+      "batch_id": "BATCH-THIRD-PARTY-20261205",
+      "chain": "TARE-BIZ002-CHAIN",
+      "sequence": 2,
+      "supersedes": "DOC-TARE-001",
+      "unit": "kg",
+      "note": "第三方后来为同一业务号 BIZ-002 补的 4kg 皮重，尚无签批，不得替代旧凭据"
+    },
+    {
+      "id": "DOC-GROSS-004",
+      "path": "sources/gross_tickets_extra.csv",
+      "kind": "gross",
+      "status": "signed",
+      "version": "GROSS-EXTRA-V1",
+      "signed_at": "2026-11-22",
+      "batch_id": "BATCH-WEIGH-EXTRA-20261122",
+      "unit": "g"
+    }
+  ]
+}
