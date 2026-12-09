@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 
 from . import (
-    exposition, gc_collector, metrics, metrics_core, platform_collector,
-    process_collector, registry,
+    exposition, gc_collector, latency_report, metrics, metrics_core,
+    platform_collector, process_collector, registry,
 )
 from .exposition import (
     CONTENT_TYPE_LATEST, CONTENT_TYPE_PLAIN_0_0_4, CONTENT_TYPE_PLAIN_1_0_0,
