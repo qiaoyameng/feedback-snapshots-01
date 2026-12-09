@@ -11,6 +11,7 @@
 import operator
 import os
 import re
+import tempfile
 import time
 import warnings
 import zipfile
@@ -893,13 +894,29 @@ class Workbook(xmlwriter.XMLwriter):
 
     def _store_workbook(self) -> None:
         # pylint: disable=consider-using-with
-        # Create the xlsx/zip file.
-        xlsx_file = ZipFile(
-            self.filename,
-            "w",
-            compression=ZIP_DEFLATED,
-            allowZip64=self.allow_zip64,
-        )
+        # Create the xlsx/zip file. For a filename target the package is built
+        # in a temp file and moved into place when complete, so an interrupted
+        # close never leaves a partial workbook.
+        zip_target = self.filename
+        tmp_filename = None
+
+        if isinstance(self.filename, (str, os.PathLike)):
+            directory = os.path.dirname(os.path.abspath(self.filename))
+            fd, tmp_filename = tempfile.mkstemp(dir=directory, suffix=".xlsx.tmp")
+            os.close(fd)
+            zip_target = tmp_filename
+
+        try:
+            xlsx_file = ZipFile(
+                zip_target,
+                "w",
+                compression=ZIP_DEFLATED,
+                allowZip64=self.allow_zip64,
+            )
+        except OSError:
+            if tmp_filename is not None:
+                os.remove(tmp_filename)
+            raise
 
         # Assemble worksheets into a workbook.
         packager = self._get_packager()
@@ -989,7 +1006,15 @@ class Workbook(xmlwriter.XMLwriter):
                         os.remove(xml_files[i][0])
                     raise
 
-        xlsx_file.close()
+        try:
+            xlsx_file.close()
+        except Exception:
+            if tmp_filename is not None and os.path.exists(tmp_filename):
+                os.remove(tmp_filename)
+            raise
+
+        if tmp_filename is not None:
+            os.replace(tmp_filename, self.filename)
 
     def _add_sheet(self, name, worksheet_class=None):
         # Utility for shared code in add_worksheet() and add_chartsheet().

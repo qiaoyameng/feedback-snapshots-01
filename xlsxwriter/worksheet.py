@@ -293,6 +293,10 @@ FUTURE_FUNCTIONS = {
 # matched so that they can be skipped in case they contain a function name.
 RE_FUNCTION_NAME = re.compile(r'"[^"]*"|\b([A-Z][A-Z0-9.]*)\(')
 
+# Match the <c> cell elements in a serialized worksheet row. Used for merging
+# late cell updates into a row that has already been written to disk.
+RE_CELL_ELEMENT = re.compile(r'<c r="([A-Z]+[0-9]+)"[^>]*(?:/>|>.*?</c>)')
+
 
 def _has_dynamic_function(formula: str) -> bool:
     # Check if a formula contains a dynamic function, ignoring string literals.
@@ -668,6 +672,18 @@ class Worksheet(xmlwriter.XMLwriter):
         self.row_data_fh = None
         self.row_data_fh_closed = False
 
+        # In constant_memory mode, rows that have already been flushed can
+        # still receive late cell updates. The row lengths record each row's
+        # position in the spool and late_rows holds only the recently updated
+        # rows until the worksheet is assembled.
+        self.row_lengths: Dict[int, int] = {}
+        self.row_offsets: Dict[int, int] = {}
+        self.late_rows: Dict[int, dict] = {}
+        self.row_data_writer = None
+        self._flushing_late_row = None
+        self.late_filters: Dict[int, bool] = {}
+        self.subtotal_formulas = []
+
         self.vertical_dpi = 0
         self.horizontal_dpi = 0
 
@@ -852,7 +868,13 @@ class Worksheet(xmlwriter.XMLwriter):
         str_error = 0
 
         # Check that row and col are valid and store max and min values.
-        if self._check_dimensions(row, col):
+        # The dimensions aren't changed for an amendment to a flushed row.
+        if self.constant_memory and row < self.previous_row:
+            if row < 0 or col < 0 or row >= self.xls_rowmax or col >= self.xls_colmax:
+                return -1
+            if not self._row_has_cell(row, col):
+                return -1
+        elif self._check_dimensions(row, col):
             return -1
 
         # Check that the string is < 32767 UTF-16 units. A string can't exceed
@@ -873,6 +895,13 @@ class Worksheet(xmlwriter.XMLwriter):
 
         # Store the cell data in the worksheet data table.
         self.table[row][col] = CellStringTuple(string_index, cell_format)
+
+        # Amend an existing cell in a flushed row, if any.
+        if self.constant_memory and row < self.previous_row:
+            if not self._store_late_cell(
+                row, col, CellStringTuple(string_index, cell_format)
+            ):
+                return -1
 
         return str_error
 
@@ -928,12 +957,24 @@ class Worksheet(xmlwriter.XMLwriter):
             number = float(number)
 
         # Check that row and col are valid and store max and min values.
-        if self._check_dimensions(row, col):
+        # The dimensions aren't changed for an amendment to a flushed row.
+        if self.constant_memory and row < self.previous_row:
+            if row < 0 or col < 0 or row >= self.xls_rowmax or col >= self.xls_colmax:
+                return -1
+            if not self._row_has_cell(row, col):
+                return -1
+        elif self._check_dimensions(row, col):
             return -1
 
         # Write previous row if in in-line string constant_memory mode.
         if self.constant_memory and row > self.previous_row:
             self._write_single_row(row)
+
+        # Amend an existing cell in a flushed row, if any.
+        if self.constant_memory and row < self.previous_row:
+            if not self._store_late_cell(row, col, CellNumberTuple(number, cell_format)):
+                return -1
+            return 0
 
         # Store the cell data in the worksheet data table.
         self.table[row][col] = CellNumberTuple(number, cell_format)
@@ -970,7 +1011,13 @@ class Worksheet(xmlwriter.XMLwriter):
             return 0
 
         # Check that row and col are valid and store max and min values.
-        if self._check_dimensions(row, col):
+        # The dimensions aren't changed for an amendment to a flushed row.
+        if self.constant_memory and row < self.previous_row:
+            if row < 0 or col < 0 or row >= self.xls_rowmax or col >= self.xls_colmax:
+                return -1
+            if not self._row_has_cell(row, col):
+                return -1
+        elif self._check_dimensions(row, col):
             return -1
 
         # Write previous row if in in-line string constant_memory mode.
@@ -979,6 +1026,11 @@ class Worksheet(xmlwriter.XMLwriter):
 
         # Store the cell data in the worksheet data table.
         self.table[row][col] = CellBlankTuple(cell_format)
+
+        # Amend an existing cell in a flushed row, if any.
+        if self.constant_memory and row < self.previous_row:
+            if not self._store_late_cell(row, col, CellBlankTuple(cell_format)):
+                return -1
 
         return 0
 
@@ -1019,7 +1071,14 @@ class Worksheet(xmlwriter.XMLwriter):
         cell_format: Optional[Format] = None,
         value=0,
     ) -> Literal[0, -1, -2]:
-        if self._check_dimensions(row, col):
+        # Check that row and col are valid and store max and min values.
+        # The dimensions aren't changed for an amendment to a flushed row.
+        if self.constant_memory and row < self.previous_row:
+            if row < 0 or col < 0 or row >= self.xls_rowmax or col >= self.xls_colmax:
+                return -1
+            if not self._row_has_cell(row, col):
+                return -1
+        elif self._check_dimensions(row, col):
             return -1
 
         if formula is None or formula == "":
@@ -1047,6 +1106,13 @@ class Worksheet(xmlwriter.XMLwriter):
 
         # Store the cell data in the worksheet data table.
         self.table[row][col] = CellFormulaTuple(formula, cell_format, value)
+
+        # Amend an existing cell in a flushed row, if any.
+        if self.constant_memory and row < self.previous_row:
+            if not self._store_late_cell(
+                row, col, CellFormulaTuple(formula, cell_format, value)
+            ):
+                return -1
 
         return 0
 
@@ -1249,6 +1315,7 @@ class Worksheet(xmlwriter.XMLwriter):
             formula, cell_format, value, cell_range, atype
         )
 
+
         # Pad out the rest of the area with formatted zeroes.
         if not self.constant_memory:
             for row in range(first_row, last_row + 1):
@@ -1285,7 +1352,13 @@ class Worksheet(xmlwriter.XMLwriter):
     # Undecorated version of write_datetime().
     def _write_datetime(self, row: int, col: int, date, cell_format=None) -> int:
         # Check that row and col are valid and store max and min values.
-        if self._check_dimensions(row, col):
+        # The dimensions aren't changed for an amendment to a flushed row.
+        if self.constant_memory and row < self.previous_row:
+            if row < 0 or col < 0 or row >= self.xls_rowmax or col >= self.xls_colmax:
+                return -1
+            if not self._row_has_cell(row, col):
+                return -1
+        elif self._check_dimensions(row, col):
             return -1
 
         # Write previous row if in in-line string constant_memory mode.
@@ -1301,6 +1374,13 @@ class Worksheet(xmlwriter.XMLwriter):
 
         # Store the cell data in the worksheet data table.
         self.table[row][col] = CellDatetimeTuple(number, cell_format)
+
+        # Amend an existing cell in a flushed row, if any.
+        if self.constant_memory and row < self.previous_row:
+            if not self._store_late_cell(
+                row, col, CellDatetimeTuple(number, cell_format)
+            ):
+                return -1
 
         return 0
 
@@ -1327,7 +1407,13 @@ class Worksheet(xmlwriter.XMLwriter):
     # Undecorated version of write_boolean().
     def _write_boolean(self, row: int, col: int, boolean, cell_format=None) -> int:
         # Check that row and col are valid and store max and min values.
-        if self._check_dimensions(row, col):
+        # The dimensions aren't changed for an amendment to a flushed row.
+        if self.constant_memory and row < self.previous_row:
+            if row < 0 or col < 0 or row >= self.xls_rowmax or col >= self.xls_colmax:
+                return -1
+            if not self._row_has_cell(row, col):
+                return -1
+        elif self._check_dimensions(row, col):
             return -1
 
         # Write previous row if in in-line string constant_memory mode.
@@ -1341,6 +1427,11 @@ class Worksheet(xmlwriter.XMLwriter):
 
         # Store the cell data in the worksheet data table.
         self.table[row][col] = CellBooleanTuple(value, cell_format)
+
+        # Amend an existing cell in a flushed row, if any.
+        if self.constant_memory and row < self.previous_row:
+            if not self._store_late_cell(row, col, CellBooleanTuple(value, cell_format)):
+                return -1
 
         return 0
 
@@ -1440,6 +1531,7 @@ class Worksheet(xmlwriter.XMLwriter):
 
         # Store the hyperlink data in a separate structure.
         self.hyperlinks[row][col] = url
+
 
         return 0
 
@@ -1584,7 +1676,140 @@ class Worksheet(xmlwriter.XMLwriter):
             string_index, cell_format, raw_string
         )
 
+        # Amend an existing cell in a flushed row, if any.
+        if self.constant_memory and row < self.previous_row:
+            if not self._store_late_cell(
+                row, col, CellRichStringTuple(string_index, cell_format, raw_string)
+            ):
+                return -1
+
         return 0
+
+    def write_subtotal(
+        self,
+        row: int,
+        col: int,
+        first_row: int,
+        last_row: int,
+        column: int,
+        cell_format: Optional[Format] = None,
+        visible: bool = False,
+    ) -> Literal[0, -1]:
+        """
+        Write a SUBTOTAL formula with a cached result.
+
+        In ``constant_memory`` mode cell data is flushed as it is written, so
+        formuas can't see the earlier rows when the file is closed. This
+        method computes the result from the final worksheet data before the
+        workbook is closed and stores it as the formula's cached value.
+
+        Args:
+            row:         Formula cell row (zero indexed).
+            col:         Formula cell column (zero indexed).
+            first_row:   First row of the subtotal range.
+            last_row:    Last row of the subtotal range.
+            column:      Column of the subtotal range.
+            cell_format: Optional cell Format object.
+            visible:     Backfill the total over visible/conforming rows only.
+
+        Returns:
+            0:  Success.
+            -1: Row or column is out of worksheet bounds.
+
+        """
+        if self.constant_memory and row < self.previous_row:
+            if row < 0 or col < 0 or row >= self.xls_rowmax or col >= self.xls_colmax:
+                return -1
+        elif self._check_dimensions(row, col):
+            return -1
+
+        if visible:
+            function = 109
+        else:
+            function = 9
+
+        cell_range = xl_range(first_row, column, last_row, column)
+        formula = f"SUBTOTAL({function},{cell_range})"
+
+        self.subtotal_formulas.append(
+            (row, col, first_row, last_row, column, visible, cell_format)
+        )
+
+        # Store the formula with a placeholder value. The final value is
+        # calculated when the workbook is closed.
+        self.table[row][col] = CellFormulaTuple(formula, cell_format, 0)
+
+        return 0
+
+    def _prepare_subtotal_formulas(self) -> None:
+        # Calculate and store the cached values for write_subtotal() formulas.
+        for (
+            row,
+            col,
+            first_row,
+            last_row,
+            column,
+            visible,
+            cell_format,
+        ) in self.subtotal_formulas:
+            value = self._calculate_subtotal(first_row, last_row, column, visible)
+            formula = (
+                f"SUBTOTAL({109 if visible else 9},"
+                f"{xl_range(first_row, column, last_row, column)})"
+            )
+            cell = CellFormulaTuple(formula, cell_format, value)
+
+            # The formula row may already have been flushed, so amend the
+            # existing cell rather than writing to the in-memory table.
+            if row < self.previous_row and row in self.row_offsets:
+                self._store_late_cell(row, col, cell)
+            else:
+                self.table[row][col] = cell
+
+    def _calculate_subtotal(self, first_row, last_row, column, visible) -> float:
+        # Sum the numeric values in a column range. If visible is set, only
+        # rows that aren't manually hidden or filtered out are included.
+        total = 0.0
+
+        for row in range(first_row, last_row + 1):
+            if visible and not self._row_is_visible(row):
+                continue
+
+            cell = self._get_row_cell(row, column)
+            cell_type = cell.__class__.__name__ if cell is not None else "None"
+
+            if cell_type in ("Number", "Datetime"):
+                total += float(cell.number)
+
+            elif cell_type in ("Formula", "ArrayFormula"):
+                try:
+                    total += float(cell.value)
+                except (TypeError, ValueError):
+                    pass
+
+        return total
+
+    def _row_is_visible(self, row: int) -> bool:
+        # A row is visible unless it is manually hidden or doesn't match the
+        # active filters.
+        row_info = self.row_info.get(row)
+        if row_info is not None and row_info.hidden:
+            return False
+
+        if self.late_filters and row > self.dim_rowmin:
+            return self._row_matches_filters(row)
+
+        return True
+
+    def _get_row_cell(self, row: int, col: int):
+        # Get a cell from the current table or from the row spool.
+        if row in self.table and self.table[row].get(col) is not None:
+            return self.table[row][col]
+
+        if row in self.row_offsets:
+            return self._read_spooled_row(row).get(col)
+
+        return None
 
     def add_write_handler(self, user_type, user_function) -> None:
         """
@@ -1738,6 +1963,13 @@ class Worksheet(xmlwriter.XMLwriter):
         # Store the cell error and image index in the worksheet data table.
         self.table[row][col] = CellErrorTuple("#VALUE!", cell_format, image_index)
 
+        # Amend an existing cell in a flushed row, if any.
+        if self.constant_memory and row < self.previous_row:
+            if not self._store_late_cell(
+                row, col, CellErrorTuple("#VALUE!", cell_format, image_index)
+            ):
+                return -1
+
         return 0
 
     @convert_cell_args
@@ -1886,7 +2118,7 @@ class Worksheet(xmlwriter.XMLwriter):
             -2: String longer than 32k characters.
 
         """
-        # Check that row and col are valid and store max and min values
+        # Check that row and col are valid and store max and min values.
         if self._check_dimensions(row, col):
             return -1
 
@@ -2380,8 +2612,14 @@ class Worksheet(xmlwriter.XMLwriter):
         else:
             min_col = 0
 
-        # Check that row is valid.
-        if self._check_dimensions(row, min_col):
+        # Check that row is valid. Late updates to a flushed row don't
+        # change the dimensions and are merged when the file is assembled.
+        if self.constant_memory and row < self.previous_row:
+            if row < 0 or row >= self.xls_rowmax:
+                return -1
+            if row not in self.row_offsets:
+                return -1
+        elif self._check_dimensions(row, min_col):
             return -1
 
         if height is None:
@@ -2403,14 +2641,23 @@ class Worksheet(xmlwriter.XMLwriter):
 
         self.outline_row_level = max(self.outline_row_level, level)
 
-        # Store the row properties.
-        self.row_info[row] = RowInfo(
+        # Store the row properties. Late updates to a flushed row keep the
+        # row in its physical position but replace its attributes.
+        if self.constant_memory and row < self.previous_row:
+            if row not in self.row_offsets:
+                return -1
+
+            if self._late_amend_row(row, height, cell_format, options):
+                return 0
+
+        row_info = RowInfo(
             height=height,
             row_format=cell_format,
             hidden=hidden,
             level=level,
             collapsed=collapsed,
         )
+        self.row_info[row] = row_info
 
         # Store the row sizes for use when calculating image vertices.
         self.row_sizes[row] = [height, hidden]
@@ -2651,6 +2898,8 @@ class Worksheet(xmlwriter.XMLwriter):
             self.filter_type[col] = 0
 
         self.filter_on = 1
+        self._store_late_filter(col)
+
 
     def filter_column_list(self, col: int, filters: List[str]) -> None:
         """
@@ -2693,6 +2942,7 @@ class Worksheet(xmlwriter.XMLwriter):
         self.filter_cols[col] = filters
         self.filter_type[col] = 1
         self.filter_on = 1
+        self._store_late_filter(col)
 
     @convert_range_args
     def data_validation(
@@ -5156,8 +5406,16 @@ class Worksheet(xmlwriter.XMLwriter):
             # Set as the worksheet filehandle until the file is assembled.
             self.fh = self.row_data_fh
 
+            # A transient writer for serializing rows, such as late updates,
+            # that are modified after they have been flushed.
+            self.row_data_writer = StringIO()
+
     def _assemble_xml_file(self) -> None:
         # Assemble and write the XML file.
+
+        # Calculate the final values of any deferred subtotal formulas.
+        if self.subtotal_formulas:
+            self._prepare_subtotal_formulas()
 
         # Write the XML declaration.
         self._xml_declaration()
@@ -6215,6 +6473,126 @@ class Worksheet(xmlwriter.XMLwriter):
 
         sparkline[user_color] = Color._from_value(options[user_color])
 
+    def _read_spooled_row(self, row: int) -> Dict[int, Any]:
+        # Read and parse the cells of a single row from the row spool. Late
+        # amendments to the row are applied in place.
+        # The current, unflushed row is still in the worksheet table.
+        table_row = self.table.get(row)
+        if table_row:
+            cells: Dict[int, Any] = dict(table_row)
+        else:
+            cells = {}
+
+        offset = self.row_offsets.get(row)
+        length = self.row_lengths.get(row, 0)
+        if offset is None:
+            return cells
+
+        # The row has been flushed, so the spooled cells replace any stale
+        # table values for the same row.
+        cells = {}
+
+        self.row_data_fh.seek(offset)
+        data = self.row_data_fh.read(length)
+        self.row_data_fh.seek(0, os.SEEK_END)
+
+        late_row = self.late_rows.get(row, {})
+        late_cells = late_row.get("cells", {})
+
+        if data.endswith("/>"):
+            row_xml = ""
+        else:
+            tag_end = data.index(">") + 1
+            row_xml = data[tag_end:-len("</row>")]
+
+        for match in RE_CELL_ELEMENT.finditer(row_xml):
+            cell_ref = match.group(1)
+            try:
+                _, col = xl_cell_to_rowcol(cell_ref)
+            except AttributeError:
+                continue
+            cells[col] = self._parse_cell_xml(match.group(0))
+
+        for col, cell in late_cells.items():
+            cells[col] = cell
+
+        return cells
+
+    def _parse_cell_xml(self, cell_xml: str):
+        # Convert a serialized cell element back to a cell tuple for chart
+        # cached data.
+        from xml.etree import ElementTree
+
+        element = ElementTree.fromstring(cell_xml)
+
+        cell_type = element.get("t", "n")
+        value = element.findtext("v")
+
+        if cell_type == "inlineStr":
+            text = element.find("is/t")
+            cell_value = "" if text is None else (text.text or "")
+            return CellStringTuple(cell_value, None)
+
+        if cell_type == "s":
+            return CellStringTuple(value, None)
+
+        if cell_type == "str":
+            return CellFormulaTuple("", None, value)
+
+        if cell_type == "b":
+            return CellBooleanTuple(value, None)
+
+        if cell_type == "e":
+            return CellErrorTuple(value, None, None)
+
+        if value is None:
+            return CellBlankTuple(None)
+
+        return CellNumberTuple(float(value), None)
+
+    def _get_spooled_range_data(self, row_start, col_start, row_end, col_end):
+        # Read chart data for a constant_memory worksheet from the row spool.
+        # Only the rows and cells in the requested range are parsed, so the
+        # full worksheet body isn't resident in memory.
+        data = []
+
+        for row_num in range(row_start, row_end + 1):
+            if row_num not in self.row_offsets and row_num not in self.table:
+                data.extend([None] * (col_end - col_start + 1))
+                continue
+
+            row_cells = self._read_spooled_row(row_num)
+
+            for col_num in range(col_start, col_end + 1):
+                cell = row_cells.get(col_num)
+                if cell is None:
+                    data.append(None)
+                    continue
+                data.append(self._cell_to_cache_value(cell))
+
+        return data
+
+    def _cell_to_cache_value(self, cell):
+        # Convert a cell tuple to the value used in chart cached data.
+        cell_type = cell.__class__.__name__
+
+        if cell_type in ("Number", "Datetime"):
+            return f"{cell.number:.16g}"
+
+        if cell_type in ("String", "RichString"):
+            return cell.string
+
+        if cell_type in ("Formula", "ArrayFormula"):
+            return 0 if cell.value is None else cell.value
+
+        if cell_type == "Boolean":
+            return cell.boolean
+
+        if cell_type == "Blank":
+            return ""
+
+        return None
+
     def _get_range_data(self, row_start, col_start, row_end, col_end):
         # Returns a range of data from the worksheet _table to be used in
         # chart cached data. Strings are returned as SST ids and decoded
@@ -6222,7 +6600,9 @@ class Worksheet(xmlwriter.XMLwriter):
         # Excel can chart have series with data missing.
 
         if self.constant_memory:
-            return ()
+            return self._get_spooled_range_data(
+                row_start, col_start, row_end, col_end
+            )
 
         data = []
 
@@ -6744,16 +7124,11 @@ class Worksheet(xmlwriter.XMLwriter):
         else:
             self._xml_start_tag("sheetData")
 
-            # Rewind the filehandle that was used for temp row data.
-            buff_size = 65536
-            self.row_data_fh.seek(0)
-            data = self.row_data_fh.read(buff_size)
-
-            while data:
-                self.fh.write(data)
-                data = self.row_data_fh.read(buff_size)
+            # Write the spooled rows, merging any late row updates.
+            self._write_merged_sheet_data()
 
             self.row_data_fh.close()
+            self.row_data_fh_closed = True
             os.unlink(self.row_data_filename)
 
             self._xml_end_tag("sheetData")
@@ -6959,6 +7334,9 @@ class Worksheet(xmlwriter.XMLwriter):
         row_num = self.previous_row
         self.previous_row = current_row_num
 
+        start = self.row_data_fh.tell()
+        self.row_offsets[row_num] = start
+
         if row_num in self.row_info or row_num in self.comments or self.table[row_num]:
             # Only process rows with formatting, cell data and/or comments.
 
@@ -6982,8 +7360,374 @@ class Worksheet(xmlwriter.XMLwriter):
                 # Row attributes or comments only.
                 self._write_empty_row(row_num, span, self.row_info[row_num])
 
-        # Reset table.
+        # Store the length of the row in the spool so that a later update to
+        # the row can be replaced when the worksheet is assembled.
+        self.row_lengths[row_num] = self.row_data_fh.tell() - start
+
+        # Reset table. Rows in the row_info table are kept since their
+        # properties are still needed for output.
         self.table.clear()
+
+    def _store_late_filter(self, col: int) -> None:
+        # Record that a filter was applied to a column after some data rows
+        # may already have been flushed. The filter is applied to those rows
+        # when the worksheet is assembled.
+        if self.constant_memory and self.previous_row > 0:
+            self.late_filters[col] = True
+
+    def _row_filter_cells(self, row: int) -> Dict[int, Any]:
+        # Get the cells for a data row, including any late amendments, for
+        # filter evaluation.
+        if row in self.row_offsets or row in self.table:
+            return self._read_spooled_row(row)
+        return {}
+
+    def _row_matches_filters(self, row: int) -> bool:
+        # Test a data row against all active worksheet filters.
+        if not self.late_filters:
+            return True
+
+        cells = self._row_filter_cells(row)
+
+        for col in self.late_filters:
+            if col not in self.filter_cols:
+                continue
+
+            cell = cells.get(col)
+            value = self._filter_value(cell)
+            filter_type = self.filter_type.get(col, 0)
+
+            if filter_type == 1:
+                matched = self._value_in_filter_list(value, self.filter_cols[col])
+            else:
+                matched = self._value_matches_custom_filter(
+                    value, self.filter_cols[col]
+                )
+
+            if not matched:
+                return False
+
+        return True
+
+    @staticmethod
+    def _filter_value(cell) -> str:
+        # Convert a cell to a string for filtering comparison.
+        if cell is None:
+            return ""
+
+        cell_type = cell.__class__.__name__
+
+        if cell_type in ("Number", "Datetime"):
+            number = cell.number
+            if float(number).is_integer():
+                return str(int(number))
+            return str(number)
+
+        if cell_type in ("String", "RichString"):
+            return cell.string
+
+        if cell_type in ("Formula", "ArrayFormula"):
+            return "" if cell.value is None else str(cell.value)
+
+        if cell_type == "Boolean":
+            return "TRUE" if cell.boolean else "FALSE"
+
+        return ""
+
+    @staticmethod
+    def _value_in_filter_list(value: str, filters) -> bool:
+        # Compare a value against a list filter, including the blanks option.
+        str_value = value
+        has_blanks = any(str(item).lower() == "blanks" for item in filters)
+
+        if str_value == "":
+            return has_blanks
+
+        return str_value in [str(item) for item in filters]
+
+    @staticmethod
+    def _compare_filter_values(value: str, token) -> int:
+        # Numeric comparison when both values are numeric, else text compare.
+        try:
+            lhs = float(value)
+            rhs = float(token)
+        except (TypeError, ValueError):
+            lhs = str(value).lower()
+            rhs = str(token).lower()
+
+        if lhs == rhs:
+            return 0
+        if lhs < rhs:
+            return -1
+        return 1
+
+    def _apply_filter_operator(self, value: str, operator: int, token) -> bool:
+        # Apply a single custom filter operator to a value.
+        result = self._compare_filter_values(value, token)
+
+        if operator == 1:  # <
+            return result < 0
+        if operator == 2:  # ==
+            return result == 0
+        if operator == 3:  # <=
+            return result <= 0
+        if operator == 4:  # >
+            return result > 0
+        if operator == 5:  # !=
+            return result != 0
+        if operator == 6:  # >=
+            return result >= 0
+
+        # Unsupported operator, such as top/bottom filters.
+        return True
+
+    def _value_matches_custom_filter(self, value: str, tokens) -> bool:
+        # Evaluate a custom filter expression such as "x > 2000", or two
+        # expressions joined by "and"/"or".
+        first = self._apply_filter_operator(value, tokens[0], tokens[1])
+
+        if len(tokens) == 2 or len(tokens) == 3:
+            return first
+
+        second = self._apply_filter_operator(value, tokens[3], tokens[4])
+
+        if tokens[2] == 0:
+            return first and second
+        return first or second
+
+    def _row_has_cell(self, row: int, col: int) -> bool:
+        # Check if a flushed row contains a cell in a given column. The row
+        # XML in the spool is read from the recorded offset to avoid keeping
+        # the full worksheet data in memory.
+        offset = self.row_offsets.get(row)
+        if offset is None:
+            return False
+
+        length = self.row_lengths.get(row, 0)
+        self.row_data_fh.seek(offset)
+        data = self.row_data_fh.read(length)
+        self.row_data_fh.seek(0, os.SEEK_END)
+
+        ref = xl_rowcol_to_cell(row, col)
+        return f' r="{ref}"' in data
+
+    def _late_amend_row(self, row: int, height, cell_format, options) -> bool:
+        # Store amended properties for a row that has already been flushed.
+        # The row is rewritten in its original physical position.
+        if self._flushing_late_row is not None or row not in self.row_offsets:
+            return False
+
+        late_row = self.late_rows.setdefault(row, {"cells": {}})
+        late_row["row_options"] = (height, cell_format, options)
+        return True
+
+    def _store_late_cell(self, row: int, col: int, cell) -> bool:
+        # Store a cell that was written after its row was flushed to the row
+        # data file. The original row is left untouched in the spool and is
+        # updated when the worksheet is assembled. Only existing cells are
+        # amended, so the row keeps its physical position and column count.
+        if self._flushing_late_row is not None:
+            return False
+
+        if not self._row_has_cell(row, col):
+            return False
+
+        late_row = self.late_rows.get(row)
+        if late_row is None:
+            late_row = {"cells": {}}
+            self.late_rows[row] = late_row
+
+        late_row["cells"][col] = cell
+        return True
+
+    def _store_late_comment(self, row: int, col: int, comment) -> None:
+        # Store a comment added to a row that was already flushed.
+        late_row = self.late_rows.get(row)
+        if late_row is None:
+            late_row = {"cells": {}}
+            self.late_rows[row] = late_row
+
+        late_row.setdefault("comments", {})[col] = comment
+
+    def _serialize_cell(self, row: int, col: int, cell) -> str:
+        # Serialize a single cell to XML without changing the row being
+        # written. This keeps the late cell serialization bounded to a single
+        # cell.
+        writer = self.row_data_writer
+        writer.seek(0)
+        writer.truncate(0)
+
+        output = self.fh
+        self.fh = writer
+        try:
+            self._write_cell(row, col, cell)
+        finally:
+            self.fh = output
+
+        return writer.getvalue()
+
+    def _serialize_row_tag(self, row: int, row_info, empty=False) -> str:
+        # Serialize the <row> start or empty tag for a late updated row.
+        writer = self.row_data_writer
+        writer.seek(0)
+        writer.truncate(0)
+
+        output = self.fh
+        self.fh = writer
+        try:
+            if empty:
+                self._write_empty_row(row, None, row_info)
+            else:
+                self._write_row(row, None, row_info)
+        finally:
+            self.fh = output
+
+        return writer.getvalue()
+
+    def _merge_spooled_row(self, row: int, data: str) -> str:
+        # Replace the cells of a flushed row that have late updates and keep
+        # any other cells in the row unchanged. The row is also rewritten if
+        # its row properties were updated after it was flushed.
+        late_row = self.late_rows.get(row, {})
+        late_cells = late_row.get("cells", {})
+        late_info = late_row.get("row_info")
+
+        if "row_options" in late_row:
+            late_height, late_format, late_options = late_row["row_options"]
+            late_info = RowInfo(
+                height=late_height,
+                row_format=late_format,
+                hidden=late_options.get("hidden", False),
+                level=max(0, min(late_options.get("level", 0), 7)),
+                collapsed=late_options.get("collapsed", False),
+            )
+
+        # A late filter hides rows that don't match, without removing any
+        # rows that were already hidden manually.
+        if late_row.get("hidden"):
+            if late_info is None:
+                late_info = self.row_info.get(row)
+            if late_info is None:
+                late_info = RowInfo(height=self.default_row_height)
+            late_info = RowInfo(
+                height=late_info.height,
+                row_format=late_info.row_format,
+                hidden=True,
+                level=late_info.level,
+                collapsed=late_info.collapsed,
+            )
+
+        if not late_cells and late_info is None:
+            return data
+
+        is_empty_row = data.endswith("/>")
+        if is_empty_row:
+            inner = ""
+        else:
+            tag_end = data.index(">") + 1
+            inner = data[tag_end:-len("</row>")]
+
+        # Split the row contents into a list of (col, cell_xml).
+        cells = {}
+        position = 0
+        for match in RE_CELL_ELEMENT.finditer(inner):
+            cell_ref = match.group(1)
+
+            # Skip cells that don't belong to this row, if any.
+            try:
+                _, cell_col = xl_cell_to_rowcol(cell_ref)
+            except AttributeError:
+                continue
+
+            cells[cell_col] = (position, match.group(0))
+            position += 1
+
+        # Replace the late cells and keep their column order.
+        for col, cell in late_cells.items():
+            if col in cells:
+                cells[col] = (cells[col][0], self._serialize_cell(row, col, cell))
+            else:
+                ref = xl_rowcol_to_cell(row, col)
+                cells[col] = (len(cells), self._serialize_cell(row, col, cell))
+
+        if late_info is not None:
+            open_tag = self._serialize_row_tag(row, late_info, empty=not cells)
+        elif is_empty_row and not cells:
+            return data
+        else:
+            open_tag = data[: data.index(">") + 1]
+
+        if not cells:
+            if open_tag.endswith("/>"):
+                return open_tag
+            return open_tag[:-1] + "/>"
+
+        cell_xml = "".join(cell for _, (_, cell) in sorted(cells.items()))
+        return open_tag + cell_xml + "</row>"
+
+    def _write_merged_sheet_data(self) -> None:
+        # Write the spooled rows and merge any rows that have late updates.
+        # The spool is read in small blocks so the full worksheet data isn't
+        # resident in memory.
+        row_data_fh = self.row_data_fh
+        row_data_fh.seek(0)
+
+        block_size = 65536
+        buffer = ""
+        position = 0
+        offset = 0
+
+        for row in sorted(self.row_lengths):
+            length = self.row_lengths[row]
+
+            # Buffer enough data for the row, which can be larger than a
+            # single block.
+            while len(buffer) - position < length:
+                more_data = row_data_fh.read(block_size)
+                if not more_data:
+                    break
+                buffer += more_data
+
+            data = buffer[position : position + length]
+            position += length
+            offset += length
+
+            # Drop processed data to keep the buffer small.
+            if position > block_size:
+                buffer = buffer[position:]
+                position = 0
+
+            # Apply a late filter to a data row that was written before the
+            # filter was defined. Existing hidden rows set by the user are
+            # preserved and may hide more rows but never fewer.
+            if self.late_filters and row > self.dim_rowmin:
+                latest_row = self.late_rows.setdefault(row, {"cells": {}})
+                if not self._row_matches_filters(row):
+                    latest_row.setdefault("hidden", True)
+
+            if row in self.late_rows:
+                if not data:
+                    # The row had no content when it was flushed, so write
+                    # any late row attributes now.
+                    late_row = self.late_rows[row]
+                    row_info = None
+                    if "row_options" in late_row:
+                        late_height, late_format, late_options = late_row[
+                            "row_options"
+                        ]
+                        row_info = RowInfo(
+                            height=late_height,
+                            row_format=late_format,
+                            hidden=late_options.get("hidden", False),
+                            level=max(0, min(late_options.get("level", 0), 7)),
+                            collapsed=late_options.get("collapsed", False),
+                        )
+                    if row_info is not None:
+                        data = self._serialize_row_tag(row, row_info, empty=True)
+                else:
+                    data = self._merge_spooled_row(row, data)
+
+            self.fh.write(data)
 
     def _calculate_spans(self) -> None:
         # Calculate the "spans" attribute of the <row> tag. This is an
