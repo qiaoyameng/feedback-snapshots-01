@@ -1,0 +1,7 @@
+{
+  "alg": "hmac-sha256",
+  "keyId": "legacy-archive",
+  "kind": "local-hmac-key",
+  "owner": "legacy-archive.example.org",
+  "secret": "local-acceptance-secret::legacy-archive"
+}

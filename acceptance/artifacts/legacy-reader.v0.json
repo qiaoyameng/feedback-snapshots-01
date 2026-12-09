@@ -1,0 +1,25 @@
+{
+  "artifactVersion": "2025-11-02",
+  "declaredAddress": "https://schemas.relay.example.org/site-record",
+  "direction": {
+    "overseenBy": "schema-validator",
+    "registryPointers": [
+      {
+        "permission": "active",
+        "writes": [
+          "/acceptance/artifacts/current-pointers.json",
+          "/acceptance/artifacts/checksums.json"
+        ]
+      }
+    ]
+  },
+  "interpretation": "whole-event-by-declared-address",
+  "kind": "legacy-read-artifact",
+  "producer": "legacy-reader",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyId": "legacy-archive",
+    "signedAt": "2026-03-01T00:00:00Z",
+    "value": "092825813578be31dd5572ba1c3d09caf5ef99330bd26b0d52270bf11f26d254"
+  }
+}

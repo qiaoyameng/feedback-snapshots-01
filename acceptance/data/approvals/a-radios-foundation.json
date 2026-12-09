@@ -1,0 +1,25 @@
+{
+  "approvalId": "a-radios-foundation",
+  "approvedAt": "2026-01-09T00:00:00Z",
+  "authority": "catalog",
+  "field": "radios",
+  "kind": "field-approval",
+  "releaseDigest": "sha256:9f86d5f2b5d0108af9ea3a7067eee87a46f9d7200a2af61550b477b08ad8ce7b",
+  "releaseId": "site-record-r1",
+  "retroactive": false,
+  "schemaDigest": "sha256:3912aa2250d302e1c1c45d1c4637071cf807a1d017ab7374d86e776c826ce44e",
+  "schemaPointer": "/properties/radios",
+  "scope": {
+    "sources": [
+      "*"
+    ]
+  },
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyId": "catalog-authority",
+    "signedAt": "2026-01-09T00:00:00Z",
+    "value": "5a5d035d142b080a2bd7eeef88839e4b40f75219f3a150e1a0c0851f03325906"
+  },
+  "validFrom": "2026-01-10T00:00:00Z",
+  "validUntil": "2027-03-31T23:59:59Z"
+}

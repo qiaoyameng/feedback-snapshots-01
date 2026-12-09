@@ -1,0 +1,25 @@
+{
+  "approvalId": "a-occupancy-foundation",
+  "approvedAt": "2026-01-09T00:00:00Z",
+  "authority": "catalog",
+  "field": "occupancy",
+  "kind": "field-approval",
+  "releaseDigest": "sha256:9f86d5f2b5d0108af9ea3a7067eee87a46f9d7200a2af61550b477b08ad8ce7b",
+  "releaseId": "site-record-r1",
+  "retroactive": false,
+  "schemaDigest": "sha256:0d3ac1e9e006c0119b57d0512759bd7e261ea0d8cb38951a5183d17cdb4391f0",
+  "schemaPointer": "/properties/occupancy",
+  "scope": {
+    "sources": [
+      "*"
+    ]
+  },
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyId": "catalog-authority",
+    "signedAt": "2026-01-09T00:00:00Z",
+    "value": "e49b1937ca407522659b3687723d44fd77372733daaea1fe2f901137c2234b8d"
+  },
+  "validFrom": "2026-01-10T00:00:00Z",
+  "validUntil": "2027-03-31T23:59:59Z"
+}

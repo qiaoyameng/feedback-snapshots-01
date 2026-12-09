@@ -1,0 +1,25 @@
+{
+  "approvalId": "a-radios-erratum-source-b",
+  "approvedAt": "2026-09-20T00:00:00Z",
+  "authority": "errata-board",
+  "field": "radios",
+  "kind": "field-approval",
+  "releaseDigest": "sha256:f42563b31d20d0cdd434683c9936c13ecef721a2d222462fabd26c81beef07d0",
+  "releaseId": "site-record-erratum-r2",
+  "retroactive": true,
+  "schemaDigest": "sha256:a2fef0ca16ae81b86f6c5a16aee89bc11951b12875b6fb39081d96c7657b1dee",
+  "schemaPointer": "/properties/radios",
+  "scope": {
+    "sources": [
+      "source-b"
+    ]
+  },
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyId": "errata-board",
+    "signedAt": "2026-09-20T00:00:00Z",
+    "value": "e088b39da282f0a906e9834617f04a64a34e6bf2abb782a6b80d8cd1e03ce1ce"
+  },
+  "validFrom": "2026-07-01T00:00:00Z",
+  "validUntil": "2027-01-15T23:59:59Z"
+}

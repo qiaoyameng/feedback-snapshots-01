@@ -1,0 +1,22 @@
+{
+  "caseId": "late-erratum-invalid-source-b",
+  "event": {
+    "body": "{\"id\": \"late-erratum-invalid-source-b\", \"source\": \"source-b\", \"type\": \"org.relay.site.record.v1\", \"time\": \"2026-08-20T18:05:00Z\", \"datacontenttype\": \"application/json\", \"dataschema\": \"https://schemas.relay.example.org/site-record\", \"specversion\": \"1.0\", \"data\": {\"site\": \"acc-south-02\", \"observedAt\": \"2026-08-20T18:00:00Z\", \"occupancy\": 11, \"radios\": 2.5, \"status\": \"maintenance\", \"note\": null, \"approvedAt\": \"2026-06-24T00:00:00Z\"}}",
+    "headers": {
+      "content-type": "application/cloudevents+json"
+    }
+  },
+  "focusFields": [
+    "radios",
+    "status"
+  ],
+  "occurredAt": "2026-08-20T18:05:00Z",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyId": "records-issuer",
+    "signedAt": "2026-12-01T00:00:00Z",
+    "value": "2ce610b10184b0bb7d4e01591ea671a63c5ac06e5fcc410e7bc8f9382cb49b52"
+  },
+  "source": "source-b",
+  "specversion": "1.0"
+}

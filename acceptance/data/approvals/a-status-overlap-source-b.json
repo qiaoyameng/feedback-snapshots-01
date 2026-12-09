@@ -1,0 +1,25 @@
+{
+  "approvalId": "a-status-overlap-source-b",
+  "approvedAt": "2026-06-10T00:00:00Z",
+  "authority": "operator-b",
+  "field": "status",
+  "kind": "field-approval",
+  "releaseDigest": "sha256:9f86d5f2b5d0108af9ea3a7067eee87a46f9d7200a2af61550b477b08ad8ce7b",
+  "releaseId": "site-record-r3-overlap",
+  "retroactive": false,
+  "schemaDigest": "sha256:cc0467abd8c93e5dc212e6f85d2b35bd81ae00499901b4bf108ae52b09c03d3d",
+  "schemaPointer": "/properties/status",
+  "scope": {
+    "sources": [
+      "source-acc"
+    ]
+  },
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyId": "source-operator-b",
+    "signedAt": "2026-06-10T00:00:00Z",
+    "value": "1d728aa6a7927035719db1ed28decb60d0b6555bed750b5b1c2e531ed7153afe"
+  },
+  "validFrom": "2026-06-05T00:00:00Z",
+  "validUntil": "2026-07-15T23:59:59Z"
+}

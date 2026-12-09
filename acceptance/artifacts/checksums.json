@@ -1,0 +1,134 @@
+{
+  "computed": {
+    "cases": [
+      {
+        "caseId": "absent-vs-null-source-a",
+        "source": "source-a",
+        "specversion": "0.3"
+      },
+      {
+        "caseId": "late-erratum-invalid-source-b",
+        "source": "source-b",
+        "specversion": "1.0"
+      },
+      {
+        "caseId": "late-erratum-not-source-a",
+        "source": "source-a",
+        "specversion": "0.3"
+      },
+      {
+        "caseId": "late-erratum-source-b",
+        "source": "source-b",
+        "specversion": "0.3"
+      },
+      {
+        "caseId": "late-erratum-valid-source-b",
+        "source": "source-b",
+        "specversion": "0.3"
+      },
+      {
+        "caseId": "no-null-vs-null-source-a",
+        "source": "source-a",
+        "specversion": "1.0"
+      },
+      {
+        "caseId": "overlap-site-source-acc",
+        "source": "source-acc",
+        "specversion": "1.0"
+      },
+      {
+        "caseId": "overlap-site-source-b-only-r3",
+        "source": "source-b",
+        "specversion": "0.3"
+      },
+      {
+        "caseId": "overlap-status-single-source-acc",
+        "source": "source-acc",
+        "specversion": "1.0"
+      },
+      {
+        "caseId": "paired-source-a-v03",
+        "source": "source-a",
+        "specversion": "0.3"
+      },
+      {
+        "caseId": "paired-source-a-v10",
+        "source": "source-a",
+        "specversion": "1.0"
+      },
+      {
+        "caseId": "paired-source-acc-v03",
+        "source": "source-acc",
+        "specversion": "0.3"
+      },
+      {
+        "caseId": "paired-source-acc-v10",
+        "source": "source-acc",
+        "specversion": "1.0"
+      },
+      {
+        "caseId": "paired-source-b-v03",
+        "source": "source-b",
+        "specversion": "0.3"
+      },
+      {
+        "caseId": "paired-source-b-v10",
+        "source": "source-b",
+        "specversion": "1.0"
+      }
+    ],
+    "definitions": {
+      "site-record-erratum-r2": "sha256:f42563b31d20d0cdd434683c9936c13ecef721a2d222462fabd26c81beef07d0",
+      "site-record-r1": "sha256:9f86d5f2b5d0108af9ea3a7067eee87a46f9d7200a2af61550b477b08ad8ce7b",
+      "site-record-r2-overlap": "sha256:f42563b31d20d0cdd434683c9936c13ecef721a2d222462fabd26c81beef07d0",
+      "site-record-r3-overlap": "sha256:9f86d5f2b5d0108af9ea3a7067eee87a46f9d7200a2af61550b477b08ad8ce7b"
+    },
+    "fixtureChecksums": {
+      "absent-vs-null-source-a.json": "sha256:ef39c6517e201cb033d26d21fda9dc6a9539328b951df5bbc88eefb327f311aa",
+      "late-erratum-invalid-source-b.json": "sha256:7b8b0741e200d6ee131606776aaab47bd003aea0c01116d833d3b345864ac9d7",
+      "late-erratum-not-source-a.json": "sha256:79b1b80168e0e60f95a389ba98822442b6629d570c10bb9f80141423918cc9ea",
+      "late-erratum-source-b.json": "sha256:7007429dcda4693b94882eb72a36e0b1f6d33428ec060695c98884eb288166c6",
+      "late-erratum-valid-source-b.json": "sha256:bb07a1cb22abec4c7075b422126c94e5b525b093334c9827a1f273ac8fb35328",
+      "no-null-vs-null-source-a.json": "sha256:74cf4bc968cd8541e0881ccbb2a8daaa0c444765f40ef86e0a6d5b1c5cf6a41c",
+      "overlap-site-source-acc.json": "sha256:0621a7382da37a683f15ce3d7eff6317717b280a948f3dbad766c6e9395f1f08",
+      "overlap-site-source-b-only-r3.json": "sha256:0f5c99a3165d0137a3168920022aee4ac7c49b9306daa3965953f8e7b849e92f",
+      "overlap-status-single-source-acc.json": "sha256:b92f1f8b61b7099b7f930d9bf804d9fffac65a2a113a172e81f9b8de6318a03e",
+      "paired-source-a-v03.json": "sha256:071eb3d7e98e3711fa31360472d587c659f2766918422959b17f70336b091dfb",
+      "paired-source-a-v10.json": "sha256:cb9ad68d5012a74237b60174f296cdf86e978a7a8498a702c668bcb37b24cc11",
+      "paired-source-acc-v03.json": "sha256:e80b6cc7d857e485441c2b82a0daa10ff0fc0c599a1971b3577acb4268f9e757",
+      "paired-source-acc-v10.json": "sha256:16a835aefbbbe289b26d122c61a8f404e391dd72715da353e28df6f0aa30e8c7",
+      "paired-source-b-v03.json": "sha256:fb24141d84f07d411bc56e7f46b592de810fedca0be7a046b78e005234c49b8e",
+      "paired-source-b-v10.json": "sha256:f411f000423a7ff7fedd83e8a71fa0b0a18a382d83e460ce00971bcda9495514"
+    }
+  },
+  "entries": {
+    "acceptance/data/batch-index.json": "sha256:5123fa6d424d725f88ab92d8e47ceeeec8a2338f54da34c03957cfab180b4278",
+    "acceptance/data/journals/batch-0001.shard-00.json": "sha256:30b765edf3128042eb38c8e5aec1fea9f4c5ea56ede3447408c4cd4ad9818b72",
+    "acceptance/data/journals/batch-0001.shard-01.json": "sha256:b90c4b57349ecb2c9e0ef4245a5b9ccd889489bb351d972de401ac08d95b4c11",
+    "acceptance/data/journals/batch-0001.shard-02.json": "sha256:8c716d582191123871b57ea2e24fb477e82a99b0a30555509a99302eedbe3ea9",
+    "acceptance/data/journals/batch-0001.shard-03.json": "sha256:663218b298b0d018b6108f8e8dd93024c35efafef9d16b9203a0a4059e2cc4c3",
+    "acceptance/data/journals/batch-0001.shard-04.json": "sha256:6fa9a01ce06ce61c464d7e13be8160c254017c2422bb622b0c851501d0928298",
+    "acceptance/fixtures/absent-vs-null-source-a.json": "sha256:ef39c6517e201cb033d26d21fda9dc6a9539328b951df5bbc88eefb327f311aa",
+    "acceptance/fixtures/late-erratum-invalid-source-b.json": "sha256:7b8b0741e200d6ee131606776aaab47bd003aea0c01116d833d3b345864ac9d7",
+    "acceptance/fixtures/late-erratum-not-source-a.json": "sha256:79b1b80168e0e60f95a389ba98822442b6629d570c10bb9f80141423918cc9ea",
+    "acceptance/fixtures/late-erratum-source-b.json": "sha256:7007429dcda4693b94882eb72a36e0b1f6d33428ec060695c98884eb288166c6",
+    "acceptance/fixtures/late-erratum-valid-source-b.json": "sha256:bb07a1cb22abec4c7075b422126c94e5b525b093334c9827a1f273ac8fb35328",
+    "acceptance/fixtures/no-null-vs-null-source-a.json": "sha256:74cf4bc968cd8541e0881ccbb2a8daaa0c444765f40ef86e0a6d5b1c5cf6a41c",
+    "acceptance/fixtures/overlap-site-source-acc.json": "sha256:0621a7382da37a683f15ce3d7eff6317717b280a948f3dbad766c6e9395f1f08",
+    "acceptance/fixtures/overlap-site-source-b-only-r3.json": "sha256:0f5c99a3165d0137a3168920022aee4ac7c49b9306daa3965953f8e7b849e92f",
+    "acceptance/fixtures/overlap-status-single-source-acc.json": "sha256:b92f1f8b61b7099b7f930d9bf804d9fffac65a2a113a172e81f9b8de6318a03e",
+    "acceptance/fixtures/paired-source-a-v03.json": "sha256:071eb3d7e98e3711fa31360472d587c659f2766918422959b17f70336b091dfb",
+    "acceptance/fixtures/paired-source-a-v10.json": "sha256:cb9ad68d5012a74237b60174f296cdf86e978a7a8498a702c668bcb37b24cc11",
+    "acceptance/fixtures/paired-source-acc-v03.json": "sha256:e80b6cc7d857e485441c2b82a0daa10ff0fc0c599a1971b3577acb4268f9e757",
+    "acceptance/fixtures/paired-source-acc-v10.json": "sha256:16a835aefbbbe289b26d122c61a8f404e391dd72715da353e28df6f0aa30e8c7",
+    "acceptance/fixtures/paired-source-b-v03.json": "sha256:fb24141d84f07d411bc56e7f46b592de810fedca0be7a046b78e005234c49b8e",
+    "acceptance/fixtures/paired-source-b-v10.json": "sha256:f411f000423a7ff7fedd83e8a71fa0b0a18a382d83e460ce00971bcda9495514"
+  },
+  "kind": "artifact-checksums",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyId": "records-issuer",
+    "signedAt": "2026-12-01T00:00:00Z",
+    "value": "48cd7560cab793be679631bf7882b46e4f7315da8cfe8d42d26a4966a63d056b"
+  }
+}

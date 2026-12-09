@@ -1,0 +1,7 @@
+{
+  "alg": "hmac-sha256",
+  "keyId": "catalog-authority",
+  "kind": "local-hmac-key",
+  "owner": "catalog.example.org",
+  "secret": "local-acceptance-secret::catalog-authority"
+}

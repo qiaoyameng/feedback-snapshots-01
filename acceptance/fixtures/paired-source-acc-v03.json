@@ -1,0 +1,22 @@
+{
+  "caseId": "paired-source-acc-v03",
+  "event": {
+    "body": "{\"id\": \"paired-source-acc-v03\", \"source\": \"source-acc\", \"type\": \"org.relay.site.record.v1\", \"time\": \"2026-06-25T09:10:00Z\", \"datacontenttype\": \"application/json\", \"schemaurl\": \"https://schemas.relay.example.org/site-record\", \"specversion\": \"0.3\", \"data\": {\"site\": \"acc-east-07\", \"observedAt\": \"2026-06-25T09:05:00Z\", \"occupancy\": 7, \"radios\": 3, \"status\": \"active\", \"approvedAt\": \"2026-06-24T00:00:00Z\"}}",
+    "headers": {
+      "content-type": "application/cloudevents+json"
+    }
+  },
+  "focusFields": [
+    "radios",
+    "note"
+  ],
+  "occurredAt": "2026-06-25T09:10:00Z",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyId": "records-issuer",
+    "signedAt": "2026-12-01T00:00:00Z",
+    "value": "0cd7c500ceecbe8c671be33cc00f18e0493c02f44e50f1115ab5353999c01e75"
+  },
+  "source": "source-acc",
+  "specversion": "0.3"
+}

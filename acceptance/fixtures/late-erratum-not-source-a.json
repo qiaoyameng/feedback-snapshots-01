@@ -1,0 +1,23 @@
+{
+  "caseId": "late-erratum-not-source-a",
+  "event": {
+    "body": "{\"id\": \"late-erratum-not-source-a\", \"source\": \"source-a\", \"type\": \"org.relay.site.record.v1\", \"time\": \"2026-08-20T18:05:00Z\", \"datacontenttype\": \"application/json\", \"schemaurl\": \"https://schemas.relay.example.org/site-record\", \"specversion\": \"0.3\", \"data\": {\"site\": \"acc-north-03\", \"observedAt\": \"2026-08-20T18:00:00Z\", \"occupancy\": 4, \"radios\": 2.5, \"status\": \"maintenance\", \"note\": null, \"approvedAt\": \"2026-06-24T00:00:00Z\"}}",
+    "headers": {
+      "content-type": "application/cloudevents+json"
+    }
+  },
+  "focusFields": [
+    "radios",
+    "status",
+    "site"
+  ],
+  "occurredAt": "2026-08-20T18:05:00Z",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyId": "records-issuer",
+    "signedAt": "2026-12-01T00:00:00Z",
+    "value": "c97acf071a6c16472199a52566b04a080d86783abe9abb636698bf083f60698a"
+  },
+  "source": "source-a",
+  "specversion": "0.3"
+}

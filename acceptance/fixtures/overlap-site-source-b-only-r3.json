@@ -1,0 +1,22 @@
+{
+  "caseId": "overlap-site-source-b-only-r3",
+  "event": {
+    "body": "{\"id\": \"overlap-site-source-b-only-r3\", \"source\": \"source-b\", \"type\": \"org.relay.site.record.v1\", \"time\": \"2026-06-20T12:00:00Z\", \"datacontenttype\": \"application/json\", \"schemaurl\": \"https://schemas.relay.example.org/site-record\", \"specversion\": \"0.3\", \"data\": {\"site\": \"acc-south-02\", \"observedAt\": \"2026-06-20T11:00:00Z\", \"occupancy\": 7, \"radios\": 3, \"status\": \"active\", \"approvedAt\": \"2026-06-06T00:00:00Z\"}}",
+    "headers": {
+      "content-type": "application/cloudevents+json"
+    }
+  },
+  "focusFields": [
+    "site",
+    "status"
+  ],
+  "occurredAt": "2026-06-20T12:00:00Z",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyId": "records-issuer",
+    "signedAt": "2026-12-01T00:00:00Z",
+    "value": "8eb5b3f886876da717ad68e535ba4e06fd5a811521da49dbd312d08c34738ed6"
+  },
+  "source": "source-b",
+  "specversion": "0.3"
+}

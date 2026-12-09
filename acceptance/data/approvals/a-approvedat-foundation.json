@@ -1,0 +1,25 @@
+{
+  "approvalId": "a-approvedat-foundation",
+  "approvedAt": "2026-01-09T00:00:00Z",
+  "authority": "catalog",
+  "field": "approvedAt",
+  "kind": "field-approval",
+  "releaseDigest": "sha256:9f86d5f2b5d0108af9ea3a7067eee87a46f9d7200a2af61550b477b08ad8ce7b",
+  "releaseId": "site-record-r1",
+  "retroactive": false,
+  "schemaDigest": "sha256:4f410cd74c87d8ddd21f20e835e06ed7445481c3aeae3c12085e82c54ea2fb7d",
+  "schemaPointer": "/properties/approvedAt",
+  "scope": {
+    "sources": [
+      "*"
+    ]
+  },
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyId": "catalog-authority",
+    "signedAt": "2026-01-09T00:00:00Z",
+    "value": "e268001bbd57f8949496f43cfd2c147d10b7c67523d8af0ee2c1e8f396b5330b"
+  },
+  "validFrom": "2026-01-10T00:00:00Z",
+  "validUntil": "2027-03-31T23:59:59Z"
+}

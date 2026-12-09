@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.relay.example.org/site-record",
+  "title": "Site record revision 1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["site", "observedAt", "occupancy", "radios", "status"],
+  "properties": {
+    "site": {"type": "string"},
+    "observedAt": {"type": "string", "format": "date-time"},
+    "occupancy": {"type": "integer", "minimum": 0},
+    "radios": {"type": ["integer", "null"]},
+    "status": {
+      "oneOf": [
+        {"const": "active"},
+        {"const": "closed"},
+        {"const": "maintenance"}
+      ]
+    },
+    "note": {"type": ["string", "null"]},
+    "approvedAt": {"type": "string", "format": "date-time"}
+  }
+}

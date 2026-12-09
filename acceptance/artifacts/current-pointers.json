@@ -1,0 +1,15 @@
+{
+  "approvals": "acceptance/data/approvals",
+  "batchIndex": "acceptance/data/batch-index.json",
+  "definitions": "acceptance/data/definitions",
+  "fixtures": "acceptance/fixtures",
+  "journalRoot": "acceptance/data/journals",
+  "kind": "current-pointers",
+  "releases": "acceptance/data/releases",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyId": "records-issuer",
+    "signedAt": "2026-12-01T00:00:00Z",
+    "value": "7fb01324e2a26748259dbc6128a914d9ccbb935bc4cabb6d82cbc16eaf810748"
+  }
+}

@@ -124,3 +124,8 @@ ChangeLog
 AUTHORS
 .pytest_cache/
 .idea
+
+# Acceptance material is deliberately committed as local, auditable JSON.
+!acceptance/data/**/*.json
+!acceptance/artifacts/**/*.json
+!acceptance/fixtures/**/*.json

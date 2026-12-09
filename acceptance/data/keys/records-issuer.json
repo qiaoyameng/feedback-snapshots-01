@@ -1,0 +1,7 @@
+{
+  "alg": "hmac-sha256",
+  "keyId": "records-issuer",
+  "kind": "local-hmac-key",
+  "owner": "records-issuer.example.org",
+  "secret": "local-acceptance-secret::records-issuer"
+}

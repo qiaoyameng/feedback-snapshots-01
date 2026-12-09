@@ -1,0 +1,87 @@
+{
+  "batchId": "batch-0001",
+  "fieldsPerCase": {
+    "source-a": {
+      "fieldsPerCase": 6,
+      "pendingCases": 1,
+      "pendingFields": 2
+    },
+    "source-b": {
+      "fieldsPerCase": 6,
+      "pendingCases": 0,
+      "pendingFields": 0
+    },
+    "source-c": {
+      "fieldsPerCase": 5,
+      "pendingCases": 0,
+      "pendingFields": 0
+    },
+    "source-d": {
+      "fieldsPerCase": 5,
+      "pendingCases": 0,
+      "pendingFields": 0
+    },
+    "source-e": {
+      "fieldsPerCase": 4,
+      "pendingCases": 0,
+      "pendingFields": 0
+    }
+  },
+  "fullBatchBytes": 45496865,
+  "kind": "shard-index",
+  "recordCount": 50000,
+  "shardCount": 5,
+  "shards": [
+    {
+      "label": "baseline",
+      "path": "data/journals/batch-0001.shard-00.json",
+      "recordCount": 5000,
+      "sha256": "sha256:30b765edf3128042eb38c8e5aec1fea9f4c5ea56ede3447408c4cd4ad9818b72",
+      "shardId": "shard-00",
+      "source": "source-a",
+      "specversion": "0.3"
+    },
+    {
+      "label": "erratum",
+      "path": "data/journals/batch-0001.shard-01.json",
+      "recordCount": 11250,
+      "sha256": "sha256:b90c4b57349ecb2c9e0ef4245a5b9ccd889489bb351d972de401ac08d95b4c11",
+      "shardId": "shard-01",
+      "source": "source-b",
+      "specversion": "1.0"
+    },
+    {
+      "label": "baseline",
+      "path": "data/journals/batch-0001.shard-02.json",
+      "recordCount": 11250,
+      "sha256": "sha256:8c716d582191123871b57ea2e24fb477e82a99b0a30555509a99302eedbe3ea9",
+      "shardId": "shard-02",
+      "source": "source-c",
+      "specversion": "0.3"
+    },
+    {
+      "label": "baseline",
+      "path": "data/journals/batch-0001.shard-03.json",
+      "recordCount": 11250,
+      "sha256": "sha256:663218b298b0d018b6108f8e8dd93024c35efafef9d16b9203a0a4059e2cc4c3",
+      "shardId": "shard-03",
+      "source": "source-d",
+      "specversion": "1.0"
+    },
+    {
+      "label": "baseline",
+      "path": "data/journals/batch-0001.shard-04.json",
+      "recordCount": 11250,
+      "sha256": "sha256:6fa9a01ce06ce61c464d7e13be8160c254017c2422bb622b0c851501d0928298",
+      "shardId": "shard-04",
+      "source": "source-e",
+      "specversion": "0.3"
+    }
+  ],
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyId": "records-issuer",
+    "signedAt": "2026-12-01T00:00:00Z",
+    "value": "8b58c626e6a8f7206db96f7bfc0255d63d34ed4defc47bcfaa978229081b3cc8"
+  }
+}

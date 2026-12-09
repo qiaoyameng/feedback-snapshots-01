@@ -1,0 +1,17 @@
+{
+  "affectedFields": [],
+  "canonicalId": "https://schemas.relay.example.org/site-record",
+  "definitionDigest": "sha256:f42563b31d20d0cdd434683c9936c13ecef721a2d222462fabd26c81beef07d0",
+  "definitionPath": "definitions/site-record.draft-2.json",
+  "errataOf": null,
+  "kind": "definition-release",
+  "publishedAt": "2026-04-01T00:00:00Z",
+  "releaseId": "site-record-r2-overlap",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyId": "catalog-authority",
+    "signedAt": "2026-04-01T00:00:00Z",
+    "value": "9ebc3b86772e3bb21a036a0827ca877a82a88a48c46c74fcfa07059748170f03"
+  },
+  "withdrawnAt": "2026-11-30T23:59:59Z"
+}

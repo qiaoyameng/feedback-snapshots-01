@@ -1,0 +1,7 @@
+{
+  "alg": "hmac-sha256",
+  "keyId": "errata-board",
+  "kind": "local-hmac-key",
+  "owner": "errata-board.example.org",
+  "secret": "local-acceptance-secret::errata-board"
+}

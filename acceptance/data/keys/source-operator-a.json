@@ -1,0 +1,7 @@
+{
+  "alg": "hmac-sha256",
+  "keyId": "source-operator-a",
+  "kind": "local-hmac-key",
+  "owner": "operator.a.example.org",
+  "secret": "local-acceptance-secret::source-operator-a"
+}
