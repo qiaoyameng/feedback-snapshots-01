@@ -1,0 +1,8 @@
+﻿event_id,seq,event_type,group_code,doc_id,sheet_name,row_lo,row_hi,txn_ref,unit
+E1,1,sign_default,G-CREW-01,legacy-2026-q1,第一页,2,8,,千克
+E2,2,sign_unit,G-CREW-01,legacy-2026-q1,第一页,2,8,legacy-2026-q1!第一页!r4,吨
+E3,3,revoke_default,G-CREW-01,legacy-2026-q1,第一页,6,8,,
+E4,4,resign_unit,G-CREW-01,legacy-2026-q1,第一页,6,8,legacy-2026-q1!第一页!r7,千克
+E1,99,sign_default,G-CREW-01,legacy-2026-q1,第一页,2,8,,千克
+E6,6,sign_default,G-BETA-1,legacy-2026-q1,第一页,10,12,,克
+E7,7,sign_default,G-DELTA-1,transition-2026-q1,过渡页,1,3,,千克

@@ -1,0 +1,13 @@
+﻿txn_id,trade_no,group_code,group_name,effective_unit,resolution_basis,quantity,amount,source_doc,source_sheet,source_rowx,covered_original_range,confirmation_version
+legacy-2026-q1!第一页!r4,T-1002,G-CREW-01,综合班,吨,explicit_sign,5.0,2000.0,legacy-2026-q1,第一页,4,rows[0:9],v1-legacy-merged-title
+legacy-2026-q1!第一页!r5,T-1001,G-CREW-01,综合班,千克,signed_default,100.0,1100.0,legacy-2026-q1,第一页,5,rows[0:9],v1-legacy-merged-title
+legacy-2026-q1!第一页!r6,T-1003,G-CREW-01,综合班,,missing,7.0,300.0,legacy-2026-q1,第一页,6,rows[0:9],v1-legacy-merged-title
+legacy-2026-q1!第一页!r7,T-1004,G-CREW-01,综合班,千克,valid_resign,8.0,400.0,legacy-2026-q1,第一页,7,rows[0:9],v1-legacy-merged-title
+legacy-2026-q1!第一页!r10,T-2001,G-BETA-1,乙班,克,signed_default,30.0,500.0,legacy-2026-q1,第一页,10,rows[9:13],v1-legacy-merged-title
+legacy-2026-q1!第一页!r11,T-2002,G-BETA-1,乙班,千克,row_unit,3.0,150.0,legacy-2026-q1,第一页,11,rows[9:13],v1-legacy-merged-title
+new-2026-q1!第三页!r1,T-3001,G-CREW-02,综合班,,missing,50.0,700.0,new-2026-q1,第三页,1,rows[1:4],v2-two-column
+new-2026-q1!第三页!r2,T-3002,G-CREW-02,综合班,吨,row_unit,2.0,200.0,new-2026-q1,第三页,2,rows[1:4],v2-two-column
+new-2026-q1!第三页!r4,T-3003,G-GAMMA-1,丙班,,missing,1.0,10.0,new-2026-q1,第三页,4,rows[4:6],v2-two-column
+transition-2026-q1!过渡页!r1,T-4001,G-DELTA-1,丁班,千克,signed_default,12.0,600.0,transition-2026-q1,过渡页,1,rows[0:4],v1-legacy-merged-title
+transition-2026-q1!过渡页!r5,T-5001,G-EPSILON-1,戊班,千克,row_unit,9.0,90.0,transition-2026-q1,过渡页,5,rows[5:9],v2-two-column
+transition-2026-q1!过渡页!r7,T-5002,G-EPSILON-1,戊班,,missing,4.0,40.0,transition-2026-q1,过渡页,7,rows[5:9],v2-two-column

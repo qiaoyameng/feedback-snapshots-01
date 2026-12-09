@@ -1,0 +1,7 @@
+﻿doc_id,sheet_name,page_label,group_code,group_name,subtotal_rowx,section_row_lo,section_row_hi,boundary_with,layout_version
+legacy-2026-q1,第一页,第一页,G-CREW-01,综合班,8,0,9,next=乙班(G-BETA-1) starts row 9,v1-legacy-merged-title
+legacy-2026-q1,第一页,第一页,G-BETA-1,乙班,12,9,13,prev=综合班(G-CREW-01) ends row 9,v1-legacy-merged-title
+transition-2026-q1,过渡页,过渡页,G-DELTA-1,丁班,3,0,4,next=戊班(G-EPSILON-1) starts row 5,v1-legacy-merged-title
+transition-2026-q1,过渡页,过渡页,G-EPSILON-1,戊班,8,5,9,prev=丁班(G-DELTA-1) ends row 4,v2-two-column
+new-2026-q1,第三页,第三页,G-CREW-02,综合班,3,1,4,next=丙班(G-GAMMA-1) starts row 4,v2-two-column
+new-2026-q1,第三页,第三页,G-GAMMA-1,丙班,5,4,6,prev=综合班(G-CREW-02) ends row 4,v2-two-column
