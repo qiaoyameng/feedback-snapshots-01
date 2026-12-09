@@ -113,6 +113,17 @@ In Development
   versions that support 3.11.
   https://github.com/joblib/joblib/pull/1888
 
+- Add ``joblib.RecomputeStore`` for deterministic, resumable batch
+  recomputations. Each trial is identified by a stable trial number and the
+  crew tickets it actually consumed; its value (equal weight per ticket,
+  average approved change per crew group) is computed once and persisted with
+  reopening evidence. Issued values are independent of the worker count,
+  completion order and restarts, completed tickets are never counted twice,
+  and distinct tickets stay individually traceable. Later material
+  corrections are stored as immutable revisions and re-audit only the trials
+  that consumed a ticket of an affected crew, while previous revisions remain
+  available on disk.
+
 
 Release 1.6.0 - 2026/08/31
 --------------------------

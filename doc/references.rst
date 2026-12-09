@@ -13,6 +13,7 @@ Classes
 
    Memory
    Parallel
+   RecomputeStore
    parallel_config
 
 Functions
@@ -23,11 +24,14 @@ Functions
    :template: function.rst
    :caption: Function
 
+   average_group_change
    cpu_count
    dump
-   load
    hash
+   load
+   pair_change
    register_compressor
+   trial_output
 
 Deprecated functionalities
 --------------------------

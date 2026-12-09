@@ -128,6 +128,12 @@ from .parallel import (
     parallel_config,
     register_parallel_backend,
 )
+from .recompute import (
+    RecomputeStore,
+    average_group_change,
+    pair_change,
+    trial_output,
+)
 
 __all__ = [
     # On-disk result caching
@@ -156,6 +162,11 @@ __all__ = [
     "hash",
     "dump",
     "load",
+    # Deterministic, resumable batch recomputation
+    "RecomputeStore",
+    "pair_change",
+    "average_group_change",
+    "trial_output",
 ]
 
 
