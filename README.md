@@ -114,6 +114,44 @@ if __name__ == "__main__":
 You can find a complete example of turning a CloudEvent into a HTTP request
 [in the samples' directory](samples/http-json-cloudevents/json_sample_server.py).
 
+## Routing alerts without decoding every body
+
+When you only need a routing decision (destination, priority, reject/deliver),
+`cloudevents.core.routing` lets you make it from the trustworthy envelope first
+and read the body only for rules that truly need it:
+
+```python
+from cloudevents.core.routing import (
+    AlertRouter, BodyRule, Destination, EnvelopeRule, HIGH, LOW, RuleNeedsBody,
+    RuleResult, RouterContract,
+)
+
+def severity(attributes):
+    if attributes.get("alertseverity") == "critical":
+        return RuleResult(HIGH, Destination("pager"))
+    raise RuleNeedsBody()  # let the body rules decide
+
+def score(attributes, data):
+    if isinstance(data, dict) and data.get("score", 0) >= 90:
+        return RuleResult(HIGH, Destination("pager"))
+    return RuleResult(LOW, Destination("timeline"))
+
+contract = RouterContract(
+    "alerts",
+    envelope_rules=[EnvelopeRule("severity", severity)],
+    body_rules=[BodyRule("score", score)],
+)
+router = AlertRouter(contract)
+
+# Kafka binary and HTTP structured messages are both accepted.
+decision = router.route(message)
+```
+
+`AlertRouter` scans structured bodies without materializing their payload, so a
+message whose priority and destination are settled by the envelope never
+decodes its body. Pass `lazy=False` to force a full read for reference/equivalence
+checks; both modes produce identical decisions.
+
 ## SDK versioning
 
 The goal of this package is to provide support for all released versions of CloudEvents,

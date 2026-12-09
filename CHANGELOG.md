@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added an envelope-first alert router (`cloudevents.core.routing`) that routes
+  Kafka binary and HTTP structured CloudEvents from a declarative contract. The
+  router evaluates trusted-envelope rules first and only reads a structured
+  payload when a rule needs it, using a non-materializing JSON scanner so large
+  bodies are not decoded when the envelope already settles the destination,
+  priority and rejection outcome. Contract conflicts between outer transport
+  claims and the body envelope are resolved explicitly per field.
+
 ## [2.2.0]
 
 ### Changed
