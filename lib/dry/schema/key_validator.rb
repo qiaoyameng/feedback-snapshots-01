@@ -22,10 +22,10 @@ module Dry
         input = result.to_h
 
         input_paths = key_paths(input)
-        key_paths = key_map.to_dot_notation.sort
+        accepted_paths = key_map.to_accepted_dot_notation.sort
 
         input_paths.each do |path|
-          error_path = validate_path(key_paths, path)
+          error_path = validate_path(accepted_paths, path)
 
           next unless error_path
 
@@ -38,14 +38,14 @@ module Dry
       private
 
       # @api private
-      def validate_path(key_paths, path)
+      def validate_path(accepted_paths, path)
         if path[MULTI_INDEX_REGEX]
           key = path.gsub(MULTI_INDEX_REGEX, BRACKETS)
-          if none_key_paths_match?(key_paths, key)
+          if none_key_paths_match?(accepted_paths, key)
             arr = path.gsub(INDEX_REGEX) { ".#{_1[1...-1]}" }
             arr.split(DOT).map { DIGIT_REGEX.match?(_1) ? Integer(_1, 10) : _1.to_sym }
           end
-        elsif none_key_paths_match?(key_paths, path)
+        elsif none_key_paths_match?(accepted_paths, path)
           path
         end
       end
@@ -76,7 +76,7 @@ module Dry
             if value.empty?
               [key.to_s]
             else
-              [key].product(key_paths(hash[key])).map { _1.join(DOT) }
+              [key.to_s].product(key_paths(value)).map { _1.join(DOT) }
             end
           when ::Array
             hashes_or_arrays = hashes_or_arrays(value)
@@ -84,7 +84,7 @@ module Dry
             if hashes_or_arrays.empty?
               [key.to_s]
             else
-              traverse_array(value).map { |sub_path| [key, sub_path].join("") }
+              traverse_array(value).map { |sub_path| [key.to_s, sub_path].join("") }
             end
           else
             key.to_s

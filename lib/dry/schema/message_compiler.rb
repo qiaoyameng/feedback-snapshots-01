@@ -135,6 +135,7 @@ module Dry
 
         tokens = message_tokens(args)
         path, *arg_vals, input = predicate_resolvers[predicate].(args, opts)
+        path = mapped_source_path(path)
 
         options = opts.dup.update(
           path: path.last, **tokens, **lookup_options(arg_vals: arg_vals, input: input)
@@ -184,6 +185,28 @@ module Dry
       def visit_xor(node, opts)
         left, right = node
         [visit(left, opts), visit(right, opts)].uniq
+      end
+
+      # Map a canonical error path to the input path it was read from
+      #
+      # Source aliases are tracked per processing call, so this mapping never
+      # leaks between calls.
+      #
+      # @api private
+      def mapped_source_path(path)
+        origins = options[:source_origins]
+        return path unless origins && !origins.empty?
+
+        canonical = path.is_a?(::Array) ? path : [path]
+        matched = origins.keys.select { |origin_path| prefix?(origin_path, canonical) }
+          .max_by(&:length)
+
+        matched ? origins[matched] + canonical[matched.length..] : canonical
+      end
+
+      # @api private
+      def prefix?(prefix, path)
+        prefix.length <= path.length && path[0, prefix.length] == prefix
       end
 
       # @api private

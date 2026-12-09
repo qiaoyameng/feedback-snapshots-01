@@ -302,7 +302,7 @@ module Dry
       #
       # @api private
       def new(klass: self.class, **options, &)
-        klass.new(**options, processor_type: processor_type, config: config, &)
+        klass.new(**{config: config, processor_type: processor_type, **options}, &)
       end
 
       # Set a type for the given key name
@@ -380,6 +380,27 @@ module Dry
       # @api private
       def merge_types(op_class, lhs, rhs)
         types_merger.(op_class, lhs, rhs)
+      end
+
+      # Store source alias declarations for the given key
+      #
+      # @api private
+      def set_source_aliases(name, spec)
+        type = @types[name]
+        @types[name] = type.meta(
+          source_aliases: [*type.meta[:source_aliases], *Array(SourceAlias.cast(spec))]
+        )
+      end
+
+      # Store authorized extra input keys for the given key
+      #
+      # @api private
+      def set_extra_fields(name, spec)
+        type = @types[name]
+        extras = Array(spec).map { |item| item.is_a?(::Hash) ? item[:name] || item[:key] : item }
+        @types[name] = type.meta(
+          extra_fields: [*type.meta[:extra_fields], *extras]
+        )
       end
 
       protected
@@ -473,18 +494,59 @@ module Dry
       #
       # @api private
       def key_spec(name, type)
+        aliases = source_aliases_for(type)
+        extras = extra_fields_for(type)
+        spec = key_spec_without_aliases(name, type)
+
+        if aliases.empty? && extras.empty?
+          spec
+        elsif spec.is_a?(AliasedKey)
+          AliasedKey.new(
+            spec.key,
+            [*spec.source_aliases, *aliases],
+            extra_fields: [*spec.extra_fields, *extras]
+          )
+        else
+          AliasedKey.new(spec, aliases, extra_fields: extras)
+        end
+      end
+
+      # @api private
+      def extra_fields_for(type)
+        return EMPTY_ARRAY unless config.source_aliases
+
+        Array(type.meta[:extra_fields])
+      end
+
+      # @api private
+      def key_spec_without_aliases(name, type)
         if type.respond_to?(:keys)
           {name => key_map(type.name_key_map)}
         elsif type.respond_to?(:member)
-          kv = key_spec(name, type.member)
-          kv.equal?(name) ? name : kv.flatten(1)
+          member_spec = key_spec_without_aliases(name, type.member)
+          member_spec.equal?(name) ? name : member_spec.flatten(1)
         elsif type.meta[:maybe] && type.respond_to?(:right)
-          key_spec(name, type.right)
+          key_spec_without_aliases(name, type.right)
         elsif type.respond_to?(:type)
-          key_spec(name, type.type)
+          key_spec_without_aliases(name, type.type)
         else
           name
         end
+      end
+
+      # @api private
+      def source_aliases_for(type)
+        return EMPTY_ARRAY unless config.source_aliases
+
+        spec = type.meta[:source_aliases]
+        return EMPTY_ARRAY if spec.nil?
+
+        Array(SourceAlias.cast(spec))
+      end
+
+      # @api private
+      def processor_config
+        processor_type.config
       end
 
       # @api private

@@ -33,7 +33,15 @@ module Dry
 
       # @api private
       def call(result)
-        key_map.write(result.to_h)
+        if key_map.plain_tree?
+          key_map.write(result.to_h, EMPTY_HASH.dup)
+        else
+          origins = {}
+          output = key_map.write(result.to_h, EMPTY_HASH.dup, origins)
+
+          result.source_origins = origins
+          output
+        end
       end
       alias_method :[], :call
     end

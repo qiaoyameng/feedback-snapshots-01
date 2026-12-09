@@ -64,6 +64,68 @@ module Dry
       # @api public
       setting :validate_keys, default: false
 
+      # @!method source_aliases
+      #
+      # On/off switch for reading source keys declared with `source:`.
+      #
+      # When disabled (the default), source keys are ignored and the input
+      # is handled exactly as before. When enabled, a key declared as
+      #
+      #   required(:site).filled(:string, source: :depot)
+      #
+      # can be read from either `:site` or `:depot`. An explicit `:site`
+      # always wins, so a source key never masks a canonical key, and an
+      # explicit invalid `:site` is never treated as absent.
+      #
+      # @return [Boolean]
+      #
+      # @api public
+      setting :source_aliases, default: false
+
+      # @!method key_aliases
+      #
+      # Alias for {#source_aliases}, for integrations that call the feature
+      # "key aliases".
+      #
+      # @return [Boolean]
+      #
+      # @api public
+      def key_aliases
+        config.source_aliases
+      end
+
+      # @api public
+      def key_aliases=(value)
+        config.source_aliases = value
+      end
+
+      # @!method input_aliases
+      #
+      # Alias for {#source_aliases}.
+      #
+      # @return [Boolean]
+      #
+      # @api public
+      def input_aliases
+        config.source_aliases
+      end
+
+      # @api public
+      def input_aliases=(value)
+        config.source_aliases = value
+      end
+
+      # @!method source_aliases?
+      #
+      # Whether source aliases are enabled.
+      #
+      # @return [Boolean]
+      #
+      # @api public
+      def source_aliases?
+        !!config.source_aliases
+      end
+
       # @api private
       def respond_to_missing?(meth, include_private = false)
         super || config.respond_to?(meth, include_private)

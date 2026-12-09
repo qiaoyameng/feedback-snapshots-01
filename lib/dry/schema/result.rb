@@ -23,6 +23,18 @@ module Dry
       # @api private
       option :result_ast, default: -> { EMPTY_ARRAY.dup }
 
+      # Map of canonical output paths to the input paths they were read from
+      #
+      # @api private
+      def source_origins
+        @source_origins
+      end
+
+      # @api private
+      def source_origins=(origins)
+        @source_origins = origins
+      end
+
       # @api private
       option :message_compiler
 
@@ -173,7 +185,9 @@ module Dry
       #
       # @api public
       def message_set(options = EMPTY_HASH)
-        message_compiler.with(options).(result_ast)
+        compiler_options = options
+        compiler_options = compiler_options.merge(source_origins: source_origins) if source_origins
+        message_compiler.with(compiler_options).(result_ast)
       end
 
       # Return a string representation of the result

@@ -21,7 +21,7 @@ module Dry
         # `type_rule?: 1`.
         #
         # @api private
-        MACRO_OPTIONS = %i[type_spec type_rule].freeze
+        MACRO_OPTIONS = %i[type_spec type_rule source extra].freeze
 
         # @!attribute [r] chain
         #   Indicate if the macro should append its rules to the provided trace
@@ -70,6 +70,8 @@ module Dry
         #
         # @api public
         def value(*args, **opts, &block)
+          source = extract_source(opts)
+
           if (type_spec_from_opts = opts[:type_spec])
             append_macro(Macros::Value) do |macro|
               macro.call(*args, type_spec: type_spec_from_opts, **opts, &block)
@@ -77,10 +79,18 @@ module Dry
           else
             extract_type_spec(args) do |*predicates, type_spec:, type_rule:|
               append_macro(Macros::Value) do |macro|
-                macro.call(*predicates, type_spec: type_spec, type_rule: type_rule, **opts, &block)
+                macro.call(
+                  *predicates,
+                  type_spec: type_spec,
+                  type_rule: type_rule,
+                  **opts,
+                  &block
+                )
               end
             end
           end
+        ensure
+          set_source(source)
         end
 
         # Prepends `:filled?` predicate
@@ -95,11 +105,15 @@ module Dry
         #
         # @api public
         def filled(*args, **opts, &block)
+          source = extract_source(opts)
+
           extract_type_spec(args) do |*predicates, type_spec:, type_rule:|
             append_macro(Macros::Filled) do |macro|
               macro.call(*predicates, type_spec: type_spec, type_rule: type_rule, **opts, &block)
             end
           end
+        ensure
+          set_source(source)
         end
 
         # Set type specification and predicates for a maybe value
@@ -113,11 +127,15 @@ module Dry
         #
         # @api public
         def maybe(*args, **opts, &block)
+          source = extract_source(opts)
+
           extract_type_spec(args, nullable: true) do |*predicates, type_spec:, type_rule:|
             append_macro(Macros::Maybe) do |macro|
               macro.call(*predicates, type_spec: type_spec, type_rule: type_rule, **opts, &block)
             end
           end
+        ensure
+          set_source(source)
         end
 
         # Specify a nested hash without enforced `hash?` type-check
@@ -218,6 +236,30 @@ module Dry
 
         private
 
+        # Extract and remove source alias declarations from macro options
+        #
+        # @api private
+        def extract_source(opts)
+          spec = opts.delete(:source)
+          extra = opts.delete(:extra)
+          {source: spec, extra: extra} if spec || extra
+        end
+
+        # Store source declarations on the key's type
+        #
+        # @api private
+        def set_source(declaration)
+          return unless declaration
+
+          if declaration[:extra]
+            schema_dsl.set_extra_fields(name, declaration[:extra])
+          end
+
+          if declaration[:source]
+            schema_dsl.set_source_aliases(name, declaration[:source])
+          end
+        end
+
         # @api private
         def append_macro(macro_type)
           macro = macro_type.new(schema_dsl: schema_dsl, name: name)
@@ -236,7 +278,7 @@ module Dry
         # rubocop: disable Metrics/AbcSize
         # rubocop: disable Metrics/CyclomaticComplexity
         # rubocop: disable Metrics/PerceivedComplexity
-        def extract_type_spec(args, nullable: false, set_type: true)
+        def extract_type_spec(args, nullable: false, set_type: true, **)
           type_spec = args[0] unless schema_or_predicate?(args[0])
 
           predicates = Array(type_spec ? args[1..] : args)
