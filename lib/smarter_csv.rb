@@ -58,6 +58,25 @@ end
 # :nocov:
 
 module SmarterCSV
+  # Identifies the parsing reader port actually available in this process.
+  #
+  #   :native_c — the C extension (`smarter_csv.bundle`/`.so`) loaded and the
+  #               context-backed C parser methods are present.
+  #   :ruby     — only the pure-Ruby parser is available (extension missing or
+  #               failed to load; `acceleration: true` then transparently uses
+  #               the Ruby implementation).
+  #
+  # Acceptance/regression runs use this to print and assert which port executed
+  # a matrix, so a C-labeled run can never silently exercise the Ruby fallback.
+  def self.reader_port
+    SmarterCSV::Parser.respond_to?(:parse_csv_line_c) ? :native_c : :ruby
+  end
+
+  # Convenience predicate for `reader_port == :native_c`.
+  def self.native_acceleration?
+    reader_port == :native_c
+  end
+
   # For backwards compatibility:
   #
   # while `SmarterCSV.process` works for simple cases, you can't get access to the internal state any longer.

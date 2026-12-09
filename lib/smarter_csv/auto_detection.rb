@@ -124,6 +124,16 @@ module SmarterCSV
         part = filehandle.read(chunk_size)
         break if part.nil? || part.empty?
 
+        # Separator/quote counting is byte-level: the separators and quote char are
+        # all ASCII and the counting regex below carries the /n flag. A length-bounded
+        # read can end exactly in the middle of a multi-byte UTF-8 sequence (the
+        # PeekableIO path re-tags such a slice with the source encoding, and a real
+        # IO read chunk can likewise be a partial codepoint). Scanning it as a
+        # UTF-8 String would raise ArgumentError ("invalid byte sequence in UTF-8")
+        # instead of counting the ASCII separator bytes. Binary-tag once so every
+        # scan/count/end_with? below is encoding-agnostic — mirroring the slow path.
+        part = part.b
+
         bytes_read = true
         total_bytes += part.bytesize
 
@@ -150,13 +160,13 @@ module SmarterCSV
         # passes plus a string copy.)
         if !in_quote && !part.include?(quote_str)
           unquoted = part
-          if unquoted.end_with?("\r")
+          if unquoted.end_with?("\r".b)
             pending_cr = true
             unquoted = unquoted.byteslice(0, unquoted.bytesize - 1)
           end
-          delta_crlf = unquoted.scan("\r\n").size
-          delta_lf   = unquoted.count("\n") - delta_crlf
-          delta_cr   = unquoted.count("\r") - delta_crlf
+          delta_crlf = unquoted.scan("\r\n".b).size
+          delta_lf   = unquoted.count("\n".b) - delta_crlf
+          delta_cr   = unquoted.count("\r".b) - delta_crlf
           crlf += delta_crlf
           lf   += delta_lf
           cr   += delta_cr
@@ -208,8 +218,8 @@ module SmarterCSV
 
             # Count separators in the new bytes and add to running totals.
             delta_crlf = unquoted.scan("\r\n".b).size
-            delta_lf   = unquoted.count("\n") - delta_crlf
-            delta_cr   = unquoted.count("\r") - delta_crlf
+            delta_lf   = unquoted.count("\n".b) - delta_crlf
+            delta_cr   = unquoted.count("\r".b) - delta_crlf
             crlf += delta_crlf
             lf   += delta_lf
             cr   += delta_cr

@@ -580,4 +580,38 @@ describe 'SmarterCSV::AutoDetection#guess_line_ending' do
       expect(guess(io, auto_row_sep_chars: 30)).to eq("\r\n")
     end
   end
+
+  # ------------------------------------------------------------------
+  # Acceptance regression GSB1109-PERSONAL-63005: a UTF-8 sequence exactly
+  # at a length-bounded read/chunk boundary.
+  #
+  # PeekableIO#read re-tags a sliced chunk with the source encoding; when the
+  # slice ends on a UTF-8 lead byte the chunk is an invalid UTF-8 string. The
+  # separator counter must scan bytes (the separators/quote are ASCII and the
+  # counting regex is /n), not raise ArgumentError.
+  # ------------------------------------------------------------------
+  describe 'UTF-8 sequence split by a length-bounded read' do
+    it 'counts separator bytes without raising invalid byte sequence' do
+      # "a,b\n" (4) + 507 'x' = 511 bytes; the lead byte 0xC3 of é is the
+      # 512th byte (offset 511) of the first 512-byte detection chunk.
+      content = "a,b\n" + ('x' * 507) + "\xC3\xA9\nrow1,val1\nrow2,val2\n"
+
+      expect { guess(AcceptanceUtf8SplitIO.new(content), auto_row_sep_chars: 512) }
+        .not_to raise_error
+      expect(guess(AcceptanceUtf8SplitIO.new(content), auto_row_sep_chars: 512)).to eq("\n")
+    end
+  end
+end
+
+# IO whose length-bounded reads tag the returned chunk as UTF-8, mirroring
+# SmarterCSV::PeekableIO#read for a source with a UTF-8 external encoding.
+class AcceptanceUtf8SplitIO
+  def initialize(content)
+    @io = StringIO.new(content.b)
+  end
+
+  def read(length = nil)
+    chunk = @io.read(length)
+    chunk&.force_encoding(Encoding::UTF_8)
+  end
 end

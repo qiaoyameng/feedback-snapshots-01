@@ -1,0 +1,9 @@
+ticket_id,route,message
+# legacy doubled-quote port comment: same hash text lives in field P-B03
+P-B01,route-one,"She said ""hi"" today"
+P-B02,#hash-in-unquoted-field,plain delivery
+P-B03,route-two,"first body line
+# legacy doubled-quote port comment: same hash text lives in field P-B03
+third line: é 😀"
+# inter-record comment (must stay out of the result set)
+P-B04,route-four,"Height 6""2"" and café"

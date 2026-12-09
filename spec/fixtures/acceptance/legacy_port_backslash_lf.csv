@@ -1,0 +1,9 @@
+ticket_id,route,message
+P-A01,alpha,"He said \"hello\" on the radio"
+# legacy backslash-port comment: identical hash text inside field P-A03
+P-A02,#hash-in-unquoted-field,plain delivery
+P-A03,beta,"first body line
+# legacy backslash-port comment: identical hash text inside field P-A03
+third line: café ✓"
+# inter-record comment (must stay out of the result set)
+P-A04,gamma,"path C:\data\out and café \"ok\""

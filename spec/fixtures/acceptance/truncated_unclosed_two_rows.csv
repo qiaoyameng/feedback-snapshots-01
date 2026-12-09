@@ -1,0 +1,4 @@
+ticket_id,subject,payload
+T-001,first complete row,"delivered-1"
+T-002,second complete row,"delivered-2"
+T-003,truncated incoming,"unterminated # body
