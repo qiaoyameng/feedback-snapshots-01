@@ -256,6 +256,12 @@ def label_rows(
     Returns copies of ``rows`` with foreign key labels attached.
 
     ``labels`` is ``{column_name: {value: label}}``.
+
+    A lookup may also contain a key that starts with the foreign key value
+    and identifies the referenced row, for example ``(value, other_pk)``.
+    That key is tried first. This matters when two referenced rows have the
+    same displayed label: the row must still use the label for the
+    registration it actually references.
     """
     lookups = {column: lookup for column, lookup in labels.items() if lookup}
     if not lookups:
@@ -270,11 +276,21 @@ def label_rows(
                 continue
             if value is None:
                 continue
-            try:
-                row_labels[column] = lookup[value]
-            except (KeyError, TypeError):
-                # No label for this value, or the value is not hashable
-                continue
+            # Prefer an identity-aware key, then fall back to the historical
+            # {value: label} shape used by plugins.
+            for key in ((value,), (value, row)):
+                try:
+                    label = lookup[key]
+                except (KeyError, TypeError):
+                    continue
+                row_labels[column] = label
+                break
+            else:
+                try:
+                    row_labels[column] = lookup[value]
+                except (KeyError, TypeError):
+                    # No label for this value, or the value is not hashable
+                    continue
         labeled.append(Row(row._values, row._columns, {**row.labels, **row_labels}))
     return labeled
 

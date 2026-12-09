@@ -242,6 +242,26 @@ def test_label_rows():
     assert all(row.labels == {} for row in results.rows)
 
 
+def test_label_rows_prefers_identity_key_for_same_label():
+    # Two registrations can share the same displayed label. The lookup can
+    # disambiguate them with (value, other_row) keys, so each row gets the
+    # label belonging to the registration it references.
+    results = Results(
+        [(1, 10), (2, 10)], True, (("id",), ("tag_id",))
+    )
+    labels = {
+        "tag_id": {
+            (10, results.rows[0]): "A",
+            (10, results.rows[1]): "B",
+        }
+    }
+    labeled = label_rows(results.rows, labels)
+    assert [dict(row.labels) for row in labeled] == [
+        {"tag_id": "A"},
+        {"tag_id": "B"},
+    ]
+
+
 def test_results_with_columns():
     results = Results([(1, "a")], False, (("id",), ("name",)))
     columns = Columns([Column("id", type="INTEGER"), "name"])
