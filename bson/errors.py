@@ -16,7 +16,10 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from bson.batch import BSONBatchRecord
 
 
 class BSONError(Exception):
@@ -25,6 +28,50 @@ class BSONError(Exception):
 
 class InvalidBSON(BSONError):
     """Raised when trying to create a BSON object from invalid data."""
+
+
+class TruncatedBSONStream(InvalidBSON):
+    """Raised when a BSON stream ends inside a declared document.
+
+    The stream contains one or more complete documents followed by a
+    partial document whose declared size extends past the end of the
+    buffer. The complete documents remain accessible through
+    :attr:`records` so callers can distinguish a physically truncated
+    batch tail from a document that is structurally valid but rejected
+    on business grounds.
+
+    .. versionadded:: 4.20.2
+    """
+
+    def __init__(self, message: str, records: list[BSONBatchRecord]) -> None:
+        super().__init__(message)
+        self._records = records
+
+    @property
+    def records(self) -> list[BSONBatchRecord]:
+        """The complete records that precede the truncated tail."""
+        return self._records
+
+
+class InvalidBSONDocument(InvalidBSON):
+    """Raised when a complete BSON document fails to decode.
+
+    Unlike :class:`TruncatedBSONStream`, the document's framing (its
+    declared size and trailing terminator) is intact; its contents are
+    malformed or otherwise unreadable. The offending record is available
+    through :attr:`record`.
+
+    .. versionadded:: 4.20.2
+    """
+
+    def __init__(self, message: str, record: BSONBatchRecord) -> None:
+        super().__init__(message)
+        self._record = record
+
+    @property
+    def record(self) -> BSONBatchRecord:
+        """The complete but undecodable record that caused the failure."""
+        return self._record
 
 
 class InvalidStringData(BSONError):

@@ -4,6 +4,21 @@ Changelog
 Changes in Version 4.20.2 (unreleased)
 --------------------------------------
 
+New features
+............
+
+- Added :mod:`bson.batch` for auditing streams of BSON documents.
+  :class:`~bson.batch.BSONBatch` frames a service batch into
+  :class:`~bson.batch.BSONBatchRecord` objects that retain the physical
+  batch, byte offset, and size of each document, and
+  :class:`~bson.batch.BSONBatchArchive` records idempotent application
+  confirmations keyed by the physical batch origin. Truncated batch tails
+  now raise :exc:`~bson.errors.TruncatedBSONStream`, distinct from
+  :exc:`~bson.errors.InvalidBSONDocument` for a complete document with
+  invalid contents (`PYTHON-6295`_).
+
+.. _PYTHON-6295: https://jira.mongodb.org/browse/PYTHON-6295
+
 Bug fixes
 .........
 

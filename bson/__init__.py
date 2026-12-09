@@ -96,6 +96,17 @@ from typing import (
     overload,
 )
 
+from bson.batch import (
+    MAX_WINDOW_BYTES,
+    BSONBatch,
+    BSONBatchArchive,
+    BSONBatchRecord,
+    BSONBatchScanResult,
+    ConfirmedRecord,
+    audit_batches,
+    open_bson_file,
+    scan_bson_stream,
+)
 from bson.binary import (
     ALL_UUID_SUBTYPES,
     CSHARP_LEGACY,
@@ -123,7 +134,13 @@ from bson.datetime_ms import (
 )
 from bson.dbref import DBRef
 from bson.decimal128 import Decimal128
-from bson.errors import InvalidBSON, InvalidDocument, InvalidStringData
+from bson.errors import (
+    InvalidBSON,
+    InvalidBSONDocument,
+    InvalidDocument,
+    InvalidStringData,
+    TruncatedBSONStream,
+)
 from bson.int64 import Int64
 from bson.max_key import MaxKey
 from bson.min_key import MinKey
@@ -174,20 +191,27 @@ __all__ = [
     "EPOCH_AWARE",
     "EPOCH_NAIVE",
     "JAVA_LEGACY",
+    "MAX_WINDOW_BYTES",
     "OLD_UUID_SUBTYPE",
     "RE_TYPE",
     "SON",
     "STANDARD",
     "UUID_SUBTYPE",
+    "BSONBatch",
+    "BSONBatchArchive",
+    "BSONBatchRecord",
+    "BSONBatchScanResult",
     "Binary",
     "Code",
     "CodecOptions",
+    "ConfirmedRecord",
     "DBRef",
     "DatetimeConversion",
     "DatetimeMS",
     "Decimal128",
     "Int64",
     "InvalidBSON",
+    "InvalidBSONDocument",
     "InvalidDocument",
     "InvalidStringData",
     "MaxKey",
@@ -195,7 +219,9 @@ __all__ = [
     "ObjectId",
     "Regex",
     "Timestamp",
+    "TruncatedBSONStream",
     "UuidRepresentation",
+    "audit_batches",
     "decode",
     "decode_all",
     "decode_file_iter",
@@ -205,6 +231,8 @@ __all__ = [
     "get_data_and_view",
     "has_c",
     "is_valid",
+    "open_bson_file",
+    "scan_bson_stream",
     "utc",
 ]
 
