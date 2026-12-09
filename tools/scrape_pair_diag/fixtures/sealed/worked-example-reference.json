@@ -1,0 +1,2035 @@
+{
+  "capture": {
+    "capture_id": "SEALED-WORKED-EXAMPLE",
+    "diagnostic_version": "v1",
+    "errors": [],
+    "files": [
+      "manifest.json",
+      "equivalence.prom",
+      "two_point.prom",
+      "greedy_gap.prom",
+      "overlap_reuse.prom",
+      "gap.prom",
+      "window_only.prom",
+      "cross_station_a.prom",
+      "cross_station_b.prom"
+    ],
+    "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62982/retry-2/workspace/tools/scrape_pair_diag/fixtures/sealed/worked-example.tar",
+    "sealed_utc": "2026-12-10T00:00:00Z",
+    "sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+    "tolerance_s": 1.0
+  },
+  "stations": [
+    {
+      "ambiguity_reason": null,
+      "ambiguous": false,
+      "candidate_count": 0,
+      "candidates": [],
+      "duplicate_identities": [],
+      "enumeration": {
+        "best_cost_ms": 0,
+        "best_count": 0,
+        "enumeration_capped": false,
+        "exhaustive": true,
+        "nodes_visited": 0,
+        "return_candidates": 1,
+        "solution_cap_hit": false,
+        "solutions_found": 0,
+        "temperature_candidates": 0,
+        "tolerance_s": 1.0
+      },
+      "genuine": {
+        "correlation": null,
+        "detail": [],
+        "pair_count": 0,
+        "witness": null
+      },
+      "independent_retests": [],
+      "legacy": {
+        "correlation": null,
+        "distortion_locations": [],
+        "duplicate_temperature_receipts": [],
+        "input": {
+          "return_rate": [
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "cross_station_a.prom",
+              "line": 2,
+              "measurement_time_s": 11.0,
+              "metric": "item_return_rate",
+              "receipt": "XA-R11",
+              "scrape_time_s": 300.0,
+              "source": "return_rate",
+              "station": "cross_station_a",
+              "value": 47.0,
+              "value_text": "47.0"
+            }
+          ],
+          "temperature": [
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "cross_station_a.prom",
+              "line": 1,
+              "measurement_time_s": 10.0,
+              "metric": "device_temperature_celsius",
+              "receipt": "XA-NAN",
+              "scrape_time_s": 300.0,
+              "source": "temperature",
+              "station": "cross_station_a",
+              "value": "NaN",
+              "value_text": "NaN"
+            }
+          ]
+        },
+        "pair_count": 0,
+        "pairs": [],
+        "total_deviation_s": 0,
+        "unmatched_return": [
+          {
+            "capture_id": "",
+            "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+            "file": "cross_station_a.prom",
+            "line": 2,
+            "measurement_time_s": 11.0,
+            "metric": "item_return_rate",
+            "receipt": "XA-R11",
+            "scrape_time_s": 300.0,
+            "source": "return_rate",
+            "station": "cross_station_a",
+            "value": 47.0,
+            "value_text": "47.0"
+          }
+        ],
+        "unused_temperature": []
+      },
+      "pending_evidence": [
+        {
+          "capture_id": "",
+          "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+          "file": "cross_station_a.prom",
+          "line": 1,
+          "measurement_time_s": 10.0,
+          "metric": "device_temperature_celsius",
+          "pending_reasons": [
+            "no reading value"
+          ],
+          "receipt": "XA-NAN",
+          "scrape_time_s": 300.0,
+          "source": "temperature",
+          "station": "cross_station_a",
+          "treatment": "held out of pairing; never imputed from another station",
+          "value": "NaN",
+          "value_text": "NaN"
+        }
+      ],
+      "significant_ambiguity": false,
+      "station": "cross_station_a",
+      "tolerance_s": 1.0,
+      "total_deviation_s": 0.0,
+      "unpaired": [
+        {
+          "capture_id": "",
+          "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+          "file": "cross_station_a.prom",
+          "line": 2,
+          "measurement_time_s": 11.0,
+          "metric": "item_return_rate",
+          "reason": "no usable counterpart observation at this station",
+          "receipt": "XA-R11",
+          "scrape_time_s": 300.0,
+          "source": "return_rate",
+          "station": "cross_station_a",
+          "value": 47.0,
+          "value_text": "47.0"
+        },
+        {
+          "capture_id": "",
+          "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+          "file": "cross_station_a.prom",
+          "line": 1,
+          "measurement_time_s": 10.0,
+          "metric": "device_temperature_celsius",
+          "reason": "no finite reading",
+          "receipt": "XA-NAN",
+          "scrape_time_s": 300.0,
+          "source": "temperature",
+          "station": "cross_station_a",
+          "value": "NaN",
+          "value_text": "NaN"
+        }
+      ],
+      "valid_pair_count": 0,
+      "validation_receipts": []
+    },
+    {
+      "ambiguity_reason": null,
+      "ambiguous": false,
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "correlation": null,
+          "detail": [
+            {
+              "delta_s": 1.0,
+              "return_line": 2,
+              "return_metric": "item_return_rate",
+              "return_receipt": "XB-R11",
+              "return_source": "cross_station_b.prom",
+              "return_time_s": 11.0,
+              "return_value": 52.0,
+              "return_value_text": "52.0",
+              "temperature_line": 1,
+              "temperature_metric": "device_temperature_celsius",
+              "temperature_receipt": "XB-T10",
+              "temperature_source": "cross_station_b.prom",
+              "temperature_time_s": 10.0,
+              "temperature_value": 23.0,
+              "temperature_value_text": "23.0"
+            }
+          ],
+          "index": 0,
+          "receipt_trace": [
+            {
+              "pair": 1,
+              "return_receipt": "XB-R11",
+              "return_value": 52.0,
+              "temperature_receipt": "XB-T10",
+              "temperature_value": 23.0
+            }
+          ],
+          "validation_receipts": [
+            [
+              "XB-T10",
+              "XB-R11"
+            ]
+          ],
+          "witness": {
+            "count": 1,
+            "coverage": 1.0,
+            "covered_observations": 2,
+            "digest": "5cfdcf89eff8578bf2d08cd9a6ba4b4b6be3c05792146292df41e05d09cccb48",
+            "eligible_observations": 2,
+            "total_deviation_ms": 1000,
+            "total_deviation_s": 1.0
+          }
+        }
+      ],
+      "duplicate_identities": [],
+      "enumeration": {
+        "best_cost_ms": 1000,
+        "best_count": 1,
+        "enumeration_capped": false,
+        "exhaustive": true,
+        "nodes_visited": 3,
+        "return_candidates": 1,
+        "solution_cap_hit": false,
+        "solutions_found": 1,
+        "temperature_candidates": 1,
+        "tolerance_s": 1.0
+      },
+      "genuine": {
+        "correlation": null,
+        "detail": [
+          {
+            "delta_s": 1.0,
+            "return_line": 2,
+            "return_metric": "item_return_rate",
+            "return_receipt": "XB-R11",
+            "return_source": "cross_station_b.prom",
+            "return_time_s": 11.0,
+            "return_value": 52.0,
+            "return_value_text": "52.0",
+            "temperature_line": 1,
+            "temperature_metric": "device_temperature_celsius",
+            "temperature_receipt": "XB-T10",
+            "temperature_source": "cross_station_b.prom",
+            "temperature_time_s": 10.0,
+            "temperature_value": 23.0,
+            "temperature_value_text": "23.0"
+          }
+        ],
+        "pair_count": 1,
+        "witness": {
+          "count": 1,
+          "coverage": 1.0,
+          "covered_observations": 2,
+          "digest": "5cfdcf89eff8578bf2d08cd9a6ba4b4b6be3c05792146292df41e05d09cccb48",
+          "eligible_observations": 2,
+          "total_deviation_ms": 1000,
+          "total_deviation_s": 1.0
+        }
+      },
+      "independent_retests": [],
+      "legacy": {
+        "correlation": null,
+        "distortion_locations": [],
+        "duplicate_temperature_receipts": [],
+        "input": {
+          "return_rate": [
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "cross_station_b.prom",
+              "line": 2,
+              "measurement_time_s": 11.0,
+              "metric": "item_return_rate",
+              "receipt": "XB-R11",
+              "scrape_time_s": 300.0,
+              "source": "return_rate",
+              "station": "cross_station_b",
+              "value": 52.0,
+              "value_text": "52.0"
+            }
+          ],
+          "temperature": [
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "cross_station_b.prom",
+              "line": 1,
+              "measurement_time_s": 10.0,
+              "metric": "device_temperature_celsius",
+              "receipt": "XB-T10",
+              "scrape_time_s": 300.0,
+              "source": "temperature",
+              "station": "cross_station_b",
+              "value": 23.0,
+              "value_text": "23.0"
+            }
+          ]
+        },
+        "pair_count": 1,
+        "pairs": [
+          {
+            "delta_s": 1.0,
+            "return_receipt": "XB-R11",
+            "return_time_s": 11.0,
+            "return_value": 52.0,
+            "temperature_receipt": "XB-T10",
+            "temperature_reused": false,
+            "temperature_time_s": 10.0,
+            "temperature_value": 23.0
+          }
+        ],
+        "total_deviation_s": 1.0,
+        "unmatched_return": [],
+        "unused_temperature": []
+      },
+      "pending_evidence": [],
+      "significant_ambiguity": false,
+      "station": "cross_station_b",
+      "tolerance_s": 1.0,
+      "total_deviation_s": 1.0,
+      "unpaired": [],
+      "valid_pair_count": 1,
+      "validation_receipts": [
+        [
+          "XB-T10",
+          "XB-R11"
+        ]
+      ]
+    },
+    {
+      "ambiguity_reason": "multiple distinct pairings reach the same pair count and total measurement-time deviation",
+      "ambiguous": true,
+      "candidate_count": 2,
+      "candidates": [
+        {
+          "correlation": 0.993399267798783,
+          "detail": [
+            {
+              "delta_s": 1.0,
+              "return_line": 5,
+              "return_metric": "item_return_rate",
+              "return_receipt": "R-A11",
+              "return_source": "equivalence.prom",
+              "return_time_s": 11.0,
+              "return_value": 50.0,
+              "return_value_text": "50.0",
+              "temperature_line": 1,
+              "temperature_metric": "device_temperature_celsius",
+              "temperature_receipt": "T-A10",
+              "temperature_source": "equivalence.prom",
+              "temperature_time_s": 10.0,
+              "temperature_value": 20.0,
+              "temperature_value_text": "20.0"
+            },
+            {
+              "delta_s": 1.0,
+              "return_line": 6,
+              "return_metric": "item_return_rate",
+              "return_receipt": "R-B13",
+              "return_source": "equivalence.prom",
+              "return_time_s": 13.0,
+              "return_value": 60.0,
+              "return_value_text": "60.0",
+              "temperature_line": 3,
+              "temperature_metric": "device_temperature_celsius",
+              "temperature_receipt": "T-C12",
+              "temperature_source": "equivalence.prom",
+              "temperature_time_s": 12.0,
+              "temperature_value": 24.0,
+              "temperature_value_text": "24.0"
+            },
+            {
+              "delta_s": 1.0,
+              "return_line": 7,
+              "return_metric": "item_return_rate",
+              "return_receipt": "R-C15",
+              "return_source": "equivalence.prom",
+              "return_time_s": 15.0,
+              "return_value": 70.0,
+              "return_value_text": "70.0",
+              "temperature_line": 4,
+              "temperature_metric": "device_temperature_celsius",
+              "temperature_receipt": "T-D14",
+              "temperature_source": "equivalence.prom",
+              "temperature_time_s": 14.0,
+              "temperature_value": 30.0,
+              "temperature_value_text": "30.0"
+            }
+          ],
+          "index": 0,
+          "receipt_trace": [
+            {
+              "pair": 1,
+              "return_receipt": "R-A11",
+              "return_value": 50.0,
+              "temperature_receipt": "T-A10",
+              "temperature_value": 20.0
+            },
+            {
+              "pair": 2,
+              "return_receipt": "R-B13",
+              "return_value": 60.0,
+              "temperature_receipt": "T-C12",
+              "temperature_value": 24.0
+            },
+            {
+              "pair": 3,
+              "return_receipt": "R-C15",
+              "return_value": 70.0,
+              "temperature_receipt": "T-D14",
+              "temperature_value": 30.0
+            }
+          ],
+          "validation_receipts": [
+            [
+              "T-A10",
+              "R-A11"
+            ],
+            [
+              "T-C12",
+              "R-B13"
+            ],
+            [
+              "T-D14",
+              "R-C15"
+            ]
+          ],
+          "witness": {
+            "count": 3,
+            "coverage": 0.857142857,
+            "covered_observations": 6,
+            "digest": "f6035942c158529acc4b1e65e0d58f7c3d43f8f13c756b173ee415e66e5bac57",
+            "eligible_observations": 7,
+            "total_deviation_ms": 3000,
+            "total_deviation_s": 3.0
+          }
+        },
+        {
+          "correlation": 0.9819805060619657,
+          "detail": [
+            {
+              "delta_s": 1.0,
+              "return_line": 5,
+              "return_metric": "item_return_rate",
+              "return_receipt": "R-A11",
+              "return_source": "equivalence.prom",
+              "return_time_s": 11.0,
+              "return_value": 50.0,
+              "return_value_text": "50.0",
+              "temperature_line": 2,
+              "temperature_metric": "device_temperature_celsius",
+              "temperature_receipt": "T-B10",
+              "temperature_source": "equivalence.prom",
+              "temperature_time_s": 10.0,
+              "temperature_value": 21.0,
+              "temperature_value_text": "21.0"
+            },
+            {
+              "delta_s": 1.0,
+              "return_line": 6,
+              "return_metric": "item_return_rate",
+              "return_receipt": "R-B13",
+              "return_source": "equivalence.prom",
+              "return_time_s": 13.0,
+              "return_value": 60.0,
+              "return_value_text": "60.0",
+              "temperature_line": 3,
+              "temperature_metric": "device_temperature_celsius",
+              "temperature_receipt": "T-C12",
+              "temperature_source": "equivalence.prom",
+              "temperature_time_s": 12.0,
+              "temperature_value": 24.0,
+              "temperature_value_text": "24.0"
+            },
+            {
+              "delta_s": 1.0,
+              "return_line": 7,
+              "return_metric": "item_return_rate",
+              "return_receipt": "R-C15",
+              "return_source": "equivalence.prom",
+              "return_time_s": 15.0,
+              "return_value": 70.0,
+              "return_value_text": "70.0",
+              "temperature_line": 4,
+              "temperature_metric": "device_temperature_celsius",
+              "temperature_receipt": "T-D14",
+              "temperature_source": "equivalence.prom",
+              "temperature_time_s": 14.0,
+              "temperature_value": 30.0,
+              "temperature_value_text": "30.0"
+            }
+          ],
+          "index": 1,
+          "receipt_trace": [
+            {
+              "pair": 1,
+              "return_receipt": "R-A11",
+              "return_value": 50.0,
+              "temperature_receipt": "T-B10",
+              "temperature_value": 21.0
+            },
+            {
+              "pair": 2,
+              "return_receipt": "R-B13",
+              "return_value": 60.0,
+              "temperature_receipt": "T-C12",
+              "temperature_value": 24.0
+            },
+            {
+              "pair": 3,
+              "return_receipt": "R-C15",
+              "return_value": 70.0,
+              "temperature_receipt": "T-D14",
+              "temperature_value": 30.0
+            }
+          ],
+          "validation_receipts": [
+            [
+              "T-B10",
+              "R-A11"
+            ],
+            [
+              "T-C12",
+              "R-B13"
+            ],
+            [
+              "T-D14",
+              "R-C15"
+            ]
+          ],
+          "witness": {
+            "count": 3,
+            "coverage": 0.857142857,
+            "covered_observations": 6,
+            "digest": "a4ac7da6f50854aefd88d8d1b0246a896f20963fb152ea5be277c29b42aec74e",
+            "eligible_observations": 7,
+            "total_deviation_ms": 3000,
+            "total_deviation_s": 3.0
+          }
+        }
+      ],
+      "duplicate_identities": [],
+      "enumeration": {
+        "best_cost_ms": 3000,
+        "best_count": 3,
+        "enumeration_capped": false,
+        "exhaustive": true,
+        "nodes_visited": 14,
+        "return_candidates": 3,
+        "solution_cap_hit": false,
+        "solutions_found": 2,
+        "temperature_candidates": 4,
+        "tolerance_s": 1.0
+      },
+      "genuine": {
+        "correlation": 0.993399267798783,
+        "detail": [
+          {
+            "delta_s": 1.0,
+            "return_line": 5,
+            "return_metric": "item_return_rate",
+            "return_receipt": "R-A11",
+            "return_source": "equivalence.prom",
+            "return_time_s": 11.0,
+            "return_value": 50.0,
+            "return_value_text": "50.0",
+            "temperature_line": 1,
+            "temperature_metric": "device_temperature_celsius",
+            "temperature_receipt": "T-A10",
+            "temperature_source": "equivalence.prom",
+            "temperature_time_s": 10.0,
+            "temperature_value": 20.0,
+            "temperature_value_text": "20.0"
+          },
+          {
+            "delta_s": 1.0,
+            "return_line": 6,
+            "return_metric": "item_return_rate",
+            "return_receipt": "R-B13",
+            "return_source": "equivalence.prom",
+            "return_time_s": 13.0,
+            "return_value": 60.0,
+            "return_value_text": "60.0",
+            "temperature_line": 3,
+            "temperature_metric": "device_temperature_celsius",
+            "temperature_receipt": "T-C12",
+            "temperature_source": "equivalence.prom",
+            "temperature_time_s": 12.0,
+            "temperature_value": 24.0,
+            "temperature_value_text": "24.0"
+          },
+          {
+            "delta_s": 1.0,
+            "return_line": 7,
+            "return_metric": "item_return_rate",
+            "return_receipt": "R-C15",
+            "return_source": "equivalence.prom",
+            "return_time_s": 15.0,
+            "return_value": 70.0,
+            "return_value_text": "70.0",
+            "temperature_line": 4,
+            "temperature_metric": "device_temperature_celsius",
+            "temperature_receipt": "T-D14",
+            "temperature_source": "equivalence.prom",
+            "temperature_time_s": 14.0,
+            "temperature_value": 30.0,
+            "temperature_value_text": "30.0"
+          }
+        ],
+        "pair_count": 3,
+        "witness": {
+          "count": 3,
+          "coverage": 0.857142857,
+          "covered_observations": 6,
+          "digest": "f6035942c158529acc4b1e65e0d58f7c3d43f8f13c756b173ee415e66e5bac57",
+          "eligible_observations": 7,
+          "total_deviation_ms": 3000,
+          "total_deviation_s": 3.0
+        }
+      },
+      "independent_retests": [
+        {
+          "measurement_time_s": 10.0,
+          "note": "independent retests share a timestamp and differ in reading",
+          "observations": [
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "equivalence.prom",
+              "line": 1,
+              "measurement_time_s": 10.0,
+              "metric": "device_temperature_celsius",
+              "receipt": "T-A10",
+              "scrape_time_s": 300.0,
+              "source": "temperature",
+              "station": "equivalence",
+              "used_by_candidates": [
+                0
+              ],
+              "value": 20.0,
+              "value_text": "20.0"
+            },
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "equivalence.prom",
+              "line": 2,
+              "measurement_time_s": 10.0,
+              "metric": "device_temperature_celsius",
+              "receipt": "T-B10",
+              "scrape_time_s": 300.0,
+              "source": "temperature",
+              "station": "equivalence",
+              "used_by_candidates": [
+                1
+              ],
+              "value": 21.0,
+              "value_text": "21.0"
+            }
+          ],
+          "source": "temperature",
+          "station": "equivalence"
+        }
+      ],
+      "legacy": {
+        "correlation": 0.993399267798783,
+        "distortion_locations": [],
+        "duplicate_temperature_receipts": [],
+        "input": {
+          "return_rate": [
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "equivalence.prom",
+              "line": 5,
+              "measurement_time_s": 11.0,
+              "metric": "item_return_rate",
+              "receipt": "R-A11",
+              "scrape_time_s": 300.0,
+              "source": "return_rate",
+              "station": "equivalence",
+              "value": 50.0,
+              "value_text": "50.0"
+            },
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "equivalence.prom",
+              "line": 6,
+              "measurement_time_s": 13.0,
+              "metric": "item_return_rate",
+              "receipt": "R-B13",
+              "scrape_time_s": 300.0,
+              "source": "return_rate",
+              "station": "equivalence",
+              "value": 60.0,
+              "value_text": "60.0"
+            },
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "equivalence.prom",
+              "line": 7,
+              "measurement_time_s": 15.0,
+              "metric": "item_return_rate",
+              "receipt": "R-C15",
+              "scrape_time_s": 300.0,
+              "source": "return_rate",
+              "station": "equivalence",
+              "value": 70.0,
+              "value_text": "70.0"
+            }
+          ],
+          "temperature": [
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "equivalence.prom",
+              "line": 1,
+              "measurement_time_s": 10.0,
+              "metric": "device_temperature_celsius",
+              "receipt": "T-A10",
+              "scrape_time_s": 300.0,
+              "source": "temperature",
+              "station": "equivalence",
+              "value": 20.0,
+              "value_text": "20.0"
+            },
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "equivalence.prom",
+              "line": 2,
+              "measurement_time_s": 10.0,
+              "metric": "device_temperature_celsius",
+              "receipt": "T-B10",
+              "scrape_time_s": 300.0,
+              "source": "temperature",
+              "station": "equivalence",
+              "value": 21.0,
+              "value_text": "21.0"
+            },
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "equivalence.prom",
+              "line": 3,
+              "measurement_time_s": 12.0,
+              "metric": "device_temperature_celsius",
+              "receipt": "T-C12",
+              "scrape_time_s": 300.0,
+              "source": "temperature",
+              "station": "equivalence",
+              "value": 24.0,
+              "value_text": "24.0"
+            },
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "equivalence.prom",
+              "line": 4,
+              "measurement_time_s": 14.0,
+              "metric": "device_temperature_celsius",
+              "receipt": "T-D14",
+              "scrape_time_s": 300.0,
+              "source": "temperature",
+              "station": "equivalence",
+              "value": 30.0,
+              "value_text": "30.0"
+            }
+          ]
+        },
+        "pair_count": 3,
+        "pairs": [
+          {
+            "delta_s": 1.0,
+            "return_receipt": "R-A11",
+            "return_time_s": 11.0,
+            "return_value": 50.0,
+            "temperature_receipt": "T-A10",
+            "temperature_reused": false,
+            "temperature_time_s": 10.0,
+            "temperature_value": 20.0
+          },
+          {
+            "delta_s": 1.0,
+            "return_receipt": "R-B13",
+            "return_time_s": 13.0,
+            "return_value": 60.0,
+            "temperature_receipt": "T-C12",
+            "temperature_reused": false,
+            "temperature_time_s": 12.0,
+            "temperature_value": 24.0
+          },
+          {
+            "delta_s": 1.0,
+            "return_receipt": "R-C15",
+            "return_time_s": 15.0,
+            "return_value": 70.0,
+            "temperature_receipt": "T-D14",
+            "temperature_reused": false,
+            "temperature_time_s": 14.0,
+            "temperature_value": 30.0
+          }
+        ],
+        "total_deviation_s": 3.0,
+        "unmatched_return": [],
+        "unused_temperature": [
+          {
+            "capture_id": "",
+            "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+            "file": "equivalence.prom",
+            "line": 2,
+            "measurement_time_s": 10.0,
+            "metric": "device_temperature_celsius",
+            "receipt": "T-B10",
+            "scrape_time_s": 300.0,
+            "source": "temperature",
+            "station": "equivalence",
+            "value": 21.0,
+            "value_text": "21.0"
+          }
+        ]
+      },
+      "pending_evidence": [],
+      "significant_ambiguity": true,
+      "station": "equivalence",
+      "tolerance_s": 1.0,
+      "total_deviation_s": 3.0,
+      "unpaired": [
+        {
+          "capture_id": "",
+          "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+          "file": "equivalence.prom",
+          "line": 2,
+          "measurement_time_s": 10.0,
+          "metric": "device_temperature_celsius",
+          "reason": "used by another equally compliant candidate; not selected here",
+          "receipt": "T-B10",
+          "scrape_time_s": 300.0,
+          "source": "temperature",
+          "station": "equivalence",
+          "value": 21.0,
+          "value_text": "21.0"
+        }
+      ],
+      "valid_pair_count": 3,
+      "validation_receipts": [
+        [
+          "T-A10",
+          "R-A11"
+        ],
+        [
+          "T-C12",
+          "R-B13"
+        ],
+        [
+          "T-D14",
+          "R-C15"
+        ]
+      ]
+    },
+    {
+      "ambiguity_reason": null,
+      "ambiguous": false,
+      "candidate_count": 0,
+      "candidates": [],
+      "duplicate_identities": [],
+      "enumeration": {
+        "best_cost_ms": 0,
+        "best_count": 0,
+        "enumeration_capped": false,
+        "exhaustive": true,
+        "nodes_visited": 0,
+        "return_candidates": 0,
+        "solution_cap_hit": false,
+        "solutions_found": 0,
+        "temperature_candidates": 2,
+        "tolerance_s": 1.0
+      },
+      "genuine": {
+        "correlation": null,
+        "detail": [],
+        "pair_count": 0,
+        "witness": null
+      },
+      "independent_retests": [],
+      "legacy": {
+        "correlation": null,
+        "distortion_locations": [],
+        "duplicate_temperature_receipts": [],
+        "input": {
+          "return_rate": [],
+          "temperature": [
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "gap.prom",
+              "line": 1,
+              "measurement_time_s": 10.0,
+              "metric": "device_temperature_celsius",
+              "receipt": "T-X10",
+              "scrape_time_s": 300.0,
+              "source": "temperature",
+              "station": "gap",
+              "value": 19.0,
+              "value_text": "19.0"
+            },
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "gap.prom",
+              "line": 2,
+              "measurement_time_s": 12.0,
+              "metric": "device_temperature_celsius",
+              "receipt": "T-X12",
+              "scrape_time_s": 300.0,
+              "source": "temperature",
+              "station": "gap",
+              "value": 23.0,
+              "value_text": "23.0"
+            }
+          ]
+        },
+        "pair_count": 0,
+        "pairs": [],
+        "total_deviation_s": 0,
+        "unmatched_return": [],
+        "unused_temperature": [
+          {
+            "capture_id": "",
+            "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+            "file": "gap.prom",
+            "line": 1,
+            "measurement_time_s": 10.0,
+            "metric": "device_temperature_celsius",
+            "receipt": "T-X10",
+            "scrape_time_s": 300.0,
+            "source": "temperature",
+            "station": "gap",
+            "value": 19.0,
+            "value_text": "19.0"
+          },
+          {
+            "capture_id": "",
+            "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+            "file": "gap.prom",
+            "line": 2,
+            "measurement_time_s": 12.0,
+            "metric": "device_temperature_celsius",
+            "receipt": "T-X12",
+            "scrape_time_s": 300.0,
+            "source": "temperature",
+            "station": "gap",
+            "value": 23.0,
+            "value_text": "23.0"
+          }
+        ]
+      },
+      "pending_evidence": [],
+      "significant_ambiguity": false,
+      "station": "gap",
+      "tolerance_s": 1.0,
+      "total_deviation_s": 0.0,
+      "unpaired": [
+        {
+          "capture_id": "",
+          "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+          "file": "gap.prom",
+          "line": 1,
+          "measurement_time_s": 10.0,
+          "metric": "device_temperature_celsius",
+          "reason": "no usable counterpart observation at this station",
+          "receipt": "T-X10",
+          "scrape_time_s": 300.0,
+          "source": "temperature",
+          "station": "gap",
+          "value": 19.0,
+          "value_text": "19.0"
+        },
+        {
+          "capture_id": "",
+          "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+          "file": "gap.prom",
+          "line": 2,
+          "measurement_time_s": 12.0,
+          "metric": "device_temperature_celsius",
+          "reason": "no usable counterpart observation at this station",
+          "receipt": "T-X12",
+          "scrape_time_s": 300.0,
+          "source": "temperature",
+          "station": "gap",
+          "value": 23.0,
+          "value_text": "23.0"
+        }
+      ],
+      "valid_pair_count": 0,
+      "validation_receipts": []
+    },
+    {
+      "ambiguity_reason": null,
+      "ambiguous": false,
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "correlation": 1.0,
+          "detail": [
+            {
+              "delta_s": 0.9,
+              "return_line": 3,
+              "return_metric": "item_return_rate",
+              "return_receipt": "GR-109",
+              "return_source": "greedy_gap.prom",
+              "return_time_s": 10.9,
+              "return_value": 40.0,
+              "return_value_text": "40.0",
+              "temperature_line": 1,
+              "temperature_metric": "device_temperature_celsius",
+              "temperature_receipt": "G-10",
+              "temperature_source": "greedy_gap.prom",
+              "temperature_time_s": 10.0,
+              "temperature_value": 18.0,
+              "temperature_value_text": "18.0"
+            },
+            {
+              "delta_s": 0.05,
+              "return_line": 4,
+              "return_metric": "item_return_rate",
+              "return_receipt": "GR-1105",
+              "return_source": "greedy_gap.prom",
+              "return_time_s": 11.05,
+              "return_value": 44.0,
+              "return_value_text": "44.0",
+              "temperature_line": 2,
+              "temperature_metric": "device_temperature_celsius",
+              "temperature_receipt": "G-11",
+              "temperature_source": "greedy_gap.prom",
+              "temperature_time_s": 11.0,
+              "temperature_value": 22.0,
+              "temperature_value_text": "22.0"
+            }
+          ],
+          "index": 0,
+          "receipt_trace": [
+            {
+              "pair": 1,
+              "return_receipt": "GR-109",
+              "return_value": 40.0,
+              "temperature_receipt": "G-10",
+              "temperature_value": 18.0
+            },
+            {
+              "pair": 2,
+              "return_receipt": "GR-1105",
+              "return_value": 44.0,
+              "temperature_receipt": "G-11",
+              "temperature_value": 22.0
+            }
+          ],
+          "validation_receipts": [
+            [
+              "G-10",
+              "GR-109"
+            ],
+            [
+              "G-11",
+              "GR-1105"
+            ]
+          ],
+          "witness": {
+            "count": 2,
+            "coverage": 1.0,
+            "covered_observations": 4,
+            "digest": "fa86110fe20e0512f09a81016807b7e19791fcb3d84b217feb9a433b67ab809b",
+            "eligible_observations": 4,
+            "total_deviation_ms": 950,
+            "total_deviation_s": 0.95
+          }
+        }
+      ],
+      "duplicate_identities": [],
+      "enumeration": {
+        "best_cost_ms": 950,
+        "best_count": 2,
+        "enumeration_capped": false,
+        "exhaustive": true,
+        "nodes_visited": 5,
+        "return_candidates": 2,
+        "solution_cap_hit": false,
+        "solutions_found": 1,
+        "temperature_candidates": 2,
+        "tolerance_s": 1.0
+      },
+      "genuine": {
+        "correlation": 1.0,
+        "detail": [
+          {
+            "delta_s": 0.9,
+            "return_line": 3,
+            "return_metric": "item_return_rate",
+            "return_receipt": "GR-109",
+            "return_source": "greedy_gap.prom",
+            "return_time_s": 10.9,
+            "return_value": 40.0,
+            "return_value_text": "40.0",
+            "temperature_line": 1,
+            "temperature_metric": "device_temperature_celsius",
+            "temperature_receipt": "G-10",
+            "temperature_source": "greedy_gap.prom",
+            "temperature_time_s": 10.0,
+            "temperature_value": 18.0,
+            "temperature_value_text": "18.0"
+          },
+          {
+            "delta_s": 0.05,
+            "return_line": 4,
+            "return_metric": "item_return_rate",
+            "return_receipt": "GR-1105",
+            "return_source": "greedy_gap.prom",
+            "return_time_s": 11.05,
+            "return_value": 44.0,
+            "return_value_text": "44.0",
+            "temperature_line": 2,
+            "temperature_metric": "device_temperature_celsius",
+            "temperature_receipt": "G-11",
+            "temperature_source": "greedy_gap.prom",
+            "temperature_time_s": 11.0,
+            "temperature_value": 22.0,
+            "temperature_value_text": "22.0"
+          }
+        ],
+        "pair_count": 2,
+        "witness": {
+          "count": 2,
+          "coverage": 1.0,
+          "covered_observations": 4,
+          "digest": "fa86110fe20e0512f09a81016807b7e19791fcb3d84b217feb9a433b67ab809b",
+          "eligible_observations": 4,
+          "total_deviation_ms": 950,
+          "total_deviation_s": 0.95
+        }
+      },
+      "independent_retests": [],
+      "legacy": {
+        "correlation": null,
+        "distortion_locations": [
+          {
+            "genuine_temperature_receipt": "G-10",
+            "legacy_temperature_receipt": "G-11",
+            "reason": "legacy and genuine pairings disagree",
+            "return_receipt": "GR-109"
+          },
+          {
+            "genuine_temperature_receipt": "G-11",
+            "legacy_temperature_receipt": "G-11",
+            "reason": "temperature point used more than once by the legacy report",
+            "return_receipt": null
+          }
+        ],
+        "duplicate_temperature_receipts": [
+          "G-11"
+        ],
+        "input": {
+          "return_rate": [
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "greedy_gap.prom",
+              "line": 3,
+              "measurement_time_s": 10.9,
+              "metric": "item_return_rate",
+              "receipt": "GR-109",
+              "scrape_time_s": 300.0,
+              "source": "return_rate",
+              "station": "greedy_gap",
+              "value": 40.0,
+              "value_text": "40.0"
+            },
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "greedy_gap.prom",
+              "line": 4,
+              "measurement_time_s": 11.05,
+              "metric": "item_return_rate",
+              "receipt": "GR-1105",
+              "scrape_time_s": 300.0,
+              "source": "return_rate",
+              "station": "greedy_gap",
+              "value": 44.0,
+              "value_text": "44.0"
+            }
+          ],
+          "temperature": [
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "greedy_gap.prom",
+              "line": 1,
+              "measurement_time_s": 10.0,
+              "metric": "device_temperature_celsius",
+              "receipt": "G-10",
+              "scrape_time_s": 300.0,
+              "source": "temperature",
+              "station": "greedy_gap",
+              "value": 18.0,
+              "value_text": "18.0"
+            },
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "greedy_gap.prom",
+              "line": 2,
+              "measurement_time_s": 11.0,
+              "metric": "device_temperature_celsius",
+              "receipt": "G-11",
+              "scrape_time_s": 300.0,
+              "source": "temperature",
+              "station": "greedy_gap",
+              "value": 22.0,
+              "value_text": "22.0"
+            }
+          ]
+        },
+        "pair_count": 2,
+        "pairs": [
+          {
+            "delta_s": 0.1,
+            "return_receipt": "GR-109",
+            "return_time_s": 10.9,
+            "return_value": 40.0,
+            "temperature_receipt": "G-11",
+            "temperature_reused": false,
+            "temperature_time_s": 11.0,
+            "temperature_value": 22.0
+          },
+          {
+            "delta_s": 0.05,
+            "return_receipt": "GR-1105",
+            "return_time_s": 11.05,
+            "return_value": 44.0,
+            "temperature_receipt": "G-11",
+            "temperature_reused": true,
+            "temperature_time_s": 11.0,
+            "temperature_value": 22.0
+          }
+        ],
+        "total_deviation_s": 0.15,
+        "unmatched_return": [],
+        "unused_temperature": [
+          {
+            "capture_id": "",
+            "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+            "file": "greedy_gap.prom",
+            "line": 1,
+            "measurement_time_s": 10.0,
+            "metric": "device_temperature_celsius",
+            "receipt": "G-10",
+            "scrape_time_s": 300.0,
+            "source": "temperature",
+            "station": "greedy_gap",
+            "value": 18.0,
+            "value_text": "18.0"
+          }
+        ]
+      },
+      "pending_evidence": [],
+      "significant_ambiguity": false,
+      "station": "greedy_gap",
+      "tolerance_s": 1.0,
+      "total_deviation_s": 0.95,
+      "unpaired": [],
+      "valid_pair_count": 2,
+      "validation_receipts": [
+        [
+          "G-10",
+          "GR-109"
+        ],
+        [
+          "G-11",
+          "GR-1105"
+        ]
+      ]
+    },
+    {
+      "ambiguity_reason": null,
+      "ambiguous": false,
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "correlation": 1.0,
+          "detail": [
+            {
+              "delta_s": 0.0,
+              "return_line": 3,
+              "return_metric": "item_return_rate",
+              "return_receipt": "R-O10",
+              "return_source": "overlap_reuse.prom",
+              "return_time_s": 10.0,
+              "return_value": 50.0,
+              "return_value_text": "50.0",
+              "temperature_line": 1,
+              "temperature_metric": "device_temperature_celsius",
+              "temperature_receipt": "T-O10",
+              "temperature_source": "overlap_reuse.prom",
+              "temperature_time_s": 10.0,
+              "temperature_value": 20.0,
+              "temperature_value_text": "20.0"
+            },
+            {
+              "delta_s": 1.0,
+              "return_line": 4,
+              "return_metric": "item_return_rate",
+              "return_receipt": "R-O11",
+              "return_source": "overlap_reuse.prom",
+              "return_time_s": 11.0,
+              "return_value": 55.0,
+              "return_value_text": "55.0",
+              "temperature_line": 2,
+              "temperature_metric": "device_temperature_celsius",
+              "temperature_receipt": "T-O12",
+              "temperature_source": "overlap_reuse.prom",
+              "temperature_time_s": 12.0,
+              "temperature_value": 24.0,
+              "temperature_value_text": "24.0"
+            }
+          ],
+          "index": 0,
+          "receipt_trace": [
+            {
+              "pair": 1,
+              "return_receipt": "R-O10",
+              "return_value": 50.0,
+              "temperature_receipt": "T-O10",
+              "temperature_value": 20.0
+            },
+            {
+              "pair": 2,
+              "return_receipt": "R-O11",
+              "return_value": 55.0,
+              "temperature_receipt": "T-O12",
+              "temperature_value": 24.0
+            }
+          ],
+          "validation_receipts": [
+            [
+              "T-O10",
+              "R-O10"
+            ],
+            [
+              "T-O12",
+              "R-O11"
+            ]
+          ],
+          "witness": {
+            "count": 2,
+            "coverage": 1.0,
+            "covered_observations": 4,
+            "digest": "28a4dc94c05c9c1bd7e555e92711094db92d5ce9d44e69f5f5d182203b9dafb6",
+            "eligible_observations": 4,
+            "total_deviation_ms": 1000,
+            "total_deviation_s": 1.0
+          }
+        }
+      ],
+      "duplicate_identities": [],
+      "enumeration": {
+        "best_cost_ms": 1000,
+        "best_count": 2,
+        "enumeration_capped": false,
+        "exhaustive": true,
+        "nodes_visited": 7,
+        "return_candidates": 2,
+        "solution_cap_hit": false,
+        "solutions_found": 1,
+        "temperature_candidates": 2,
+        "tolerance_s": 1.0
+      },
+      "genuine": {
+        "correlation": 1.0,
+        "detail": [
+          {
+            "delta_s": 0.0,
+            "return_line": 3,
+            "return_metric": "item_return_rate",
+            "return_receipt": "R-O10",
+            "return_source": "overlap_reuse.prom",
+            "return_time_s": 10.0,
+            "return_value": 50.0,
+            "return_value_text": "50.0",
+            "temperature_line": 1,
+            "temperature_metric": "device_temperature_celsius",
+            "temperature_receipt": "T-O10",
+            "temperature_source": "overlap_reuse.prom",
+            "temperature_time_s": 10.0,
+            "temperature_value": 20.0,
+            "temperature_value_text": "20.0"
+          },
+          {
+            "delta_s": 1.0,
+            "return_line": 4,
+            "return_metric": "item_return_rate",
+            "return_receipt": "R-O11",
+            "return_source": "overlap_reuse.prom",
+            "return_time_s": 11.0,
+            "return_value": 55.0,
+            "return_value_text": "55.0",
+            "temperature_line": 2,
+            "temperature_metric": "device_temperature_celsius",
+            "temperature_receipt": "T-O12",
+            "temperature_source": "overlap_reuse.prom",
+            "temperature_time_s": 12.0,
+            "temperature_value": 24.0,
+            "temperature_value_text": "24.0"
+          }
+        ],
+        "pair_count": 2,
+        "witness": {
+          "count": 2,
+          "coverage": 1.0,
+          "covered_observations": 4,
+          "digest": "28a4dc94c05c9c1bd7e555e92711094db92d5ce9d44e69f5f5d182203b9dafb6",
+          "eligible_observations": 4,
+          "total_deviation_ms": 1000,
+          "total_deviation_s": 1.0
+        }
+      },
+      "independent_retests": [],
+      "legacy": {
+        "correlation": null,
+        "distortion_locations": [
+          {
+            "genuine_temperature_receipt": "T-O12",
+            "legacy_temperature_receipt": "T-O10",
+            "reason": "legacy reused a temperature point",
+            "return_receipt": "R-O11"
+          },
+          {
+            "genuine_temperature_receipt": "T-O10",
+            "legacy_temperature_receipt": "T-O10",
+            "reason": "temperature point used more than once by the legacy report",
+            "return_receipt": null
+          }
+        ],
+        "duplicate_temperature_receipts": [
+          "T-O10"
+        ],
+        "input": {
+          "return_rate": [
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "overlap_reuse.prom",
+              "line": 3,
+              "measurement_time_s": 10.0,
+              "metric": "item_return_rate",
+              "receipt": "R-O10",
+              "scrape_time_s": 300.0,
+              "source": "return_rate",
+              "station": "overlap_reuse",
+              "value": 50.0,
+              "value_text": "50.0"
+            },
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "overlap_reuse.prom",
+              "line": 4,
+              "measurement_time_s": 11.0,
+              "metric": "item_return_rate",
+              "receipt": "R-O11",
+              "scrape_time_s": 300.0,
+              "source": "return_rate",
+              "station": "overlap_reuse",
+              "value": 55.0,
+              "value_text": "55.0"
+            }
+          ],
+          "temperature": [
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "overlap_reuse.prom",
+              "line": 1,
+              "measurement_time_s": 10.0,
+              "metric": "device_temperature_celsius",
+              "receipt": "T-O10",
+              "scrape_time_s": 300.0,
+              "source": "temperature",
+              "station": "overlap_reuse",
+              "value": 20.0,
+              "value_text": "20.0"
+            },
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "overlap_reuse.prom",
+              "line": 2,
+              "measurement_time_s": 12.0,
+              "metric": "device_temperature_celsius",
+              "receipt": "T-O12",
+              "scrape_time_s": 300.0,
+              "source": "temperature",
+              "station": "overlap_reuse",
+              "value": 24.0,
+              "value_text": "24.0"
+            }
+          ]
+        },
+        "pair_count": 2,
+        "pairs": [
+          {
+            "delta_s": 0.0,
+            "return_receipt": "R-O10",
+            "return_time_s": 10.0,
+            "return_value": 50.0,
+            "temperature_receipt": "T-O10",
+            "temperature_reused": false,
+            "temperature_time_s": 10.0,
+            "temperature_value": 20.0
+          },
+          {
+            "delta_s": 1.0,
+            "return_receipt": "R-O11",
+            "return_time_s": 11.0,
+            "return_value": 55.0,
+            "temperature_receipt": "T-O10",
+            "temperature_reused": true,
+            "temperature_time_s": 10.0,
+            "temperature_value": 20.0
+          }
+        ],
+        "total_deviation_s": 1.0,
+        "unmatched_return": [],
+        "unused_temperature": [
+          {
+            "capture_id": "",
+            "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+            "file": "overlap_reuse.prom",
+            "line": 2,
+            "measurement_time_s": 12.0,
+            "metric": "device_temperature_celsius",
+            "receipt": "T-O12",
+            "scrape_time_s": 300.0,
+            "source": "temperature",
+            "station": "overlap_reuse",
+            "value": 24.0,
+            "value_text": "24.0"
+          }
+        ]
+      },
+      "pending_evidence": [],
+      "significant_ambiguity": false,
+      "station": "overlap_reuse",
+      "tolerance_s": 1.0,
+      "total_deviation_s": 1.0,
+      "unpaired": [],
+      "valid_pair_count": 2,
+      "validation_receipts": [
+        [
+          "T-O10",
+          "R-O10"
+        ],
+        [
+          "T-O12",
+          "R-O11"
+        ]
+      ]
+    },
+    {
+      "ambiguity_reason": null,
+      "ambiguous": false,
+      "candidate_count": 1,
+      "candidates": [
+        {
+          "correlation": 1.0,
+          "detail": [
+            {
+              "delta_s": 1.0,
+              "return_line": 3,
+              "return_metric": "item_return_rate",
+              "return_receipt": "P-R11",
+              "return_source": "two_point.prom",
+              "return_time_s": 11.0,
+              "return_value": 50.0,
+              "return_value_text": "50.0",
+              "temperature_line": 1,
+              "temperature_metric": "device_temperature_celsius",
+              "temperature_receipt": "P-T10",
+              "temperature_source": "two_point.prom",
+              "temperature_time_s": 10.0,
+              "temperature_value": 20.0,
+              "temperature_value_text": "20.0"
+            },
+            {
+              "delta_s": 1.0,
+              "return_line": 4,
+              "return_metric": "item_return_rate",
+              "return_receipt": "P-R13",
+              "return_source": "two_point.prom",
+              "return_time_s": 13.0,
+              "return_value": 60.0,
+              "return_value_text": "60.0",
+              "temperature_line": 2,
+              "temperature_metric": "device_temperature_celsius",
+              "temperature_receipt": "P-T12",
+              "temperature_source": "two_point.prom",
+              "temperature_time_s": 12.0,
+              "temperature_value": 24.0,
+              "temperature_value_text": "24.0"
+            }
+          ],
+          "index": 0,
+          "receipt_trace": [
+            {
+              "pair": 1,
+              "return_receipt": "P-R11",
+              "return_value": 50.0,
+              "temperature_receipt": "P-T10",
+              "temperature_value": 20.0
+            },
+            {
+              "pair": 2,
+              "return_receipt": "P-R13",
+              "return_value": 60.0,
+              "temperature_receipt": "P-T12",
+              "temperature_value": 24.0
+            }
+          ],
+          "validation_receipts": [
+            [
+              "P-T10",
+              "P-R11"
+            ],
+            [
+              "P-T12",
+              "P-R13"
+            ]
+          ],
+          "witness": {
+            "count": 2,
+            "coverage": 1.0,
+            "covered_observations": 4,
+            "digest": "ac535173022b0d9ddc7db9352ee85331be671004f19db206d085400d96739c31",
+            "eligible_observations": 4,
+            "total_deviation_ms": 2000,
+            "total_deviation_s": 2.0
+          }
+        }
+      ],
+      "duplicate_identities": [],
+      "enumeration": {
+        "best_cost_ms": 2000,
+        "best_count": 2,
+        "enumeration_capped": false,
+        "exhaustive": true,
+        "nodes_visited": 5,
+        "return_candidates": 2,
+        "solution_cap_hit": false,
+        "solutions_found": 1,
+        "temperature_candidates": 2,
+        "tolerance_s": 1.0
+      },
+      "genuine": {
+        "correlation": 1.0,
+        "detail": [
+          {
+            "delta_s": 1.0,
+            "return_line": 3,
+            "return_metric": "item_return_rate",
+            "return_receipt": "P-R11",
+            "return_source": "two_point.prom",
+            "return_time_s": 11.0,
+            "return_value": 50.0,
+            "return_value_text": "50.0",
+            "temperature_line": 1,
+            "temperature_metric": "device_temperature_celsius",
+            "temperature_receipt": "P-T10",
+            "temperature_source": "two_point.prom",
+            "temperature_time_s": 10.0,
+            "temperature_value": 20.0,
+            "temperature_value_text": "20.0"
+          },
+          {
+            "delta_s": 1.0,
+            "return_line": 4,
+            "return_metric": "item_return_rate",
+            "return_receipt": "P-R13",
+            "return_source": "two_point.prom",
+            "return_time_s": 13.0,
+            "return_value": 60.0,
+            "return_value_text": "60.0",
+            "temperature_line": 2,
+            "temperature_metric": "device_temperature_celsius",
+            "temperature_receipt": "P-T12",
+            "temperature_source": "two_point.prom",
+            "temperature_time_s": 12.0,
+            "temperature_value": 24.0,
+            "temperature_value_text": "24.0"
+          }
+        ],
+        "pair_count": 2,
+        "witness": {
+          "count": 2,
+          "coverage": 1.0,
+          "covered_observations": 4,
+          "digest": "ac535173022b0d9ddc7db9352ee85331be671004f19db206d085400d96739c31",
+          "eligible_observations": 4,
+          "total_deviation_ms": 2000,
+          "total_deviation_s": 2.0
+        }
+      },
+      "independent_retests": [],
+      "legacy": {
+        "correlation": 1.0,
+        "distortion_locations": [],
+        "duplicate_temperature_receipts": [],
+        "input": {
+          "return_rate": [
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "two_point.prom",
+              "line": 3,
+              "measurement_time_s": 11.0,
+              "metric": "item_return_rate",
+              "receipt": "P-R11",
+              "scrape_time_s": 300.0,
+              "source": "return_rate",
+              "station": "two_point",
+              "value": 50.0,
+              "value_text": "50.0"
+            },
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "two_point.prom",
+              "line": 4,
+              "measurement_time_s": 13.0,
+              "metric": "item_return_rate",
+              "receipt": "P-R13",
+              "scrape_time_s": 300.0,
+              "source": "return_rate",
+              "station": "two_point",
+              "value": 60.0,
+              "value_text": "60.0"
+            }
+          ],
+          "temperature": [
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "two_point.prom",
+              "line": 1,
+              "measurement_time_s": 10.0,
+              "metric": "device_temperature_celsius",
+              "receipt": "P-T10",
+              "scrape_time_s": 300.0,
+              "source": "temperature",
+              "station": "two_point",
+              "value": 20.0,
+              "value_text": "20.0"
+            },
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "two_point.prom",
+              "line": 2,
+              "measurement_time_s": 12.0,
+              "metric": "device_temperature_celsius",
+              "receipt": "P-T12",
+              "scrape_time_s": 300.0,
+              "source": "temperature",
+              "station": "two_point",
+              "value": 24.0,
+              "value_text": "24.0"
+            }
+          ]
+        },
+        "pair_count": 2,
+        "pairs": [
+          {
+            "delta_s": 1.0,
+            "return_receipt": "P-R11",
+            "return_time_s": 11.0,
+            "return_value": 50.0,
+            "temperature_receipt": "P-T10",
+            "temperature_reused": false,
+            "temperature_time_s": 10.0,
+            "temperature_value": 20.0
+          },
+          {
+            "delta_s": 1.0,
+            "return_receipt": "P-R13",
+            "return_time_s": 13.0,
+            "return_value": 60.0,
+            "temperature_receipt": "P-T12",
+            "temperature_reused": false,
+            "temperature_time_s": 12.0,
+            "temperature_value": 24.0
+          }
+        ],
+        "total_deviation_s": 2.0,
+        "unmatched_return": [],
+        "unused_temperature": []
+      },
+      "pending_evidence": [],
+      "significant_ambiguity": false,
+      "station": "two_point",
+      "tolerance_s": 1.0,
+      "total_deviation_s": 2.0,
+      "unpaired": [],
+      "valid_pair_count": 2,
+      "validation_receipts": [
+        [
+          "P-T10",
+          "P-R11"
+        ],
+        [
+          "P-T12",
+          "P-R13"
+        ]
+      ]
+    },
+    {
+      "ambiguity_reason": null,
+      "ambiguous": false,
+      "candidate_count": 0,
+      "candidates": [],
+      "duplicate_identities": [],
+      "enumeration": {
+        "best_cost_ms": 0,
+        "best_count": 0,
+        "enumeration_capped": false,
+        "exhaustive": true,
+        "nodes_visited": 0,
+        "return_candidates": 1,
+        "solution_cap_hit": false,
+        "solutions_found": 0,
+        "temperature_candidates": 0,
+        "tolerance_s": 1.0
+      },
+      "genuine": {
+        "correlation": null,
+        "detail": [],
+        "pair_count": 0,
+        "witness": null
+      },
+      "independent_retests": [],
+      "legacy": {
+        "correlation": null,
+        "distortion_locations": [],
+        "duplicate_temperature_receipts": [],
+        "input": {
+          "return_rate": [
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "window_only.prom",
+              "line": 2,
+              "measurement_time_s": 20.0,
+              "metric": "item_return_rate",
+              "receipt": "W-NAN",
+              "scrape_time_s": 300.0,
+              "source": "return_rate",
+              "station": "window_only",
+              "value": "NaN",
+              "value_text": "NaN"
+            },
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "window_only.prom",
+              "line": 3,
+              "measurement_time_s": 19.0,
+              "metric": "item_return_rate",
+              "receipt": "W-OK",
+              "scrape_time_s": 300.0,
+              "source": "return_rate",
+              "station": "window_only",
+              "value": 48.0,
+              "value_text": "48.0"
+            }
+          ],
+          "temperature": [
+            {
+              "capture_id": "",
+              "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+              "file": "window_only.prom",
+              "line": 1,
+              "measurement_time_s": null,
+              "metric": "device_temperature_celsius",
+              "receipt": "W-NOTS",
+              "scrape_time_s": 300.0,
+              "source": "temperature",
+              "station": "window_only",
+              "value": 22.5,
+              "value_text": "22.5"
+            }
+          ]
+        },
+        "pair_count": 0,
+        "pairs": [],
+        "total_deviation_s": 0,
+        "unmatched_return": [
+          {
+            "capture_id": "",
+            "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+            "file": "window_only.prom",
+            "line": 3,
+            "measurement_time_s": 19.0,
+            "metric": "item_return_rate",
+            "receipt": "W-OK",
+            "scrape_time_s": 300.0,
+            "source": "return_rate",
+            "station": "window_only",
+            "value": 48.0,
+            "value_text": "48.0"
+          }
+        ],
+        "unused_temperature": []
+      },
+      "pending_evidence": [
+        {
+          "capture_id": "",
+          "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+          "file": "window_only.prom",
+          "line": 2,
+          "measurement_time_s": 20.0,
+          "metric": "item_return_rate",
+          "pending_reasons": [
+            "no reading value"
+          ],
+          "receipt": "W-NAN",
+          "scrape_time_s": 300.0,
+          "source": "return_rate",
+          "station": "window_only",
+          "treatment": "held out of pairing; never imputed from another station",
+          "value": "NaN",
+          "value_text": "NaN"
+        },
+        {
+          "capture_id": "",
+          "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+          "file": "window_only.prom",
+          "line": 1,
+          "measurement_time_s": null,
+          "metric": "device_temperature_celsius",
+          "pending_reasons": [
+            "no measurement timestamp; visible only at scrape time"
+          ],
+          "receipt": "W-NOTS",
+          "scrape_time_s": 300.0,
+          "source": "temperature",
+          "station": "window_only",
+          "treatment": "held out of pairing; never imputed from another station",
+          "value": 22.5,
+          "value_text": "22.5"
+        }
+      ],
+      "significant_ambiguity": false,
+      "station": "window_only",
+      "tolerance_s": 1.0,
+      "total_deviation_s": 0.0,
+      "unpaired": [
+        {
+          "capture_id": "",
+          "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+          "file": "window_only.prom",
+          "line": 2,
+          "measurement_time_s": 20.0,
+          "metric": "item_return_rate",
+          "reason": "no finite reading",
+          "receipt": "W-NAN",
+          "scrape_time_s": 300.0,
+          "source": "return_rate",
+          "station": "window_only",
+          "value": "NaN",
+          "value_text": "NaN"
+        },
+        {
+          "capture_id": "",
+          "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+          "file": "window_only.prom",
+          "line": 3,
+          "measurement_time_s": 19.0,
+          "metric": "item_return_rate",
+          "reason": "no usable counterpart observation at this station",
+          "receipt": "W-OK",
+          "scrape_time_s": 300.0,
+          "source": "return_rate",
+          "station": "window_only",
+          "value": 48.0,
+          "value_text": "48.0"
+        },
+        {
+          "capture_id": "",
+          "capture_sha256": "6a4e5a1b2fa84fe770f71d25ca68a7b9700caff0834f9a6c77670803e33a5187",
+          "file": "window_only.prom",
+          "line": 1,
+          "measurement_time_s": null,
+          "metric": "device_temperature_celsius",
+          "reason": "no measurement timestamp",
+          "receipt": "W-NOTS",
+          "scrape_time_s": 300.0,
+          "source": "temperature",
+          "station": "window_only",
+          "value": 22.5,
+          "value_text": "22.5"
+        }
+      ],
+      "valid_pair_count": 0,
+      "validation_receipts": []
+    }
+  ],
+  "tolerance_s": 1.0,
+  "totals": {
+    "ambiguous_stations": [
+      "equivalence"
+    ],
+    "significant_ambiguity_stations": [
+      "equivalence"
+    ],
+    "stations_with_pending_evidence": [
+      "cross_station_a",
+      "window_only"
+    ],
+    "total_deviation_s": 7.95,
+    "valid_pair_count": 10
+  }
+}
