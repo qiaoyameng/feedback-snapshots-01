@@ -4,6 +4,19 @@
 > [!TIP]
 > **Upgrading?** The [SmarterCSV Upgrade Wizard](https://tilo.github.io/smarter_csv/upgrade_wizard.html) walks you through what (if anything) you need to change for your specific version. Most steps do not require any changes.
 
+## Unreleased
+
+### New Features
+
+  - **`SmarterCSV::Ledger`: reversible send/receive accounting on top of the reader/writer.** A contract-based layer for interfaces where values must round-trip unchanged and remain traceable to their true column identity. See [docs/ledger.md](docs/ledger.md).
+
+    - **Versioned contracts with stable column identities** — same-named columns whose physical order swapped between contract versions stay distinguishable; layout mismatches raise `Ledger::ColumnIdentityConflict`.
+    - **Literal identifiers, exact decimals** — `:identifier` columns preserve leading zeros (`00123`) and identifier-shaped tokens (`01E3`); `:amount` columns are `BigDecimal` (never `Float`), so `9007199254740993.25` survives a second read; `:quantity` columns reject identifier-shaped tokens unless they opt into scientific notation (`allows_scientific: true`). Values already mangled upstream raise `Ledger::IdentifierTypeError` / `Ledger::ValueTypeError`.
+    - **Append-only precision grants** (`Ledger::PrecisionPolicy`) — per endpoint/contract/column `scale` and `significant_digits` bounds, effective from a given batch; wider grants never rewrite history.
+    - **Lossless emitting** (`Ledger::Emitter`) — values outside an endpoint's granted precision raise `Ledger::UnemittableValueError` naming the column instead of being rounded; `deliver`/`publish` scope rejections to a single (contract, batch, endpoint) triple.
+    - **Per-endpoint header vocabularies and scopes** (`Ledger::Endpoint`), addressed by column identity so one endpoint's settings cannot change another column's meaning.
+    - **File archive** (`Ledger::Archive`) — one CSV + grant-snapshot manifest per batch; partial corrections re-read only the affected contracts and fields, leave unchanged batches byte-identical, and stream within a 128 MiB extra-peak budget.
+
 ## 1.19.0 (2026-08-10)
 
 RSpec tests: **2,595 → 3,164** (+569 tests)
