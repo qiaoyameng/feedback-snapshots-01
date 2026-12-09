@@ -52,6 +52,59 @@ In this case the order of the outputs depends on the concurrency of workers
 and is not deterministic, meaning the results can be yielded with a different
 order every time the code is executed.
 
+Resuming a partially completed run
+====================================
+
+With ``return_as="generator_unordered"``, a worker exit or a process restart
+does not have to throw away the successful work already obtained. Pass
+``resumable`` to keep a small, durable reconciliation ledger::
+
+    >>> from joblib import Parallel, delayed
+    >>> def task(x):
+    ...     return x * x
+    >>> parallel = Parallel(
+    ...     n_jobs=2,
+    ...     return_as="generator_unordered",
+    ...     resumable="my-run",
+    ... )
+    >>> results = list(parallel(delayed(task)(i) for i in range(10)))
+
+The ledger distinguishes four states that a plain generator conflates:
+
+- **confirmed**: the value was handed to the consumer (or recovered and
+  re-confirmed after a restart). Confirmed values, including a genuine zero,
+  stay readable.
+- **computed**: a value was atomically written to disk but not yet confirmed.
+  A reopened ledger recovers it instead of recomputing it.
+- **failed**: the task itself raised. The successful tasks in the same batch
+  are still confirmed and delivered.
+- **unconfirmed**: a worker or executor disappeared before a result could be
+  persisted. Only these missing ranges are rescheduled on the next run.
+
+Identical facts (the same callable and arguments) are computed once. Their
+occurrence count is retained in ``inventory()``, but they are emitted once.
+If a recomputation disagrees with an already approved fact,
+``ResumeConflictError`` is raised and the conflict is queryable per subtotal::
+
+    >>> parallel._resume_ledger.conflicts(group="my-group")
+
+Pass a dictionary to also publish and to define subtotals::
+
+    >>> parallel = Parallel(
+    ...     n_jobs=2,
+    ...     return_as="list",
+    ...     resumable={
+    ...         "path": "my-run",
+    ...         "group": lambda index: "left" if index < 5 else "right",
+    ...         "publish": "final.joblib",
+    ...     },
+    ... )
+
+``publish`` is all-or-nothing: :class:`joblib.IncompleteResultsError` is raised
+and the previous complete artefact is left untouched unless every expected
+shard is confirmed and no conflict is outstanding. The published file contains
+only the unique approved facts; a JSON manifest is written next to it.
+
 Thread-based parallelism vs process-based parallelism
 =====================================================
 

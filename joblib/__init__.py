@@ -113,6 +113,13 @@ import os
 
 from ._cloudpickle_wrapper import wrap_non_picklable_objects
 from ._parallel_backends import ParallelBackendBase
+from ._resume import (
+    IncompleteResultsError,
+    ResumeConflictError,
+    ResumeLedger,
+    ResumeTaskError,
+    ResumeWorkerExitError,
+)
 from ._store_backends import StoreBackendBase
 from .compressor import register_compressor
 from .hashing import hash
@@ -137,6 +144,11 @@ __all__ = [
     # Parallel code execution
     "Parallel",
     "delayed",
+    "ResumeLedger",
+    "IncompleteResultsError",
+    "ResumeConflictError",
+    "ResumeTaskError",
+    "ResumeWorkerExitError",
     # Not the same as loky.cpu_count(), it also has per-thread limits:
     "cpu_count",
     "effective_n_jobs",

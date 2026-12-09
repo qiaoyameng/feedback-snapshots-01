@@ -38,6 +38,15 @@ from ._parallel_backends import (
     cpu_count,  # noqa
     set_thread_local_cpu_limit,  # noqa
 )
+from ._resume import (
+    FAILED,
+    UNCONFIRMED,
+    ResumeConflictError,
+    ResumeLedger,
+    ResumeTaskError,
+    ResumeWorkerExitError,
+    task_fingerprint,
+)
 from ._utils import _Sentinel, eval_expr
 from .disk import memstr_to_bytes
 from .logger import Logger, short_format_time
@@ -588,11 +597,28 @@ if hasattr(mp, "get_context"):
         DEFAULT_MP_CONTEXT = mp.get_context(method=method)
 
 
+class _FailedTask:
+    """Picklable per-task failure used by resumable batches."""
+
+    __slots__ = ("exception",)
+
+    def __init__(self, exception):
+        self.exception = exception
+
+    def __repr__(self):
+        return f"_FailedTask({self.exception!r})"
+
+
 class BatchedCalls(object):
     """Wrap a sequence of (func, args, kwargs) tuples as a single callable"""
 
     def __init__(
-        self, iterator_slice, backend_and_jobs, reducer_callback=None, pickle_cache=None
+        self,
+        iterator_slice,
+        backend_and_jobs,
+        reducer_callback=None,
+        pickle_cache=None,
+        resume=False,
     ):
         self.items = list(iterator_slice)
         self._size = len(self.items)
@@ -604,12 +630,24 @@ class BatchedCalls(object):
             # nested backends were returned without n_jobs indications.
             self._backend, self._n_jobs = backend_and_jobs, None
         self._pickle_cache = pickle_cache if pickle_cache is not None else {}
+        self._resume = resume
 
     def __call__(self):
         # Set the default nested backend to self._backend but do not set the
         # change the default number of processes to -1
         with parallel_config(backend=self._backend, n_jobs=self._n_jobs):
-            return [func(*args, **kwargs) for func, args, kwargs in self.items]
+            if not self._resume:
+                return [func(*args, **kwargs) for func, args, kwargs in self.items]
+
+            # A failing task must not discard the results of the other tasks
+            # in the same batch: record each outcome separately.
+            results = []
+            for func, args, kwargs in self.items:
+                try:
+                    results.append(func(*args, **kwargs))
+                except BaseException as e:
+                    results.append(_FailedTask(e))
+            return results
 
     def __reduce__(self):
         if self._reducer_callback is not None:
@@ -617,11 +655,55 @@ class BatchedCalls(object):
         # no need to pickle the callback.
         return (
             BatchedCalls,
-            (self.items, (self._backend, self._n_jobs), None, self._pickle_cache),
+            (
+                self.items,
+                (self._backend, self._n_jobs),
+                None,
+                self._pickle_cache,
+                self._resume,
+            ),
         )
 
     def __len__(self):
         return self._size
+
+
+class ResumableBatchedCalls(BatchedCalls):
+    """A batch that reports one physical record per distinct resumable task."""
+
+    def __init__(
+        self,
+        iterator_slice,
+        backend_and_jobs,
+        fingerprints,
+        reducer_callback=None,
+        pickle_cache=None,
+    ):
+        super().__init__(
+            iterator_slice,
+            backend_and_jobs,
+            reducer_callback,
+            pickle_cache,
+            resume=True,
+        )
+        self.fingerprints = list(fingerprints)
+
+    def __call__(self):
+        return BatchedCalls.__call__(self)
+
+    def __reduce__(self):
+        if self._reducer_callback is not None:
+            self._reducer_callback()
+        return (
+            ResumableBatchedCalls,
+            (
+                self.items,
+                (self._backend, self._n_jobs),
+                self.fingerprints,
+                None,
+                self._pickle_cache,
+            ),
+        )
 
 
 # Possible exit status for a task
@@ -707,12 +789,15 @@ class BatchCompletionCallBack(object):
     ##########################################################################
     #                   METHODS CALLED BY THE MAIN THREAD                    #
     ##########################################################################
-    def __init__(self, dispatch_timestamp, batch_size, parallel):
+    def __init__(self, dispatch_timestamp, batch_size, parallel, fingerprints=None):
         self.dispatch_timestamp = dispatch_timestamp
         self.batch_size = batch_size
         self.parallel = parallel
         self.parallel_call_id = parallel._call_id
         self._completion_timeout_counter = None
+        self.fingerprints = fingerprints
+        self._ledger_outcomes = None
+        self._ledger_offset = 0
 
         # Internals to keep track of the status and outcome of the task.
 
@@ -768,16 +853,24 @@ class BatchCompletionCallBack(object):
         except BaseException as e:
             outcome = dict(result=e, status=TASK_ERROR)
         self._register_outcome(outcome)
+        self._record_ledger_outcome()
 
         return self._return_or_raise()
 
     def _return_or_raise(self):
         try:
-            if self.status == TASK_ERROR:
-                raise self._result
+            if self.status == TASK_ERROR and not getattr(self, "_ledger_items", None):
+                result = self._result
+                raise result
+            if (
+                getattr(self.parallel, "_resume_ledger", None) is not None
+                and getattr(self, "_ledger_items", None) is not None
+            ):
+                return self._ledger_items
             return self._result
         finally:
-            del self._result
+            if hasattr(self, "_result"):
+                del self._result
 
     def get_status(self, timeout):
         """Get the status of the task.
@@ -866,6 +959,11 @@ class BatchCompletionCallBack(object):
             outcome = dict(result=e, status=TASK_ERROR)
 
         self._register_outcome(outcome)
+        self._record_ledger_outcome()
+        if getattr(self.parallel, "_resume_ledger", None) is not None:
+            # A failing task in a resumable batch is recorded per task; the
+            # other results stay valid and dispatching must continue.
+            return True
         return outcome["status"] != TASK_ERROR
 
     ##########################################################################
@@ -904,6 +1002,52 @@ class BatchCompletionCallBack(object):
             # For `return_as=generator_unordered`, append the job to the queue
             # in the order of completion instead of submission.
             self.parallel._jobs.append(self)
+
+    def _record_ledger_outcome(self):
+        """Persist per-task outcomes before the main thread consumes them."""
+        ledger = getattr(self.parallel, "_resume_ledger", None)
+        if ledger is None or self.fingerprints is None:
+            return
+
+        if self.status == TASK_ERROR:
+            error = self._result
+            for fingerprint in self.fingerprints:
+                ledger.record_failure(fingerprint, error, kind="worker")
+            self._ledger_items = [_FailedTask(error)] * len(self.fingerprints)
+            self._ledger_outcomes = [UNCONFIRMED] * len(self.fingerprints)
+            self._ledger_failed = True
+            return
+
+        outcomes = []
+        items = []
+        try:
+            raw = list(self._result)
+            for fingerprint, value in zip(self.fingerprints, raw):
+                if isinstance(value, _FailedTask):
+                    ledger.record_failure(fingerprint, value.exception, kind="task")
+                    outcomes.append(FAILED)
+                else:
+                    outcomes.append(ledger.record_result(fingerprint, value))
+                items.append(value)
+        except BaseException as e:
+            for fingerprint in self.fingerprints:
+                ledger.record_failure(fingerprint, e, kind="worker")
+            self._ledger_items = [_FailedTask(e)] * len(self.fingerprints)
+            self._ledger_outcomes = [UNCONFIRMED] * len(self.fingerprints)
+            self._ledger_failed = True
+            self.parallel._exception = True
+            self.parallel._aborting = True
+            return
+
+        self._ledger_items = items
+        self._ledger_outcomes = outcomes
+        self._result = items
+        # Task-level errors are recorded in the ledger, not treated as a
+        # worker crash: the successful facts in this batch remain deliverable
+        # and dispatch must continue for the remaining shards. Keep the batch
+        # itself successful so no unrelated result is dropped.
+        self.status = TASK_DONE
+        self._ledger_failed = False
 
 
 ###############################################################################
@@ -1026,6 +1170,16 @@ class Parallel(Logger):
         available results independently of the submission order. The output
         order is not deterministic in this case because it depends on the
         concurrency of the workers.
+    resumable: None, bool, str, os.PathLike or dict, default=None
+        If set, keep a durable task inventory and result ledger. Confirmed
+        results remain readable across process restarts; results that were
+        computed but not confirmed are recovered without recomputation; a
+        failed task is distinguished from a worker exit; only missing ranges
+        are rescheduled. A dictionary may contain ``path``, ``group``
+        (a callable of the delayed task or of its ordinal), ``publish`` (an
+        output path gated on all shards being confirmed), and ``retry_failed``.
+        Identical facts are computed once and conflicts are queryable per
+        subtotal. See the user guide for details.
     prefer: str in {'processes', 'threads'} or None, default=None
         Soft hint to choose the default backend if no specific backend
         was selected with the :func:`~parallel_config` context manager.
@@ -1222,6 +1376,7 @@ class Parallel(Logger):
         n_jobs=default_parallel_config["n_jobs"],
         backend=default_parallel_config["backend"],
         return_as="list",
+        resumable=None,
         verbose=default_parallel_config["verbose"],
         timeout=None,
         pre_dispatch="2 * n_jobs",
@@ -1256,6 +1411,8 @@ class Parallel(Logger):
                 f',"generator" or "generator_unordered", but got {return_as} '
                 "instead."
             )
+        self._resume_options = self._parse_resume_options(resumable)
+        self.resumable = self._resume_options["path"] if self._resume_options else None
         self.return_as = return_as
         self.return_generator = return_as != "list"
         self.return_ordered = return_as != "generator_unordered"
@@ -1368,6 +1525,98 @@ class Parallel(Logger):
         self._managed_backend = False
         self._id = uuid4().hex
         self._call_ref = None
+        self._resume_ledger = None
+        self._resume_tasks = None
+        self._resume_preloaded_values = []
+        self._fingerprint_by_id = {}
+
+    @staticmethod
+    def _parse_resume_options(resumable):
+        if resumable is None or resumable is False:
+            return None
+        if resumable is True:
+            return {"path": os.path.join(os.getcwd(), ".joblib-resume")}
+        if isinstance(resumable, dict):
+            unknown = set(resumable) - {"path", "group", "publish", "retry_failed"}
+            if unknown:
+                raise TypeError(
+                    f"Unknown resumable option(s): {', '.join(sorted(unknown))}"
+                )
+            if "path" not in resumable:
+                raise ValueError("resumable requires a 'path' entry")
+            return {
+                "path": os.fspath(resumable["path"]),
+                "group": resumable.get("group"),
+                "publish": (
+                    os.fspath(resumable["publish"])
+                    if resumable.get("publish") is not None
+                    else None
+                ),
+                "retry_failed": bool(resumable.get("retry_failed", True)),
+            }
+        if isinstance(resumable, (str, bytes, os.PathLike)):
+            return {
+                "path": os.fspath(resumable),
+                "group": None,
+                "publish": None,
+                "retry_failed": True,
+            }
+        raise TypeError(
+            "resumable must be None, True, a filesystem path or an options "
+            f"dict, got {resumable!r}"
+        )
+
+    def _retry_ledger_failures(self):
+        options = self._resume_options
+        if not options.get("retry_failed", True):
+            return
+        ledger = self._resume_ledger
+        fingerprints = []
+        for task in self._resume_tasks:
+            fingerprint = self._fingerprint_by_id[id(task)]
+            row = ledger._row(fingerprint)
+            if row is not None and row["status"] in (FAILED, UNCONFIRMED):
+                ledger.mark_pending(fingerprint)
+                fingerprints.append(fingerprint)
+
+    def _resume_preloaded_generator(self):
+        for value in self._resume_preloaded_values:
+            yield value
+
+    def _finalize_list_resume(self, results):
+        """Surface failures and publish only after list-mode delivery."""
+        ledger = self._resume_ledger
+        if ledger is None:
+            return results
+        options = self._resume_options
+        report = ledger.report()
+        self._last_resume_report = report
+        self._last_resume_manifest = None
+
+        failures = [
+            row["error"] for row in ledger.inventory() if row["status"] == FAILED
+        ]
+        if report["complete"] and options.get("publish") is not None:
+            self._last_resume_manifest = ledger.publish(options["publish"])
+
+        if report["conflicts"]:
+            raise ResumeConflictError(report["conflicts"], report=report)
+        if failures and options.get("retry_failed", True):
+            raise ResumeTaskError(failures, report=report)
+        if not report["complete"] and not failures:
+            cause = next(
+                (
+                    row["error"]
+                    for row in ledger.inventory()
+                    if row["status"] != "confirmed" and row["error"]
+                ),
+                "worker exited before confirmation",
+            )
+            raise ResumeWorkerExitError(cause, report=report)
+
+        # Return unique approved facts in first-occurrence order: duplicate
+        # facts are single-counted and preloaded values are included.
+        return [ledger.load(row["fingerprint"]) for row in ledger.inventory()]
 
     def __enter__(self):
         self._managed_backend = True
@@ -1433,7 +1682,19 @@ class Parallel(Logger):
 
         dispatch_timestamp = time.time()
 
-        batch_tracker = BatchCompletionCallBack(dispatch_timestamp, batch_size, self)
+        fingerprints = None
+        if self._resume_ledger is not None:
+            fingerprints = []
+            for task in batch.items:
+                fingerprint = self._fingerprint_by_id.get(id(task))
+                if fingerprint is None:
+                    fingerprint = task_fingerprint(task)
+                fingerprints.append(fingerprint)
+                self._resume_ledger.mark_dispatched(fingerprint)
+
+        batch_tracker = BatchCompletionCallBack(
+            dispatch_timestamp, batch_size, self, fingerprints
+        )
 
         self._register_new_job(batch_tracker)
 
@@ -1531,12 +1792,27 @@ class Parallel(Logger):
 
                 # enqueue n_jobs batches in a local queue
                 for i in range(0, len(islice), final_batch_size):
-                    tasks = BatchedCalls(
-                        islice[i : i + final_batch_size],
-                        self._backend.get_nested_backend(),
-                        self._reducer_callback,
-                        self._pickle_cache,
-                    )
+                    if getattr(self, "_batched_calls_factory", None) is not None:
+                        fingerprints = [
+                            self._fingerprint_by_id.get(id(task))
+                            or task_fingerprint(task)
+                            for task in islice[i : i + final_batch_size]
+                        ]
+                        tasks = self._batched_calls_factory(
+                            islice[i : i + final_batch_size],
+                            self._backend.get_nested_backend(),
+                            fingerprints,
+                            self._reducer_callback,
+                            self._pickle_cache,
+                        )
+                    else:
+                        tasks = BatchedCalls(
+                            islice[i : i + final_batch_size],
+                            self._backend.get_nested_backend(),
+                            self._reducer_callback,
+                            self._pickle_cache,
+                            resume=self._resume_ledger is not None,
+                        )
                     self._ready_batches.put(tasks)
 
                 # finally, get one task.
@@ -1679,12 +1955,21 @@ class Parallel(Logger):
         """Iterator returning the tasks' output as soon as they are ready."""
         dispatch_thread_id = threading.get_ident()
         detach_generator_exit = False
+        pending_exception = None
+        _resume_deliver_left = self._resume_ledger is not None and self.return_generator
+        resume_error = None
         try:
             self._start(iterator, pre_dispatch)
             # first yield returns None, for internal use only. This ensures
             # that we enter the try/except block and start dispatching the
             # tasks.
             yield
+
+            if self._resume_ledger is not None and getattr(
+                self, "_resume_preloaded_values", None
+            ):
+                for value in self._resume_preloaded_values:
+                    yield value
 
             with self._backend.retrieval_context():
                 yield from self._retrieve()
@@ -1735,13 +2020,20 @@ class Parallel(Logger):
 
         # Note: we catch any BaseException instead of just Exception instances
         # to also include KeyboardInterrupt
-        except BaseException:
+        except BaseException as exc:
             self._exception = True
             self._abort()
-            raise
+            if self._resume_ledger is not None:
+                pending_exception = exc
+            else:
+                _resume_deliver_left = False
+                raise
         finally:
             # Store the unconsumed tasks and terminate the workers if necessary
-            _remaining_outputs = [] if self._exception else self._jobs
+            if _resume_deliver_left:
+                _remaining_outputs = self._jobs
+            else:
+                _remaining_outputs = [] if self._exception else self._jobs
             self._jobs = collections.deque()
             self._jobs_set = set()
             self._running = False
@@ -1749,10 +2041,74 @@ class Parallel(Logger):
                 self._terminate_and_reset()
 
         while len(_remaining_outputs) > 0:
-            batched_results = _remaining_outputs.popleft()
-            batched_results = batched_results.get_result(self.timeout)
+            tracker = _remaining_outputs.popleft()
+            try:
+                batched_results = tracker.get_result(self.timeout)
+            except BaseException as exc:
+                if self._resume_ledger is None:
+                    raise
+                self._record_worker_exit(tracker, exc)
+                if pending_exception is None:
+                    pending_exception = exc
+                continue
             for result in batched_results:
+                self._yield_ledger_result(tracker, result)
+                if isinstance(result, _FailedTask):
+                    continue
                 yield result
+
+        if self._resume_ledger is not None:
+            resume_error = self._resume_delivery_error()
+            if resume_error is not None:
+                raise resume_error
+        if pending_exception is not None:
+            raise pending_exception
+
+    def _record_worker_exit(self, tracker, exc):
+        fingerprints = getattr(tracker, "fingerprints", None)
+        if fingerprints is None or self._resume_ledger is None:
+            return
+        for fingerprint in fingerprints:
+            self._resume_ledger.record_failure(fingerprint, exc, kind="worker")
+
+    def _resume_delivery_error(self):
+        """Turn ledger incompleteness into a precise, typed exception."""
+        ledger = self._resume_ledger
+        if ledger is None:
+            return None
+        report = ledger.report()
+        self._last_resume_report = report
+        if report["conflicts"]:
+            return ResumeConflictError(report["conflicts"], report=report)
+        failures = []
+        for row in ledger.inventory():
+            if row["status"] == FAILED:
+                failures.append(row["error"])
+        if failures and self._resume_options.get("retry_failed", True):
+            return ResumeTaskError(failures, report=report)
+        if not report["complete"]:
+            cause = next(
+                (
+                    row["error"]
+                    for row in ledger.inventory()
+                    if row["status"] == "unconfirmed" and row["error"]
+                ),
+                "worker exited before confirmation",
+            )
+            return ResumeWorkerExitError(cause, report=report)
+        return None
+
+    def _yield_ledger_result(self, tracker, result):
+        """Confirm one ledger result at the moment it is handed to the user."""
+        if self._resume_ledger is None or tracker.fingerprints is None:
+            return
+        index = tracker._ledger_offset
+        tracker._ledger_offset += 1
+        if isinstance(result, _FailedTask):
+            return
+        if index >= len(tracker.fingerprints):
+            return
+        self._resume_ledger.confirm(tracker.fingerprints[index])
 
     def _wait_retrieval(self):
         """Return True if we need to continue retrieving some tasks."""
@@ -1850,8 +2206,12 @@ class Parallel(Logger):
                     self._jobs_set.remove(batched_results)
 
             # Flatten the batched results to output one output at a time
+            tracker = batched_results
             batched_results = batched_results.get_result(self.timeout)
             for result in batched_results:
+                self._yield_ledger_result(tracker, result)
+                if isinstance(result, _FailedTask):
+                    continue
                 self._nb_consumed += 1
                 yield result
 
@@ -1982,6 +2342,34 @@ class Parallel(Logger):
     def __call__(self, iterable):
         """Main function to dispatch parallel tasks."""
 
+        options = getattr(self, "_resume_options", None)
+        if options is not None:
+            iterable = list(iterable)
+            if self._resume_ledger is None:
+                self._resume_ledger = ResumeLedger(
+                    options["path"], verbose=self.verbose
+                )
+            tasks, preloaded, fingerprint_by_id = self._resume_ledger.prepare(
+                iterable,
+                group=options.get("group"),
+                retry_failed=options.get("retry_failed", True),
+            )
+            self._resume_tasks = tasks
+            self._resume_preloaded_values = preloaded
+            self._fingerprint_by_id = fingerprint_by_id
+            self._retry_ledger_failures()
+            iterable = tasks
+            if not tasks:
+                manifest = None
+                report = self._resume_ledger.report()
+                if options.get("publish") is not None and report["complete"]:
+                    manifest = self._resume_ledger.publish(options["publish"])
+                self._last_resume_report = report
+                self._last_resume_manifest = manifest
+                if self.return_as == "list":
+                    return list(preloaded)
+                return self._resume_preloaded_generator()
+
         self._reset_run_tracking()
         self.n_tasks = len(iterable) if hasattr(iterable, "__len__") else None
         self._start_time = time.time()
@@ -2078,6 +2466,10 @@ class Parallel(Logger):
         # are defined locally (inside another function) and lambda expressions.
         self._pickle_cache = dict()
 
+        self._batched_calls_factory = (
+            ResumableBatchedCalls if self._resume_ledger is not None else None
+        )
+
         output = self._get_outputs(iterator, pre_dispatch)
         self._call_ref = weakref.ref(output)
 
@@ -2087,7 +2479,21 @@ class Parallel(Logger):
         # dispatch of the tasks to the workers.
         next(output)
 
-        return output if self.return_generator else list(output)
+        if self.return_generator:
+            return output
+        results = list(output)
+        if self._resume_ledger is not None:
+            results = self._finalize_list_resume(results)
+        return results
+
+    def resume_report(self):
+        """Return the reconciliation state of the latest resumable call."""
+        ledger = self._resume_ledger
+        if ledger is None:
+            return None
+        report = ledger.report()
+        self._last_resume_report = report
+        return report
 
     def __repr__(self):
         return "%s(n_jobs=%s)" % (self.__class__.__name__, self.n_jobs)

@@ -4,6 +4,14 @@ Release Notes
 In Development
 --------------
 
+- Add a durable reconciliation ledger for ``Parallel``. With
+  ``resumable=<path or options>``, confirmed values, values computed but not
+  yet confirmed, definite task failures and unconfirmable worker exits are
+  tracked separately. A restart only reschedules missing ranges, confirmed
+  zero values stay readable, duplicate facts are single-counted, conflicting
+  recomputations are queryable per subtotal, and publication is gated on every
+  expected shard being confirmed.
+
 .. note::
    This version changes the way functions defined in jupyter notebook are hashed.
    This invalidates existing cache and will automatically clear them in these cases.
