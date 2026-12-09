@@ -29,6 +29,7 @@ __all__ = [
     "CursorType",
     "DeleteMany",
     "DeleteOne",
+    "IdentityService",
     "IndexModel",
     "InsertOne",
     "MongoClient",
@@ -101,6 +102,7 @@ from pymongo.operations import (
 )
 from pymongo.read_preferences import ReadPreference
 from pymongo.synchronous.collection import ReturnDocument
+from pymongo.synchronous.identity import IdentityService
 from pymongo.synchronous.mongo_client import MongoClient
 from pymongo.write_concern import WriteConcern
 
