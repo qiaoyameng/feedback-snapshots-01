@@ -1,0 +1,90 @@
+{
+  "version": {
+    "version_id": "2025-08-CORRECTED",
+    "output_dir": "august_corrected",
+    "label_zh": "2025年8月迟到资格更正版",
+    "cutoff_at": "2025-08-31T23:59:59",
+    "kind": "corrected",
+    "description": "8月更正报表截止时刻；包含2025-08-12入档的M-1001撤销审批，并按审批记录的生效日2025-07-03回溯更正7月各统计日。"
+  },
+  "parallel_config": {
+    "name": "primary_joblib_loky_n2_station_shards",
+    "engine": "joblib",
+    "backend": "loky",
+    "n_jobs": 2,
+    "n_shards": 2,
+    "strategy": "station",
+    "consume": "list",
+    "delay": false,
+    "seed": 0
+  },
+  "shard_meta": {
+    "config_name": "primary_joblib_loky_n2_station_shards",
+    "engine": "joblib",
+    "backend": "loky",
+    "n_jobs": 2,
+    "n_shards": 2,
+    "strategy": "station",
+    "seed": 0,
+    "consume": "list_ordered",
+    "arrival_order": [
+      0,
+      1
+    ],
+    "delay_enabled": false,
+    "shard_placement": [
+      {
+        "shard_id": 0,
+        "registration_nos": [
+          "REG-0701-1002-A",
+          "REG-0701-1003-A",
+          "REG-0702-1004-A",
+          "REG-0702-1010-A",
+          "REG-0703-1001-A",
+          "REG-0703-1005-A",
+          "REG-0703-1007-A",
+          "REG-0704-1001-A",
+          "REG-0704-1002-A",
+          "REG-0705-1009-A"
+        ],
+        "service_ids": [
+          "SVC-0701-1002-A",
+          "SVC-0702-1001-B",
+          "SVC-0703-1001-A",
+          "SVC-0703-1007-B",
+          "SVC-0704-1002-A",
+          "SVC-0705-1009-A"
+        ]
+      },
+      {
+        "shard_id": 1,
+        "registration_nos": [
+          "REG-0701-1002-B",
+          "REG-0702-1001-B",
+          "REG-0703-1001-B",
+          "REG-0703-1006-B",
+          "REG-0703-1007-B",
+          "REG-0704-1008-B",
+          "REG-0705-1001-B",
+          "REG-0705-1003-B"
+        ],
+        "service_ids": [
+          "SVC-0701-1002-B",
+          "SVC-0702-1004-A",
+          "SVC-0703-1005-A",
+          "SVC-0704-1001-A",
+          "SVC-0705-1001-B"
+        ]
+      }
+    ],
+    "worker_pids": [
+      7791
+    ]
+  },
+  "fingerprints": {
+    "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+    "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+    "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+  },
+  "generated_at": "2026-12-10T02:24:43"
+}

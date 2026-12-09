@@ -1,0 +1,6 @@
+stat_date,july_denominator,july_numerator,july_rate,july_rate_text,august_denominator,august_numerator,august_rate,august_rate_text,delta_denominator,delta_numerator,delta_rate_pp,removed_from_denominator,added_to_denominator,removed_from_numerator,added_to_numerator
+2025-07-01,2,1,0.5,50.00%,2,1,0.5,50.00%,0,0,0.0,,,,
+2025-07-02,3,2,0.666667,66.67%,3,2,0.666667,66.67%,0,0,0.0,,,,
+2025-07-03,4,3,0.75,75.00%,3,2,0.666667,66.67%,-1,-1,-8.33,M-1001,,M-1001,
+2025-07-04,2,2,1.0,100.00%,2,1,0.5,50.00%,0,-1,-50.0,M-1001,M-1008,M-1001,
+2025-07-05,3,2,0.666667,66.67%,2,1,0.5,50.00%,-1,-1,-16.67,M-1001,,M-1001,

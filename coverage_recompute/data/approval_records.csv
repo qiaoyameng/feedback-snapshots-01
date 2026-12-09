@@ -1,0 +1,2 @@
+approval_id,member_id,change_type,effective_date,approved_at,archived_at,note
+APR-20250812-M1001-REVOKE,M-1001,revoke_eligibility,2025-07-03,2025-08-11T16:30:00,2025-08-12T09:30:00,审批记录确认该成员资格自2025-07-03起撤销；迟到更正资料于2025-08-12入档

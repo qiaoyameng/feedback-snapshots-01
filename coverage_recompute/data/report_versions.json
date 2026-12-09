@@ -1,0 +1,18 @@
+[
+  {
+    "version_id": "2025-07-ISSUED",
+    "output_dir": "july_issued",
+    "label_zh": "2025年7月签发版（去年覆盖率原样复算基线）",
+    "cutoff_at": "2025-07-31T23:59:59",
+    "kind": "issued",
+    "description": "7月报表签发截止时刻；仅使用该时刻前已入档的登记与规则，8月才入档的撤销审批不可见。"
+  },
+  {
+    "version_id": "2025-08-CORRECTED",
+    "output_dir": "august_corrected",
+    "label_zh": "2025年8月迟到资格更正版",
+    "cutoff_at": "2025-08-31T23:59:59",
+    "kind": "corrected",
+    "description": "8月更正报表截止时刻；包含2025-08-12入档的M-1001撤销审批，并按审批记录的生效日2025-07-03回溯更正7月各统计日。"
+  }
+]

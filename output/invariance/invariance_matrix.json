@@ -1,0 +1,1081 @@
+{
+  "python_version": "3.12.13",
+  "platform": "macOS-27.0-arm64-arm-64bit",
+  "joblib_version": "1.7.dev0",
+  "joblib_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/joblib/__init__.py",
+  "configs": [
+    "serial_direct_reference",
+    "joblib_n1_station2_list",
+    "joblib_n2_station2_list_primary",
+    "joblib_n4_roundrobin4_list",
+    "joblib_n2_hash4_unordered_delay",
+    "joblib_n3_pair_split2_unordered_delay",
+    "joblib_n2_pair_together2_list"
+  ],
+  "versions": {
+    "2025-07-ISSUED": {
+      "version_id": "2025-07-ISSUED",
+      "reference": {
+        "config_name": "serial_direct_reference",
+        "fingerprints": {
+          "coverage_by_day": "b4fdcfcae43a52b240c2b04c266786986fe43ddd28e3863588cd03077a5afedf",
+          "member_cells": "bebfbd09638243a9b568e936e42ecb8c1edd69fa598b75b02e159a48176a17e1",
+          "source_records": "c8578b1dd74c4ee924ea6bfe2657c2c4a9877210bc57f6fa3daa07103ec90836"
+        },
+        "coverage_snapshot": [
+          {
+            "stat_date": "2025-07-01",
+            "denominator": 2,
+            "numerator": 1,
+            "coverage_rate": 0.5
+          },
+          {
+            "stat_date": "2025-07-02",
+            "denominator": 3,
+            "numerator": 2,
+            "coverage_rate": 0.666667
+          },
+          {
+            "stat_date": "2025-07-03",
+            "denominator": 4,
+            "numerator": 3,
+            "coverage_rate": 0.75
+          },
+          {
+            "stat_date": "2025-07-04",
+            "denominator": 2,
+            "numerator": 2,
+            "coverage_rate": 1.0
+          },
+          {
+            "stat_date": "2025-07-05",
+            "denominator": 3,
+            "numerator": 2,
+            "coverage_rate": 0.666667
+          }
+        ]
+      },
+      "runs": [
+        {
+          "config_name": "serial_direct_reference",
+          "config": {
+            "name": "serial_direct_reference",
+            "engine": "serial_direct"
+          },
+          "fingerprints": {
+            "coverage_by_day": "b4fdcfcae43a52b240c2b04c266786986fe43ddd28e3863588cd03077a5afedf",
+            "member_cells": "bebfbd09638243a9b568e936e42ecb8c1edd69fa598b75b02e159a48176a17e1",
+            "source_records": "c8578b1dd74c4ee924ea6bfe2657c2c4a9877210bc57f6fa3daa07103ec90836"
+          },
+          "matches_serial_reference": true,
+          "coverage_snapshot": [
+            {
+              "stat_date": "2025-07-01",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-02",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-03",
+              "denominator": 4,
+              "numerator": 3,
+              "coverage_rate": 0.75
+            },
+            {
+              "stat_date": "2025-07-04",
+              "denominator": 2,
+              "numerator": 2,
+              "coverage_rate": 1.0
+            },
+            {
+              "stat_date": "2025-07-05",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            }
+          ],
+          "shard_meta": {
+            "config_name": "serial_direct_reference",
+            "engine": "serial_direct",
+            "backend": "in_process",
+            "n_jobs": 1,
+            "n_shards": 1,
+            "strategy": "all",
+            "seed": 0,
+            "consume": "single_payload",
+            "delay_enabled": false,
+            "worker_pids": [
+              7782
+            ]
+          }
+        },
+        {
+          "config_name": "joblib_n1_station2_list",
+          "config": {
+            "name": "joblib_n1_station2_list",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 1,
+            "n_shards": 2,
+            "strategy": "station",
+            "consume": "list",
+            "delay": false,
+            "seed": 0
+          },
+          "fingerprints": {
+            "coverage_by_day": "b4fdcfcae43a52b240c2b04c266786986fe43ddd28e3863588cd03077a5afedf",
+            "member_cells": "bebfbd09638243a9b568e936e42ecb8c1edd69fa598b75b02e159a48176a17e1",
+            "source_records": "c8578b1dd74c4ee924ea6bfe2657c2c4a9877210bc57f6fa3daa07103ec90836"
+          },
+          "matches_serial_reference": true,
+          "coverage_snapshot": [
+            {
+              "stat_date": "2025-07-01",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-02",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-03",
+              "denominator": 4,
+              "numerator": 3,
+              "coverage_rate": 0.75
+            },
+            {
+              "stat_date": "2025-07-04",
+              "denominator": 2,
+              "numerator": 2,
+              "coverage_rate": 1.0
+            },
+            {
+              "stat_date": "2025-07-05",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            }
+          ],
+          "shard_meta": {
+            "config_name": "joblib_n1_station2_list",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 1,
+            "n_shards": 2,
+            "strategy": "station",
+            "seed": 0,
+            "consume": "list_ordered",
+            "arrival_order": [
+              0,
+              1
+            ],
+            "delay_enabled": false,
+            "worker_pids": [
+              7782
+            ]
+          }
+        },
+        {
+          "config_name": "joblib_n2_station2_list_primary",
+          "config": {
+            "name": "joblib_n2_station2_list_primary",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 2,
+            "n_shards": 2,
+            "strategy": "station",
+            "consume": "list",
+            "delay": false,
+            "seed": 0
+          },
+          "fingerprints": {
+            "coverage_by_day": "b4fdcfcae43a52b240c2b04c266786986fe43ddd28e3863588cd03077a5afedf",
+            "member_cells": "bebfbd09638243a9b568e936e42ecb8c1edd69fa598b75b02e159a48176a17e1",
+            "source_records": "c8578b1dd74c4ee924ea6bfe2657c2c4a9877210bc57f6fa3daa07103ec90836"
+          },
+          "matches_serial_reference": true,
+          "coverage_snapshot": [
+            {
+              "stat_date": "2025-07-01",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-02",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-03",
+              "denominator": 4,
+              "numerator": 3,
+              "coverage_rate": 0.75
+            },
+            {
+              "stat_date": "2025-07-04",
+              "denominator": 2,
+              "numerator": 2,
+              "coverage_rate": 1.0
+            },
+            {
+              "stat_date": "2025-07-05",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            }
+          ],
+          "shard_meta": {
+            "config_name": "joblib_n2_station2_list_primary",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 2,
+            "n_shards": 2,
+            "strategy": "station",
+            "seed": 0,
+            "consume": "list_ordered",
+            "arrival_order": [
+              0,
+              1
+            ],
+            "delay_enabled": false,
+            "worker_pids": [
+              7791
+            ]
+          }
+        },
+        {
+          "config_name": "joblib_n4_roundrobin4_list",
+          "config": {
+            "name": "joblib_n4_roundrobin4_list",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 4,
+            "n_shards": 4,
+            "strategy": "round_robin",
+            "consume": "list",
+            "delay": false,
+            "seed": 0
+          },
+          "fingerprints": {
+            "coverage_by_day": "b4fdcfcae43a52b240c2b04c266786986fe43ddd28e3863588cd03077a5afedf",
+            "member_cells": "bebfbd09638243a9b568e936e42ecb8c1edd69fa598b75b02e159a48176a17e1",
+            "source_records": "c8578b1dd74c4ee924ea6bfe2657c2c4a9877210bc57f6fa3daa07103ec90836"
+          },
+          "matches_serial_reference": true,
+          "coverage_snapshot": [
+            {
+              "stat_date": "2025-07-01",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-02",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-03",
+              "denominator": 4,
+              "numerator": 3,
+              "coverage_rate": 0.75
+            },
+            {
+              "stat_date": "2025-07-04",
+              "denominator": 2,
+              "numerator": 2,
+              "coverage_rate": 1.0
+            },
+            {
+              "stat_date": "2025-07-05",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            }
+          ],
+          "shard_meta": {
+            "config_name": "joblib_n4_roundrobin4_list",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 4,
+            "n_shards": 4,
+            "strategy": "round_robin",
+            "seed": 0,
+            "consume": "list_ordered",
+            "arrival_order": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "delay_enabled": false,
+            "worker_pids": [
+              7807
+            ]
+          }
+        },
+        {
+          "config_name": "joblib_n2_hash4_unordered_delay",
+          "config": {
+            "name": "joblib_n2_hash4_unordered_delay",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 2,
+            "n_shards": 4,
+            "strategy": "hash",
+            "consume": "generator_unordered",
+            "delay": true,
+            "seed": 7
+          },
+          "fingerprints": {
+            "coverage_by_day": "b4fdcfcae43a52b240c2b04c266786986fe43ddd28e3863588cd03077a5afedf",
+            "member_cells": "bebfbd09638243a9b568e936e42ecb8c1edd69fa598b75b02e159a48176a17e1",
+            "source_records": "c8578b1dd74c4ee924ea6bfe2657c2c4a9877210bc57f6fa3daa07103ec90836"
+          },
+          "matches_serial_reference": true,
+          "coverage_snapshot": [
+            {
+              "stat_date": "2025-07-01",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-02",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-03",
+              "denominator": 4,
+              "numerator": 3,
+              "coverage_rate": 0.75
+            },
+            {
+              "stat_date": "2025-07-04",
+              "denominator": 2,
+              "numerator": 2,
+              "coverage_rate": 1.0
+            },
+            {
+              "stat_date": "2025-07-05",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            }
+          ],
+          "shard_meta": {
+            "config_name": "joblib_n2_hash4_unordered_delay",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 2,
+            "n_shards": 4,
+            "strategy": "hash",
+            "seed": 7,
+            "consume": "generator_unordered",
+            "arrival_order": [
+              0,
+              1,
+              3,
+              2
+            ],
+            "delay_enabled": true,
+            "worker_pids": [
+              7811,
+              7812
+            ]
+          }
+        },
+        {
+          "config_name": "joblib_n3_pair_split2_unordered_delay",
+          "config": {
+            "name": "joblib_n3_pair_split2_unordered_delay",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 3,
+            "n_shards": 2,
+            "strategy": "pair_split",
+            "consume": "generator_unordered",
+            "delay": true,
+            "seed": 0
+          },
+          "fingerprints": {
+            "coverage_by_day": "b4fdcfcae43a52b240c2b04c266786986fe43ddd28e3863588cd03077a5afedf",
+            "member_cells": "bebfbd09638243a9b568e936e42ecb8c1edd69fa598b75b02e159a48176a17e1",
+            "source_records": "c8578b1dd74c4ee924ea6bfe2657c2c4a9877210bc57f6fa3daa07103ec90836"
+          },
+          "matches_serial_reference": true,
+          "coverage_snapshot": [
+            {
+              "stat_date": "2025-07-01",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-02",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-03",
+              "denominator": 4,
+              "numerator": 3,
+              "coverage_rate": 0.75
+            },
+            {
+              "stat_date": "2025-07-04",
+              "denominator": 2,
+              "numerator": 2,
+              "coverage_rate": 1.0
+            },
+            {
+              "stat_date": "2025-07-05",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            }
+          ],
+          "shard_meta": {
+            "config_name": "joblib_n3_pair_split2_unordered_delay",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 3,
+            "n_shards": 2,
+            "strategy": "pair_split",
+            "seed": 0,
+            "consume": "generator_unordered",
+            "arrival_order": [
+              1,
+              0
+            ],
+            "delay_enabled": true,
+            "worker_pids": [
+              7826,
+              7828
+            ]
+          }
+        },
+        {
+          "config_name": "joblib_n2_pair_together2_list",
+          "config": {
+            "name": "joblib_n2_pair_together2_list",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 2,
+            "n_shards": 2,
+            "strategy": "pair_together",
+            "consume": "list",
+            "delay": false,
+            "seed": 0
+          },
+          "fingerprints": {
+            "coverage_by_day": "b4fdcfcae43a52b240c2b04c266786986fe43ddd28e3863588cd03077a5afedf",
+            "member_cells": "bebfbd09638243a9b568e936e42ecb8c1edd69fa598b75b02e159a48176a17e1",
+            "source_records": "c8578b1dd74c4ee924ea6bfe2657c2c4a9877210bc57f6fa3daa07103ec90836"
+          },
+          "matches_serial_reference": true,
+          "coverage_snapshot": [
+            {
+              "stat_date": "2025-07-01",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-02",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-03",
+              "denominator": 4,
+              "numerator": 3,
+              "coverage_rate": 0.75
+            },
+            {
+              "stat_date": "2025-07-04",
+              "denominator": 2,
+              "numerator": 2,
+              "coverage_rate": 1.0
+            },
+            {
+              "stat_date": "2025-07-05",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            }
+          ],
+          "shard_meta": {
+            "config_name": "joblib_n2_pair_together2_list",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 2,
+            "n_shards": 2,
+            "strategy": "pair_together",
+            "seed": 0,
+            "consume": "list_ordered",
+            "arrival_order": [
+              0,
+              1
+            ],
+            "delay_enabled": false,
+            "worker_pids": [
+              7846,
+              7847
+            ]
+          }
+        }
+      ],
+      "all_consistent": true
+    },
+    "2025-08-CORRECTED": {
+      "version_id": "2025-08-CORRECTED",
+      "reference": {
+        "config_name": "serial_direct_reference",
+        "fingerprints": {
+          "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+          "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+          "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+        },
+        "coverage_snapshot": [
+          {
+            "stat_date": "2025-07-01",
+            "denominator": 2,
+            "numerator": 1,
+            "coverage_rate": 0.5
+          },
+          {
+            "stat_date": "2025-07-02",
+            "denominator": 3,
+            "numerator": 2,
+            "coverage_rate": 0.666667
+          },
+          {
+            "stat_date": "2025-07-03",
+            "denominator": 3,
+            "numerator": 2,
+            "coverage_rate": 0.666667
+          },
+          {
+            "stat_date": "2025-07-04",
+            "denominator": 2,
+            "numerator": 1,
+            "coverage_rate": 0.5
+          },
+          {
+            "stat_date": "2025-07-05",
+            "denominator": 2,
+            "numerator": 1,
+            "coverage_rate": 0.5
+          }
+        ]
+      },
+      "runs": [
+        {
+          "config_name": "serial_direct_reference",
+          "config": {
+            "name": "serial_direct_reference",
+            "engine": "serial_direct"
+          },
+          "fingerprints": {
+            "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+            "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+            "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+          },
+          "matches_serial_reference": true,
+          "coverage_snapshot": [
+            {
+              "stat_date": "2025-07-01",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-02",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-03",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-04",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-05",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            }
+          ],
+          "shard_meta": {
+            "config_name": "serial_direct_reference",
+            "engine": "serial_direct",
+            "backend": "in_process",
+            "n_jobs": 1,
+            "n_shards": 1,
+            "strategy": "all",
+            "seed": 0,
+            "consume": "single_payload",
+            "delay_enabled": false,
+            "worker_pids": [
+              7782
+            ]
+          }
+        },
+        {
+          "config_name": "joblib_n1_station2_list",
+          "config": {
+            "name": "joblib_n1_station2_list",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 1,
+            "n_shards": 2,
+            "strategy": "station",
+            "consume": "list",
+            "delay": false,
+            "seed": 0
+          },
+          "fingerprints": {
+            "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+            "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+            "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+          },
+          "matches_serial_reference": true,
+          "coverage_snapshot": [
+            {
+              "stat_date": "2025-07-01",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-02",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-03",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-04",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-05",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            }
+          ],
+          "shard_meta": {
+            "config_name": "joblib_n1_station2_list",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 1,
+            "n_shards": 2,
+            "strategy": "station",
+            "seed": 0,
+            "consume": "list_ordered",
+            "arrival_order": [
+              0,
+              1
+            ],
+            "delay_enabled": false,
+            "worker_pids": [
+              7782
+            ]
+          }
+        },
+        {
+          "config_name": "joblib_n2_station2_list_primary",
+          "config": {
+            "name": "joblib_n2_station2_list_primary",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 2,
+            "n_shards": 2,
+            "strategy": "station",
+            "consume": "list",
+            "delay": false,
+            "seed": 0
+          },
+          "fingerprints": {
+            "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+            "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+            "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+          },
+          "matches_serial_reference": true,
+          "coverage_snapshot": [
+            {
+              "stat_date": "2025-07-01",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-02",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-03",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-04",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-05",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            }
+          ],
+          "shard_meta": {
+            "config_name": "joblib_n2_station2_list_primary",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 2,
+            "n_shards": 2,
+            "strategy": "station",
+            "seed": 0,
+            "consume": "list_ordered",
+            "arrival_order": [
+              0,
+              1
+            ],
+            "delay_enabled": false,
+            "worker_pids": [
+              7847
+            ]
+          }
+        },
+        {
+          "config_name": "joblib_n4_roundrobin4_list",
+          "config": {
+            "name": "joblib_n4_roundrobin4_list",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 4,
+            "n_shards": 4,
+            "strategy": "round_robin",
+            "consume": "list",
+            "delay": false,
+            "seed": 0
+          },
+          "fingerprints": {
+            "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+            "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+            "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+          },
+          "matches_serial_reference": true,
+          "coverage_snapshot": [
+            {
+              "stat_date": "2025-07-01",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-02",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-03",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-04",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-05",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            }
+          ],
+          "shard_meta": {
+            "config_name": "joblib_n4_roundrobin4_list",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 4,
+            "n_shards": 4,
+            "strategy": "round_robin",
+            "seed": 0,
+            "consume": "list_ordered",
+            "arrival_order": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "delay_enabled": false,
+            "worker_pids": [
+              7856
+            ]
+          }
+        },
+        {
+          "config_name": "joblib_n2_hash4_unordered_delay",
+          "config": {
+            "name": "joblib_n2_hash4_unordered_delay",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 2,
+            "n_shards": 4,
+            "strategy": "hash",
+            "consume": "generator_unordered",
+            "delay": true,
+            "seed": 7
+          },
+          "fingerprints": {
+            "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+            "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+            "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+          },
+          "matches_serial_reference": true,
+          "coverage_snapshot": [
+            {
+              "stat_date": "2025-07-01",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-02",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-03",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-04",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-05",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            }
+          ],
+          "shard_meta": {
+            "config_name": "joblib_n2_hash4_unordered_delay",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 2,
+            "n_shards": 4,
+            "strategy": "hash",
+            "seed": 7,
+            "consume": "generator_unordered",
+            "arrival_order": [
+              0,
+              1,
+              3,
+              2
+            ],
+            "delay_enabled": true,
+            "worker_pids": [
+              7864,
+              7865
+            ]
+          }
+        },
+        {
+          "config_name": "joblib_n3_pair_split2_unordered_delay",
+          "config": {
+            "name": "joblib_n3_pair_split2_unordered_delay",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 3,
+            "n_shards": 2,
+            "strategy": "pair_split",
+            "consume": "generator_unordered",
+            "delay": true,
+            "seed": 0
+          },
+          "fingerprints": {
+            "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+            "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+            "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+          },
+          "matches_serial_reference": true,
+          "coverage_snapshot": [
+            {
+              "stat_date": "2025-07-01",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-02",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-03",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-04",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-05",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            }
+          ],
+          "shard_meta": {
+            "config_name": "joblib_n3_pair_split2_unordered_delay",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 3,
+            "n_shards": 2,
+            "strategy": "pair_split",
+            "seed": 0,
+            "consume": "generator_unordered",
+            "arrival_order": [
+              1,
+              0
+            ],
+            "delay_enabled": true,
+            "worker_pids": [
+              7876,
+              7877
+            ]
+          }
+        },
+        {
+          "config_name": "joblib_n2_pair_together2_list",
+          "config": {
+            "name": "joblib_n2_pair_together2_list",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 2,
+            "n_shards": 2,
+            "strategy": "pair_together",
+            "consume": "list",
+            "delay": false,
+            "seed": 0
+          },
+          "fingerprints": {
+            "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+            "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+            "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+          },
+          "matches_serial_reference": true,
+          "coverage_snapshot": [
+            {
+              "stat_date": "2025-07-01",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-02",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-03",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-04",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-05",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            }
+          ],
+          "shard_meta": {
+            "config_name": "joblib_n2_pair_together2_list",
+            "engine": "joblib",
+            "backend": "loky",
+            "n_jobs": 2,
+            "n_shards": 2,
+            "strategy": "pair_together",
+            "seed": 0,
+            "consume": "list_ordered",
+            "arrival_order": [
+              0,
+              1
+            ],
+            "delay_enabled": false,
+            "worker_pids": [
+              7886
+            ]
+          }
+        }
+      ],
+      "all_consistent": true
+    }
+  },
+  "all_consistent": true
+}

@@ -1,0 +1,215 @@
+{
+  "all_passed": true,
+  "passed": 10,
+  "total": 10,
+  "checks": [
+    {
+      "check_id": "july_0703_cell",
+      "description_zh": "7月签发版 2025-07-03 格为 分母4、分子3、覆盖率75.00%",
+      "actual": {
+        "denominator": 4,
+        "numerator": 3,
+        "coverage_rate": 0.75
+      },
+      "expected": {
+        "denominator": 4,
+        "numerator": 3,
+        "coverage_rate": 0.75
+      },
+      "passed": true
+    },
+    {
+      "check_id": "july_drill_member_qualified_served",
+      "description_zh": "7月签发版中 M-1001 在 7月3日 为合格且服务过的成员",
+      "actual": {
+        "eligible": true,
+        "in_denominator": true,
+        "in_numerator": true,
+        "stations": [
+          "ST-01",
+          "ST-02"
+        ],
+        "registration_nos": [
+          "REG-0703-1001-A",
+          "REG-0703-1001-B"
+        ],
+        "service_ids": [
+          "SVC-0703-1001-A"
+        ]
+      },
+      "expected": {
+        "eligible": true,
+        "in_denominator": true,
+        "in_numerator": true,
+        "stations": [
+          "ST-01",
+          "ST-02"
+        ],
+        "registration_nos": [
+          "REG-0703-1001-A",
+          "REG-0703-1001-B"
+        ],
+        "service_ids": [
+          "SVC-0703-1001-A"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "check_id": "august_0703_cell_removes_member_both",
+      "description_zh": "8月更正版 2025-07-03 格为 分母3、分子2、覆盖率66.67%，M-1001 同时移出分子与分母",
+      "actual": {
+        "denominator": 3,
+        "numerator": 2,
+        "coverage_rate": 0.666667,
+        "member_eligible": false,
+        "member_in_denominator": false,
+        "member_in_numerator": false,
+        "approval_id": "APR-20250812-M1001-REVOKE",
+        "decision": "revoked_by_approval"
+      },
+      "expected": {
+        "denominator": 3,
+        "numerator": 2,
+        "coverage_rate": 0.666667,
+        "member_eligible": false,
+        "member_in_denominator": false,
+        "member_in_numerator": false,
+        "approval_id": "APR-20250812-M1001-REVOKE",
+        "decision": "revoked_by_approval"
+      },
+      "passed": true
+    },
+    {
+      "check_id": "boundary_0702_still_participates_july",
+      "description_zh": "7月签发版 M-1001 的 2025-07-02 登记仍参与（合格且有服务）",
+      "actual": {
+        "in_denominator": true,
+        "in_numerator": true,
+        "registration_nos": [
+          "REG-0702-1001-B"
+        ]
+      },
+      "expected": {
+        "in_denominator": true,
+        "in_numerator": true,
+        "registration_nos": [
+          "REG-0702-1001-B"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "check_id": "boundary_0702_still_participates_august",
+      "description_zh": "8月更正版 M-1001 的 2025-07-02 登记仍参与（撤销生效日为 7月3日）",
+      "actual": {
+        "in_denominator": true,
+        "in_numerator": true,
+        "approval_id": null,
+        "decision": "eligible_served"
+      },
+      "expected": {
+        "in_denominator": true,
+        "in_numerator": true,
+        "approval_id": null,
+        "decision": "eligible_served"
+      },
+      "passed": true
+    },
+    {
+      "check_id": "dual_station_duplicate_counted_once",
+      "description_zh": "M-1002 在 7月1日两站的相同有效登记只计一人，且两条来源记录都保留",
+      "actual": {
+        "member_rows_for_day": 1,
+        "registration_count": 2,
+        "stations": [
+          "ST-01",
+          "ST-02"
+        ],
+        "in_numerator": true,
+        "service_count": 2
+      },
+      "expected": {
+        "member_rows_for_day": 1,
+        "registration_count": 2,
+        "stations": [
+          "ST-01",
+          "ST-02"
+        ],
+        "in_numerator": true,
+        "service_count": 2
+      },
+      "passed": true
+    },
+    {
+      "check_id": "late_archived_registration_cutoff",
+      "description_zh": "M-1008 的 7月4日登记 8月3日才入档：7月版不可见，8月版进入分母但无服务",
+      "actual": {
+        "july_present": false,
+        "august_in_denominator": true,
+        "august_in_numerator": false
+      },
+      "expected": {
+        "july_present": false,
+        "august_in_denominator": true,
+        "august_in_numerator": false
+      },
+      "passed": true
+    },
+    {
+      "check_id": "comparison_0703_lists_drill_member_change",
+      "description_zh": "两版对比表 7月3日 记录 M-1001 同时在移出分母与移出分子名单中",
+      "actual": {
+        "removed_from_denominator": [
+          "M-1001"
+        ],
+        "removed_from_numerator": [
+          "M-1001"
+        ],
+        "delta_denominator": -1,
+        "delta_numerator": -1
+      },
+      "expected": {
+        "removed_from_denominator": [
+          "M-1001"
+        ],
+        "removed_from_numerator": [
+          "M-1001"
+        ],
+        "delta_denominator": -1,
+        "delta_numerator": -1
+      },
+      "passed": true
+    },
+    {
+      "check_id": "comparison_0702_unchanged",
+      "description_zh": "两版对比表 7月2日 格无成员进出，覆盖率不变",
+      "actual": {
+        "removed_from_denominator": [],
+        "added_to_denominator": [],
+        "july_rate": 0.666667,
+        "august_rate": 0.666667
+      },
+      "expected": {
+        "removed_from_denominator": [],
+        "added_to_denominator": [],
+        "july_rate": 0.6666666666666666,
+        "august_rate": 0.6666666666666666
+      },
+      "passed": true
+    },
+    {
+      "check_id": "invariance_matrix_all_configs_identical",
+      "description_zh": "所有分片位置/进程数/消费顺序配置下，两版三份产物指纹均与串行基线一致",
+      "actual": {
+        "all_consistent": true,
+        "config_count": 7
+      },
+      "expected": {
+        "all_consistent": true,
+        "config_count": 7
+      },
+      "passed": true
+    }
+  ]
+}

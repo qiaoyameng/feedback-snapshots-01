@@ -1,0 +1,1868 @@
+{
+  "output_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/output",
+  "primary_config": {
+    "name": "primary_joblib_loky_n2_station_shards",
+    "engine": "joblib",
+    "backend": "loky",
+    "n_jobs": 2,
+    "n_shards": 2,
+    "strategy": "station",
+    "consume": "list",
+    "delay": false,
+    "seed": 0
+  },
+  "reports": {
+    "2025-07-ISSUED": {
+      "version": {
+        "version_id": "2025-07-ISSUED",
+        "output_dir": "july_issued",
+        "label_zh": "2025年7月签发版（去年覆盖率原样复算基线）",
+        "cutoff_at": "2025-07-31T23:59:59",
+        "kind": "issued",
+        "description": "7月报表签发截止时刻；仅使用该时刻前已入档的登记与规则，8月才入档的撤销审批不可见。"
+      },
+      "fingerprints": {
+        "coverage_by_day": "b4fdcfcae43a52b240c2b04c266786986fe43ddd28e3863588cd03077a5afedf",
+        "member_cells": "bebfbd09638243a9b568e936e42ecb8c1edd69fa598b75b02e159a48176a17e1",
+        "source_records": "c8578b1dd74c4ee924ea6bfe2657c2c4a9877210bc57f6fa3daa07103ec90836"
+      },
+      "daily": [
+        {
+          "version_id": "2025-07-ISSUED",
+          "label_zh": "2025年7月签发版（去年覆盖率原样复算基线）",
+          "stat_date": "2025-07-01",
+          "cutoff_at": "2025-07-31T23:59:59",
+          "denominator": 2,
+          "numerator": 1,
+          "coverage_rate": 0.5,
+          "coverage_rate_text": "50.00%",
+          "denominator_members": [
+            "M-1002",
+            "M-1003"
+          ],
+          "numerator_members": [
+            "M-1002"
+          ]
+        },
+        {
+          "version_id": "2025-07-ISSUED",
+          "label_zh": "2025年7月签发版（去年覆盖率原样复算基线）",
+          "stat_date": "2025-07-02",
+          "cutoff_at": "2025-07-31T23:59:59",
+          "denominator": 3,
+          "numerator": 2,
+          "coverage_rate": 0.666667,
+          "coverage_rate_text": "66.67%",
+          "denominator_members": [
+            "M-1001",
+            "M-1004",
+            "M-1010"
+          ],
+          "numerator_members": [
+            "M-1001",
+            "M-1004"
+          ]
+        },
+        {
+          "version_id": "2025-07-ISSUED",
+          "label_zh": "2025年7月签发版（去年覆盖率原样复算基线）",
+          "stat_date": "2025-07-03",
+          "cutoff_at": "2025-07-31T23:59:59",
+          "denominator": 4,
+          "numerator": 3,
+          "coverage_rate": 0.75,
+          "coverage_rate_text": "75.00%",
+          "denominator_members": [
+            "M-1001",
+            "M-1005",
+            "M-1006",
+            "M-1007"
+          ],
+          "numerator_members": [
+            "M-1001",
+            "M-1005",
+            "M-1007"
+          ]
+        },
+        {
+          "version_id": "2025-07-ISSUED",
+          "label_zh": "2025年7月签发版（去年覆盖率原样复算基线）",
+          "stat_date": "2025-07-04",
+          "cutoff_at": "2025-07-31T23:59:59",
+          "denominator": 2,
+          "numerator": 2,
+          "coverage_rate": 1.0,
+          "coverage_rate_text": "100.00%",
+          "denominator_members": [
+            "M-1001",
+            "M-1002"
+          ],
+          "numerator_members": [
+            "M-1001",
+            "M-1002"
+          ]
+        },
+        {
+          "version_id": "2025-07-ISSUED",
+          "label_zh": "2025年7月签发版（去年覆盖率原样复算基线）",
+          "stat_date": "2025-07-05",
+          "cutoff_at": "2025-07-31T23:59:59",
+          "denominator": 3,
+          "numerator": 2,
+          "coverage_rate": 0.666667,
+          "coverage_rate_text": "66.67%",
+          "denominator_members": [
+            "M-1001",
+            "M-1003",
+            "M-1009"
+          ],
+          "numerator_members": [
+            "M-1001",
+            "M-1009"
+          ]
+        }
+      ],
+      "shard_meta": {
+        "config_name": "primary_joblib_loky_n2_station_shards",
+        "engine": "joblib",
+        "backend": "loky",
+        "n_jobs": 2,
+        "n_shards": 2,
+        "strategy": "station",
+        "seed": 0,
+        "consume": "list_ordered",
+        "arrival_order": [
+          0,
+          1
+        ],
+        "delay_enabled": false,
+        "shard_placement": [
+          {
+            "shard_id": 0,
+            "registration_nos": [
+              "REG-0701-1002-A",
+              "REG-0701-1003-A",
+              "REG-0702-1004-A",
+              "REG-0702-1010-A",
+              "REG-0703-1001-A",
+              "REG-0703-1005-A",
+              "REG-0703-1007-A",
+              "REG-0704-1001-A",
+              "REG-0704-1002-A",
+              "REG-0705-1009-A"
+            ],
+            "service_ids": [
+              "SVC-0701-1002-A",
+              "SVC-0702-1001-B",
+              "SVC-0703-1001-A",
+              "SVC-0703-1007-B",
+              "SVC-0704-1002-A",
+              "SVC-0705-1009-A"
+            ]
+          },
+          {
+            "shard_id": 1,
+            "registration_nos": [
+              "REG-0701-1002-B",
+              "REG-0702-1001-B",
+              "REG-0703-1001-B",
+              "REG-0703-1006-B",
+              "REG-0703-1007-B",
+              "REG-0705-1001-B",
+              "REG-0705-1003-B"
+            ],
+            "service_ids": [
+              "SVC-0701-1002-B",
+              "SVC-0702-1004-A",
+              "SVC-0703-1005-A",
+              "SVC-0704-1001-A",
+              "SVC-0705-1001-B"
+            ]
+          }
+        ],
+        "worker_pids": [
+          7791
+        ]
+      }
+    },
+    "2025-08-CORRECTED": {
+      "version": {
+        "version_id": "2025-08-CORRECTED",
+        "output_dir": "august_corrected",
+        "label_zh": "2025年8月迟到资格更正版",
+        "cutoff_at": "2025-08-31T23:59:59",
+        "kind": "corrected",
+        "description": "8月更正报表截止时刻；包含2025-08-12入档的M-1001撤销审批，并按审批记录的生效日2025-07-03回溯更正7月各统计日。"
+      },
+      "fingerprints": {
+        "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+        "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+        "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+      },
+      "daily": [
+        {
+          "version_id": "2025-08-CORRECTED",
+          "label_zh": "2025年8月迟到资格更正版",
+          "stat_date": "2025-07-01",
+          "cutoff_at": "2025-08-31T23:59:59",
+          "denominator": 2,
+          "numerator": 1,
+          "coverage_rate": 0.5,
+          "coverage_rate_text": "50.00%",
+          "denominator_members": [
+            "M-1002",
+            "M-1003"
+          ],
+          "numerator_members": [
+            "M-1002"
+          ]
+        },
+        {
+          "version_id": "2025-08-CORRECTED",
+          "label_zh": "2025年8月迟到资格更正版",
+          "stat_date": "2025-07-02",
+          "cutoff_at": "2025-08-31T23:59:59",
+          "denominator": 3,
+          "numerator": 2,
+          "coverage_rate": 0.666667,
+          "coverage_rate_text": "66.67%",
+          "denominator_members": [
+            "M-1001",
+            "M-1004",
+            "M-1010"
+          ],
+          "numerator_members": [
+            "M-1001",
+            "M-1004"
+          ]
+        },
+        {
+          "version_id": "2025-08-CORRECTED",
+          "label_zh": "2025年8月迟到资格更正版",
+          "stat_date": "2025-07-03",
+          "cutoff_at": "2025-08-31T23:59:59",
+          "denominator": 3,
+          "numerator": 2,
+          "coverage_rate": 0.666667,
+          "coverage_rate_text": "66.67%",
+          "denominator_members": [
+            "M-1005",
+            "M-1006",
+            "M-1007"
+          ],
+          "numerator_members": [
+            "M-1005",
+            "M-1007"
+          ]
+        },
+        {
+          "version_id": "2025-08-CORRECTED",
+          "label_zh": "2025年8月迟到资格更正版",
+          "stat_date": "2025-07-04",
+          "cutoff_at": "2025-08-31T23:59:59",
+          "denominator": 2,
+          "numerator": 1,
+          "coverage_rate": 0.5,
+          "coverage_rate_text": "50.00%",
+          "denominator_members": [
+            "M-1002",
+            "M-1008"
+          ],
+          "numerator_members": [
+            "M-1002"
+          ]
+        },
+        {
+          "version_id": "2025-08-CORRECTED",
+          "label_zh": "2025年8月迟到资格更正版",
+          "stat_date": "2025-07-05",
+          "cutoff_at": "2025-08-31T23:59:59",
+          "denominator": 2,
+          "numerator": 1,
+          "coverage_rate": 0.5,
+          "coverage_rate_text": "50.00%",
+          "denominator_members": [
+            "M-1003",
+            "M-1009"
+          ],
+          "numerator_members": [
+            "M-1009"
+          ]
+        }
+      ],
+      "shard_meta": {
+        "config_name": "primary_joblib_loky_n2_station_shards",
+        "engine": "joblib",
+        "backend": "loky",
+        "n_jobs": 2,
+        "n_shards": 2,
+        "strategy": "station",
+        "seed": 0,
+        "consume": "list_ordered",
+        "arrival_order": [
+          0,
+          1
+        ],
+        "delay_enabled": false,
+        "shard_placement": [
+          {
+            "shard_id": 0,
+            "registration_nos": [
+              "REG-0701-1002-A",
+              "REG-0701-1003-A",
+              "REG-0702-1004-A",
+              "REG-0702-1010-A",
+              "REG-0703-1001-A",
+              "REG-0703-1005-A",
+              "REG-0703-1007-A",
+              "REG-0704-1001-A",
+              "REG-0704-1002-A",
+              "REG-0705-1009-A"
+            ],
+            "service_ids": [
+              "SVC-0701-1002-A",
+              "SVC-0702-1001-B",
+              "SVC-0703-1001-A",
+              "SVC-0703-1007-B",
+              "SVC-0704-1002-A",
+              "SVC-0705-1009-A"
+            ]
+          },
+          {
+            "shard_id": 1,
+            "registration_nos": [
+              "REG-0701-1002-B",
+              "REG-0702-1001-B",
+              "REG-0703-1001-B",
+              "REG-0703-1006-B",
+              "REG-0703-1007-B",
+              "REG-0704-1008-B",
+              "REG-0705-1001-B",
+              "REG-0705-1003-B"
+            ],
+            "service_ids": [
+              "SVC-0701-1002-B",
+              "SVC-0702-1004-A",
+              "SVC-0703-1005-A",
+              "SVC-0704-1001-A",
+              "SVC-0705-1001-B"
+            ]
+          }
+        ],
+        "worker_pids": [
+          7791
+        ]
+      }
+    }
+  },
+  "comparison": {
+    "daily_comparison": [
+      {
+        "stat_date": "2025-07-01",
+        "july_denominator": 2,
+        "july_numerator": 1,
+        "july_rate": 0.5,
+        "july_rate_text": "50.00%",
+        "august_denominator": 2,
+        "august_numerator": 1,
+        "august_rate": 0.5,
+        "august_rate_text": "50.00%",
+        "delta_denominator": 0,
+        "delta_numerator": 0,
+        "delta_rate_pp": 0.0,
+        "removed_from_denominator": [],
+        "added_to_denominator": [],
+        "removed_from_numerator": [],
+        "added_to_numerator": []
+      },
+      {
+        "stat_date": "2025-07-02",
+        "july_denominator": 3,
+        "july_numerator": 2,
+        "july_rate": 0.666667,
+        "july_rate_text": "66.67%",
+        "august_denominator": 3,
+        "august_numerator": 2,
+        "august_rate": 0.666667,
+        "august_rate_text": "66.67%",
+        "delta_denominator": 0,
+        "delta_numerator": 0,
+        "delta_rate_pp": 0.0,
+        "removed_from_denominator": [],
+        "added_to_denominator": [],
+        "removed_from_numerator": [],
+        "added_to_numerator": []
+      },
+      {
+        "stat_date": "2025-07-03",
+        "july_denominator": 4,
+        "july_numerator": 3,
+        "july_rate": 0.75,
+        "july_rate_text": "75.00%",
+        "august_denominator": 3,
+        "august_numerator": 2,
+        "august_rate": 0.666667,
+        "august_rate_text": "66.67%",
+        "delta_denominator": -1,
+        "delta_numerator": -1,
+        "delta_rate_pp": -8.33,
+        "removed_from_denominator": [
+          "M-1001"
+        ],
+        "added_to_denominator": [],
+        "removed_from_numerator": [
+          "M-1001"
+        ],
+        "added_to_numerator": []
+      },
+      {
+        "stat_date": "2025-07-04",
+        "july_denominator": 2,
+        "july_numerator": 2,
+        "july_rate": 1.0,
+        "july_rate_text": "100.00%",
+        "august_denominator": 2,
+        "august_numerator": 1,
+        "august_rate": 0.5,
+        "august_rate_text": "50.00%",
+        "delta_denominator": 0,
+        "delta_numerator": -1,
+        "delta_rate_pp": -50.0,
+        "removed_from_denominator": [
+          "M-1001"
+        ],
+        "added_to_denominator": [
+          "M-1008"
+        ],
+        "removed_from_numerator": [
+          "M-1001"
+        ],
+        "added_to_numerator": []
+      },
+      {
+        "stat_date": "2025-07-05",
+        "july_denominator": 3,
+        "july_numerator": 2,
+        "july_rate": 0.666667,
+        "july_rate_text": "66.67%",
+        "august_denominator": 2,
+        "august_numerator": 1,
+        "august_rate": 0.5,
+        "august_rate_text": "50.00%",
+        "delta_denominator": -1,
+        "delta_numerator": -1,
+        "delta_rate_pp": -16.67,
+        "removed_from_denominator": [
+          "M-1001"
+        ],
+        "added_to_denominator": [],
+        "removed_from_numerator": [
+          "M-1001"
+        ],
+        "added_to_numerator": []
+      }
+    ],
+    "member_changes": [
+      {
+        "stat_date": "2025-07-03",
+        "member_id": "M-1001",
+        "july_present": true,
+        "july_eligible": true,
+        "july_in_denominator": true,
+        "july_in_numerator": true,
+        "july_decision": "eligible_served",
+        "july_approval_id": null,
+        "july_registration_nos": "REG-0703-1001-A;REG-0703-1001-B",
+        "july_service_ids": "SVC-0703-1001-A",
+        "august_present": true,
+        "august_eligible": false,
+        "august_in_denominator": false,
+        "august_in_numerator": false,
+        "august_decision": "revoked_by_approval",
+        "august_approval_id": "APR-20250812-M1001-REVOKE",
+        "august_registration_nos": "REG-0703-1001-A;REG-0703-1001-B",
+        "august_service_ids": "SVC-0703-1001-A",
+        "change_type": "removed_from_denominator_by_approval_correction"
+      },
+      {
+        "stat_date": "2025-07-04",
+        "member_id": "M-1001",
+        "july_present": true,
+        "july_eligible": true,
+        "july_in_denominator": true,
+        "july_in_numerator": true,
+        "july_decision": "eligible_served",
+        "july_approval_id": null,
+        "july_registration_nos": "REG-0704-1001-A",
+        "july_service_ids": "SVC-0704-1001-A",
+        "august_present": true,
+        "august_eligible": false,
+        "august_in_denominator": false,
+        "august_in_numerator": false,
+        "august_decision": "revoked_by_approval",
+        "august_approval_id": "APR-20250812-M1001-REVOKE",
+        "august_registration_nos": "REG-0704-1001-A",
+        "august_service_ids": "SVC-0704-1001-A",
+        "change_type": "removed_from_denominator_by_approval_correction"
+      },
+      {
+        "stat_date": "2025-07-04",
+        "member_id": "M-1008",
+        "july_present": false,
+        "july_eligible": null,
+        "july_in_denominator": false,
+        "july_in_numerator": false,
+        "july_decision": "not_sampled_at_cutoff",
+        "july_approval_id": null,
+        "july_registration_nos": "",
+        "july_service_ids": "",
+        "august_present": true,
+        "august_eligible": true,
+        "august_in_denominator": true,
+        "august_in_numerator": false,
+        "august_decision": "eligible_no_service",
+        "august_approval_id": null,
+        "august_registration_nos": "REG-0704-1008-B",
+        "august_service_ids": "",
+        "change_type": "added_sample_late_archived_registration"
+      },
+      {
+        "stat_date": "2025-07-05",
+        "member_id": "M-1001",
+        "july_present": true,
+        "july_eligible": true,
+        "july_in_denominator": true,
+        "july_in_numerator": true,
+        "july_decision": "eligible_served",
+        "july_approval_id": null,
+        "july_registration_nos": "REG-0705-1001-B",
+        "july_service_ids": "SVC-0705-1001-B",
+        "august_present": true,
+        "august_eligible": false,
+        "august_in_denominator": false,
+        "august_in_numerator": false,
+        "august_decision": "revoked_by_approval",
+        "august_approval_id": "APR-20250812-M1001-REVOKE",
+        "august_registration_nos": "REG-0705-1001-B",
+        "august_service_ids": "SVC-0705-1001-B",
+        "change_type": "removed_from_denominator_by_approval_correction"
+      }
+    ]
+  },
+  "invariance": {
+    "python_version": "3.12.13",
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "joblib_version": "1.7.dev0",
+    "joblib_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/joblib/__init__.py",
+    "configs": [
+      "serial_direct_reference",
+      "joblib_n1_station2_list",
+      "joblib_n2_station2_list_primary",
+      "joblib_n4_roundrobin4_list",
+      "joblib_n2_hash4_unordered_delay",
+      "joblib_n3_pair_split2_unordered_delay",
+      "joblib_n2_pair_together2_list"
+    ],
+    "versions": {
+      "2025-07-ISSUED": {
+        "version_id": "2025-07-ISSUED",
+        "reference": {
+          "config_name": "serial_direct_reference",
+          "fingerprints": {
+            "coverage_by_day": "b4fdcfcae43a52b240c2b04c266786986fe43ddd28e3863588cd03077a5afedf",
+            "member_cells": "bebfbd09638243a9b568e936e42ecb8c1edd69fa598b75b02e159a48176a17e1",
+            "source_records": "c8578b1dd74c4ee924ea6bfe2657c2c4a9877210bc57f6fa3daa07103ec90836"
+          },
+          "coverage_snapshot": [
+            {
+              "stat_date": "2025-07-01",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-02",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-03",
+              "denominator": 4,
+              "numerator": 3,
+              "coverage_rate": 0.75
+            },
+            {
+              "stat_date": "2025-07-04",
+              "denominator": 2,
+              "numerator": 2,
+              "coverage_rate": 1.0
+            },
+            {
+              "stat_date": "2025-07-05",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            }
+          ]
+        },
+        "runs": [
+          {
+            "config_name": "serial_direct_reference",
+            "config": {
+              "name": "serial_direct_reference",
+              "engine": "serial_direct"
+            },
+            "fingerprints": {
+              "coverage_by_day": "b4fdcfcae43a52b240c2b04c266786986fe43ddd28e3863588cd03077a5afedf",
+              "member_cells": "bebfbd09638243a9b568e936e42ecb8c1edd69fa598b75b02e159a48176a17e1",
+              "source_records": "c8578b1dd74c4ee924ea6bfe2657c2c4a9877210bc57f6fa3daa07103ec90836"
+            },
+            "matches_serial_reference": true,
+            "coverage_snapshot": [
+              {
+                "stat_date": "2025-07-01",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-02",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-03",
+                "denominator": 4,
+                "numerator": 3,
+                "coverage_rate": 0.75
+              },
+              {
+                "stat_date": "2025-07-04",
+                "denominator": 2,
+                "numerator": 2,
+                "coverage_rate": 1.0
+              },
+              {
+                "stat_date": "2025-07-05",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              }
+            ],
+            "shard_meta": {
+              "config_name": "serial_direct_reference",
+              "engine": "serial_direct",
+              "backend": "in_process",
+              "n_jobs": 1,
+              "n_shards": 1,
+              "strategy": "all",
+              "seed": 0,
+              "consume": "single_payload",
+              "delay_enabled": false,
+              "worker_pids": [
+                7782
+              ]
+            }
+          },
+          {
+            "config_name": "joblib_n1_station2_list",
+            "config": {
+              "name": "joblib_n1_station2_list",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 1,
+              "n_shards": 2,
+              "strategy": "station",
+              "consume": "list",
+              "delay": false,
+              "seed": 0
+            },
+            "fingerprints": {
+              "coverage_by_day": "b4fdcfcae43a52b240c2b04c266786986fe43ddd28e3863588cd03077a5afedf",
+              "member_cells": "bebfbd09638243a9b568e936e42ecb8c1edd69fa598b75b02e159a48176a17e1",
+              "source_records": "c8578b1dd74c4ee924ea6bfe2657c2c4a9877210bc57f6fa3daa07103ec90836"
+            },
+            "matches_serial_reference": true,
+            "coverage_snapshot": [
+              {
+                "stat_date": "2025-07-01",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-02",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-03",
+                "denominator": 4,
+                "numerator": 3,
+                "coverage_rate": 0.75
+              },
+              {
+                "stat_date": "2025-07-04",
+                "denominator": 2,
+                "numerator": 2,
+                "coverage_rate": 1.0
+              },
+              {
+                "stat_date": "2025-07-05",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              }
+            ],
+            "shard_meta": {
+              "config_name": "joblib_n1_station2_list",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 1,
+              "n_shards": 2,
+              "strategy": "station",
+              "seed": 0,
+              "consume": "list_ordered",
+              "arrival_order": [
+                0,
+                1
+              ],
+              "delay_enabled": false,
+              "worker_pids": [
+                7782
+              ]
+            }
+          },
+          {
+            "config_name": "joblib_n2_station2_list_primary",
+            "config": {
+              "name": "joblib_n2_station2_list_primary",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 2,
+              "n_shards": 2,
+              "strategy": "station",
+              "consume": "list",
+              "delay": false,
+              "seed": 0
+            },
+            "fingerprints": {
+              "coverage_by_day": "b4fdcfcae43a52b240c2b04c266786986fe43ddd28e3863588cd03077a5afedf",
+              "member_cells": "bebfbd09638243a9b568e936e42ecb8c1edd69fa598b75b02e159a48176a17e1",
+              "source_records": "c8578b1dd74c4ee924ea6bfe2657c2c4a9877210bc57f6fa3daa07103ec90836"
+            },
+            "matches_serial_reference": true,
+            "coverage_snapshot": [
+              {
+                "stat_date": "2025-07-01",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-02",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-03",
+                "denominator": 4,
+                "numerator": 3,
+                "coverage_rate": 0.75
+              },
+              {
+                "stat_date": "2025-07-04",
+                "denominator": 2,
+                "numerator": 2,
+                "coverage_rate": 1.0
+              },
+              {
+                "stat_date": "2025-07-05",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              }
+            ],
+            "shard_meta": {
+              "config_name": "joblib_n2_station2_list_primary",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 2,
+              "n_shards": 2,
+              "strategy": "station",
+              "seed": 0,
+              "consume": "list_ordered",
+              "arrival_order": [
+                0,
+                1
+              ],
+              "delay_enabled": false,
+              "worker_pids": [
+                7791
+              ]
+            }
+          },
+          {
+            "config_name": "joblib_n4_roundrobin4_list",
+            "config": {
+              "name": "joblib_n4_roundrobin4_list",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 4,
+              "n_shards": 4,
+              "strategy": "round_robin",
+              "consume": "list",
+              "delay": false,
+              "seed": 0
+            },
+            "fingerprints": {
+              "coverage_by_day": "b4fdcfcae43a52b240c2b04c266786986fe43ddd28e3863588cd03077a5afedf",
+              "member_cells": "bebfbd09638243a9b568e936e42ecb8c1edd69fa598b75b02e159a48176a17e1",
+              "source_records": "c8578b1dd74c4ee924ea6bfe2657c2c4a9877210bc57f6fa3daa07103ec90836"
+            },
+            "matches_serial_reference": true,
+            "coverage_snapshot": [
+              {
+                "stat_date": "2025-07-01",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-02",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-03",
+                "denominator": 4,
+                "numerator": 3,
+                "coverage_rate": 0.75
+              },
+              {
+                "stat_date": "2025-07-04",
+                "denominator": 2,
+                "numerator": 2,
+                "coverage_rate": 1.0
+              },
+              {
+                "stat_date": "2025-07-05",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              }
+            ],
+            "shard_meta": {
+              "config_name": "joblib_n4_roundrobin4_list",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 4,
+              "n_shards": 4,
+              "strategy": "round_robin",
+              "seed": 0,
+              "consume": "list_ordered",
+              "arrival_order": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "delay_enabled": false,
+              "worker_pids": [
+                7807
+              ]
+            }
+          },
+          {
+            "config_name": "joblib_n2_hash4_unordered_delay",
+            "config": {
+              "name": "joblib_n2_hash4_unordered_delay",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 2,
+              "n_shards": 4,
+              "strategy": "hash",
+              "consume": "generator_unordered",
+              "delay": true,
+              "seed": 7
+            },
+            "fingerprints": {
+              "coverage_by_day": "b4fdcfcae43a52b240c2b04c266786986fe43ddd28e3863588cd03077a5afedf",
+              "member_cells": "bebfbd09638243a9b568e936e42ecb8c1edd69fa598b75b02e159a48176a17e1",
+              "source_records": "c8578b1dd74c4ee924ea6bfe2657c2c4a9877210bc57f6fa3daa07103ec90836"
+            },
+            "matches_serial_reference": true,
+            "coverage_snapshot": [
+              {
+                "stat_date": "2025-07-01",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-02",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-03",
+                "denominator": 4,
+                "numerator": 3,
+                "coverage_rate": 0.75
+              },
+              {
+                "stat_date": "2025-07-04",
+                "denominator": 2,
+                "numerator": 2,
+                "coverage_rate": 1.0
+              },
+              {
+                "stat_date": "2025-07-05",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              }
+            ],
+            "shard_meta": {
+              "config_name": "joblib_n2_hash4_unordered_delay",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 2,
+              "n_shards": 4,
+              "strategy": "hash",
+              "seed": 7,
+              "consume": "generator_unordered",
+              "arrival_order": [
+                0,
+                1,
+                3,
+                2
+              ],
+              "delay_enabled": true,
+              "worker_pids": [
+                7811,
+                7812
+              ]
+            }
+          },
+          {
+            "config_name": "joblib_n3_pair_split2_unordered_delay",
+            "config": {
+              "name": "joblib_n3_pair_split2_unordered_delay",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 3,
+              "n_shards": 2,
+              "strategy": "pair_split",
+              "consume": "generator_unordered",
+              "delay": true,
+              "seed": 0
+            },
+            "fingerprints": {
+              "coverage_by_day": "b4fdcfcae43a52b240c2b04c266786986fe43ddd28e3863588cd03077a5afedf",
+              "member_cells": "bebfbd09638243a9b568e936e42ecb8c1edd69fa598b75b02e159a48176a17e1",
+              "source_records": "c8578b1dd74c4ee924ea6bfe2657c2c4a9877210bc57f6fa3daa07103ec90836"
+            },
+            "matches_serial_reference": true,
+            "coverage_snapshot": [
+              {
+                "stat_date": "2025-07-01",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-02",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-03",
+                "denominator": 4,
+                "numerator": 3,
+                "coverage_rate": 0.75
+              },
+              {
+                "stat_date": "2025-07-04",
+                "denominator": 2,
+                "numerator": 2,
+                "coverage_rate": 1.0
+              },
+              {
+                "stat_date": "2025-07-05",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              }
+            ],
+            "shard_meta": {
+              "config_name": "joblib_n3_pair_split2_unordered_delay",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 3,
+              "n_shards": 2,
+              "strategy": "pair_split",
+              "seed": 0,
+              "consume": "generator_unordered",
+              "arrival_order": [
+                1,
+                0
+              ],
+              "delay_enabled": true,
+              "worker_pids": [
+                7826,
+                7828
+              ]
+            }
+          },
+          {
+            "config_name": "joblib_n2_pair_together2_list",
+            "config": {
+              "name": "joblib_n2_pair_together2_list",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 2,
+              "n_shards": 2,
+              "strategy": "pair_together",
+              "consume": "list",
+              "delay": false,
+              "seed": 0
+            },
+            "fingerprints": {
+              "coverage_by_day": "b4fdcfcae43a52b240c2b04c266786986fe43ddd28e3863588cd03077a5afedf",
+              "member_cells": "bebfbd09638243a9b568e936e42ecb8c1edd69fa598b75b02e159a48176a17e1",
+              "source_records": "c8578b1dd74c4ee924ea6bfe2657c2c4a9877210bc57f6fa3daa07103ec90836"
+            },
+            "matches_serial_reference": true,
+            "coverage_snapshot": [
+              {
+                "stat_date": "2025-07-01",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-02",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-03",
+                "denominator": 4,
+                "numerator": 3,
+                "coverage_rate": 0.75
+              },
+              {
+                "stat_date": "2025-07-04",
+                "denominator": 2,
+                "numerator": 2,
+                "coverage_rate": 1.0
+              },
+              {
+                "stat_date": "2025-07-05",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              }
+            ],
+            "shard_meta": {
+              "config_name": "joblib_n2_pair_together2_list",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 2,
+              "n_shards": 2,
+              "strategy": "pair_together",
+              "seed": 0,
+              "consume": "list_ordered",
+              "arrival_order": [
+                0,
+                1
+              ],
+              "delay_enabled": false,
+              "worker_pids": [
+                7846,
+                7847
+              ]
+            }
+          }
+        ],
+        "all_consistent": true
+      },
+      "2025-08-CORRECTED": {
+        "version_id": "2025-08-CORRECTED",
+        "reference": {
+          "config_name": "serial_direct_reference",
+          "fingerprints": {
+            "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+            "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+            "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+          },
+          "coverage_snapshot": [
+            {
+              "stat_date": "2025-07-01",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-02",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-03",
+              "denominator": 3,
+              "numerator": 2,
+              "coverage_rate": 0.666667
+            },
+            {
+              "stat_date": "2025-07-04",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            },
+            {
+              "stat_date": "2025-07-05",
+              "denominator": 2,
+              "numerator": 1,
+              "coverage_rate": 0.5
+            }
+          ]
+        },
+        "runs": [
+          {
+            "config_name": "serial_direct_reference",
+            "config": {
+              "name": "serial_direct_reference",
+              "engine": "serial_direct"
+            },
+            "fingerprints": {
+              "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+              "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+              "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+            },
+            "matches_serial_reference": true,
+            "coverage_snapshot": [
+              {
+                "stat_date": "2025-07-01",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-02",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-03",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-04",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-05",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              }
+            ],
+            "shard_meta": {
+              "config_name": "serial_direct_reference",
+              "engine": "serial_direct",
+              "backend": "in_process",
+              "n_jobs": 1,
+              "n_shards": 1,
+              "strategy": "all",
+              "seed": 0,
+              "consume": "single_payload",
+              "delay_enabled": false,
+              "worker_pids": [
+                7782
+              ]
+            }
+          },
+          {
+            "config_name": "joblib_n1_station2_list",
+            "config": {
+              "name": "joblib_n1_station2_list",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 1,
+              "n_shards": 2,
+              "strategy": "station",
+              "consume": "list",
+              "delay": false,
+              "seed": 0
+            },
+            "fingerprints": {
+              "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+              "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+              "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+            },
+            "matches_serial_reference": true,
+            "coverage_snapshot": [
+              {
+                "stat_date": "2025-07-01",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-02",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-03",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-04",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-05",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              }
+            ],
+            "shard_meta": {
+              "config_name": "joblib_n1_station2_list",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 1,
+              "n_shards": 2,
+              "strategy": "station",
+              "seed": 0,
+              "consume": "list_ordered",
+              "arrival_order": [
+                0,
+                1
+              ],
+              "delay_enabled": false,
+              "worker_pids": [
+                7782
+              ]
+            }
+          },
+          {
+            "config_name": "joblib_n2_station2_list_primary",
+            "config": {
+              "name": "joblib_n2_station2_list_primary",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 2,
+              "n_shards": 2,
+              "strategy": "station",
+              "consume": "list",
+              "delay": false,
+              "seed": 0
+            },
+            "fingerprints": {
+              "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+              "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+              "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+            },
+            "matches_serial_reference": true,
+            "coverage_snapshot": [
+              {
+                "stat_date": "2025-07-01",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-02",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-03",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-04",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-05",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              }
+            ],
+            "shard_meta": {
+              "config_name": "joblib_n2_station2_list_primary",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 2,
+              "n_shards": 2,
+              "strategy": "station",
+              "seed": 0,
+              "consume": "list_ordered",
+              "arrival_order": [
+                0,
+                1
+              ],
+              "delay_enabled": false,
+              "worker_pids": [
+                7847
+              ]
+            }
+          },
+          {
+            "config_name": "joblib_n4_roundrobin4_list",
+            "config": {
+              "name": "joblib_n4_roundrobin4_list",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 4,
+              "n_shards": 4,
+              "strategy": "round_robin",
+              "consume": "list",
+              "delay": false,
+              "seed": 0
+            },
+            "fingerprints": {
+              "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+              "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+              "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+            },
+            "matches_serial_reference": true,
+            "coverage_snapshot": [
+              {
+                "stat_date": "2025-07-01",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-02",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-03",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-04",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-05",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              }
+            ],
+            "shard_meta": {
+              "config_name": "joblib_n4_roundrobin4_list",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 4,
+              "n_shards": 4,
+              "strategy": "round_robin",
+              "seed": 0,
+              "consume": "list_ordered",
+              "arrival_order": [
+                0,
+                1,
+                2,
+                3
+              ],
+              "delay_enabled": false,
+              "worker_pids": [
+                7856
+              ]
+            }
+          },
+          {
+            "config_name": "joblib_n2_hash4_unordered_delay",
+            "config": {
+              "name": "joblib_n2_hash4_unordered_delay",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 2,
+              "n_shards": 4,
+              "strategy": "hash",
+              "consume": "generator_unordered",
+              "delay": true,
+              "seed": 7
+            },
+            "fingerprints": {
+              "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+              "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+              "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+            },
+            "matches_serial_reference": true,
+            "coverage_snapshot": [
+              {
+                "stat_date": "2025-07-01",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-02",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-03",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-04",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-05",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              }
+            ],
+            "shard_meta": {
+              "config_name": "joblib_n2_hash4_unordered_delay",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 2,
+              "n_shards": 4,
+              "strategy": "hash",
+              "seed": 7,
+              "consume": "generator_unordered",
+              "arrival_order": [
+                0,
+                1,
+                3,
+                2
+              ],
+              "delay_enabled": true,
+              "worker_pids": [
+                7864,
+                7865
+              ]
+            }
+          },
+          {
+            "config_name": "joblib_n3_pair_split2_unordered_delay",
+            "config": {
+              "name": "joblib_n3_pair_split2_unordered_delay",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 3,
+              "n_shards": 2,
+              "strategy": "pair_split",
+              "consume": "generator_unordered",
+              "delay": true,
+              "seed": 0
+            },
+            "fingerprints": {
+              "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+              "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+              "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+            },
+            "matches_serial_reference": true,
+            "coverage_snapshot": [
+              {
+                "stat_date": "2025-07-01",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-02",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-03",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-04",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-05",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              }
+            ],
+            "shard_meta": {
+              "config_name": "joblib_n3_pair_split2_unordered_delay",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 3,
+              "n_shards": 2,
+              "strategy": "pair_split",
+              "seed": 0,
+              "consume": "generator_unordered",
+              "arrival_order": [
+                1,
+                0
+              ],
+              "delay_enabled": true,
+              "worker_pids": [
+                7876,
+                7877
+              ]
+            }
+          },
+          {
+            "config_name": "joblib_n2_pair_together2_list",
+            "config": {
+              "name": "joblib_n2_pair_together2_list",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 2,
+              "n_shards": 2,
+              "strategy": "pair_together",
+              "consume": "list",
+              "delay": false,
+              "seed": 0
+            },
+            "fingerprints": {
+              "coverage_by_day": "c19aa15c4f3086f33d10bb53655330aa353993d9c23e6e70f3398f82629d4cbc",
+              "member_cells": "5acf24f5137f882b41711df6e31a5b242bb02bfa4630fdd1adf3a70c9b87f816",
+              "source_records": "d7b20984c1a7e29ef3399ded559a5becb69c0f74b2ce112b82370b5008754e85"
+            },
+            "matches_serial_reference": true,
+            "coverage_snapshot": [
+              {
+                "stat_date": "2025-07-01",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-02",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-03",
+                "denominator": 3,
+                "numerator": 2,
+                "coverage_rate": 0.666667
+              },
+              {
+                "stat_date": "2025-07-04",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              },
+              {
+                "stat_date": "2025-07-05",
+                "denominator": 2,
+                "numerator": 1,
+                "coverage_rate": 0.5
+              }
+            ],
+            "shard_meta": {
+              "config_name": "joblib_n2_pair_together2_list",
+              "engine": "joblib",
+              "backend": "loky",
+              "n_jobs": 2,
+              "n_shards": 2,
+              "strategy": "pair_together",
+              "seed": 0,
+              "consume": "list_ordered",
+              "arrival_order": [
+                0,
+                1
+              ],
+              "delay_enabled": false,
+              "worker_pids": [
+                7886
+              ]
+            }
+          }
+        ],
+        "all_consistent": true
+      }
+    },
+    "all_consistent": true
+  },
+  "drill_checks": [
+    {
+      "check_id": "july_0703_cell",
+      "description_zh": "7月签发版 2025-07-03 格为 分母4、分子3、覆盖率75.00%",
+      "actual": {
+        "denominator": 4,
+        "numerator": 3,
+        "coverage_rate": 0.75
+      },
+      "expected": {
+        "denominator": 4,
+        "numerator": 3,
+        "coverage_rate": 0.75
+      },
+      "passed": true
+    },
+    {
+      "check_id": "july_drill_member_qualified_served",
+      "description_zh": "7月签发版中 M-1001 在 7月3日 为合格且服务过的成员",
+      "actual": {
+        "eligible": true,
+        "in_denominator": true,
+        "in_numerator": true,
+        "stations": [
+          "ST-01",
+          "ST-02"
+        ],
+        "registration_nos": [
+          "REG-0703-1001-A",
+          "REG-0703-1001-B"
+        ],
+        "service_ids": [
+          "SVC-0703-1001-A"
+        ]
+      },
+      "expected": {
+        "eligible": true,
+        "in_denominator": true,
+        "in_numerator": true,
+        "stations": [
+          "ST-01",
+          "ST-02"
+        ],
+        "registration_nos": [
+          "REG-0703-1001-A",
+          "REG-0703-1001-B"
+        ],
+        "service_ids": [
+          "SVC-0703-1001-A"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "check_id": "august_0703_cell_removes_member_both",
+      "description_zh": "8月更正版 2025-07-03 格为 分母3、分子2、覆盖率66.67%，M-1001 同时移出分子与分母",
+      "actual": {
+        "denominator": 3,
+        "numerator": 2,
+        "coverage_rate": 0.666667,
+        "member_eligible": false,
+        "member_in_denominator": false,
+        "member_in_numerator": false,
+        "approval_id": "APR-20250812-M1001-REVOKE",
+        "decision": "revoked_by_approval"
+      },
+      "expected": {
+        "denominator": 3,
+        "numerator": 2,
+        "coverage_rate": 0.666667,
+        "member_eligible": false,
+        "member_in_denominator": false,
+        "member_in_numerator": false,
+        "approval_id": "APR-20250812-M1001-REVOKE",
+        "decision": "revoked_by_approval"
+      },
+      "passed": true
+    },
+    {
+      "check_id": "boundary_0702_still_participates_july",
+      "description_zh": "7月签发版 M-1001 的 2025-07-02 登记仍参与（合格且有服务）",
+      "actual": {
+        "in_denominator": true,
+        "in_numerator": true,
+        "registration_nos": [
+          "REG-0702-1001-B"
+        ]
+      },
+      "expected": {
+        "in_denominator": true,
+        "in_numerator": true,
+        "registration_nos": [
+          "REG-0702-1001-B"
+        ]
+      },
+      "passed": true
+    },
+    {
+      "check_id": "boundary_0702_still_participates_august",
+      "description_zh": "8月更正版 M-1001 的 2025-07-02 登记仍参与（撤销生效日为 7月3日）",
+      "actual": {
+        "in_denominator": true,
+        "in_numerator": true,
+        "approval_id": null,
+        "decision": "eligible_served"
+      },
+      "expected": {
+        "in_denominator": true,
+        "in_numerator": true,
+        "approval_id": null,
+        "decision": "eligible_served"
+      },
+      "passed": true
+    },
+    {
+      "check_id": "dual_station_duplicate_counted_once",
+      "description_zh": "M-1002 在 7月1日两站的相同有效登记只计一人，且两条来源记录都保留",
+      "actual": {
+        "member_rows_for_day": 1,
+        "registration_count": 2,
+        "stations": [
+          "ST-01",
+          "ST-02"
+        ],
+        "in_numerator": true,
+        "service_count": 2
+      },
+      "expected": {
+        "member_rows_for_day": 1,
+        "registration_count": 2,
+        "stations": [
+          "ST-01",
+          "ST-02"
+        ],
+        "in_numerator": true,
+        "service_count": 2
+      },
+      "passed": true
+    },
+    {
+      "check_id": "late_archived_registration_cutoff",
+      "description_zh": "M-1008 的 7月4日登记 8月3日才入档：7月版不可见，8月版进入分母但无服务",
+      "actual": {
+        "july_present": false,
+        "august_in_denominator": true,
+        "august_in_numerator": false
+      },
+      "expected": {
+        "july_present": false,
+        "august_in_denominator": true,
+        "august_in_numerator": false
+      },
+      "passed": true
+    },
+    {
+      "check_id": "comparison_0703_lists_drill_member_change",
+      "description_zh": "两版对比表 7月3日 记录 M-1001 同时在移出分母与移出分子名单中",
+      "actual": {
+        "removed_from_denominator": [
+          "M-1001"
+        ],
+        "removed_from_numerator": [
+          "M-1001"
+        ],
+        "delta_denominator": -1,
+        "delta_numerator": -1
+      },
+      "expected": {
+        "removed_from_denominator": [
+          "M-1001"
+        ],
+        "removed_from_numerator": [
+          "M-1001"
+        ],
+        "delta_denominator": -1,
+        "delta_numerator": -1
+      },
+      "passed": true
+    },
+    {
+      "check_id": "comparison_0702_unchanged",
+      "description_zh": "两版对比表 7月2日 格无成员进出，覆盖率不变",
+      "actual": {
+        "removed_from_denominator": [],
+        "added_to_denominator": [],
+        "july_rate": 0.666667,
+        "august_rate": 0.666667
+      },
+      "expected": {
+        "removed_from_denominator": [],
+        "added_to_denominator": [],
+        "july_rate": 0.6666666666666666,
+        "august_rate": 0.6666666666666666
+      },
+      "passed": true
+    },
+    {
+      "check_id": "invariance_matrix_all_configs_identical",
+      "description_zh": "所有分片位置/进程数/消费顺序配置下，两版三份产物指纹均与串行基线一致",
+      "actual": {
+        "all_consistent": true,
+        "config_count": 7
+      },
+      "expected": {
+        "all_consistent": true,
+        "config_count": 7
+      },
+      "passed": true
+    }
+  ],
+  "all_drill_checks_passed": true,
+  "all_invariance_consistent": true,
+  "artifact_paths": {
+    "2025-07-ISSUED": {
+      "coverage_csv": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/output/july_issued/coverage_by_day.csv",
+      "members_csv": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/output/july_issued/members_by_day.csv",
+      "source_jsonl": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/output/july_issued/source_records.jsonl",
+      "manifest_json": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/output/july_issued/report_manifest.json"
+    },
+    "2025-08-CORRECTED": {
+      "coverage_csv": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/output/august_corrected/coverage_by_day.csv",
+      "members_csv": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/output/august_corrected/members_by_day.csv",
+      "source_jsonl": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/output/august_corrected/source_records.jsonl",
+      "manifest_json": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/output/august_corrected/report_manifest.json"
+    },
+    "comparison": {
+      "daily_csv": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/output/comparison/version_comparison_by_day.csv",
+      "member_full_csv": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/output/comparison/member_version_comparison.csv",
+      "member_changes_csv": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/output/comparison/member_changes_only.csv",
+      "diff_json": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/output/comparison/version_diff.json"
+    },
+    "summary_markdown": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/output/SUMMARY.md",
+    "drill_checks_json": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/output/drill_checks.json",
+    "results_json": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62990/workspace/output/results.json"
+  }
+}
