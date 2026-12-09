@@ -1538,6 +1538,97 @@ branched revision tree::
     :meth:`.ScriptDirectory.get_heads`
 
 
+.. _cookbook_deployment_diagnosis:
+
+Diagnosing Deployment Readiness with Branches and Dependencies
+==============================================================
+
+``alembic current --check-heads`` compares only the version table to the
+script heads.  When branches share a dependency, or when a table was created
+by hand and never stamped, that comparison can report a database as up to
+date while a branch's structure is still missing or its script has already
+written its rows once.
+
+The ``alembic diagnose`` command performs a read-only comparison of three
+things: the real recorded heads, the dependency graph, and the structure that
+is actually present.  It never stamps, never creates the version table, and
+never executes a migration script against the target database.
+
+::
+
+    $ alembic diagnose
+    Deployment diagnosis (heads): pending
+      Recorded heads: ae1027a6acf
+      Script heads: 29f859a13ea, 34e094ad6ef1
+      Pending verification:
+        - 29f859a13ea: structure is already present but there is no version
+          table entry proving this revision ran [tables: networking]
+        - 34e094ad6ef1: row data already exists in the revision's target
+          tables; re-running it would duplicate data [tables: accounts]
+      Plan: no safe forward steps
+      Data preservation: guaranteed
+      Reflection requests: 7
+      Fingerprint: 40cb2d05630be70196833fa76987e52d41be3fba
+
+A report contains:
+
+* the **recorded heads** read from the version table, and the effective
+  script heads including dependencies;
+* **missing proofs**: tables, columns or indexes that a recorded revision
+  declares but that the database does not have, or recorded heads that no
+  longer exist in the script files;
+* **pending verification**: revisions whose structure (or part of it) is
+  present without a version table entry.  These are never assumed to have
+  run, even when the structure looks exactly right;
+* a **plan**: the forward revisions that may be applied next.  Only revisions
+  whose ancestors are all proven, that do not write rows into populated
+  tables, and that do not drop existing tables are included.  A plan
+  therefore preserves data that is already written;
+* a **fingerprint** that changes whenever the recorded heads, the scope, the
+  plan or the pending/missing sets change, so the same report can be
+  reproduced later.
+
+The diagnosis can be narrowed to one branch, which is the usual case for a
+periodic check::
+
+    $ alembic diagnose --branch networking
+    $ alembic diagnose --revision 29f859a13ea
+
+Narrowing also limits reflection.  With five hundred revisions that share
+dependencies, ten narrow diagnoses of one branch inspect only that branch's
+tables instead of re-reflecting the whole database ten times.  Reflection
+results are cached per database engine and invalidated when the version
+table or, on SQLite, the schema generation changes.  Call
+:func:`.clear_reflection_cache` to force a fresh look.
+
+Use ``--strict`` to exit with a non-zero status (and raise
+:class:`.DatabaseNotDeployable` from the Python API) unless the database is
+ready::
+
+    $ alembic diagnose --strict
+
+A database that was already ahead of the version table, or that has a
+manually patched structure, is reported as ``pending`` rather than ``ready``;
+stamp only the revisions whose execution you can actually attest, then re-run
+``alembic diagnose`` to obtain a reopened diagnosis for the next step.
+
+The same logic is available programmatically::
+
+    from alembic.runtime.deployment import diagnose_deployment
+
+    diagnosis = diagnose_deployment(script, migration_context, branch="lib1")
+    for proof in diagnosis.missing_proofs:
+        print(proof.revision, proof.kind, proof.target)
+
+.. seealso::
+
+    :func:`.diagnose_deployment`
+
+    :class:`.DeploymentDiagnosis`
+
+    :class:`.DatabaseNotDeployable`
+
+
 .. _asyncio_recipe:
 
 Using Asyncio with Alembic

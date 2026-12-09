@@ -38,3 +38,26 @@ not exposed to the end-user, except when the
 
 .. automodule:: alembic.runtime.migration
     :members: MigrationContext
+
+Deployment Diagnosis
+====================
+
+The deployment diagnosis compares the version table, the revision graph and
+the reflected database structure without writing to the database.  It is
+used by :func:`.command.diagnose`, and may also be called directly.
+
+.. automodule:: alembic.runtime.deployment
+    :members: diagnose_deployment, clear_reflection_cache
+
+.. autoclass:: alembic.runtime.deployment.DeploymentDiagnosis
+    :members:
+
+.. autoclass:: alembic.runtime.deployment.DeploymentPlan
+    :members:
+
+.. autoclass:: alembic.runtime.deployment.MissingProof
+    :members:
+
+.. autoclass:: alembic.runtime.deployment.PendingRevision
+    :members:
+

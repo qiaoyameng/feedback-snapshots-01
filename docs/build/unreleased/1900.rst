@@ -1,0 +1,27 @@
+.. change::
+    :tags: feature, commands
+
+    Added the :func:`.command.diagnose` command, ``alembic diagnose``, which
+    reports whether a database can safely continue migrations after a split
+    branch or a manually patched schema.  The diagnosis compares the recorded
+    version table heads, the revision dependency graph and the structure
+    actually reflected from the database; recorded revisions whose declared
+    tables, columns or indexes are absent are reported as missing proofs,
+    while structure that exists without a version table entry is reported
+    as pending verification rather than assumed to have run.  The forwarded
+    plan only contains revisions whose ancestors are proven and whose
+    execution will not duplicate rows in populated tables or drop existing
+    tables.
+
+    The diagnosis is read-only and may be narrowed to one branch
+    (``alembic diagnose --branch <label>`` or
+    ``alembic diagnose --revision <id>``); the same report can be reopened
+    after stamping a proven revision.  Reflection results are cached per
+    database engine, so repeated narrow diagnoses of one branch inspect far
+    fewer tables than repeated whole-database diagnoses.  ``--strict``
+    raises :class:`.DatabaseNotDeployable`, and the programmatic entry point
+    is :func:`.alembic.runtime.deployment.diagnose_deployment`.
+
+    .. seealso::
+
+        :ref:`cookbook_deployment_diagnosis`

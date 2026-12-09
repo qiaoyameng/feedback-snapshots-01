@@ -317,6 +317,71 @@ def revision(
         return scripts
 
 
+def diagnose(
+    config: Config,
+    branch: str | None = None,
+    revision: str | None = None,
+    strict: bool = False,
+) -> None:
+    """Diagnose whether the database can safely continue migrations.
+
+    The database is checked against the revision graph and the structure
+    actually present, without writing to the database.  The report lists the
+    recorded heads, revisions that may be resumed, and the evidence that is
+    still missing; a plan, when one is shown, preserves data that is already
+    written.
+
+    :param config: a :class:`.Config` instance.
+
+    :param branch: limit the diagnosis to the lineage of this branch label
+     or revision identifier.
+
+    :param revision: limit the diagnosis to the lineage of this revision.
+
+    :param strict: raise :class:`.DatabaseNotDeployable` when the database
+     cannot be continued without further verification.
+
+    .. versionadded:: 1.21.0
+
+    """
+
+    from .runtime.deployment import diagnose_deployment, DeploymentDiagnosis
+
+    script = ScriptDirectory.from_config(config)
+    results: list[DeploymentDiagnosis] = []
+
+    def _diagnose(rev, context):
+        results.append(
+            diagnose_deployment(
+                script,
+                context,
+                branch=branch,
+                revision=revision,
+            )
+        )
+        return []
+
+    with EnvironmentContext(
+        config, script, fn=_diagnose, dont_mutate=True
+    ):
+        script.run_env()
+
+    for diagnosis in results:
+        config.print_stdout(diagnosis.format_report())
+
+    if strict and results:
+        not_ready = [
+            diagnosis for diagnosis in results if not diagnosis.ready
+        ]
+        if not_ready:
+            raise util.DatabaseNotDeployable(
+                "\n".join(
+                    diagnosis.format_report() for diagnosis in not_ready
+                ),
+                not_ready[0],
+            )
+
+
 def check(config: Config) -> None:
     """Check if revision command with autogenerate has pending upgrade ops.
 

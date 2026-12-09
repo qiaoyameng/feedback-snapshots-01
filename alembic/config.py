@@ -814,6 +814,36 @@ class CommandLine:
                 "environment and version locations",
             ),
         ),
+        "branch": (
+            "-b",
+            "--branch",
+            dict(
+                type=str,
+                help=(
+                    "Limit the diagnosis to the lineage of this branch "
+                    "label or revision"
+                ),
+            ),
+        ),
+        "revision": (
+            "--revision",
+            dict(
+                type=str,
+                help=(
+                    "Limit the diagnosis to the lineage of this revision"
+                ),
+            ),
+        ),
+        "strict": (
+            "--strict",
+            dict(
+                action="store_true",
+                help=(
+                    "Exit with an error code unless the database can "
+                    "continue without further verification"
+                ),
+            ),
+        ),
         "check_heads": (
             "-c",
             "--check-heads",
