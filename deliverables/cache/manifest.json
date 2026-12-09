@@ -1,0 +1,78 @@
+{
+  "task": "GSB1109-PERSONAL-62969",
+  "generated_by": "gsb_signing",
+  "releases": [
+    {
+      "release_id": "REL-2026-R1",
+      "case_id": "CASE-R1-INITIAL",
+      "directory": "R1-initial",
+      "workbook": "releases/R1-initial/GSB62969_case1_initial_R1.xlsx",
+      "cache": "releases/R1-initial/cache_R1-initial.json",
+      "status": "issued",
+      "fingerprint": "c396880de56ed4192d85c05926f84fb0f1a6eb1119e9ff09f46fec511f088a91",
+      "snapshot": {
+        "2026-01": "1/2",
+        "2026-02": "0/1",
+        "2026-03": "—"
+      }
+    },
+    {
+      "release_id": "REL-2026-R2-MOVE",
+      "case_id": "CASE-R2-MOVE",
+      "directory": "R2-move",
+      "workbook": "releases/R2-move/GSB62969_case2_correction_move_R2A.xlsx",
+      "cache": "releases/R2-move/cache_R2-move.json",
+      "status": "issued",
+      "fingerprint": "3a611000b63a3a6818ae54c8f9cbcac84191fafc313cd594813b112804dee881",
+      "snapshot": {
+        "2026-01": "0/1",
+        "2026-02": "1/1",
+        "2026-03": "—"
+      }
+    },
+    {
+      "release_id": "REL-2026-R2-SCOPE",
+      "case_id": "CASE-R2-SCOPE",
+      "directory": "R2-scope",
+      "workbook": "releases/R2-scope/GSB62969_case3_correction_scope_R2B.xlsx",
+      "cache": "releases/R2-scope/cache_R2-scope.json",
+      "status": "issued",
+      "fingerprint": "8ce280990efaea80c2e0974294558e15046db9ab042fdbc750019acda47ae1aa",
+      "snapshot": {
+        "2026-01": "0/1",
+        "2026-02": "1/1",
+        "2026-03": "—"
+      }
+    },
+    {
+      "release_id": "REL-2026-R3-PENDING",
+      "case_id": "CASE-R3-PENDING",
+      "directory": "R3-pending",
+      "workbook": "releases/R3-pending/GSB62969_case4_withdraw_pending_R3.xlsx",
+      "cache": "releases/R3-pending/cache_R3-pending.json",
+      "status": "pending_review",
+      "fingerprint": "e0f9cbdb8febca4a8fe99c1e416699cbafffcbc9b69571e8a8b54ec1f8cb8a8b",
+      "snapshot": {
+        "2026-01": "0/1",
+        "2026-02": "待核",
+        "2026-03": "—"
+      }
+    },
+    {
+      "release_id": "REL-2026-MASTER-APPEND",
+      "case_id": "CASE-MASTER-APPEND",
+      "directory": "master",
+      "workbook": "master/GSB62969_master_appendable.xlsx",
+      "cache": "master/cache_master_latest.json",
+      "status": "issued",
+      "fingerprint": "14bc459defd0c576d624ad3eae798986efbd5ddd7bfcaf11c3da917a39f49a75",
+      "snapshot": {
+        "2026-01": "0/1",
+        "2026-02": "1/1",
+        "2026-03": "—",
+        "2026-04": "1/2"
+      }
+    }
+  ],
+  "note": "每个发行目录内含工作簿与 cache_*.json；master 为追加后可继续追加的主册。"
+}

@@ -1,0 +1,148 @@
+{
+  "task": "GSB1109-PERSONAL-62969",
+  "engine_version": "1.0.0",
+  "case_id": "CASE-R2-MOVE",
+  "release_id": "REL-2026-R2-MOVE",
+  "release_status": "issued",
+  "fingerprint": "3a611000b63a3a6818ae54c8f9cbcac84191fafc313cd594813b112804dee881",
+  "months": [
+    {
+      "month": "2026-01",
+      "status": "zero_signed",
+      "status_label": "可统计·有资格未签约",
+      "denominator": 1,
+      "numerator": 0,
+      "conflict_slots": 0,
+      "rate_text": "0/1",
+      "rate_value": 0.0,
+      "fingerprint": "fc2604e28abd1ff0"
+    },
+    {
+      "month": "2026-02",
+      "status": "achieved",
+      "status_label": "可统计·已达成",
+      "denominator": 1,
+      "numerator": 1,
+      "conflict_slots": 0,
+      "rate_text": "1/1",
+      "rate_value": 1.0,
+      "fingerprint": "2e01190611b55bff"
+    },
+    {
+      "month": "2026-03",
+      "status": "no_qualification",
+      "status_label": "无可用资格·无从统计",
+      "denominator": 0,
+      "numerator": 0,
+      "conflict_slots": 0,
+      "rate_text": "—",
+      "rate_value": null,
+      "fingerprint": "efdad0a80e67aef1"
+    }
+  ],
+  "participating_slots": [
+    {
+      "month": "2026-01",
+      "qual_id": "QUAL-JAN-002",
+      "qual_version": 1,
+      "scope": "SCOPE-WEST",
+      "group": "直销二组",
+      "denominator": 1,
+      "numerator": 0,
+      "winner_sign_id": null,
+      "winner_scope": null,
+      "conflict_code": null,
+      "claims": [
+        {
+          "sign_id": "SIGN-VOID-001",
+          "sign_version": 2,
+          "scope_code": "SCOPE-DEPT-W2",
+          "scope_name": "华西直销二部",
+          "region": "华西区域",
+          "dept": "直销二部",
+          "status": "voided",
+          "status_label": "已作废",
+          "sign_date": "2026-03-10",
+          "attrib_month": "2026-01",
+          "priority_rank": 5,
+          "paper_doc": "PAPER-SIGN-VOID-001"
+        }
+      ],
+      "row_hash": "a350acda0edbfa99"
+    },
+    {
+      "month": "2026-02",
+      "qual_id": "QUAL-JAN-001",
+      "qual_version": 2,
+      "scope": "SCOPE-EAST",
+      "group": "渠道一组",
+      "denominator": 1,
+      "numerator": 1,
+      "winner_sign_id": "SIGN-0001",
+      "winner_scope": "SCOPE-DEPT-E1",
+      "conflict_code": null,
+      "claims": [
+        {
+          "sign_id": "SIGN-0001",
+          "sign_version": 2,
+          "scope_code": "SCOPE-DEPT-E1",
+          "scope_name": "华东渠道一部",
+          "region": "华东区域",
+          "dept": "渠道一部",
+          "status": "signed",
+          "status_label": "已签",
+          "sign_date": "2026-01-18",
+          "attrib_month": "2026-02",
+          "priority_rank": 4,
+          "paper_doc": "PAPER-SIGN-0001"
+        },
+        {
+          "sign_id": "SIGN-0002",
+          "sign_version": 2,
+          "scope_code": "SCOPE-DEPT-W2",
+          "scope_name": "华西直销二部",
+          "region": "华西区域",
+          "dept": "直销二部",
+          "status": "signed",
+          "status_label": "已签",
+          "sign_date": "2026-01-22",
+          "attrib_month": "2026-02",
+          "priority_rank": 5,
+          "paper_doc": "PAPER-SIGN-0002"
+        }
+      ],
+      "row_hash": "31e9cd1b0fdb07f0"
+    }
+  ],
+  "excluded_rows": [
+    {
+      "stable_id": "QUAL-FEB-001",
+      "version": 2,
+      "kind": "qualification",
+      "reason": "已批准退出",
+      "month": "2026-02",
+      "release_id": "REL-2026-R2-MOVE",
+      "correction_id": "APPR-EXIT-FEB-001"
+    },
+    {
+      "stable_id": "SIGN-0002",
+      "kind": "deduped_cross_dept_claim",
+      "reason": "同一名额按范围优先级由 SIGN-0001（华东渠道一部，优先级 4）胜出，本跨部门签收不重复占名额",
+      "month": "2026-02",
+      "qual_id": "QUAL-JAN-001"
+    }
+  ],
+  "conflicts": [],
+  "case_title": "晚更正 A（迁走签约）：新版一月 0/1、二月 1/1",
+  "release_label": "R2-MOVE 更正迁移版（正式发行）",
+  "artifact_workbook": "GSB62969_case2_correction_move_R2A.xlsx",
+  "months_calendar": [
+    "2026-01",
+    "2026-02",
+    "2026-03"
+  ],
+  "idempotency": {
+    "policy": "更正/重发按 idem_key 幂等；稳定身份+版本号解析当前有效版；复制副本不参与",
+    "correction_count": 6
+  }
+}

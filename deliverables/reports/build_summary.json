@@ -1,0 +1,210 @@
+{
+  "output_root": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables",
+  "releases": [
+    {
+      "dir": "R1-initial",
+      "workbook": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/releases/R1-initial/GSB62969_case1_initial_R1.xlsx",
+      "cache": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/releases/R1-initial/cache_R1-initial.json",
+      "status": "issued",
+      "fingerprint": "c396880de56ed4192d85c05926f84fb0f1a6eb1119e9ff09f46fec511f088a91",
+      "months": [
+        {
+          "month": "2026-01",
+          "denominator": 2,
+          "numerator": 1,
+          "conflict_slots": 0,
+          "status": "achieved",
+          "rate_text": "1/2",
+          "rate_value": 0.5,
+          "fingerprint": "9e1985e416c86bd5"
+        },
+        {
+          "month": "2026-02",
+          "denominator": 1,
+          "numerator": 0,
+          "conflict_slots": 0,
+          "status": "zero_signed",
+          "rate_text": "0/1",
+          "rate_value": 0.0,
+          "fingerprint": "949ef9f32070d467"
+        },
+        {
+          "month": "2026-03",
+          "denominator": 0,
+          "numerator": 0,
+          "conflict_slots": 0,
+          "status": "no_qualification",
+          "rate_text": "—",
+          "rate_value": null,
+          "fingerprint": "efdad0a80e67aef1"
+        }
+      ]
+    },
+    {
+      "dir": "R2-move",
+      "workbook": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/releases/R2-move/GSB62969_case2_correction_move_R2A.xlsx",
+      "cache": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/releases/R2-move/cache_R2-move.json",
+      "status": "issued",
+      "fingerprint": "3a611000b63a3a6818ae54c8f9cbcac84191fafc313cd594813b112804dee881",
+      "months": [
+        {
+          "month": "2026-01",
+          "denominator": 1,
+          "numerator": 0,
+          "conflict_slots": 0,
+          "status": "zero_signed",
+          "rate_text": "0/1",
+          "rate_value": 0.0,
+          "fingerprint": "fc2604e28abd1ff0"
+        },
+        {
+          "month": "2026-02",
+          "denominator": 1,
+          "numerator": 1,
+          "conflict_slots": 0,
+          "status": "achieved",
+          "rate_text": "1/1",
+          "rate_value": 1.0,
+          "fingerprint": "2e01190611b55bff"
+        },
+        {
+          "month": "2026-03",
+          "denominator": 0,
+          "numerator": 0,
+          "conflict_slots": 0,
+          "status": "no_qualification",
+          "rate_text": "—",
+          "rate_value": null,
+          "fingerprint": "efdad0a80e67aef1"
+        }
+      ]
+    },
+    {
+      "dir": "R2-scope",
+      "workbook": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/releases/R2-scope/GSB62969_case3_correction_scope_R2B.xlsx",
+      "cache": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/releases/R2-scope/cache_R2-scope.json",
+      "status": "issued",
+      "fingerprint": "8ce280990efaea80c2e0974294558e15046db9ab042fdbc750019acda47ae1aa",
+      "months": [
+        {
+          "month": "2026-01",
+          "denominator": 1,
+          "numerator": 0,
+          "conflict_slots": 0,
+          "status": "zero_signed",
+          "rate_text": "0/1",
+          "rate_value": 0.0,
+          "fingerprint": "fc2604e28abd1ff0"
+        },
+        {
+          "month": "2026-02",
+          "denominator": 1,
+          "numerator": 1,
+          "conflict_slots": 0,
+          "status": "achieved",
+          "rate_text": "1/1",
+          "rate_value": 1.0,
+          "fingerprint": "5404951620ab7357"
+        },
+        {
+          "month": "2026-03",
+          "denominator": 0,
+          "numerator": 0,
+          "conflict_slots": 0,
+          "status": "no_qualification",
+          "rate_text": "—",
+          "rate_value": null,
+          "fingerprint": "efdad0a80e67aef1"
+        }
+      ]
+    },
+    {
+      "dir": "R3-pending",
+      "workbook": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/releases/R3-pending/GSB62969_case4_withdraw_pending_R3.xlsx",
+      "cache": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/releases/R3-pending/cache_R3-pending.json",
+      "status": "pending_review",
+      "fingerprint": "e0f9cbdb8febca4a8fe99c1e416699cbafffcbc9b69571e8a8b54ec1f8cb8a8b",
+      "months": [
+        {
+          "month": "2026-01",
+          "denominator": 1,
+          "numerator": 0,
+          "conflict_slots": 0,
+          "status": "zero_signed",
+          "rate_text": "0/1",
+          "rate_value": 0.0,
+          "fingerprint": "fc2604e28abd1ff0"
+        },
+        {
+          "month": "2026-02",
+          "denominator": 1,
+          "numerator": 1,
+          "conflict_slots": 1,
+          "status": "pending_review",
+          "rate_text": "待核",
+          "rate_value": null,
+          "fingerprint": "0a5c0362d6933a9e"
+        },
+        {
+          "month": "2026-03",
+          "denominator": 0,
+          "numerator": 0,
+          "conflict_slots": 0,
+          "status": "no_qualification",
+          "rate_text": "—",
+          "rate_value": null,
+          "fingerprint": "efdad0a80e67aef1"
+        }
+      ]
+    }
+  ],
+  "master": {
+    "workbook": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/master/GSB62969_master_appendable.xlsx",
+    "cache": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/master/cache_master_latest.json",
+    "fingerprint": "14bc459defd0c576d624ad3eae798986efbd5ddd7bfcaf11c3da917a39f49a75",
+    "months": [
+      {
+        "month": "2026-01",
+        "denominator": 1,
+        "numerator": 0,
+        "conflict_slots": 0,
+        "status": "zero_signed",
+        "rate_text": "0/1",
+        "rate_value": 0.0,
+        "fingerprint": "fc2604e28abd1ff0"
+      },
+      {
+        "month": "2026-02",
+        "denominator": 1,
+        "numerator": 1,
+        "conflict_slots": 0,
+        "status": "achieved",
+        "rate_text": "1/1",
+        "rate_value": 1.0,
+        "fingerprint": "2e01190611b55bff"
+      },
+      {
+        "month": "2026-03",
+        "denominator": 0,
+        "numerator": 0,
+        "conflict_slots": 0,
+        "status": "no_qualification",
+        "rate_text": "—",
+        "rate_value": null,
+        "fingerprint": "efdad0a80e67aef1"
+      },
+      {
+        "month": "2026-04",
+        "denominator": 2,
+        "numerator": 1,
+        "conflict_slots": 0,
+        "status": "achieved",
+        "rate_text": "1/2",
+        "rate_value": 0.5,
+        "fingerprint": "b8ece07294b41b1f"
+      }
+    ]
+  },
+  "manifest": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/cache/manifest.json",
+  "bench_passed": true
+}

@@ -1,0 +1,87 @@
+{
+  "batch_id": "APPEND-2026-04",
+  "idem_key": "IDEM-APPEND-2026-04",
+  "applied_at": "2026-04-30",
+  "month": "2026-04",
+  "qualifications": [
+    {
+      "qual_id": "QUAL-APR-001",
+      "version": 1,
+      "month": "2026-04",
+      "scope_code": "SCOPE-EAST",
+      "group": "渠道一组",
+      "status": "active",
+      "range_revision": "RANGE-V2",
+      "approved_scopes": [
+        [
+          "SCOPE-EAST",
+          2
+        ],
+        [
+          "SCOPE-WEST",
+          3
+        ],
+        [
+          "SCOPE-DEPT-E1",
+          4
+        ],
+        [
+          "SCOPE-DEPT-W2",
+          5
+        ]
+      ],
+      "valid_from": "2026-04-01",
+      "evidence": "批准字〔2026〕第041号；签发证据 EVID-APR-001"
+    },
+    {
+      "qual_id": "QUAL-APR-002",
+      "version": 1,
+      "month": "2026-04",
+      "scope_code": "SCOPE-WEST",
+      "group": "直销二组",
+      "status": "active",
+      "range_revision": "RANGE-V2",
+      "approved_scopes": [
+        [
+          "SCOPE-WEST",
+          3
+        ],
+        [
+          "SCOPE-DEPT-W2",
+          5
+        ]
+      ],
+      "valid_from": "2026-04-01",
+      "evidence": "批准字〔2026〕第042号；签发证据 EVID-APR-002"
+    }
+  ],
+  "signings": [
+    {
+      "sign_id": "SIGN-APR-001",
+      "version": 1,
+      "qual_id": "QUAL-APR-001",
+      "qual_version": 1,
+      "sign_date": "2026-04-08",
+      "attrib_month": "2026-04",
+      "scope_code": "SCOPE-DEPT-E1",
+      "region": "华东区域",
+      "dept": "渠道一部",
+      "status": "signed",
+      "paper_doc": "PAPER-SIGN-APR-1"
+    },
+    {
+      "sign_id": "SIGN-APR-002",
+      "version": 1,
+      "qual_id": "QUAL-APR-001",
+      "qual_version": 1,
+      "sign_date": "2026-04-09",
+      "attrib_month": "2026-04",
+      "scope_code": "SCOPE-DEPT-W2",
+      "region": "华西区域",
+      "dept": "直销二部",
+      "status": "signed",
+      "paper_doc": "PAPER-SIGN-APR-2",
+      "note": "四月新追加的跨部门签收，按优先级与华东主签共用一个名额"
+    }
+  ]
+}

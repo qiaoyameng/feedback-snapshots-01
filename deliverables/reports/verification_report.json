@@ -1,0 +1,393 @@
+{
+  "task": "GSB1109-PERSONAL-62969",
+  "verified_at": "2026-12-09 17:05:54 UTC",
+  "total_checks": 64,
+  "passed_checks": 64,
+  "all_passed": true,
+  "checks": [
+    {
+      "id": "ARTIFACT-R1",
+      "description": "R1 工作簿与缓存存在",
+      "ok": true,
+      "detail": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/releases/R1-initial/GSB62969_case1_initial_R1.xlsx"
+    },
+    {
+      "id": "ARTIFACT-R2-MOVE",
+      "description": "R2-MOVE 工作簿与缓存存在",
+      "ok": true,
+      "detail": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/releases/R2-move/GSB62969_case2_correction_move_R2A.xlsx"
+    },
+    {
+      "id": "ARTIFACT-R2-SCOPE",
+      "description": "R2-SCOPE 工作簿与缓存存在",
+      "ok": true,
+      "detail": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/releases/R2-scope/GSB62969_case3_correction_scope_R2B.xlsx"
+    },
+    {
+      "id": "ARTIFACT-R3",
+      "description": "R3 工作簿与缓存存在",
+      "ok": true,
+      "detail": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/releases/R3-pending/GSB62969_case4_withdraw_pending_R3.xlsx"
+    },
+    {
+      "id": "ARTIFACT-MASTER",
+      "description": "MASTER 工作簿与缓存存在",
+      "ok": true,
+      "detail": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/master/GSB62969_master_appendable.xlsx"
+    },
+    {
+      "id": "FILE-manifest.json",
+      "description": "关键附属产物存在：deliverables/cache/manifest.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "FILE-append_batch_2026-04.json",
+      "description": "关键附属产物存在：deliverables/master/append_batch_2026-04.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "FILE-GSB62969_R2_move_snapshot.xlsx",
+      "description": "关键附属产物存在：deliverables/releases/R3-pending/previous/GSB62969_R2_move_snapshot.xlsx",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "FILE-cache_R2-move.json",
+      "description": "关键附属产物存在：deliverables/releases/R3-pending/previous/cache_R2-move.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "FILE-bench_result.json",
+      "description": "关键附属产物存在：deliverables/bench/bench_result.json",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "FILE-SOLUTION.md",
+      "description": "关键附属产物存在：SOLUTION.md",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "NUM-R1-2026-01",
+      "description": "R1 2026-01 = 1/2（状态 可统计）",
+      "ok": true,
+      "detail": "实际 status=可统计 den=2 num=1 frac=1/2 rate=0.5 conf=0"
+    },
+    {
+      "id": "NUM-R1-2026-02",
+      "description": "R1 2026-02 = 0/1（状态 有资格未签约）",
+      "ok": true,
+      "detail": "实际 status=有资格未签约 den=1 num=0 frac=0/1 rate=0 conf=0"
+    },
+    {
+      "id": "NUM-R1-2026-03",
+      "description": "R1 2026-03 = —（状态 无可用资格）",
+      "ok": true,
+      "detail": "实际 status=无可用资格 den=0 num=0 frac=— rate=— conf=0"
+    },
+    {
+      "id": "SHEETS-R1",
+      "description": "R1 页签齐全（含版本/对账/争议）",
+      "ok": true,
+      "detail": "缺 []"
+    },
+    {
+      "id": "NUM-R2-MOVE-2026-01",
+      "description": "R2-MOVE 2026-01 = 0/1（状态 有资格未签约）",
+      "ok": true,
+      "detail": "实际 status=有资格未签约 den=1 num=0 frac=0/1 rate=0 conf=0"
+    },
+    {
+      "id": "NUM-R2-MOVE-2026-02",
+      "description": "R2-MOVE 2026-02 = 1/1（状态 可统计）",
+      "ok": true,
+      "detail": "实际 status=可统计 den=1 num=1 frac=1/1 rate=1 conf=0"
+    },
+    {
+      "id": "NUM-R2-MOVE-2026-03",
+      "description": "R2-MOVE 2026-03 = —（状态 无可用资格）",
+      "ok": true,
+      "detail": "实际 status=无可用资格 den=0 num=0 frac=— rate=— conf=0"
+    },
+    {
+      "id": "SHEETS-R2-MOVE",
+      "description": "R2-MOVE 页签齐全（含版本/对账/争议）",
+      "ok": true,
+      "detail": "缺 []"
+    },
+    {
+      "id": "NUM-R2-SCOPE-2026-01",
+      "description": "R2-SCOPE 2026-01 = 0/1（状态 有资格未签约）",
+      "ok": true,
+      "detail": "实际 status=有资格未签约 den=1 num=0 frac=0/1 rate=0 conf=0"
+    },
+    {
+      "id": "NUM-R2-SCOPE-2026-02",
+      "description": "R2-SCOPE 2026-02 = 1/1（状态 可统计）",
+      "ok": true,
+      "detail": "实际 status=可统计 den=1 num=1 frac=1/1 rate=1 conf=0"
+    },
+    {
+      "id": "NUM-R2-SCOPE-2026-03",
+      "description": "R2-SCOPE 2026-03 = —（状态 无可用资格）",
+      "ok": true,
+      "detail": "实际 status=无可用资格 den=0 num=0 frac=— rate=— conf=0"
+    },
+    {
+      "id": "SHEETS-R2-SCOPE",
+      "description": "R2-SCOPE 页签齐全（含版本/对账/争议）",
+      "ok": true,
+      "detail": "缺 []"
+    },
+    {
+      "id": "NUM-R3-2026-01",
+      "description": "R3 2026-01 = 0/1（状态 有资格未签约）",
+      "ok": true,
+      "detail": "实际 status=有资格未签约 den=1 num=0 frac=0/1 rate=0 conf=0"
+    },
+    {
+      "id": "NUM-R3-2026-02",
+      "description": "R3 2026-02 = 待核（状态 待核）",
+      "ok": true,
+      "detail": "实际 status=待核 den=1 num=1 frac=待核 rate=待核 conf=1"
+    },
+    {
+      "id": "NUM-R3-2026-03",
+      "description": "R3 2026-03 = —（状态 无可用资格）",
+      "ok": true,
+      "detail": "实际 status=无可用资格 den=0 num=0 frac=— rate=— conf=0"
+    },
+    {
+      "id": "SHEETS-R3",
+      "description": "R3 页签齐全（含版本/对账/争议）",
+      "ok": true,
+      "detail": "缺 []"
+    },
+    {
+      "id": "NUM-MASTER-2026-01",
+      "description": "MASTER 2026-01 = 0/1（状态 有资格未签约）",
+      "ok": true,
+      "detail": "实际 status=有资格未签约 den=1 num=0 frac=0/1 rate=0 conf=0"
+    },
+    {
+      "id": "NUM-MASTER-2026-02",
+      "description": "MASTER 2026-02 = 1/1（状态 可统计）",
+      "ok": true,
+      "detail": "实际 status=可统计 den=1 num=1 frac=1/1 rate=1 conf=0"
+    },
+    {
+      "id": "NUM-MASTER-2026-03",
+      "description": "MASTER 2026-03 = —（状态 无可用资格）",
+      "ok": true,
+      "detail": "实际 status=无可用资格 den=0 num=0 frac=— rate=— conf=0"
+    },
+    {
+      "id": "NUM-MASTER-2026-04",
+      "description": "MASTER 2026-04 = 1/2（状态 可统计）",
+      "ok": true,
+      "detail": "实际 status=可统计 den=2 num=1 frac=1/2 rate=0.5 conf=0"
+    },
+    {
+      "id": "SHEETS-MASTER",
+      "description": "MASTER 页签齐全（含版本/对账/争议）",
+      "ok": true,
+      "detail": "缺 []"
+    },
+    {
+      "id": "RECONCILE-R1",
+      "description": "R1 工作簿公式缓存与离线缓存逐月一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "RECONCILE-R2-MOVE",
+      "description": "R2-MOVE 工作簿公式缓存与离线缓存逐月一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "RECONCILE-R2-SCOPE",
+      "description": "R2-SCOPE 工作簿公式缓存与离线缓存逐月一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "RECONCILE-R3",
+      "description": "R3 工作簿公式缓存与离线缓存逐月一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "RECONCILE-MASTER",
+      "description": "MASTER 工作簿公式缓存与离线缓存逐月一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CONTENT-R1",
+      "description": "R1 包含稳定ID/版本链/纸件/更正关键证据",
+      "ok": true,
+      "detail": "缺失关键词：[]"
+    },
+    {
+      "id": "CONTENT-R2-MOVE",
+      "description": "R2-MOVE 包含稳定ID/版本链/纸件/更正关键证据",
+      "ok": true,
+      "detail": "缺失关键词：[]"
+    },
+    {
+      "id": "CONTENT-R2-SCOPE",
+      "description": "R2-SCOPE 包含稳定ID/版本链/纸件/更正关键证据",
+      "ok": true,
+      "detail": "缺失关键词：[]"
+    },
+    {
+      "id": "CONTENT-R3",
+      "description": "R3 包含稳定ID/版本链/纸件/更正关键证据",
+      "ok": true,
+      "detail": "缺失关键词：[]"
+    },
+    {
+      "id": "CONTENT-MASTER",
+      "description": "MASTER 包含稳定ID/版本链/纸件/更正关键证据",
+      "ok": true,
+      "detail": "缺失关键词：[]"
+    },
+    {
+      "id": "MECH-SCOPE-B",
+      "description": "范围更正 B：签约不迁版（仍 v1/原始一月），资格 RANGE-V2 决定计入二月",
+      "ok": true,
+      "detail": "qual versions=[1, 2, 3], sign versions=[1], feb winner=SIGN-0001"
+    },
+    {
+      "id": "ENGINE-CROSSDEPT",
+      "description": "同一资格跨部门双签按优先级只占一个名额（R1 一月仍 1/2）",
+      "ok": true,
+      "detail": "claims=[('SIGN-0001', '华东区域', 4), ('SIGN-0002', '华西区域', 5)] winner=SIGN-0001"
+    },
+    {
+      "id": "ENGINE-VOID-TRACE",
+      "description": "作废签约保留 v1 原记录与纸件，当前 v2 已作废不占分子",
+      "ok": true,
+      "detail": "versions=[(1, 'signed'), (2, 'voided')], claim_status=voided"
+    },
+    {
+      "id": "ENGINE-IDEMPOTENT",
+      "description": "更正重发/重复行不增件、不改变指纹与月率",
+      "ok": true,
+      "detail": "slots=1, fingerprint stable=True"
+    },
+    {
+      "id": "ENGINE-R3-CONFLICT",
+      "description": "收班撤回致双区域同名额 → 待核且争议可追溯",
+      "ok": true,
+      "detail": "status=pending_review, conflicts=1"
+    },
+    {
+      "id": "ENGINE-FINGERPRINT",
+      "description": "同一数据两次评估指纹稳定",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CACHE-MANIFEST",
+      "description": "manifest 索引 5 个发行且路径均存在（相对 deliverables/）",
+      "ok": true,
+      "detail": "entries=5"
+    },
+    {
+      "id": "CACHE-R1",
+      "description": "R1 离线缓存按月数值与任务书一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CACHE-R2-MOVE",
+      "description": "R2-MOVE 离线缓存按月数值与任务书一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CACHE-R2-SCOPE",
+      "description": "R2-SCOPE 离线缓存按月数值与任务书一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CACHE-R3",
+      "description": "R3 离线缓存按月数值与任务书一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CACHE-MASTER",
+      "description": "MASTER 离线缓存按月数值与任务书一致",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "CACHE-R3-PREVIOUS",
+      "description": "R3 缓存声明并附带前版 R2-MOVE",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "BENCH-ROWS",
+      "description": "十万档基准约束 BENCH-ROWS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "BENCH-TOUCH",
+      "description": "十万档基准约束 BENCH-TOUCH",
+      "ok": true,
+      "detail": "{\"touched_fraction\": 0.173077, \"touched_detail_rows\": 27000, \"total_detail_rows\": 156000, \"extra_peak_rss_mib\": 27.06, \"correction_peak_rss_mib\": 53.86, \"other_months_stats_unchanged\": true, \"affected_months_changed\": true}"
+    },
+    {
+      "id": "BENCH-MEM",
+      "description": "十万档基准约束 BENCH-MEM",
+      "ok": true,
+      "detail": "{\"touched_fraction\": 0.173077, \"touched_detail_rows\": 27000, \"total_detail_rows\": 156000, \"extra_peak_rss_mib\": 27.06, \"correction_peak_rss_mib\": 53.86, \"other_months_stats_unchanged\": true, \"affected_months_changed\": true}"
+    },
+    {
+      "id": "BENCH-OTHER-MONTHS",
+      "description": "十万档基准约束 BENCH-OTHER-MONTHS",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "BENCH-AFFECTED",
+      "description": "十万档基准约束 BENCH-AFFECTED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "BENCH-PASSED",
+      "description": "十万档基准约束 BENCH-PASSED",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "id": "BENCH-WORKBOOK",
+      "description": "更正后十万档工作簿汇总缓存与基准计量一致",
+      "ok": true,
+      "detail": "parsed={'den': 8334, 'num': 4666} vs after={'denominator': 8334, 'numerator': 4666}"
+    },
+    {
+      "id": "OPENPYXL",
+      "description": "openpyxl 3.1.5 data_only 交叉读取全部一致",
+      "ok": true,
+      "detail": "不一致：[]"
+    },
+    {
+      "id": "DOC-SOLUTION",
+      "description": "SOLUTION.md 覆盖任务书全部关键约束",
+      "ok": true,
+      "detail": "缺关键词 []"
+    }
+  ]
+}

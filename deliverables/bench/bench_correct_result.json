@@ -1,0 +1,128 @@
+{
+  "correction_id": "BENCH-CORR-2M",
+  "source_workbook": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/bench/GSB62969_large_100k_archive.xlsx",
+  "corrected_workbook": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62969/workspace/deliverables/bench/GSB62969_large_100k_corrected.xlsx",
+  "qualification_rows": 100000,
+  "signing_rows": 56000,
+  "total_detail_rows": 156000,
+  "affected_months": [
+    "2026-01",
+    "2026-02"
+  ],
+  "touched_qual_rows": 16668,
+  "touched_sign_rows": 10332,
+  "touched_detail_rows": 27000,
+  "touched_fraction": 0.173077,
+  "touch_limit": 0.25,
+  "touch_within_limit": true,
+  "other_months_stats_unchanged": true,
+  "affected_months_changed": true,
+  "before_summary": {
+    "2026-01": {
+      "denominator": 8334,
+      "numerator": 5333
+    },
+    "2026-02": {
+      "denominator": 8334,
+      "numerator": 4999
+    },
+    "2026-03": {
+      "denominator": 8334,
+      "numerator": 4668
+    },
+    "2026-04": {
+      "denominator": 8334,
+      "numerator": 4335
+    },
+    "2026-05": {
+      "denominator": 8333,
+      "numerator": 4667
+    },
+    "2026-06": {
+      "denominator": 8333,
+      "numerator": 4667
+    },
+    "2026-07": {
+      "denominator": 8333,
+      "numerator": 4664
+    },
+    "2026-08": {
+      "denominator": 8333,
+      "numerator": 4333
+    },
+    "2026-09": {
+      "denominator": 8333,
+      "numerator": 4667
+    },
+    "2026-10": {
+      "denominator": 8333,
+      "numerator": 4667
+    },
+    "2026-11": {
+      "denominator": 8333,
+      "numerator": 4668
+    },
+    "2026-12": {
+      "denominator": 8333,
+      "numerator": 4332
+    }
+  },
+  "after_summary": {
+    "2026-01": {
+      "denominator": 8334,
+      "numerator": 4666
+    },
+    "2026-02": {
+      "denominator": 8334,
+      "numerator": 4666
+    },
+    "2026-03": {
+      "denominator": 8334,
+      "numerator": 4668
+    },
+    "2026-04": {
+      "denominator": 8334,
+      "numerator": 4335
+    },
+    "2026-05": {
+      "denominator": 8333,
+      "numerator": 4667
+    },
+    "2026-06": {
+      "denominator": 8333,
+      "numerator": 4667
+    },
+    "2026-07": {
+      "denominator": 8333,
+      "numerator": 4664
+    },
+    "2026-08": {
+      "denominator": 8333,
+      "numerator": 4333
+    },
+    "2026-09": {
+      "denominator": 8333,
+      "numerator": 4667
+    },
+    "2026-10": {
+      "denominator": 8333,
+      "numerator": 4667
+    },
+    "2026-11": {
+      "denominator": 8333,
+      "numerator": 4668
+    },
+    "2026-12": {
+      "denominator": 8333,
+      "numerator": 4332
+    }
+  },
+  "correct_seconds": 9.68,
+  "rss_baseline_mib": 26.8,
+  "correction_peak_rss_mib": 53.86,
+  "extra_peak_rss_mib": 27.06,
+  "memory_limit_mib": 160.0,
+  "memory_within_limit": true,
+  "corrected_bytes": 6075429,
+  "passed": true
+}
