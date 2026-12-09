@@ -53,6 +53,7 @@ Sub-modules:
    pool
    read_concern
    read_preferences
+   recovery
    results
    server_api
    server_description

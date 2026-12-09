@@ -4,6 +4,18 @@ Changelog
 Changes in Version 4.20.2 (unreleased)
 --------------------------------------
 
+New features
+............
+
+- Added the :mod:`~pymongo.recovery` package for diagnosing and recovering
+  interrupted sync runs. It separates records that reached the driver
+  buffer, were consumed by application logic, are confirmed persisted, or
+  remain unconfirmed because a write receipt was lost; ambiguous records
+  expose two evidence-backed recovery outcomes until the missing receipt
+  is backfilled (`PYTHON-6295`_).
+
+.. _PYTHON-6295: https://jira.mongodb.org/browse/PYTHON-6295
+
 Bug fixes
 .........
 
