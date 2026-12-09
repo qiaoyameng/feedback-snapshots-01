@@ -4,6 +4,22 @@ Changelog
 Changes in Version 4.20.2 (unreleased)
 --------------------------------------
 
+New features
+............
+
+- Added BSON value provenance (data lineage) support:
+  :func:`bson.decode_provenance` decodes a stream of BSON documents and
+  records, for every value, its field path, original BSON type (and binary
+  subtype), the exact element and value byte ranges, the value displayed
+  under the active :class:`~bson.codec_options.CodecOptions`, and a stable
+  signature of those options. :func:`bson.same_display_groups` exposes
+  values that look identical after decoding but have different origins, and
+  :func:`bson.diff_archives` compares two archive versions so a late
+  correction only changes the affected lineage links while preserved links
+  remain queryable in both versions. Ordinary :func:`bson.decode` behavior
+  is unchanged, and the recorded ranges are identical whether or not the C
+  extension is installed.
+
 Bug fixes
 .........
 

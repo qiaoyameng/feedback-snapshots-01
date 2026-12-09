@@ -128,6 +128,17 @@ from bson.int64 import Int64
 from bson.max_key import MaxKey
 from bson.min_key import MinKey
 from bson.objectid import ObjectId
+from bson.provenance import (
+    ByteRange,
+    ChangedLink,
+    ProvenanceDiff,
+    ProvenanceLink,
+    ProvenanceRecord,
+    ProvenanceRegistry,
+    decode_provenance,
+    diff_archives,
+    same_display_groups,
+)
 from bson.regex import Regex
 from bson.son import RE_TYPE, SON
 from bson.timestamp import Timestamp
@@ -180,6 +191,8 @@ __all__ = [
     "STANDARD",
     "UUID_SUBTYPE",
     "Binary",
+    "ByteRange",
+    "ChangedLink",
     "Code",
     "CodecOptions",
     "DBRef",
@@ -193,6 +206,10 @@ __all__ = [
     "MaxKey",
     "MinKey",
     "ObjectId",
+    "ProvenanceDiff",
+    "ProvenanceLink",
+    "ProvenanceRecord",
+    "ProvenanceRegistry",
     "Regex",
     "Timestamp",
     "UuidRepresentation",
@@ -200,11 +217,14 @@ __all__ = [
     "decode_all",
     "decode_file_iter",
     "decode_iter",
+    "decode_provenance",
+    "diff_archives",
     "encode",
     "gen_list_name",
     "get_data_and_view",
     "has_c",
     "is_valid",
+    "same_display_groups",
     "utc",
 ]
 
