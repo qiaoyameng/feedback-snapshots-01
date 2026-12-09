@@ -1,0 +1,5 @@
+{
+  "category": "``s3``",
+  "description": "Download request slots are now admitted by priority so a waiting small object can use the first slot that frees up instead of waiting behind every part of a large multipart transfer. Continuous small-object work is bounded so large transfers still make progress. Writes are limited to a two-block pending window so memory use stays bounded while byte order and in-flight requests remain unchanged.",
+  "type": "enhancement"
+}

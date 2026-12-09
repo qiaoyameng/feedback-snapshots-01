@@ -38,6 +38,7 @@ class Task:
         pending_main_kwargs=None,
         done_callbacks=None,
         is_final=False,
+        priority=0,
     ):
         """
         :type transfer_coordinator: s3transfer.futures.TransferCoordinator
@@ -70,8 +71,14 @@ class Task:
             for the TransferFuture request. By setting this value to True, it
             will set the result of the entire TransferFuture to the result
             returned by this task's main() method.
+
+        :type priority: int
+        :param priority: The scheduling priority for the task. Higher values
+            are served before lower values when transfer work is contending
+            for request capacity.
         """
         self._transfer_coordinator = transfer_coordinator
+        self._priority = priority
 
         self._main_kwargs = main_kwargs
         if self._main_kwargs is None:
@@ -108,6 +115,15 @@ class Task:
     def transfer_id(self):
         """The id for the transfer request that the task belongs to"""
         return self._transfer_coordinator.transfer_id
+
+    @property
+    def priority(self):
+        """The scheduling priority for the task"""
+        return self._priority
+
+    def _add_done_callback(self, callback):
+        """Register an additional done callback for this task."""
+        self._done_callbacks.append(callback)
 
     def _get_kwargs_with_params_to_include(self, kwargs, include):
         filtered_kwargs = {}

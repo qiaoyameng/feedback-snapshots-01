@@ -22,7 +22,10 @@ from s3transfer.exceptions import (
     S3DownloadFailedError,
     S3ValidationError,
 )
-from s3transfer.futures import IN_MEMORY_DOWNLOAD_TAG
+from s3transfer.futures import (
+    IN_MEMORY_DOWNLOAD_TAG,
+    SMALL_REQUEST_PRIORITY,
+)
 from s3transfer.tasks import SubmissionTask, Task
 from s3transfer.utils import (
     S3_RETRYABLE_DOWNLOAD_ERRORS,
@@ -39,6 +42,51 @@ from s3transfer.utils import (
 logger = logging.getLogger(__name__)
 
 
+class _PendingWriteBudget:
+    """A two-block window of downloaded data awaiting a write.
+    ``acquire`` blocks until fewer than ``max_blocks`` blocks are pending, so
+    a download can never queue more than two blocks ahead of the IO thread.
+    ``release`` is registered as a done callback of the IO task and runs
+    after the write has been performed (or has failed), regardless of task
+    outcome.
+    """
+
+    def __init__(self, max_blocks=2):
+        self._max_blocks = max_blocks
+        self._pending = 0
+        self._condition = threading.Condition()
+        self._peak = 0
+
+    @property
+    def max_blocks(self):
+        return self._max_blocks
+
+    @property
+    def pending(self):
+        with self._condition:
+            return self._pending
+
+    @property
+    def peak(self):
+        with self._condition:
+            return self._peak
+
+    def acquire(self):
+        with self._condition:
+            while self._pending >= self._max_blocks:
+                self._condition.wait()
+            self._pending += 1
+            if self._pending > self._peak:
+                self._peak = self._pending
+
+    def release(self):
+        with self._condition:
+            if self._pending <= 0:
+                return
+            self._pending -= 1
+            self._condition.notify_all()
+
+
 class DownloadOutputManager:
     """Base manager class for handling various types of files for downloads
 
@@ -53,10 +101,19 @@ class DownloadOutputManager:
     public methods from this class.
     """
 
-    def __init__(self, osutil, transfer_coordinator, io_executor):
+    def __init__(
+        self,
+        osutil,
+        transfer_coordinator,
+        io_executor,
+        pending_write_budget=None,
+    ):
         self._osutil = osutil
         self._transfer_coordinator = transfer_coordinator
         self._io_executor = io_executor
+        if pending_write_budget is None:
+            pending_write_budget = _PendingWriteBudget()
+        self._pending_write_budget = pending_write_budget
 
     @classmethod
     def is_compatible(cls, download_target, osutil):
@@ -99,9 +156,10 @@ class DownloadOutputManager:
         This method may defer submission to the IO executor if necessary.
 
         """
-        self._transfer_coordinator.submit(
-            self._io_executor, self.get_io_write_task(fileobj, data, offset)
-        )
+        self._pending_write_budget.acquire()
+        task = self.get_io_write_task(fileobj, data, offset)
+        task._add_done_callback(self._pending_write_budget.release)
+        self._transfer_coordinator.submit(self._io_executor, task)
 
     def get_io_write_task(self, fileobj, data, offset):
         """Get an IO write task for the requested set of data
@@ -153,8 +211,19 @@ class DownloadOutputManager:
 
 
 class DownloadFilenameOutputManager(DownloadOutputManager):
-    def __init__(self, osutil, transfer_coordinator, io_executor):
-        super().__init__(osutil, transfer_coordinator, io_executor)
+    def __init__(
+        self,
+        osutil,
+        transfer_coordinator,
+        io_executor,
+        pending_write_budget=None,
+    ):
+        super().__init__(
+            osutil,
+            transfer_coordinator,
+            io_executor,
+            pending_write_budget=pending_write_budget,
+        )
         self._final_filename = None
         self._temp_filename = None
         self._temp_fileobj = None
@@ -211,9 +280,19 @@ class DownloadSeekableOutputManager(DownloadOutputManager):
 
 class DownloadNonSeekableOutputManager(DownloadOutputManager):
     def __init__(
-        self, osutil, transfer_coordinator, io_executor, defer_queue=None
+        self,
+        osutil,
+        transfer_coordinator,
+        io_executor,
+        defer_queue=None,
+        pending_write_budget=None,
     ):
-        super().__init__(osutil, transfer_coordinator, io_executor)
+        super().__init__(
+            osutil,
+            transfer_coordinator,
+            io_executor,
+            pending_write_budget=pending_write_budget,
+        )
         if defer_queue is None:
             defer_queue = DeferQueue()
         self._defer_queue = defer_queue
@@ -258,10 +337,19 @@ class DownloadNonSeekableOutputManager(DownloadOutputManager):
 
 class DownloadSpecialFilenameOutputManager(DownloadNonSeekableOutputManager):
     def __init__(
-        self, osutil, transfer_coordinator, io_executor, defer_queue=None
+        self,
+        osutil,
+        transfer_coordinator,
+        io_executor,
+        defer_queue=None,
+        pending_write_budget=None,
     ):
         super().__init__(
-            osutil, transfer_coordinator, io_executor, defer_queue
+            osutil,
+            transfer_coordinator,
+            io_executor,
+            defer_queue,
+            pending_write_budget=pending_write_budget,
         )
         self._fileobj = None
 
@@ -325,6 +413,7 @@ class DownloadSubmissionTask(SubmissionTask):
         io_executor,
         transfer_future,
         bandwidth_limiter=None,
+        pending_write_budget=None,
     ):
         """
         :param client: The client associated with the transfer manager
@@ -354,7 +443,12 @@ class DownloadSubmissionTask(SubmissionTask):
         """
         download_output_manager = self._get_download_output_manager_cls(
             transfer_future, osutil
-        )(osutil, self._transfer_coordinator, io_executor)
+        )(
+            osutil,
+            self._transfer_coordinator,
+            io_executor,
+            pending_write_budget=pending_write_budget,
+        )
 
         # Skip the HEAD request only when the caller has explicitly opted out
         # of response checksum validation. Otherwise we need the HEAD to
@@ -461,6 +555,7 @@ class DownloadSubmissionTask(SubmissionTask):
                     'bandwidth_limiter': bandwidth_limiter,
                 },
                 done_callbacks=[final_task],
+                priority=SMALL_REQUEST_PRIORITY,
             ),
             tag=get_object_tag,
         )
@@ -622,6 +717,7 @@ class DownloadSubmissionTask(SubmissionTask):
                 'bandwidth_limiter': bandwidth_limiter,
             },
             done_callbacks=[on_done_callback],
+            priority=SMALL_REQUEST_PRIORITY,
         )
         on_done_callback.set_task(task)
 

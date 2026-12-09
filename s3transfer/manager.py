@@ -24,7 +24,7 @@ from s3transfer.constants import (
 )
 from s3transfer.copies import CopySubmissionTask
 from s3transfer.delete import DeleteSubmissionTask
-from s3transfer.download import DownloadSubmissionTask
+from s3transfer.download import DownloadSubmissionTask, _PendingWriteBudget
 from s3transfer.exceptions import CancelledError, FatalError
 from s3transfer.futures import (
     IN_MEMORY_DOWNLOAD_TAG,
@@ -292,6 +292,10 @@ class TransferManager:
             max_num_threads=1,
             executor_cls=executor_cls,
         )
+        # A single download-wide window of blocks awaiting a write. Keeping
+        # this on the manager rather than per transfer bounds memory across
+        # concurrent downloads, not just within one.
+        self._pending_write_budget = _PendingWriteBudget()
 
         # The component responsible for limiting bandwidth usage if it
         # is configured.
@@ -401,7 +405,10 @@ class TransferManager:
             extra_args=extra_args,
             subscribers=subscribers,
         )
-        extra_main_kwargs = {'io_executor': self._io_executor}
+        extra_main_kwargs = {
+            'io_executor': self._io_executor,
+            'pending_write_budget': self._pending_write_budget,
+        }
         if self._bandwidth_limiter:
             extra_main_kwargs['bandwidth_limiter'] = self._bandwidth_limiter
         return self._submit_transfer(

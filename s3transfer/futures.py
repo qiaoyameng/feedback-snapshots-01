@@ -11,6 +11,7 @@
 # ANY KIND, either express or implied. See the License for the specific
 # language governing permissions and limitations under the License.
 import copy
+import heapq
 import logging
 import sys
 import threading
@@ -19,7 +20,11 @@ from concurrent import futures
 
 from s3transfer.compat import MAXINT
 from s3transfer.exceptions import CancelledError, TransferNotDoneError
-from s3transfer.utils import FunctionContainer, TaskSemaphore
+from s3transfer.utils import (
+    FunctionContainer,
+    NoResourcesAvailable,
+    TaskSemaphore,
+)
 
 try:
     from botocore.context import get_context
@@ -424,6 +429,11 @@ class TransferCoordinator:
 
 class BoundedExecutor:
     EXECUTOR_CLS = futures.ThreadPoolExecutor
+    # When both high- and normal-priority work are waiting, at most this many
+    # consecutive high-priority submissions are admitted before a normal one.
+    HIGH_PRIORITY_BURST = 3
+    HIGH_PRIORITY = 1
+    NORMAL_PRIORITY = 0
 
     def __init__(
         self, max_size, max_num_threads, tag_semaphores=None, executor_cls=None
@@ -455,8 +465,17 @@ class BoundedExecutor:
         if executor_cls is None:
             executor_cls = self.EXECUTOR_CLS
         self._executor = executor_cls(max_workers=self._max_num_threads)
-        self._semaphore = TaskSemaphore(max_size)
+        self._semaphore = _PrioritySemaphore(
+            max_size, high_priority_burst=self.HIGH_PRIORITY_BURST
+        )
         self._tag_semaphores = tag_semaphores
+        # Priority dispatch only applies to the standard threaded executor;
+        # serial and custom executors retain submit-immediately semantics.
+        self._dispatcher = None
+        if executor_cls is futures.ThreadPoolExecutor:
+            self._dispatcher = _PriorityDispatcher(
+                self._executor, self.HIGH_PRIORITY_BURST
+            )
 
     def submit(self, task, tag=None, block=True):
         """Submit a task to complete
@@ -474,6 +493,12 @@ class BoundedExecutor:
             False, if not to wait and raise an error if not able to submit
             a task.
 
+        Tasks may declare a ``priority`` attribute. When request capacity is
+        saturated, the next available slot is offered to the waiting task
+        with the highest priority (arrival order breaks ties). Small
+        download work uses a higher priority so it is not stuck behind every
+        part of an already running large transfer.
+
         :returns: The future associated to the submitted task
         """
         semaphore = self._semaphore
@@ -483,7 +508,13 @@ class BoundedExecutor:
             semaphore = self._tag_semaphores[tag]
 
         # Call acquire on the semaphore.
-        acquire_token = semaphore.acquire(task.transfer_id, block)
+        priority = getattr(task, 'priority', self.NORMAL_PRIORITY)
+        if isinstance(semaphore, _PrioritySemaphore):
+            acquire_token = semaphore.acquire(
+                task.transfer_id, block, priority=priority
+            )
+        else:
+            acquire_token = semaphore.acquire(task.transfer_id, block)
         # Create a callback to invoke when task is done in order to call
         # release on the semaphore.
         release_callback = FunctionContainer(
@@ -492,14 +523,209 @@ class BoundedExecutor:
         # Submit the task to the underlying executor.
         # Pass the current context to ensure child threads persist the
         # parent thread's context.
-        future = ExecutorFuture(self._executor.submit(task, get_context()))
+        if self._dispatcher is None:
+            future = ExecutorFuture(
+                self._executor.submit(task, get_context())
+            )
+        else:
+            future = self._dispatcher.submit(task, priority, get_context)
         # Add the Semaphore.release() callback to the future such that
         # it is invoked once the future completes.
         future.add_done_callback(release_callback)
         return future
 
     def shutdown(self, wait=True):
+        if self._dispatcher is not None:
+            self._dispatcher.shutdown()
         self._executor.shutdown(wait)
+
+
+class _PriorityDispatcher:
+    """Feeds the shared worker pool highest-priority work first.
+
+    It creates no extra workers. A single dispatcher thread releases tasks
+    to the pool in priority order (arrival order breaks ties), so a small
+    request that arrives behind a long queue of large parts is still handed
+    to the next free worker first. While normal work is waiting, a bounded
+    streak of high-priority work is released before a normal task so small
+    work cannot starve large work.
+    """
+
+    def __init__(self, executor, high_priority_burst):
+        self._executor = executor
+        self._burst = high_priority_burst
+        self._condition = threading.Condition()
+        self._high = []
+        self._normal = []
+        self._sequence = 0
+        self._high_streak = 0
+        self._closed = False
+        self._thread = threading.Thread(
+            target=self._run, name='s3transfer-dispatcher'
+        )
+        self._thread.daemon = True
+        self._thread.start()
+
+    def submit(self, task, priority, context_factory):
+        future = futures.Future()
+
+        def run():
+            try:
+                future.set_result(task(context_factory()))
+            except Exception as e:
+                future.set_exception(e)
+
+        with self._condition:
+            if self._closed:
+                raise RuntimeError(
+                    'Cannot submit tasks after the executor is shut down.'
+                )
+            self._sequence += 1
+            entry = _DispatchEntry(run, priority, self._sequence)
+            if priority > BoundedExecutor.NORMAL_PRIORITY:
+                self._high.append(entry)
+            else:
+                self._normal.append(entry)
+            self._condition.notify_all()
+        return ExecutorFuture(future)
+
+    def _run(self):
+        while True:
+            with self._condition:
+                while (
+                    not self._high
+                    and not self._normal
+                    and not self._closed
+                ):
+                    self._condition.wait()
+                if not self._high and not self._normal:
+                    return
+                if self._high and (
+                    not self._normal or self._high_streak < self._burst
+                ):
+                    entry = self._high.pop(0)
+                    self._high_streak += 1
+                else:
+                    entry = self._normal.pop(0)
+                    self._high_streak = 0
+            self._executor.submit(entry.run)
+
+    def shutdown(self):
+        with self._condition:
+            self._closed = True
+            self._condition.notify_all()
+        self._thread.join()
+
+
+class _DispatchEntry:
+    __slots__ = ('run', 'priority', 'sequence')
+
+    def __init__(self, run, priority, sequence):
+        self.run = run
+        self.priority = priority
+        self.sequence = sequence
+
+
+class _PrioritySemaphore:
+    """Counting semaphore that hands released slots to priority waiters.
+
+    Non-blocking acquisitions and acquisitions from free capacity behave
+    like ``TaskSemaphore``. When callers must wait, the next released slot
+    goes to the highest-priority waiter (ties in arrival order). A bounded
+    run of high-priority grants is allowed while normal waiters exist, after
+    which a normal waiter is granted the next slot.
+    """
+
+    def __init__(self, count, high_priority_burst=3):
+        self._count = count
+        self._unbounded = count is None or count <= 0
+        self._condition = threading.Condition()
+        self._sequence = 0
+        self._waiters = []
+        self._high_streak = 0
+        self._burst = high_priority_burst
+
+    def current_count(self):
+        with self._condition:
+            return self._count
+
+    def acquire(self, tag, blocking=True, priority=0):
+        with self._condition:
+            if self._unbounded:
+                self._sequence += 1
+                return _GrantedSlot(self._sequence)
+            if not self._waiters and self._count > 0:
+                self._count -= 1
+                self._sequence += 1
+                return _GrantedSlot(self._sequence)
+            if not blocking:
+                raise NoResourcesAvailable(f"Cannot acquire tag '{tag}'")
+            self._sequence += 1
+            waiter = _PriorityWaiter(priority, self._sequence, tag)
+            heapq.heappush(self._waiters, waiter)
+            while not waiter.granted:
+                self._condition.wait()
+            return _GrantedSlot(waiter.sequence)
+
+    def release(self, tag, acquire_token):
+        with self._condition:
+            waiter = self._next_waiter()
+            if waiter is None:
+                self._count += 1
+            else:
+                waiter.granted = True
+            self._condition.notify_all()
+
+    def _next_waiter(self):
+        if not self._waiters:
+            self._high_streak = 0
+            return None
+        high = [w for w in self._waiters if w.priority > 0]
+        normal = [w for w in self._waiters if w.priority <= 0]
+        if not high:
+            self._high_streak = 0
+            return self._pop(normal[0])
+        if not normal or self._high_streak < self._burst:
+            self._high_streak += 1
+            return self._pop(high[0])
+        self._high_streak = 0
+        return self._pop(normal[0])
+
+    def _pop(self, waiter):
+        self._waiters.remove(waiter)
+        heapq.heapify(self._waiters)
+        return waiter
+
+
+class _PriorityWaiter:
+    __slots__ = ('priority', 'sequence', 'tag', 'granted')
+
+    def __init__(self, priority, sequence, tag):
+        self.priority = priority
+        self.sequence = sequence
+        self.tag = tag
+        self.granted = False
+
+    def __lt__(self, other):
+        # heapq is a min-heap: negate priority so higher priorities sort
+        # first, and use arrival order to break ties.
+        return (-self.priority, self.sequence) < (
+            -other.priority,
+            other.sequence,
+        )
+
+
+class _GrantedSlot:
+    __slots__ = ('sequence',)
+
+    def __init__(self, sequence):
+        self.sequence = sequence
+
+
+# Convenience aliases so callers can mark work as high priority without
+# depending on BoundedExecutor's other internals.
+SMALL_REQUEST_PRIORITY = BoundedExecutor.HIGH_PRIORITY
+LARGE_REQUEST_PRIORITY = BoundedExecutor.NORMAL_PRIORITY
 
 
 class ExecutorFuture:
