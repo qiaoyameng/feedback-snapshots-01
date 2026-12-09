@@ -1,0 +1,432 @@
+[
+  {
+    "name": "[V1 旧版] V1 封面版本为 V1",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "[V1 旧版] V1 A 周二证据块为 0 且含原票 TKT-A-TUE-001",
+    "ok": true,
+    "detail": "【点查证据】A（ST-A） · 2026-12-08 周二 · 上午+收班合计 · 合计 0（1 张原票）｜定位键 EV|V1|ST-A|2026-12-08|ALL"
+  },
+  {
+    "name": "[V1 旧版] V1 B 周三证据块为 5 且仅一张原票 TKT-B-WED-001",
+    "ok": true,
+    "detail": "{\"TKT-B-WED-001\": \"5\"}"
+  },
+  {
+    "name": "[V1 旧版] V1 图缓存保留 A 周二零点点位（idx=周二列, 值 0）",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "[V1 旧版] V1 站图 A 周二缓存点=0（零报量仍有点）",
+    "ok": true,
+    "detail": "points=[(0, '0')] cats=['2026-12-08 周二', '2026-12-09 周三']"
+  },
+  {
+    "name": "[V1 旧版] V1 站图 B 周三缓存点=5",
+    "ok": true,
+    "detail": "points=[(1, '5')]"
+  },
+  {
+    "name": "[V1 旧版] V1 冻结簿不含 V2 更正票、收班批次或 V2 版本标记",
+    "ok": true,
+    "detail": "V2 data leaked into frozen V1"
+  },
+  {
+    "name": "[V1 旧版] V1 站图与区域图各寄宿一张图",
+    "ok": true,
+    "detail": "station=1 region=1"
+  },
+  {
+    "name": "[V1 旧版] V1 站图与区域图类别日期轴完全一致（同筛区）",
+    "ok": true,
+    "detail": "station=['2026-12-08 周二', '2026-12-09 周三'] region=['2026-12-08 周二', '2026-12-09 周三']"
+  },
+  {
+    "name": "[V1 旧版] V1 两张图标题携带同一版本号",
+    "ok": true,
+    "detail": "station_title='站图 · V1 · 旧版 · 上午首次签发（实际签发范围） 业务日期 报量（已保存值）' region_title='区域图 · V1 · 旧版 · 上午首次签发（区域按日合计，同站图范围） 业务日期 区域报量合计'"
+  },
+  {
+    "name": "[V1 旧版] V1 图类别与看板数据筛区日期轴一一对应",
+    "ok": true,
+    "detail": "axis=['2026-12-08', '2026-12-09'] cat_isos=['2026-12-08', '2026-12-09']"
+  },
+  {
+    "name": "[V1 旧版] V1 站图序列数=真实覆盖站点数 2",
+    "ok": true,
+    "detail": "series=2 coverage=['ST-A', 'ST-B']"
+  },
+  {
+    "name": "[V1 旧版] V1 区域图序列数=真实覆盖区域数 2",
+    "ok": true,
+    "detail": "series=2 coverage=['RG-N', 'RG-S']"
+  },
+  {
+    "name": "[V1 旧版] V1 封面覆盖主键与数据页一致",
+    "ok": true,
+    "detail": "stations=['ST-A', 'ST-B'] regions=['RG-N', 'RG-S']"
+  },
+  {
+    "name": "[V1 旧版] 值班看板 4 个点查链接按主键+班次区块落点",
+    "ok": true,
+    "detail": "checked=4"
+  },
+  {
+    "name": "[V1 旧版] 区域图 2 个地图标记按 station_id 落点",
+    "ok": true,
+    "detail": "checked=2"
+  },
+  {
+    "name": "[V1 旧版] 站点名册 4 个主键链接自洽",
+    "ok": true,
+    "detail": "checked=4"
+  },
+  {
+    "name": "[V2 新版] V2 工作簿包含全部八个工作表",
+    "ok": true,
+    "detail": "sheets=['封面', '站点名册', '原票台账', '来源批次', '证据回查', '看板数据', '值班看板', '区域图']"
+  },
+  {
+    "name": "[V2 新版] V2 封面声明版本 V2 与覆盖主键",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "[V2 新版] V2 看板数据含两个日期轴 ISO",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "[V2 新版] V2 A 周二不存在合计证据块（应无点）",
+    "ok": true,
+    "detail": "absent"
+  },
+  {
+    "name": "[V2 新版] V2 B 周三合计证据块存在且含两张原票 5+3=8",
+    "ok": true,
+    "detail": "{\"TKT-B-WED-001\": \"5\", \"TKT-B-WED-002\": \"3\"}"
+  },
+  {
+    "name": "[V2 新版] V2 A 周三证据块为更正票 TKT-A-WED-002=8 且链回旧票",
+    "ok": true,
+    "detail": "【点查证据】A（ST-A） · 2026-12-09 周三 · 上午+收班合计 · 合计 8（1 张原票）｜定位键 EV|V2|ST-A|2026-12-09|ALL"
+  },
+  {
+    "name": "[V2 新版] V2 班次拆分：B 上午=5 一张、B 收班=3、A 收班=8",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "[V2 新版] V2 值班看板主网格 A 周二单元格为空且无链接",
+    "ok": true,
+    "detail": "cell=None links=0 refs=[(7, 2, '', False), (13, 2, '', False), (19, 2, '', False)]"
+  },
+  {
+    "name": "[V2 新版] V2 值班看板寄宿站图",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "[V2 新版] V2 站图标题含版本 V2",
+    "ok": true,
+    "detail": "站图 · V2 · 新版 · 收班更正签发（实际签发范围） 业务日期 报量（已保存值）"
+  },
+  {
+    "name": "[V2 新版] V2 站图有两条站点序列且名称解析到主键 ST-A/ST-B",
+    "ok": true,
+    "detail": "resolved=['ST-A', 'ST-B']; formulas=['看板数据!B18', '看板数据!C18']"
+  },
+  {
+    "name": "[V2 新版] V2 站图类别轴为周二/周三",
+    "ok": true,
+    "detail": "['2026-12-08 周二', '2026-12-09 周三']"
+  },
+  {
+    "name": "[V2 新版] V2 站图 A 周二缓存无点、A 周三=8",
+    "ok": true,
+    "detail": "A Tue cache=None, A Wed cache='8', points=[(1, '8')]"
+  },
+  {
+    "name": "[V2 新版] V2 站图 B 周二无点、B 周三缓存=8（两票之和）",
+    "ok": true,
+    "detail": "B Tue cache=None, B Wed cache='8', points=[(1, '8')]"
+  },
+  {
+    "name": "[V2 新版] V2 站图数值范围完整覆盖周二+周三两行（空点走 gap）",
+    "ok": true,
+    "detail": "[('看板数据!B19:B20', [19, 20]), ('看板数据!C19:C20', [19, 20])]"
+  },
+  {
+    "name": "[V2 新版] V2 区域图寄宿区域图",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "[V2 新版] V2 区域图标题含 V2 且与站图同版本",
+    "ok": true,
+    "detail": "区域图 · V2 · 新版 · 收班更正签发（区域按日合计，同站图范围） 业务日期 区域报量合计"
+  },
+  {
+    "name": "[V2 新版] V2 区域图缓存含周三区域合计 8/8",
+    "ok": true,
+    "detail": "[(1, '8'), (1, '8')]"
+  },
+  {
+    "name": "[V2 新版] V2 原票台账含更正链三张关键票",
+    "ok": true,
+    "detail": "missing ticket ids"
+  },
+  {
+    "name": "[V2 新版] V2 来源流水保留 B 第二来源的同份重投判定",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "[V2 新版] V2 冻结范围不含 12-10 替换批次与周一对照批次",
+    "ok": true,
+    "detail": "future/other-scope provenance leaked"
+  },
+  {
+    "name": "[V2 新版] V2 定义名含 STN_ST_A / STN_ST_B 主键锚点",
+    "ok": true,
+    "detail": "['STN_ST_A', 'STN_ST_B']"
+  },
+  {
+    "name": "[V2 新版] V2 站图与区域图各寄宿一张图",
+    "ok": true,
+    "detail": "station=1 region=1"
+  },
+  {
+    "name": "[V2 新版] V2 站图与区域图类别日期轴完全一致（同筛区）",
+    "ok": true,
+    "detail": "station=['2026-12-08 周二', '2026-12-09 周三'] region=['2026-12-08 周二', '2026-12-09 周三']"
+  },
+  {
+    "name": "[V2 新版] V2 两张图标题携带同一版本号",
+    "ok": true,
+    "detail": "station_title='站图 · V2 · 新版 · 收班更正签发（实际签发范围） 业务日期 报量（已保存值）' region_title='区域图 · V2 · 新版 · 收班更正签发（区域按日合计，同站图范围） 业务日期 区域报量合计'"
+  },
+  {
+    "name": "[V2 新版] V2 图类别与看板数据筛区日期轴一一对应",
+    "ok": true,
+    "detail": "axis=['2026-12-08', '2026-12-09'] cat_isos=['2026-12-08', '2026-12-09']"
+  },
+  {
+    "name": "[V2 新版] V2 站图序列数=真实覆盖站点数 2",
+    "ok": true,
+    "detail": "series=2 coverage=['ST-A', 'ST-B']"
+  },
+  {
+    "name": "[V2 新版] V2 区域图序列数=真实覆盖区域数 2",
+    "ok": true,
+    "detail": "series=2 coverage=['RG-N', 'RG-S']"
+  },
+  {
+    "name": "[V2 新版] V2 封面覆盖主键与数据页一致",
+    "ok": true,
+    "detail": "stations=['ST-A', 'ST-B'] regions=['RG-N', 'RG-S']"
+  },
+  {
+    "name": "[V2 新版] 值班看板 5 个点查链接按主键+班次区块落点",
+    "ok": true,
+    "detail": "checked=5"
+  },
+  {
+    "name": "[V2 新版] 区域图 2 个地图标记按 station_id 落点",
+    "ok": true,
+    "detail": "checked=2"
+  },
+  {
+    "name": "[V2 新版] 站点名册 4 个主键链接自洽",
+    "ok": true,
+    "detail": "checked=4"
+  },
+  {
+    "name": "[V3 稳健演进版] robust 含额外周一对照日期（网格/数据/图类别）",
+    "ok": true,
+    "detail": "comparison date missing"
+  },
+  {
+    "name": "[V3 稳健演进版] robust 名册含两个显示名同为 A 的站点且主键不同",
+    "ok": true,
+    "detail": "name=A rows ids=['ST-A', 'ST-A-EAST', 'ST-A-WEST']; all ids=['ST-A', 'ST-A-EAST', 'ST-A-WEST', 'ST-B']; names=['A', 'A', 'A', 'B']"
+  },
+  {
+    "name": "[V3 稳健演进版] robust 同名站 ST-A-EAST 周三证据=7 且键独立",
+    "ok": true,
+    "detail": "【点查证据】A（ST-A-EAST） · 2026-12-09 周三 · 上午+收班合计 · 合计 7（1 张原票）｜定位键 EV|V3-ROBUST|ST-A-EAST|2026-12-09|ALL"
+  },
+  {
+    "name": "[V3 稳健演进版] robust 同名站 ST-A-WEST 周三证据=9 且键独立",
+    "ok": true,
+    "detail": "【点查证据】A（ST-A-WEST） · 2026-12-09 周三 · 上午+收班合计 · 合计 9（1 张原票）｜定位键 EV|V3-ROBUST|ST-A-WEST|2026-12-09|ALL"
+  },
+  {
+    "name": "[V3 稳健演进版] robust 更换来源批次后旧 ticket 主键与值仍可定位",
+    "ok": true,
+    "detail": "batch replacement broke key traceability"
+  },
+  {
+    "name": "[V3 稳健演进版] robust 保留核心 V2 结论 B 周三=8 两票",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "[V3 稳健演进版] V3-ROBUST 站图与区域图各寄宿一张图",
+    "ok": true,
+    "detail": "station=1 region=1"
+  },
+  {
+    "name": "[V3 稳健演进版] V3-ROBUST 站图与区域图类别日期轴完全一致（同筛区）",
+    "ok": true,
+    "detail": "station=['2026-12-07 周一（对照）', '2026-12-08 周二', '2026-12-09 周三'] region=['2026-12-07 周一（对照）', '2026-12-08 周二', '2026-12-09 周三']"
+  },
+  {
+    "name": "[V3 稳健演进版] V3-ROBUST 两张图标题携带同一版本号",
+    "ok": true,
+    "detail": "station_title='站图 · V3-ROBUST · 演进版 · 对照日期与同名站（实际签发范围） 业务日期 报量（已保存值）' region_title='区域图 · V3-ROBUST · 演进版 · 对照日期与同名站（区域按日合计，同站图范围） 业务日期 区域报量合计'"
+  },
+  {
+    "name": "[V3 稳健演进版] V3-ROBUST 图类别与看板数据筛区日期轴一一对应",
+    "ok": true,
+    "detail": "axis=['2026-12-07', '2026-12-08', '2026-12-09'] cat_isos=['2026-12-07', '2026-12-08', '2026-12-09']"
+  },
+  {
+    "name": "[V3 稳健演进版] V3-ROBUST 站图序列数=真实覆盖站点数 4",
+    "ok": true,
+    "detail": "series=4 coverage=['ST-A', 'ST-A-EAST', 'ST-A-WEST', 'ST-B']"
+  },
+  {
+    "name": "[V3 稳健演进版] V3-ROBUST 区域图序列数=真实覆盖区域数 4",
+    "ok": true,
+    "detail": "series=4 coverage=['RG-N', 'RG-E', 'RG-W', 'RG-S']"
+  },
+  {
+    "name": "[V3 稳健演进版] V3-ROBUST 封面覆盖主键与数据页一致",
+    "ok": true,
+    "detail": "stations=['ST-A', 'ST-A-EAST', 'ST-A-WEST', 'ST-B'] regions=['RG-N', 'RG-E', 'RG-W', 'RG-S']"
+  },
+  {
+    "name": "[V3 稳健演进版] 值班看板 17 个点查链接按主键+班次区块落点",
+    "ok": true,
+    "detail": "checked=17"
+  },
+  {
+    "name": "[V3 稳健演进版] 区域图 4 个地图标记按 station_id 落点",
+    "ok": true,
+    "detail": "checked=4"
+  },
+  {
+    "name": "[V3 稳健演进版] 站点名册 8 个主键链接自洽",
+    "ok": true,
+    "detail": "checked=8"
+  },
+  {
+    "name": "[V3 换布局版] alt-layout 含额外周一对照日期（网格/数据/图类别）",
+    "ok": true,
+    "detail": "comparison date missing"
+  },
+  {
+    "name": "[V3 换布局版] alt-layout 名册含两个显示名同为 A 的站点且主键不同",
+    "ok": true,
+    "detail": "name=A rows ids=['ST-A', 'ST-A-WEST', 'ST-A-EAST']; all ids=['ST-B', 'ST-A', 'ST-A-WEST', 'ST-A-EAST']; names=['B', 'A', 'A', 'A']"
+  },
+  {
+    "name": "[V3 换布局版] alt-layout 同名站 ST-A-EAST 周三证据=7 且键独立",
+    "ok": true,
+    "detail": "【点查证据】A（ST-A-EAST） · 2026-12-09 周三 · 上午+收班合计 · 合计 7（1 张原票）｜定位键 EV|V3-ROBUST|ST-A-EAST|2026-12-09|ALL"
+  },
+  {
+    "name": "[V3 换布局版] alt-layout 同名站 ST-A-WEST 周三证据=9 且键独立",
+    "ok": true,
+    "detail": "【点查证据】A（ST-A-WEST） · 2026-12-09 周三 · 上午+收班合计 · 合计 9（1 张原票）｜定位键 EV|V3-ROBUST|ST-A-WEST|2026-12-09|ALL"
+  },
+  {
+    "name": "[V3 换布局版] alt-layout 更换来源批次后旧 ticket 主键与值仍可定位",
+    "ok": true,
+    "detail": "batch replacement broke key traceability"
+  },
+  {
+    "name": "[V3 换布局版] alt-layout 保留核心 V2 结论 B 周三=8 两票",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "[V3 换布局版] V3-ROBUST 站图与区域图各寄宿一张图",
+    "ok": true,
+    "detail": "station=1 region=1"
+  },
+  {
+    "name": "[V3 换布局版] V3-ROBUST 站图与区域图类别日期轴完全一致（同筛区）",
+    "ok": true,
+    "detail": "station=['2026-12-08 周二', '2026-12-09 周三', '2026-12-07 周一（对照）'] region=['2026-12-08 周二', '2026-12-09 周三', '2026-12-07 周一（对照）']"
+  },
+  {
+    "name": "[V3 换布局版] V3-ROBUST 两张图标题携带同一版本号",
+    "ok": true,
+    "detail": "station_title='站图 · V3-ROBUST · 演进版 · 对照日期与同名站（实际签发范围） 业务日期 报量（已保存值）' region_title='区域图 · V3-ROBUST · 演进版 · 对照日期与同名站（区域按日合计，同站图范围） 业务日期 区域报量合计'"
+  },
+  {
+    "name": "[V3 换布局版] V3-ROBUST 图类别与看板数据筛区日期轴一一对应",
+    "ok": true,
+    "detail": "axis=['2026-12-08', '2026-12-09', '2026-12-07'] cat_isos=['2026-12-08', '2026-12-09', '2026-12-07']"
+  },
+  {
+    "name": "[V3 换布局版] V3-ROBUST 站图序列数=真实覆盖站点数 4",
+    "ok": true,
+    "detail": "series=4 coverage=['ST-B', 'ST-A', 'ST-A-WEST', 'ST-A-EAST']"
+  },
+  {
+    "name": "[V3 换布局版] V3-ROBUST 区域图序列数=真实覆盖区域数 4",
+    "ok": true,
+    "detail": "series=4 coverage=['RG-S', 'RG-N', 'RG-W', 'RG-E']"
+  },
+  {
+    "name": "[V3 换布局版] V3-ROBUST 封面覆盖主键与数据页一致",
+    "ok": true,
+    "detail": "stations=['ST-B', 'ST-A', 'ST-A-WEST', 'ST-A-EAST'] regions=['RG-S', 'RG-N', 'RG-W', 'RG-E']"
+  },
+  {
+    "name": "[V3 换布局版] 值班看板 17 个点查链接按主键+班次区块落点",
+    "ok": true,
+    "detail": "checked=17"
+  },
+  {
+    "name": "[V3 换布局版] 区域图 4 个地图标记按 station_id 落点",
+    "ok": true,
+    "detail": "checked=4"
+  },
+  {
+    "name": "[V3 换布局版] 站点名册 8 个主键链接自洽",
+    "ok": true,
+    "detail": "checked=8"
+  },
+  {
+    "name": "增量清单记录单站晚更正目标 ST-A",
+    "ok": true,
+    "detail": "{'target_station_id': 'ST-A', 'report_id': 'RPT-A-20261208-01'}"
+  },
+  {
+    "name": "增量更正只影响 A 站相关视图，不含 B 站证据/序列",
+    "ok": true,
+    "detail": "affected=['值班看板:上午/收班网格单元格 ST-A 2026-12-09', '值班看板:总览网格单元格 ST-A 2026-12-09 ALL', '区域图:区域序列 RG-N', '区域图:地图标记 ST-A', '站图:序列 ST-A（图例名含主键）', '站点名册:定义名 STN_ST-A（锚点不变）', '证据回查:块 EV|*|ST-A|2026-12-09|*'] unrelated=['V1/V2 已签发工作簿文件（冻结产物，不重新生成）', '值班看板:总览网格 ST-B 任意日期', '区域图:区域序列 RG-S（南区 B）', '区域图:地图标记 ST-B', '原票台账:其他 report_id 的历史版本（不做全量重扫）', '来源批次:ST-B 来源流水']"
+  },
+  {
+    "name": "更正事务无 tickets 全表扫描（按主键/报告/站索引访问）",
+    "ok": true,
+    "detail": "{\"statements\": 7, \"ticket_selects\": 1, \"ticket_selects_with_station_predicate\": 0, \"full_ticket_table_scans\": 0, \"full_scan_samples\": [], \"ticket_select_samples\": [\"SELECT * FROM tickets WHERE report_id='RPT-A-20261208-01' ORDER BY version DESC, ticket_id DESC LIMIT 1\"]}"
+  },
+  {
+    "name": "演示库中 A 新票=10 且旧 A 票被替代",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "演示库中 B 周三合计仍为 8（未被更正波及）",
+    "ok": true,
+    "detail": "B rows=[{'ticket_id': 'TKT-B-WED-001', 'quantity': 5.0}, {'ticket_id': 'TKT-B-WED-002', 'quantity': 3.0}] sum=8.0"
+  }
+]

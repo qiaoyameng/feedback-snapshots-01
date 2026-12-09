@@ -1,0 +1,89 @@
+GSB1109-PERSONAL-62978 duty dashboard acceptance report
+checks total=86 passed=86 failed=0
+
+PASS  [V1 旧版] V1 封面版本为 V1
+PASS  [V1 旧版] V1 A 周二证据块为 0 且含原票 TKT-A-TUE-001
+PASS  [V1 旧版] V1 B 周三证据块为 5 且仅一张原票 TKT-B-WED-001
+PASS  [V1 旧版] V1 图缓存保留 A 周二零点点位（idx=周二列, 值 0）
+PASS  [V1 旧版] V1 站图 A 周二缓存点=0（零报量仍有点）
+PASS  [V1 旧版] V1 站图 B 周三缓存点=5
+PASS  [V1 旧版] V1 冻结簿不含 V2 更正票、收班批次或 V2 版本标记
+PASS  [V1 旧版] V1 站图与区域图各寄宿一张图
+PASS  [V1 旧版] V1 站图与区域图类别日期轴完全一致（同筛区）
+PASS  [V1 旧版] V1 两张图标题携带同一版本号
+PASS  [V1 旧版] V1 图类别与看板数据筛区日期轴一一对应
+PASS  [V1 旧版] V1 站图序列数=真实覆盖站点数 2
+PASS  [V1 旧版] V1 区域图序列数=真实覆盖区域数 2
+PASS  [V1 旧版] V1 封面覆盖主键与数据页一致
+PASS  [V1 旧版] 值班看板 4 个点查链接按主键+班次区块落点
+PASS  [V1 旧版] 区域图 2 个地图标记按 station_id 落点
+PASS  [V1 旧版] 站点名册 4 个主键链接自洽
+PASS  [V2 新版] V2 工作簿包含全部八个工作表
+PASS  [V2 新版] V2 封面声明版本 V2 与覆盖主键
+PASS  [V2 新版] V2 看板数据含两个日期轴 ISO
+PASS  [V2 新版] V2 A 周二不存在合计证据块（应无点）
+PASS  [V2 新版] V2 B 周三合计证据块存在且含两张原票 5+3=8
+PASS  [V2 新版] V2 A 周三证据块为更正票 TKT-A-WED-002=8 且链回旧票
+PASS  [V2 新版] V2 班次拆分：B 上午=5 一张、B 收班=3、A 收班=8
+PASS  [V2 新版] V2 值班看板主网格 A 周二单元格为空且无链接
+PASS  [V2 新版] V2 值班看板寄宿站图
+PASS  [V2 新版] V2 站图标题含版本 V2
+PASS  [V2 新版] V2 站图有两条站点序列且名称解析到主键 ST-A/ST-B
+PASS  [V2 新版] V2 站图类别轴为周二/周三
+PASS  [V2 新版] V2 站图 A 周二缓存无点、A 周三=8
+PASS  [V2 新版] V2 站图 B 周二无点、B 周三缓存=8（两票之和）
+PASS  [V2 新版] V2 站图数值范围完整覆盖周二+周三两行（空点走 gap）
+PASS  [V2 新版] V2 区域图寄宿区域图
+PASS  [V2 新版] V2 区域图标题含 V2 且与站图同版本
+PASS  [V2 新版] V2 区域图缓存含周三区域合计 8/8
+PASS  [V2 新版] V2 原票台账含更正链三张关键票
+PASS  [V2 新版] V2 来源流水保留 B 第二来源的同份重投判定
+PASS  [V2 新版] V2 冻结范围不含 12-10 替换批次与周一对照批次
+PASS  [V2 新版] V2 定义名含 STN_ST_A / STN_ST_B 主键锚点
+PASS  [V2 新版] V2 站图与区域图各寄宿一张图
+PASS  [V2 新版] V2 站图与区域图类别日期轴完全一致（同筛区）
+PASS  [V2 新版] V2 两张图标题携带同一版本号
+PASS  [V2 新版] V2 图类别与看板数据筛区日期轴一一对应
+PASS  [V2 新版] V2 站图序列数=真实覆盖站点数 2
+PASS  [V2 新版] V2 区域图序列数=真实覆盖区域数 2
+PASS  [V2 新版] V2 封面覆盖主键与数据页一致
+PASS  [V2 新版] 值班看板 5 个点查链接按主键+班次区块落点
+PASS  [V2 新版] 区域图 2 个地图标记按 station_id 落点
+PASS  [V2 新版] 站点名册 4 个主键链接自洽
+PASS  [V3 稳健演进版] robust 含额外周一对照日期（网格/数据/图类别）
+PASS  [V3 稳健演进版] robust 名册含两个显示名同为 A 的站点且主键不同
+PASS  [V3 稳健演进版] robust 同名站 ST-A-EAST 周三证据=7 且键独立
+PASS  [V3 稳健演进版] robust 同名站 ST-A-WEST 周三证据=9 且键独立
+PASS  [V3 稳健演进版] robust 更换来源批次后旧 ticket 主键与值仍可定位
+PASS  [V3 稳健演进版] robust 保留核心 V2 结论 B 周三=8 两票
+PASS  [V3 稳健演进版] V3-ROBUST 站图与区域图各寄宿一张图
+PASS  [V3 稳健演进版] V3-ROBUST 站图与区域图类别日期轴完全一致（同筛区）
+PASS  [V3 稳健演进版] V3-ROBUST 两张图标题携带同一版本号
+PASS  [V3 稳健演进版] V3-ROBUST 图类别与看板数据筛区日期轴一一对应
+PASS  [V3 稳健演进版] V3-ROBUST 站图序列数=真实覆盖站点数 4
+PASS  [V3 稳健演进版] V3-ROBUST 区域图序列数=真实覆盖区域数 4
+PASS  [V3 稳健演进版] V3-ROBUST 封面覆盖主键与数据页一致
+PASS  [V3 稳健演进版] 值班看板 17 个点查链接按主键+班次区块落点
+PASS  [V3 稳健演进版] 区域图 4 个地图标记按 station_id 落点
+PASS  [V3 稳健演进版] 站点名册 8 个主键链接自洽
+PASS  [V3 换布局版] alt-layout 含额外周一对照日期（网格/数据/图类别）
+PASS  [V3 换布局版] alt-layout 名册含两个显示名同为 A 的站点且主键不同
+PASS  [V3 换布局版] alt-layout 同名站 ST-A-EAST 周三证据=7 且键独立
+PASS  [V3 换布局版] alt-layout 同名站 ST-A-WEST 周三证据=9 且键独立
+PASS  [V3 换布局版] alt-layout 更换来源批次后旧 ticket 主键与值仍可定位
+PASS  [V3 换布局版] alt-layout 保留核心 V2 结论 B 周三=8 两票
+PASS  [V3 换布局版] V3-ROBUST 站图与区域图各寄宿一张图
+PASS  [V3 换布局版] V3-ROBUST 站图与区域图类别日期轴完全一致（同筛区）
+PASS  [V3 换布局版] V3-ROBUST 两张图标题携带同一版本号
+PASS  [V3 换布局版] V3-ROBUST 图类别与看板数据筛区日期轴一一对应
+PASS  [V3 换布局版] V3-ROBUST 站图序列数=真实覆盖站点数 4
+PASS  [V3 换布局版] V3-ROBUST 区域图序列数=真实覆盖区域数 4
+PASS  [V3 换布局版] V3-ROBUST 封面覆盖主键与数据页一致
+PASS  [V3 换布局版] 值班看板 17 个点查链接按主键+班次区块落点
+PASS  [V3 换布局版] 区域图 4 个地图标记按 station_id 落点
+PASS  [V3 换布局版] 站点名册 8 个主键链接自洽
+PASS  增量清单记录单站晚更正目标 ST-A
+PASS  增量更正只影响 A 站相关视图，不含 B 站证据/序列
+PASS  更正事务无 tickets 全表扫描（按主键/报告/站索引访问）
+PASS  演示库中 A 新票=10 且旧 A 票被替代
+PASS  演示库中 B 周三合计仍为 8（未被更正波及）

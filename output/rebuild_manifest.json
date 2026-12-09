@@ -1,0 +1,43 @@
+{
+  "task": "single-station late correction incremental rebuild plan",
+  "principle": "Correction is keyed by report_id/ticket_id; the transaction touches only the A report chain. Workbook rendering reads indexed scope aggregates; the change set lists only views depending on the affected station/date keys.",
+  "target_station_id": "ST-A",
+  "report_id": "RPT-A-20261208-01",
+  "old_ticket_id": "TKT-A-WED-002",
+  "new_ticket_id": "TKT-A-WED-003-LATE",
+  "old_quantity": 8.0,
+  "new_quantity": 10.0,
+  "old_business_date": "2026-12-09",
+  "new_business_date": "2026-12-09",
+  "region_id": "RG-N",
+  "affected_view_ids": [
+    "值班看板:总览网格单元格 ST-A 2026-12-09 ALL",
+    "值班看板:上午/收班网格单元格 ST-A 2026-12-09",
+    "站图:序列 ST-A（图例名含主键）",
+    "区域图:地图标记 ST-A",
+    "区域图:区域序列 RG-N",
+    "证据回查:块 EV|*|ST-A|2026-12-09|*",
+    "站点名册:定义名 STN_ST-A（锚点不变）"
+  ],
+  "unrelated_view_ids": [
+    "值班看板:总览网格 ST-B 任意日期",
+    "站图:序列 ST-B",
+    "区域图:地图标记 ST-B",
+    "区域图:区域序列 RG-S（南区 B）",
+    "证据回查:ST-B 全部块与两张原票",
+    "来源批次:ST-B 来源流水",
+    "原票台账:其他 report_id 的历史版本（不做全量重扫）",
+    "V1/V2 已签发工作簿文件（冻结产物，不重新生成）"
+  ],
+  "sql_audit": {
+    "statements": 7,
+    "ticket_selects": 1,
+    "ticket_selects_with_station_predicate": 0,
+    "full_ticket_table_scans": 0,
+    "full_scan_samples": [],
+    "ticket_select_samples": [
+      "SELECT * FROM tickets WHERE report_id='RPT-A-20261208-01' ORDER BY version DESC, ticket_id DESC LIMIT 1"
+    ]
+  },
+  "workbook_rebuild_note": "XlsxWriter emits a fresh package on each render; the builder never scans raw historical tickets for chart values (it reads the materialized scope aggregates), and evidence is loaded only for the requested keyed blocks."
+}

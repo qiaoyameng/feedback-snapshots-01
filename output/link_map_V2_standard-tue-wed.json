@@ -1,0 +1,460 @@
+{
+  "file": "duty_dashboard_v2_after_correction.xlsx",
+  "issuance_id": "V2",
+  "layout_id": "standard-tue-wed",
+  "meta": {
+    "label": "新版 · 收班更正签发",
+    "issued_at": "2026-12-09T20:30:00",
+    "note": "收班更正：A 的报量项由周二 0 更正移至周三 8；B 并入第二个独立泵源报 3（同份重投已按 dedupe_key 合并）。",
+    "station_ids": [
+      "ST-A",
+      "ST-B"
+    ],
+    "region_ids": [
+      "RG-N",
+      "RG-S"
+    ],
+    "date_axis": [
+      "2026-12-08",
+      "2026-12-09"
+    ],
+    "compare_dates": [],
+    "scope_ticket_ids": [
+      "TKT-A-WED-002",
+      "TKT-B-WED-001",
+      "TKT-B-WED-002"
+    ]
+  },
+  "geometry": {
+    "station_ids": [
+      "ST-A",
+      "ST-B"
+    ],
+    "region_ids": [
+      "RG-N",
+      "RG-S"
+    ],
+    "date_axis": [
+      "2026-12-08",
+      "2026-12-09"
+    ],
+    "evidence_last_row": 42,
+    "station_matrix": {
+      "title_row": 16,
+      "header_row": 17,
+      "data_first": 18,
+      "data_last": 19,
+      "date_col": 0,
+      "columns": [
+        {
+          "key": "ST-A",
+          "col": 1,
+          "header_cell": "看板数据!B18"
+        },
+        {
+          "key": "ST-B",
+          "col": 2,
+          "header_cell": "看板数据!C18"
+        }
+      ]
+    },
+    "morning_matrix": {
+      "title_row": 21,
+      "header_row": 22,
+      "data_first": 23,
+      "data_last": 24,
+      "date_col": 0,
+      "columns": [
+        {
+          "key": "ST-A",
+          "col": 1,
+          "header_cell": "看板数据!B23"
+        },
+        {
+          "key": "ST-B",
+          "col": 2,
+          "header_cell": "看板数据!C23"
+        }
+      ]
+    },
+    "end_matrix": {
+      "title_row": 26,
+      "header_row": 27,
+      "data_first": 28,
+      "data_last": 29,
+      "date_col": 0,
+      "columns": [
+        {
+          "key": "ST-A",
+          "col": 1,
+          "header_cell": "看板数据!B28"
+        },
+        {
+          "key": "ST-B",
+          "col": 2,
+          "header_cell": "看板数据!C28"
+        }
+      ]
+    },
+    "region_matrix": {
+      "title_row": 31,
+      "header_row": 32,
+      "data_first": 33,
+      "data_last": 34,
+      "date_col": 0,
+      "columns": [
+        {
+          "key": "RG-N",
+          "col": 1,
+          "header_cell": "看板数据!B33"
+        },
+        {
+          "key": "RG-S",
+          "col": 2,
+          "header_cell": "看板数据!C33"
+        }
+      ]
+    },
+    "station_chart": {
+      "sheet": "值班看板",
+      "anchor_row": 4,
+      "anchor_col": 9,
+      "series_count": 2
+    },
+    "region_chart": {
+      "sheet": "区域图",
+      "anchor_row": 16,
+      "anchor_col": 0,
+      "series_count": 2
+    }
+  },
+  "anchors": {
+    "EV|V2|ST-A|STATION|STATION": "证据回查!$A$4",
+    "EV|V2|ST-A|2026-12-09|ALL": "证据回查!$A$9",
+    "EV|V2|ST-A|2026-12-09|END": "证据回查!$A$14",
+    "EV|V2|ST-B|STATION|STATION": "证据回查!$A$19",
+    "EV|V2|ST-B|2026-12-09|ALL": "证据回查!$A$26",
+    "EV|V2|ST-B|2026-12-09|MORNING": "证据回查!$A$33",
+    "EV|V2|ST-B|2026-12-09|END": "证据回查!$A$38"
+  },
+  "ticket_anchors": {
+    "TKT-A-WED-002": "原票台账!$A$4",
+    "TKT-B-WED-001": "原票台账!$A$5",
+    "TKT-B-WED-002": "原票台账!$A$6",
+    "TKT-A-TUE-001": "原票台账!$A$10"
+  },
+  "links": [
+    {
+      "sheet": "来源批次",
+      "ref": "K10",
+      "row": 10,
+      "col": 11,
+      "target_location": "原票台账!$A$5",
+      "evidence_key": null,
+      "station_id": "ST-B",
+      "business_date": "2026-12-09",
+      "scope": null,
+      "kind": "batch-to-ticket",
+      "display": "TKT-B-WED-001"
+    },
+    {
+      "sheet": "来源批次",
+      "ref": "K11",
+      "row": 11,
+      "col": 11,
+      "target_location": "原票台账!$A$4",
+      "evidence_key": null,
+      "station_id": "ST-A",
+      "business_date": "2026-12-09",
+      "scope": null,
+      "kind": "batch-to-ticket",
+      "display": "TKT-A-WED-002"
+    },
+    {
+      "sheet": "来源批次",
+      "ref": "K12",
+      "row": 12,
+      "col": 11,
+      "target_location": "原票台账!$A$6",
+      "evidence_key": null,
+      "station_id": "ST-B",
+      "business_date": "2026-12-09",
+      "scope": null,
+      "kind": "batch-to-ticket",
+      "display": "TKT-B-WED-002"
+    },
+    {
+      "sheet": "来源批次",
+      "ref": "K13",
+      "row": 13,
+      "col": 11,
+      "target_location": "原票台账!$A$6",
+      "evidence_key": null,
+      "station_id": "ST-B",
+      "business_date": "2026-12-09",
+      "scope": null,
+      "kind": "batch-to-ticket",
+      "display": "TKT-B-WED-002"
+    },
+    {
+      "sheet": "证据回查",
+      "ref": "A7",
+      "row": 7,
+      "col": 1,
+      "target_location": "原票台账!$A$4",
+      "evidence_key": "EV|V2|ST-A|STATION|STATION",
+      "station_id": "ST-A",
+      "business_date": "2026-12-09",
+      "scope": "STATION",
+      "kind": "evidence-to-ticket",
+      "display": "TKT-A-WED-002"
+    },
+    {
+      "sheet": "证据回查",
+      "ref": "A12",
+      "row": 12,
+      "col": 1,
+      "target_location": "原票台账!$A$4",
+      "evidence_key": "EV|V2|ST-A|2026-12-09|ALL",
+      "station_id": "ST-A",
+      "business_date": "2026-12-09",
+      "scope": "ALL",
+      "kind": "evidence-to-ticket",
+      "display": "TKT-A-WED-002"
+    },
+    {
+      "sheet": "证据回查",
+      "ref": "A17",
+      "row": 17,
+      "col": 1,
+      "target_location": "原票台账!$A$4",
+      "evidence_key": "EV|V2|ST-A|2026-12-09|END",
+      "station_id": "ST-A",
+      "business_date": "2026-12-09",
+      "scope": "END",
+      "kind": "evidence-to-ticket",
+      "display": "TKT-A-WED-002"
+    },
+    {
+      "sheet": "证据回查",
+      "ref": "A22",
+      "row": 22,
+      "col": 1,
+      "target_location": "原票台账!$A$5",
+      "evidence_key": "EV|V2|ST-B|STATION|STATION",
+      "station_id": "ST-B",
+      "business_date": "2026-12-09",
+      "scope": "STATION",
+      "kind": "evidence-to-ticket",
+      "display": "TKT-B-WED-001"
+    },
+    {
+      "sheet": "证据回查",
+      "ref": "A23",
+      "row": 23,
+      "col": 1,
+      "target_location": "原票台账!$A$6",
+      "evidence_key": "EV|V2|ST-B|STATION|STATION",
+      "station_id": "ST-B",
+      "business_date": "2026-12-09",
+      "scope": "STATION",
+      "kind": "evidence-to-ticket",
+      "display": "TKT-B-WED-002"
+    },
+    {
+      "sheet": "证据回查",
+      "ref": "A29",
+      "row": 29,
+      "col": 1,
+      "target_location": "原票台账!$A$5",
+      "evidence_key": "EV|V2|ST-B|2026-12-09|ALL",
+      "station_id": "ST-B",
+      "business_date": "2026-12-09",
+      "scope": "ALL",
+      "kind": "evidence-to-ticket",
+      "display": "TKT-B-WED-001"
+    },
+    {
+      "sheet": "证据回查",
+      "ref": "A30",
+      "row": 30,
+      "col": 1,
+      "target_location": "原票台账!$A$6",
+      "evidence_key": "EV|V2|ST-B|2026-12-09|ALL",
+      "station_id": "ST-B",
+      "business_date": "2026-12-09",
+      "scope": "ALL",
+      "kind": "evidence-to-ticket",
+      "display": "TKT-B-WED-002"
+    },
+    {
+      "sheet": "证据回查",
+      "ref": "A36",
+      "row": 36,
+      "col": 1,
+      "target_location": "原票台账!$A$5",
+      "evidence_key": "EV|V2|ST-B|2026-12-09|MORNING",
+      "station_id": "ST-B",
+      "business_date": "2026-12-09",
+      "scope": "MORNING",
+      "kind": "evidence-to-ticket",
+      "display": "TKT-B-WED-001"
+    },
+    {
+      "sheet": "证据回查",
+      "ref": "A41",
+      "row": 41,
+      "col": 1,
+      "target_location": "原票台账!$A$6",
+      "evidence_key": "EV|V2|ST-B|2026-12-09|END",
+      "station_id": "ST-B",
+      "business_date": "2026-12-09",
+      "scope": "END",
+      "kind": "evidence-to-ticket",
+      "display": "TKT-B-WED-002"
+    },
+    {
+      "sheet": "站点名册",
+      "ref": "A4",
+      "row": 4,
+      "col": 1,
+      "target_location": "证据回查!$A$4",
+      "evidence_key": "EV|V2|ST-A|STATION|STATION",
+      "station_id": "ST-A",
+      "business_date": null,
+      "scope": "STATION",
+      "kind": "registry-key",
+      "display": "ST-A"
+    },
+    {
+      "sheet": "站点名册",
+      "ref": "H4",
+      "row": 4,
+      "col": 8,
+      "target_location": "证据回查!$A$4",
+      "evidence_key": "EV|V2|ST-A|STATION|STATION",
+      "station_id": "ST-A",
+      "business_date": null,
+      "scope": "STATION",
+      "kind": "registry-evidence",
+      "display": "打开本站证据块"
+    },
+    {
+      "sheet": "站点名册",
+      "ref": "A5",
+      "row": 5,
+      "col": 1,
+      "target_location": "证据回查!$A$19",
+      "evidence_key": "EV|V2|ST-B|STATION|STATION",
+      "station_id": "ST-B",
+      "business_date": null,
+      "scope": "STATION",
+      "kind": "registry-key",
+      "display": "ST-B"
+    },
+    {
+      "sheet": "站点名册",
+      "ref": "H5",
+      "row": 5,
+      "col": 8,
+      "target_location": "证据回查!$A$19",
+      "evidence_key": "EV|V2|ST-B|STATION|STATION",
+      "station_id": "ST-B",
+      "business_date": null,
+      "scope": "STATION",
+      "kind": "registry-evidence",
+      "display": "打开本站证据块"
+    },
+    {
+      "sheet": "值班看板",
+      "ref": "D8",
+      "row": 8,
+      "col": 4,
+      "target_location": "证据回查!$A$9",
+      "evidence_key": "EV|V2|ST-A|2026-12-09|ALL",
+      "station_id": "ST-A",
+      "business_date": "2026-12-09",
+      "scope": "ALL",
+      "kind": "dashboard-cell",
+      "display": "8"
+    },
+    {
+      "sheet": "值班看板",
+      "ref": "D9",
+      "row": 9,
+      "col": 4,
+      "target_location": "证据回查!$A$26",
+      "evidence_key": "EV|V2|ST-B|2026-12-09|ALL",
+      "station_id": "ST-B",
+      "business_date": "2026-12-09",
+      "scope": "ALL",
+      "kind": "dashboard-cell",
+      "display": "8"
+    },
+    {
+      "sheet": "值班看板",
+      "ref": "D15",
+      "row": 15,
+      "col": 4,
+      "target_location": "证据回查!$A$33",
+      "evidence_key": "EV|V2|ST-B|2026-12-09|MORNING",
+      "station_id": "ST-B",
+      "business_date": "2026-12-09",
+      "scope": "MORNING",
+      "kind": "dashboard-cell",
+      "display": "5"
+    },
+    {
+      "sheet": "值班看板",
+      "ref": "D20",
+      "row": 20,
+      "col": 4,
+      "target_location": "证据回查!$A$14",
+      "evidence_key": "EV|V2|ST-A|2026-12-09|END",
+      "station_id": "ST-A",
+      "business_date": "2026-12-09",
+      "scope": "END",
+      "kind": "dashboard-cell",
+      "display": "8"
+    },
+    {
+      "sheet": "值班看板",
+      "ref": "D21",
+      "row": 21,
+      "col": 4,
+      "target_location": "证据回查!$A$38",
+      "evidence_key": "EV|V2|ST-B|2026-12-09|END",
+      "station_id": "ST-B",
+      "business_date": "2026-12-09",
+      "scope": "END",
+      "kind": "dashboard-cell",
+      "display": "3"
+    },
+    {
+      "sheet": "区域图",
+      "ref": "E5",
+      "row": 5,
+      "col": 5,
+      "target_location": "证据回查!$A$4",
+      "evidence_key": "EV|V2|ST-A|STATION|STATION",
+      "station_id": "ST-A",
+      "business_date": null,
+      "scope": "STATION",
+      "kind": "map-marker",
+      "display": "A\nST-A\n12-09 8"
+    },
+    {
+      "sheet": "区域图",
+      "ref": "O11",
+      "row": 11,
+      "col": 15,
+      "target_location": "证据回查!$A$19",
+      "evidence_key": "EV|V2|ST-B|STATION|STATION",
+      "station_id": "ST-B",
+      "business_date": null,
+      "scope": "STATION",
+      "kind": "map-marker",
+      "display": "B\nST-B\n12-09 8"
+    }
+  ]
+}

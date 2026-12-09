@@ -1,0 +1,157 @@
+{
+  "books": [
+    {
+      "file": "duty_dashboard_v1_before_correction.xlsx",
+      "label": "V1 旧版（上午首次签发）",
+      "issuance_id": "V1",
+      "layout_id": "standard-tue-wed",
+      "meta": {
+        "label": "旧版 · 上午首次签发",
+        "issued_at": "2026-12-09T08:30:00",
+        "note": "上午批次实际签发范围：A 周二报 0；B 周三报 5。",
+        "station_ids": [
+          "ST-A",
+          "ST-B"
+        ],
+        "region_ids": [
+          "RG-N",
+          "RG-S"
+        ],
+        "date_axis": [
+          "2026-12-08",
+          "2026-12-09"
+        ],
+        "compare_dates": [],
+        "scope_ticket_ids": [
+          "TKT-A-TUE-001",
+          "TKT-B-WED-001"
+        ]
+      },
+      "link_count": 18,
+      "evidence_block_count": 6,
+      "link_map": "link_map_V1_standard-tue-wed.json"
+    },
+    {
+      "file": "duty_dashboard_v2_after_correction.xlsx",
+      "label": "V2 新版（收班更正签发）",
+      "issuance_id": "V2",
+      "layout_id": "standard-tue-wed",
+      "meta": {
+        "label": "新版 · 收班更正签发",
+        "issued_at": "2026-12-09T20:30:00",
+        "note": "收班更正：A 的报量项由周二 0 更正移至周三 8；B 并入第二个独立泵源报 3（同份重投已按 dedupe_key 合并）。",
+        "station_ids": [
+          "ST-A",
+          "ST-B"
+        ],
+        "region_ids": [
+          "RG-N",
+          "RG-S"
+        ],
+        "date_axis": [
+          "2026-12-08",
+          "2026-12-09"
+        ],
+        "compare_dates": [],
+        "scope_ticket_ids": [
+          "TKT-A-WED-002",
+          "TKT-B-WED-001",
+          "TKT-B-WED-002"
+        ]
+      },
+      "link_count": 24,
+      "evidence_block_count": 7,
+      "link_map": "link_map_V2_standard-tue-wed.json"
+    },
+    {
+      "file": "duty_dashboard_robust_keyed.xlsx",
+      "label": "V3 演进版（对照日期+同名站+换批次）",
+      "issuance_id": "V3-ROBUST",
+      "layout_id": "robust-mon-compare",
+      "meta": {
+        "label": "演进版 · 对照日期与同名站",
+        "issued_at": "2026-12-10T09:00:00",
+        "note": "插入周一对照日期；加入两个显示名同为 A 的站点；收班来源批次更换为替换批次，ticket 主键不变。",
+        "station_ids": [
+          "ST-A",
+          "ST-A-EAST",
+          "ST-A-WEST",
+          "ST-B"
+        ],
+        "region_ids": [
+          "RG-N",
+          "RG-E",
+          "RG-W",
+          "RG-S"
+        ],
+        "date_axis": [
+          "2026-12-07",
+          "2026-12-08",
+          "2026-12-09"
+        ],
+        "compare_dates": [
+          "2026-12-07"
+        ],
+        "scope_ticket_ids": [
+          "TKT-A-MON-CMP",
+          "TKT-XE-MON-001",
+          "TKT-XW-MON-002",
+          "TKT-B-MON-CMP",
+          "TKT-A-WED-002",
+          "TKT-XE-WED-007",
+          "TKT-XW-WED-009",
+          "TKT-B-WED-001",
+          "TKT-B-WED-002"
+        ]
+      },
+      "link_count": 66,
+      "evidence_block_count": 21,
+      "link_map": "link_map_V3-ROBUST_robust-mon-compare.json"
+    },
+    {
+      "file": "duty_dashboard_robust_alt_layout.xlsx",
+      "label": "V3 换布局版（列序/站序改变）",
+      "issuance_id": "V3-ROBUST",
+      "layout_id": "alt-reordered",
+      "meta": {
+        "label": "演进版 · 对照日期与同名站",
+        "issued_at": "2026-12-10T09:00:00",
+        "note": "插入周一对照日期；加入两个显示名同为 A 的站点；收班来源批次更换为替换批次，ticket 主键不变。",
+        "station_ids": [
+          "ST-B",
+          "ST-A",
+          "ST-A-WEST",
+          "ST-A-EAST"
+        ],
+        "region_ids": [
+          "RG-S",
+          "RG-N",
+          "RG-W",
+          "RG-E"
+        ],
+        "date_axis": [
+          "2026-12-08",
+          "2026-12-09",
+          "2026-12-07"
+        ],
+        "compare_dates": [
+          "2026-12-07"
+        ],
+        "scope_ticket_ids": [
+          "TKT-A-MON-CMP",
+          "TKT-XE-MON-001",
+          "TKT-XW-MON-002",
+          "TKT-B-MON-CMP",
+          "TKT-A-WED-002",
+          "TKT-XE-WED-007",
+          "TKT-XW-WED-009",
+          "TKT-B-WED-001",
+          "TKT-B-WED-002"
+        ]
+      },
+      "link_count": 66,
+      "evidence_block_count": 21,
+      "link_map": "link_map_V3-ROBUST_alt-reordered.json"
+    }
+  ]
+}
