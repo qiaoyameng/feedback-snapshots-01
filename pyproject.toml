@@ -33,5 +33,5 @@ Issues = "https://github.com/jmcnamara/XlsxWriter/issues"
 Changelog = "https://github.com/jmcnamara/XlsxWriter/blob/main/Changes"
 
 [tool.setuptools]
-packages = ["xlsxwriter"]
+packages = ["xlsxwriter", "weekly_report"]
 script-files = ["examples/vba_extract.py"]
