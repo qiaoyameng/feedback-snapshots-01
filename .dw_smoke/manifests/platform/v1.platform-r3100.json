@@ -1,0 +1,23 @@
+{
+  "parts": [
+    {
+      "lane": "primary",
+      "name": "platform-v1-primary",
+      "path": "volumes/platform/v1.primary.txt",
+      "rows": 40000,
+      "start_row": 1
+    },
+    {
+      "lane": "correction",
+      "name": "platform-v1-correction",
+      "path": "volumes/platform/v1.correction.txt",
+      "rows": 16000,
+      "start_row": 24001
+    }
+  ],
+  "revision_id": "platform-r3100",
+  "source": "platform",
+  "volume": 1,
+  "warehouse": "w001"
+}
+cdfcf42f3c4a5a7d61afbc0a7836df9419df20a7ef9c128a8a748aa7b1175c98
