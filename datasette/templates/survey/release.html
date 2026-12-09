@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}{{ survey_title }} · 地区调查看板{% endblock %}
+
+{% block extra_head %}
+<style>
+.survey-board { font-size: 14px; }
+.survey-board h1 { font-size: 1.6em; margin: 0.2em 0 0.4em; }
+.survey-board h2 { font-size: 1.2em; margin: 1.4em 0 0.5em; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+.survey-board .muted { color: #666; }
+.survey-board .note { background: #f5f7fa; border-left: 4px solid #4a78c2; padding: 10px 14px; margin: 12px 0; border-radius: 2px; }
+.survey-board table.survey-table { border-collapse: collapse; width: 100%; margin: 10px 0; background: #fff; }
+.survey-board table.survey-table th, .survey-board table.survey-table td { border: 1px solid #d9d9d9; padding: 7px 10px; text-align: left; vertical-align: top; }
+.survey-board table.survey-table th { background: #f0f2f5; font-weight: 600; white-space: nowrap; }
+.survey-board table.survey-table td.num, .survey-board table.survey-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.survey-board .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.survey-board .badge-ok { background: #e3f4e8; color: #1d7a3c; }
+.survey-board .badge-conflict { background: #fde8e8; color: #b42318; }
+.survey-board .badge-empty { background: #eee; color: #555; }
+.survey-board .conflict-panel { border: 1px solid #f3b4b4; background: #fff7f7; border-radius: 6px; padding: 12px 16px; margin: 12px 0; }
+.survey-board .conflict-panel h3 { margin: 0 0 6px; color: #b42318; font-size: 1em; }
+.survey-board .move-panel { border: 1px solid #b9d3f3; background: #f5f9ff; border-radius: 6px; padding: 12px 16px; margin: 12px 0; }
+.survey-board .toolbar { margin: 10px 0; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.survey-board .cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
+.survey-board .card { flex: 1 1 180px; min-width: 180px; border: 1px solid #d9d9d9; border-radius: 6px; padding: 12px 14px; background: #fff; }
+.survey-board .card .label { color: #666; font-size: 12px; }
+.survey-board .card .value { font-size: 1.5em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.survey-board .card .sub { color: #666; font-size: 12px; }
+.survey-board code { background: #f0f2f5; padding: 1px 5px; border-radius: 3px; }
+.survey-board .version-picker a { display: inline-block; margin-right: 10px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="survey-board">
+  <p><a href="{{ board_path }}">← 地区调查看板</a></p>
+  <h1>{{ report.label or release_id }}</h1>
+  <p class="muted">
+    签发版 <code>{{ release_id }}</code>（第 {{ report.version }} 版）· 期间 <code>{{ report.period_id }}</code>
+    · 签发时间 {{ report.issued_at }} · 输入批次 {{ report.issued_from_batches|join(", ") }}
+  </p>
+  <div class="note">
+    本页区域汇总、分页明细与导出全部读取签发版 <code>{{ release_id }}</code> 的冻结快照；
+    之后的补报只会创建新签发版，不会改动本版与正在查阅本版的请求。
+  </div>
+  <div class="toolbar">
+    <a href="{{ report_json_url }}">完整 JSON</a>
+    <a href="{{ summary_csv_url }}">区域汇总 CSV</a>
+    <a href="{{ observations_csv_url }}">全部观测明细 CSV</a>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="label">本期全框 P50（已确认观测）</div>
+      <div class="value">{% if report.period_quantile.p50 is not none %}{{ report.period_quantile.p50 }}{% else %}—{% endif %}</div>
+      <div class="sub">区间 {{ report.period_quantile.quantile_interval.p50[0] }}–{{ report.period_quantile.quantile_interval.p50[1] }}</div>
+    </div>
+    <div class="card">
+      <div class="label">本期全框 P95（已确认观测）</div>
+      <div class="value">{% if report.period_quantile.p95 is not none %}{{ report.period_quantile.p95 }}{% else %}—{% endif %}</div>
+      <div class="sub">区间 {{ report.period_quantile.quantile_interval.p95[0] }}–{{ report.period_quantile.quantile_interval.p95[1] }}</div>
+    </div>
+    <div class="card">
+      <div class="label">调查框 / 已确认 / 冲突</div>
+      <div class="value">{{ report.totals.frame_person_count }} / {{ report.totals.confirmed_person_count }} / {{ report.totals.conflict_person_count }}</div>
+      <div class="sub">缺报 {{ report.totals.missing_person_count }} 人 · {{ report.totals.region_count }} 个地区</div>
+    </div>
+  </div>
+
+  {% if releases|length > 1 %}
+  <h2>切换签发版</h2>
+  <p class="version-picker">
+    {% for item in releases %}
+      {% if item.release_id == release_id %}
+        <strong><code>{{ item.release_id }}</code></strong>
+      {% else %}
+        <a href="{{ board_path }}/releases/{{ item.release_id }}"><code>{{ item.release_id }}</code></a>
+      {% endif %}
+    {% endfor %}
+  </p>
+  {% endif %}
+
+  <h2>按地区发布的覆盖率与分位</h2>
+  <table class="survey-table">
+    <thead>
+      <tr>
+        <th>地区</th><th class="num">调查框人数</th><th class="num">正式权重合计</th>
+        <th class="num">已确认人数</th><th class="num">覆盖权重</th>
+        <th class="num">人数覆盖</th><th class="num">权重覆盖</th>
+        <th class="num">P50</th><th class="num">P95</th><th>分位状态</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in region_rows %}
+      {% set region = row.region %}
+      <tr>
+        <td><strong>{{ region.region_label }}</strong><br><span class="muted"><code>{{ region.region_id }}</code></span></td>
+        <td class="num">{{ region.frame_count }}</td>
+        <td class="num">{{ region.frame_weight }}</td>
+        <td class="num">{{ region.confirmed_count }}</td>
+        <td class="num">{{ region.covered_weight }}</td>
+        <td class="num">{% if region.headcount_coverage is not none %}{{ (region.headcount_coverage * 100)|round(2) }}%{% else %}—{% endif %}</td>
+        <td class="num">{% if region.weight_coverage is not none %}{{ (region.weight_coverage * 100)|round(2) }}%{% else %}—{% endif %}</td>
+        <td class="num">{% if region.p50 is not none %}{{ region.p50 }}{% else %}—{% endif %}</td>
+        <td class="num">{% if region.p95 is not none %}{{ region.p95 }}{% else %}—{% endif %}</td>
+        <td>
+          {% if region.quantile_status == "conflict" %}
+            <span class="badge badge-conflict">冲突 · 不给确定分位</span>
+          {% elif region.quantile_status == "empty" %}
+            <span class="badge badge-empty">无确认观测</span>
+          {% else %}
+            <span class="badge badge-ok">已发布</span>
+          {% endif %}
+          {% if region.missing_count %}<div class="muted">缺报 {{ region.missing_count }} 人 / 权重 {{ region.missing_weight }}</div>{% endif %}
+          {% if region.conflict_count %}<div class="muted">冲突 {{ region.conflict_count }} 组</div>{% endif %}
+        </td>
+        <td><a href="{{ row.links.page }}">地区详情与分页</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted">
+    口径：人数覆盖 = 本版采用的已确认受访者数 / 调查框人数；权重覆盖 = 已确认者正式权重之和 / 调查框正式权重之和；
+    P50/P95 为已确认观测的加权最近秩分位，观测合法范围 0–100。
+    缺报权重影响结果区间（见各地区详情），但缺报值无确定值。
+  </p>
+
+  {% if report.moves %}
+  <h2>地区更正（补报迁移）</h2>
+  {% for move in report.moves %}
+  <div class="move-panel">
+    <h3>{{ move.person_id }}：{{ move.from_region_id }} → {{ move.to_region_id }}（采用值 {{ move.value }}）</h3>
+    <p class="explain">{{ move.explanation_zh }}</p>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  {% if report.conflicts %}
+  <h2>跨地区冲突与各端解释</h2>
+  {% for conflict in report.conflicts %}
+  <div class="conflict-panel">
+    <h3>冲突 {{ conflict.conflict_key }} · 受访者 {{ conflict.person_id }} · 涉及地区 {{ conflict.regions|join("、") }}</h3>
+    <p class="explain">{{ conflict.explanation_zh }}</p>
+    <table class="survey-table">
+      <thead><tr><th>签票</th><th>批次</th><th>地区</th><th class="num">有效值</th><th>更正票</th></tr></thead>
+      <tbody>
+        {% for ballot in conflict.ballots %}
+        <tr>
+          <td><code>{{ ballot.ballot_id }}</code></td>
+          <td><code>{{ ballot.batch_id }}</code>{% if ballot.batch_label %} <span class="muted">{{ ballot.batch_label }}</span>{% endif %}</td>
+          <td>{{ ballot.region_id }}</td>
+          <td class="num">{{ ballot.value }}</td>
+          <td>{% if ballot.is_correction %}是{% else %}否{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p>
+      {% for region_id in conflict.regions %}
+        <a href="{{ board_path }}/releases/{{ release_id }}/regions/{{ region_id }}">{{ region_id }} 端报告与解释 →</a>{% if not loop.last %} · {% endif %}
+      {% endfor %}
+    </p>
+  </div>
+  {% endfor %}
+  {% endif %}
+</div>
+{% endblock %}

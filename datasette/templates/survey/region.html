@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}{{ region.region_label }} · {{ survey_title }}{% endblock %}
+
+{% block extra_head %}
+<style>
+.survey-board { font-size: 14px; }
+.survey-board h1 { font-size: 1.6em; margin: 0.2em 0 0.4em; }
+.survey-board h2 { font-size: 1.2em; margin: 1.4em 0 0.5em; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+.survey-board .muted { color: #666; }
+.survey-board .note { background: #f5f7fa; border-left: 4px solid #4a78c2; padding: 10px 14px; margin: 12px 0; border-radius: 2px; }
+.survey-board table.survey-table { border-collapse: collapse; width: 100%; margin: 10px 0; background: #fff; }
+.survey-board table.survey-table th, .survey-board table.survey-table td { border: 1px solid #d9d9d9; padding: 7px 10px; text-align: left; vertical-align: top; }
+.survey-board table.survey-table th { background: #f0f2f5; font-weight: 600; white-space: nowrap; }
+.survey-board table.survey-table td.num, .survey-board table.survey-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.survey-board .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.survey-board .badge-ok { background: #e3f4e8; color: #1d7a3c; }
+.survey-board .badge-conflict { background: #fde8e8; color: #b42318; }
+.survey-board .badge-empty { background: #eee; color: #555; }
+.survey-board .badge-confirmed { background: #e3f4e8; color: #1d7a3c; }
+.survey-board .badge-missing { background: #fff4e0; color: #9a6700; }
+.survey-board .badge-conflict-person { background: #fde8e8; color: #b42318; }
+.survey-board .cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
+.survey-board .card { flex: 1 1 160px; min-width: 160px; border: 1px solid #d9d9d9; border-radius: 6px; padding: 12px 14px; background: #fff; }
+.survey-board .card .label { color: #666; font-size: 12px; }
+.survey-board .card .value { font-size: 1.7em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.survey-board .card .value.withheld { color: #b42318; font-size: 1.2em; }
+.survey-board .card .sub { color: #666; font-size: 12px; }
+.survey-board .conflict-panel { border: 1px solid #f3b4b4; background: #fff7f7; border-radius: 6px; padding: 12px 16px; margin: 12px 0; }
+.survey-board .conflict-panel h3 { margin: 0 0 6px; color: #b42318; font-size: 1em; }
+.survey-board .explain { line-height: 1.7; }
+.survey-board .chart { position: relative; height: 110px; margin: 22px 10px 10px; border-bottom: 2px solid #888; }
+.survey-board .chart .axis-tick { position: absolute; bottom: -22px; transform: translateX(-50%); font-size: 11px; color: #666; }
+.survey-board .chart .dot { position: absolute; bottom: 20px; width: 14px; height: 14px; border-radius: 50%; background: #2f6fb3; border: 2px solid #1c4e80; transform: translateX(-50%); }
+.survey-board .chart .dot.zero-weight { background: #fff; border-color: #b42318; width: 16px; height: 16px; bottom: 19px; }
+.survey-board .chart .dot.zero-value { box-shadow: 0 0 0 3px rgba(47,111,179,.25); }
+.survey-board .chart .qmarker { position: absolute; top: 6px; bottom: 0; width: 0; border-left: 2px dashed #1d7a3c; }
+.survey-board .chart .qmarker.p95 { border-left-color: #9a6700; }
+.survey-board .chart .qmarker span { position: absolute; top: -2px; left: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.survey-board .legend { font-size: 12px; color: #555; margin: 30px 0 0; }
+.survey-board .legend .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: middle; margin: 0 4px 0 12px; }
+.survey-board .pager { margin: 14px 0; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.survey-board .pager a, .survey-board .pager span.current, .survey-board .pager span.gap { border: 1px solid #ccc; border-radius: 4px; padding: 4px 10px; text-decoration: none; color: #2456a6; background: #fff; }
+.survey-board .pager span.current { background: #2456a6; color: #fff; border-color: #2456a6; }
+.survey-board .pager span.gap { border: none; background: transparent; }
+.survey-board .toolbar { margin: 10px 0; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.survey-board .filter-form { display: inline-flex; gap: 8px; align-items: center; }
+.survey-board code { background: #f0f2f5; padding: 1px 5px; border-radius: 3px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="survey-board">
+  <p>
+    <a href="{{ release_url }}">← 签发版 {{ release_id }} 汇总</a>
+    · <a href="{{ board_path }}">看板首页</a>
+  </p>
+  <h1>{{ region.region_label }} <span class="muted"><code>{{ region_id }}</code></span></h1>
+  <p class="muted">签发版 <code>{{ release_id }}</code>（第 {{ bundle.version }} 版）· {{ bundle.label }} · {{ bundle.issued_at }}</p>
+
+  <div class="note">
+    本页所有指标、图表点位与分页明细均来自签发版 <code>{{ release_id }}</code> 的冻结快照；
+    分页链接始终携带该版本，翻页、筛选与 CSV 导出不会落到后续签发版。
+    观测合法范围为闭区间 <strong>0–100</strong>；真实值 0 与权重 0 都是有效实收。
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <div class="label">人数覆盖（已确认 / 调查框）</div>
+      <div class="value">{% if region.headcount_coverage is not none %}{{ (region.headcount_coverage * 100)|round(1) }}%{% else %}—{% endif %}</div>
+      <div class="sub">{{ region.confirmed_count }} / {{ region.frame_count }} 人</div>
+    </div>
+    <div class="card">
+      <div class="label">权重覆盖（正式权重）</div>
+      <div class="value">{% if region.weight_coverage is not none %}{{ (region.weight_coverage * 100)|round(1) }}%{% else %}—{% endif %}</div>
+      <div class="sub">{{ region.covered_weight }} / {{ region.frame_weight }}</div>
+    </div>
+    <div class="card">
+      <div class="label">本期 P50（加权最近秩）</div>
+      {% if region.quantile_status == "conflict" %}
+        <div class="value withheld">冲突，不予确定</div>
+      {% elif region.p50 is not none %}<div class="value">{{ region.p50 }}</div>
+      {% else %}<div class="value">—</div>{% endif %}
+      <div class="sub">确认观测权重合计 {{ region.quantile_weight_total }}</div>
+    </div>
+    <div class="card">
+      <div class="label">本期 P95（加权最近秩）</div>
+      {% if region.quantile_status == "conflict" %}
+        <div class="value withheld">冲突，不予确定</div>
+      {% elif region.p95 is not none %}<div class="value">{{ region.p95 }}</div>
+      {% else %}<div class="value">—</div>{% endif %}
+      <div class="sub">最近秩 · 无插值</div>
+    </div>
+    <div class="card">
+      <div class="label">缺报（权重影响区间）</div>
+      <div class="value">{{ region.missing_count }} 人</div>
+      <div class="sub">缺报权重 {{ region.missing_weight }}；无确定值</div>
+    </div>
+    <div class="card">
+      <div class="label">冲突 / 非法票</div>
+      <div class="value">{{ region.conflict_count }} / {{ region.rejected_ballot_count }}</div>
+      <div class="sub">冲突组 / 超出 0–100 被拒票</div>
+    </div>
+  </div>
+
+  <h2>分位结果区间（缺报不确定性）</h2>
+  <table class="survey-table">
+    <thead><tr><th>分位</th><th class="num">确定值（仅已确认观测）</th><th class="num">区间下界（缺报置 0）</th><th class="num">区间上界（缺报置 100）</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>P50</td>
+        <td class="num">{% if region.p50 is not none %}{{ region.p50 }}{% else %}—{% endif %}</td>
+        <td class="num">{{ region.quantile_interval.p50[0] if region.quantile_interval.p50[0] is not none else "—" }}</td>
+        <td class="num">{{ region.quantile_interval.p50[1] if region.quantile_interval.p50[1] is not none else "—" }}</td>
+      </tr>
+      <tr>
+        <td>P95</td>
+        <td class="num">{% if region.p95 is not none %}{{ region.p95 }}{% else %}—{% endif %}</td>
+        <td class="num">{{ region.quantile_interval.p95[0] if region.quantile_interval.p95[0] is not none else "—" }}</td>
+        <td class="num">{{ region.quantile_interval.p95[1] if region.quantile_interval.p95[1] is not none else "—" }}</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="muted">{{ region.quantile_interval.assumption_zh }}</p>
+
+  {% if region.conflicts %}
+  <h2>冲突解释（同时符合真实签票）</h2>
+  {% for conflict in region.conflicts %}
+  <div class="conflict-panel">
+    <h3>受访者 {{ conflict.person_id }} · 本端 {{ region_id }} 收到的相冲签票</h3>
+    <p class="explain">{{ conflict.explanation_zh }}</p>
+    <table class="survey-table">
+      <thead><tr><th>签票编号</th><th>来源批次</th><th>申报地区</th><th class="num">有效值</th><th>性质</th></tr></thead>
+      <tbody>
+        {% for ballot in conflict.ballots %}
+        <tr>
+          <td><code>{{ ballot.ballot_id }}</code></td>
+          <td><code>{{ ballot.batch_id }}</code>{% if ballot.batch_label %} <span class="muted">{{ ballot.batch_label }}</span>{% endif %}</td>
+          <td>{{ ballot.region_id }}</td>
+          <td class="num">{{ ballot.value }}</td>
+          <td>{% if ballot.is_correction %}补报更正{% else %}普通签票{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="muted">同一人在全批只能采用一个相容值及归属；冲突未消解前，本地区不发布确定 P50/P95。各涉及端均保留同一份真票解释。</p>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <h2>已确认观测分布（0–100）</h2>
+  <div class="chart" aria-label="已确认观测值分布图">
+    {% for tick in [0, 25, 50, 75, 100] %}
+      <span class="axis-tick" style="left: {{ tick }}%">{{ tick }}</span>
+    {% endfor %}
+    {% if region.quantile_status == "ok" %}
+      {% if region.p50 is not none %}<div class="qmarker" style="left: {{ region.p50 }}%"><span>P50={{ region.p50 }}</span></div>{% endif %}
+      {% if region.p95 is not none %}<div class="qmarker p95" style="left: {{ region.p95 }}%"><span>P95={{ region.p95 }}</span></div>{% endif %}
+    {% endif %}
+    {% for obs in region.confirmed_observations %}
+      <span class="dot{% if obs.weight == 0 %} zero-weight{% endif %}{% if obs.value == 0 %} zero-value{% endif %}"
+            style="left: {{ obs.value }}%;"
+            title="{{ obs.person_id }}：值 {{ obs.value }}，权重 {{ obs.weight }}，票 {{ obs.ballot_id }}"></span>
+    {% endfor %}
+  </div>
+  <p class="legend">
+    每个点是一名已确认受访者的采用值；<span class="swatch" style="background:#2f6fb3;border:2px solid #1c4e80"></span>正权重
+    <span class="swatch" style="background:#fff;border:2px solid #b42318"></span>权重为 0（仍算实收，不贡献加权秩）
+    <span class="swatch" style="background:#2f6fb3;box-shadow:0 0 0 3px rgba(47,111,179,.25)"></span>真实值为 0（保留在秩首）
+    绿色虚线 P50、琥珀色虚线 P95（冲突时不绘制确定分位线）。
+  </p>
+
+  <h2>本地区快照明细（分页）</h2>
+  <div class="toolbar">
+    <form class="filter-form" method="get" action="{{ links.page }}">
+      <label>每页
+        <select name="page_size" onchange="this.form.submit()">
+          {% for size in [5, 10, 25, 50] %}
+            <option value="{{ size }}"{% if page_size == size %} selected{% endif %}>{{ size }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>状态
+        <select name="status" onchange="this.form.submit()">
+          <option value=""{% if not status_filter %} selected{% endif %}>全部</option>
+          <option value="confirmed"{% if status_filter == "confirmed" %} selected{% endif %}>已确认</option>
+          <option value="missing"{% if status_filter == "missing" %} selected{% endif %}>缺报</option>
+          <option value="conflict"{% if status_filter == "conflict" %} selected{% endif %}>冲突</option>
+        </select>
+      </label>
+      <noscript><button type="submit">应用</button></noscript>
+    </form>
+    <a href="{{ links.json }}">本地区 JSON</a>
+    <a href="{{ links.observations_json }}">明细分页 JSON</a>
+    <a href="{{ links.observations_csv }}">明细 CSV（本版全部行）</a>
+  </div>
+
+  <table class="survey-table">
+    <thead>
+      <tr><th>受访者</th><th>快照归属地区</th><th>调查框原属</th><th>状态</th><th class="num">观测值</th><th class="num">正式权重</th><th>采纳票 / 冲突键</th></tr>
+    </thead>
+    <tbody>
+      {% for row in page_data.rows %}
+      <tr>
+        <td><code>{{ row.person_id }}</code></td>
+        <td>{{ row.region_id }}</td>
+        <td class="muted">{{ row.frame_region_id or "—" }}</td>
+        <td>
+          {% if row.status == "confirmed" %}<span class="badge badge-confirmed">已确认实收</span>
+          {% elif row.status == "missing" %}<span class="badge badge-missing">缺报（在分母）</span>
+          {% elif row.status == "conflict" %}<span class="badge badge-conflict-person">冲突待定</span>
+          {% else %}<span class="badge badge-empty">{{ row.status }}</span>{% endif %}
+        </td>
+        <td class="num">{% if row.value is not none %}{{ row.value }}{% else %}—{% endif %}</td>
+        <td class="num">{{ row.weight }}</td>
+        <td>
+          {% if row.adopted_ballot_id %}<code>{{ row.adopted_ballot_id }}</code>{% endif %}
+          {% if row.conflict_key %}<div class="muted"><code>{{ row.conflict_key }}</code></div>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="muted">当前筛选下没有快照行。</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p class="muted">第 {{ page_data.page }} / {{ page_data.total_pages }} 页 · 共 {{ page_data.total }} 行 · 每页 {{ page_data.page_size }} 行 · 版本 {{ page_data.release_id }}</p>
+  <nav class="pager" aria-label="分页">
+    {% if page_data.previous_page %}<a href="{{ page_url(page_data.previous_page) }}">← 上一页</a>{% endif %}
+    {% for item in pagination_pages %}
+      {% if item == "…" %}<span class="gap">…</span>
+      {% elif item == page_data.page %}<span class="current">{{ item }}</span>
+      {% else %}<a href="{{ page_url(item) }}">{{ item }}</a>{% endif %}
+    {% endfor %}
+    {% if page_data.next_page %}<a href="{{ page_url(page_data.next_page) }}">下一页 →</a>{% endif %}
+  </nav>
+</div>
+{% endblock %}

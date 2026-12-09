@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}地区调查看板 · Datasette{% endblock %}
+
+{% block extra_head %}
+<style>
+.survey-board { font-size: 14px; }
+.survey-board h1 { font-size: 1.6em; margin: 0.2em 0 0.4em; }
+.survey-board h2 { font-size: 1.2em; margin: 1.4em 0 0.5em; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+.survey-board .muted { color: #666; }
+.survey-board .note { background: #f5f7fa; border-left: 4px solid #4a78c2; padding: 10px 14px; margin: 12px 0; border-radius: 2px; }
+.survey-board table.survey-table { border-collapse: collapse; width: 100%; margin: 10px 0; background: #fff; }
+.survey-board table.survey-table th, .survey-board table.survey-table td { border: 1px solid #d9d9d9; padding: 7px 10px; text-align: left; vertical-align: top; }
+.survey-board table.survey-table th { background: #f0f2f5; font-weight: 600; white-space: nowrap; }
+.survey-board table.survey-table td.num, .survey-board table.survey-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.survey-board .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.survey-board .badge-ok { background: #e3f4e8; color: #1d7a3c; }
+.survey-board .badge-conflict { background: #fde8e8; color: #b42318; }
+.survey-board .badge-empty { background: #eee; color: #555; }
+.survey-board .badge-confirmed { background: #e3f4e8; color: #1d7a3c; }
+.survey-board .badge-missing { background: #fff4e0; color: #9a6700; }
+.survey-board .badge-conflict-person { background: #fde8e8; color: #b42318; }
+.survey-board .cards { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0; }
+.survey-board .card { flex: 1 1 150px; min-width: 150px; border: 1px solid #d9d9d9; border-radius: 6px; padding: 12px 14px; background: #fff; }
+.survey-board .card .label { color: #666; font-size: 12px; }
+.survey-board .card .value { font-size: 1.7em; font-weight: 700; font-variant-numeric: tabular-nums; }
+.survey-board .card .sub { color: #666; font-size: 12px; }
+.survey-board .conflict-panel { border: 1px solid #f3b4b4; background: #fff7f7; border-radius: 6px; padding: 12px 16px; margin: 12px 0; }
+.survey-board .conflict-panel h3 { margin: 0 0 6px; color: #b42318; font-size: 1em; }
+.survey-board .explain { line-height: 1.7; }
+.survey-board .chart { position: relative; height: 96px; margin: 18px 8px 8px; border-bottom: 2px solid #888; background: linear-gradient(to top, #fafafa 0, #fafafa 49%, #eee 49%, #eee 51%, #fafafa 51%, #fafafa 100%); }
+.survey-board .chart .axis-tick { position: absolute; bottom: -20px; transform: translateX(-50%); font-size: 11px; color: #666; }
+.survey-board .chart .dot { position: absolute; bottom: 18px; width: 14px; height: 14px; border-radius: 50%; background: #2f6fb3; border: 2px solid #1c4e80; transform: translateX(-50%); }
+.survey-board .chart .dot.zero-weight { background: #fff; border-color: #b42318; border-width: 2px; width: 16px; height: 16px; bottom: 17px; }
+.survey-board .chart .dot.zero-value { box-shadow: 0 0 0 3px rgba(47,111,179,.25); }
+.survey-board .chart .qmarker { position: absolute; top: 0; bottom: 0; width: 0; border-left: 2px dashed #1d7a3c; }
+.survey-board .chart .qmarker.p95 { border-left-color: #9a6700; }
+.survey-board .chart .qmarker span { position: absolute; top: -2px; left: 4px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.survey-board .legend { font-size: 12px; color: #555; margin: 26px 0 0; }
+.survey-board .legend .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: middle; margin: 0 4px 0 12px; }
+.survey-board .pager { margin: 14px 0; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.survey-board .pager a, .survey-board .pager span.current { border: 1px solid #ccc; border-radius: 4px; padding: 4px 10px; text-decoration: none; color: #2456a6; background: #fff; }
+.survey-board .pager span.current { background: #2456a6; color: #fff; border-color: #2456a6; }
+.survey-board .toolbar { margin: 10px 0; display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.survey-board .toolbar a { text-decoration: none; }
+.survey-board code { background: #f0f2f5; padding: 1px 5px; border-radius: 3px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="survey-board">
+  <h1>地区调查：人数覆盖、权重覆盖与已确认观测加权分位</h1>
+  <p class="muted">
+    看板按<strong>签发版</strong>冻结发布。覆盖率分母始终是调查框内全部成员（含未交表者），
+    分位为已确认观测的<strong>最近秩加权分位</strong>（P50/P95，观测合法范围 0–100）。
+    分页、区域汇总与 CSV 导出都引用同一个 <code>release_id</code>。
+    JSON 索引：<a href="{{ releases_json_url }}"><code>{{ releases_json_url }}</code></a>。
+  </p>
+
+  <h2>签发版本</h2>
+  {% if releases %}
+  <table class="survey-table">
+    <thead>
+      <tr><th>版本</th><th>签发说明</th><th>签发时间</th><th class="num">地区数</th><th class="num">快照人数</th><th class="num">冲突人数</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for item in releases %}
+      <tr>
+        <td><code>{{ item.release_id }}</code> <span class="muted">v{{ item.version }}</span></td>
+        <td>{{ item.label or "—" }}</td>
+        <td class="muted">{{ item.issued_at }}</td>
+        <td class="num">{{ item.region_count }}</td>
+        <td class="num">{{ item.person_count }}</td>
+        <td class="num">{% if item.conflict_count %}<span class="badge badge-conflict">{{ item.conflict_count }}</span>{% else %}0{% endif %}</td>
+        <td><a href="{{ board_path }}/releases/{{ item.release_id }}">打开签发版 →</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="note">
+    还没有签发版。可运行 <code>.venv/bin/python scripts/survey_demo.py init demos/survey/survey.db</code>
+    生成含全部边界情形的演示库，再用 <code>.venv/bin/datasette serve demos/survey/survey.db</code> 打开本看板；
+    或在 Python 中使用 <code>datasette.survey.build_demo_service()</code>。
+  </div>
+  {% endif %}
+
+  {% if latest %}
+  <h2>最新签发版 <code>{{ latest.release_id }}</code> 的区域汇总</h2>
+  <p class="muted">{{ latest.label }} · 签发于 {{ latest.issued_at }} · 所有数字来自该版本的冻结快照</p>
+  <table class="survey-table">
+    <thead>
+      <tr>
+        <th>地区</th><th class="num">框人数</th><th class="num">框权重</th>
+        <th class="num">确认人数</th><th class="num">人数覆盖</th><th class="num">权重覆盖</th>
+        <th class="num">P50</th><th class="num">P95</th><th>分位状态 / 冲突说明</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for region_id in latest.region_order %}
+      {% set region = latest.regions[region_id] %}
+      <tr>
+        <td><strong>{{ region.region_label }}</strong><br><span class="muted"><code>{{ region_id }}</code></span></td>
+        <td class="num">{{ region.frame_count }}</td>
+        <td class="num">{{ region.frame_weight }}</td>
+        <td class="num">{{ region.confirmed_count }}</td>
+        <td class="num">{% if region.headcount_coverage is not none %}{{ (region.headcount_coverage * 100)|round(1) }}%{% else %}—{% endif %}</td>
+        <td class="num">{% if region.weight_coverage is not none %}{{ (region.weight_coverage * 100)|round(1) }}%{% else %}—{% endif %}</td>
+        <td class="num">{% if region.p50 is not none %}{{ region.p50 }}{% else %}—{% endif %}</td>
+        <td class="num">{% if region.p95 is not none %}{{ region.p95 }}{% else %}—{% endif %}</td>
+        <td>
+          {% if region.quantile_status == "conflict" %}
+            <span class="badge badge-conflict">冲突 · 不定分位</span>
+            <div class="muted" style="margin-top:4px">{{ region.conflict_count }} 组冲突，{{ region.conflicts[0].explanation_zh if region.conflicts else "" }}</div>
+          {% elif region.quantile_status == "empty" %}
+            <span class="badge badge-empty">无确认观测</span>
+          {% else %}
+            <span class="badge badge-ok">已发布</span>
+            <div class="muted">缺报区间 P50 {{ region.quantile_interval.p50[0] }}–{{ region.quantile_interval.p50[1] }}；P95 {{ region.quantile_interval.p95[0] }}–{{ region.quantile_interval.p95[1] }}</div>
+          {% endif %}
+        </td>
+        <td><a href="{{ board_path }}/releases/{{ latest.release_id }}/regions/{{ region_id }}">地区详情</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p>
+    <a href="{{ board_path }}/releases/{{ latest.release_id }}">查看完整签发版与导出</a>
+    · <a href="{{ board_path }}/releases/{{ latest.release_id }}.json">完整 JSON</a>
+    · <a href="{{ board_path }}/releases/{{ latest.release_id }}/report.csv">区域汇总 CSV</a>
+  </p>
+  {% endif %}
+</div>
+{% endblock %}

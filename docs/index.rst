@@ -50,6 +50,7 @@ Contents
    authentication
    performance
    csv_export
+   survey-report
    binary_data
    facets
    full_text_search
