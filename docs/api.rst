@@ -37,6 +37,12 @@ xlrd.formula
 .. automodule:: xlrd.formula
    :members:
 
+xlrd.provenance
+---------------
+
+.. automodule:: xlrd.provenance
+   :members:
+
 xlrd.sheet
 ----------
 

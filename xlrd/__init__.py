@@ -90,7 +90,10 @@ def open_workbook(filename=None,
                   formatting_info=False,
                   on_demand=False,
                   ragged_rows=False,
-                  ignore_workbook_corruption=False
+                  ignore_workbook_corruption=False,
+                  provenance=False,
+                  columns=None,
+                  subtotal_rows=None
                   ):
     """
     Open a spreadsheet file for data extraction.
@@ -160,6 +163,28 @@ def open_workbook(filename=None,
       When ``False`` you may face CompDocError: Workbook corruption.
       When ``True`` that exception will be ignored.
 
+    :param provenance:
+
+      When ``True``, retain the physical BIFF origin of every materialised
+      cell (record type, stream offset, raw value bytes, storage kind and how
+      the displayed value was derived). Access it via
+      :meth:`xlrd.sheet.Sheet.cell_provenance`. The exposed cell values are
+      not changed. Numeric provenance also carries the banker's-rounded
+      two-decimal posting and an exact-half-cent flag.
+
+    :param columns:
+
+      Optional iterable of column indexes. When set, only those columns are
+      decoded and materialised, so a one-column audit does not occupy the
+      memory of every page or column. Combine with ``provenance`` for a
+      sparse provenance map.
+
+    :param subtotal_rows:
+
+      Optional iterable of row indexes that are always materialised even when
+      ``columns`` narrows the audit, typically the few subtotal rows of a
+      large table.
+
     :returns: An instance of the :class:`~xlrd.book.Book` class.
     """
 
@@ -180,6 +205,9 @@ def open_workbook(filename=None,
         on_demand=on_demand,
         ragged_rows=ragged_rows,
         ignore_workbook_corruption=ignore_workbook_corruption,
+        provenance=provenance,
+        columns=columns,
+        subtotal_rows=subtotal_rows,
     )
 
     return bk

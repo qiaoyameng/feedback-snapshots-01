@@ -1,6 +1,21 @@
 Changes
 =======
 
+Unreleased
+----------
+
+- Add optional cell provenance: with ``open_workbook(provenance=True)`` each
+  materialised cell records its physical BIFF record type, stream offset, raw
+  value bytes, storage kind and display derivation, while exposed values are
+  unchanged.
+- Add banker's (half-to-even) rounding to two decimal places and an exact
+  half-cent flag for numeric provenance.
+- Add signed-net ticket balancing over approved physical cells with minimum
+  adjustment cost, a conflict error for infeasible groups, postings history
+  and a revert-to-original-bytes path.
+- Add ``columns`` and ``subtotal_rows`` options so a small audit only
+  materialises the requested region instead of the whole sheet.
+
 2.0.2 (14 June 2025)
 --------------------
 

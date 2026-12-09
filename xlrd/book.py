@@ -61,7 +61,8 @@ def open_workbook_xls(filename=None,
                       file_contents=None,
                       encoding_override=None,
                       formatting_info=False, on_demand=False, ragged_rows=False,
-                      ignore_workbook_corruption=False):
+                      ignore_workbook_corruption=False,
+                      provenance=False, columns=None, subtotal_rows=None):
     t0 = perf_counter()
     bk = Book()
     try:
@@ -72,7 +73,10 @@ def open_workbook_xls(filename=None,
             formatting_info=formatting_info,
             on_demand=on_demand,
             ragged_rows=ragged_rows,
-            ignore_workbook_corruption=ignore_workbook_corruption
+            ignore_workbook_corruption=ignore_workbook_corruption,
+            provenance=provenance,
+            columns=columns,
+            subtotal_rows=subtotal_rows,
         )
         t1 = perf_counter()
         bk.load_time_stage_1 = t1 - t0
@@ -594,6 +598,22 @@ class Book(BaseObject):
         self.style_name_map = {}
         self.mem = b''
         self.filestr = b''
+        self.provenance_info = False
+        self._wanted_colxs = None
+        self._subtotal_rowxs = None
+        self._wanted_rowxs = None
+
+    @staticmethod
+    def _normalise_indexes(indexes, argument_name):
+        if indexes is None:
+            return None
+        normalised = frozenset(indexes)
+        for index in normalised:
+            if not isinstance(index, int) or index < 0:
+                raise ValueError(
+                    "%s must contain non-negative integer indexes; got %r"
+                    % (argument_name, index))
+        return normalised
 
     def biff2_8_load(self, filename=None, file_contents=None,
                      logfile=sys.stdout, verbosity=0, use_mmap=True,
@@ -601,7 +621,10 @@ class Book(BaseObject):
                      formatting_info=False,
                      on_demand=False,
                      ragged_rows=False,
-                     ignore_workbook_corruption=False
+                     ignore_workbook_corruption=False,
+                     provenance=False,
+                     columns=None,
+                     subtotal_rows=None
                      ):
         # DEBUG = 0
         self.logfile = logfile
@@ -611,6 +634,14 @@ class Book(BaseObject):
         self.formatting_info = formatting_info
         self.on_demand = on_demand
         self.ragged_rows = ragged_rows
+        self.provenance_info = provenance
+        # Sparse column/row projection for targeted audits. Only cells inside
+        # the region are decoded and materialised; unrelated pages and columns
+        # never occupy whole-sheet memory.
+        self._wanted_colxs = self._normalise_indexes(columns, 'columns')
+        self._subtotal_rowxs = self._normalise_indexes(
+            subtotal_rows, 'subtotal_rows')
+        self._wanted_rowxs = self._subtotal_rowxs
 
         if not file_contents:
             with open(filename, "rb") as f:

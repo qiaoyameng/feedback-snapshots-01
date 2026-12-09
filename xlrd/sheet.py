@@ -14,6 +14,14 @@ from .formula import (
     FMLA_TYPE_CELL, FMLA_TYPE_SHARED, decompile_formula, dump_formula,
     rangename2d,
 )
+from .provenance import (
+    CellProvenance, DISPLAY_BLANK, DISPLAY_BOOLERR, DISPLAY_EMPTY_PADDING,
+    DISPLAY_FORMULA_CACHE, DISPLAY_INTEGER_PROMOTED, DISPLAY_MULRK,
+    DISPLAY_NUMBER_DOUBLE, DISPLAY_RK, DISPLAY_TEXT,
+    STORAGE_BLANK, STORAGE_BOOL, STORAGE_EMPTY, STORAGE_ERROR,
+    STORAGE_IEEE754_DOUBLE, STORAGE_INTEGER16, STORAGE_TEXT,
+    bankers_round_2, decode_raw_value, is_exact_half_cent, rk_storage_kind,
+)
 from .timemachine import *
 
 DEBUG = 0
@@ -343,6 +351,15 @@ class Sheet(BaseObject):
         self._cell_values = []
         self._cell_types = []
         self._cell_xf_indexes = []
+        # When True, physical origins of every cell are retained.
+        self.provenance_enabled = bool(getattr(book, 'provenance_info', False))
+        # Sparse map keyed by (rowx, colx); only materialised cells appear.
+        self.provenance_map = {} if self.provenance_enabled else None
+        # When set, only these column indexes are materialised; other
+        # columns (and their pages/cells) are skipped without being read.
+        self._wanted_colxs = getattr(book, '_wanted_colxs', None)
+        self._subtotal_rowxs = getattr(book, '_subtotal_rowxs', None)
+        self._wanted_rowxs = getattr(book, '_wanted_rowxs', None)
         self.defcolwidth = None
         self.standardwidth = None
         self.default_row_height = None
@@ -401,10 +418,28 @@ class Sheet(BaseObject):
         # self._put_cell_rows_appended = 0
         # self._put_cell_cells_appended = 0
 
+    def _projected(self):
+        return (self._wanted_colxs is not None
+                or self._wanted_rowxs is not None)
+
+    def _grid_nrows(self):
+        return max(self.nrows, self._dimnrows)
+
+    def _grid_ncols(self):
+        return max(self.ncols, self._dimncols)
+
+    def _in_grid(self, rowx, colx):
+        return 0 <= rowx < self._grid_nrows() and 0 <= colx < self._grid_ncols()
+
     def cell(self, rowx, colx):
         """
         :class:`Cell` object in the given row and column.
         """
+        if self._projected() and not self._in_wanted_region(rowx, colx) \
+                and self._in_grid(rowx, colx):
+            # Column/row projection skipped this cell; other columns stay
+            # readable as empty instead of raising an out-of-range error.
+            return Cell(XL_CELL_EMPTY, UNICODE_LITERAL(''), None)
         if self.formatting_info:
             xfx = self.cell_xf_index(rowx, colx)
         else:
@@ -417,6 +452,9 @@ class Sheet(BaseObject):
 
     def cell_value(self, rowx, colx):
         "Value of the cell in the given row and column."
+        if self._projected() and not self._in_wanted_region(rowx, colx) \
+                and self._in_grid(rowx, colx):
+            return UNICODE_LITERAL('')
         return self._cell_values[rowx][colx]
 
     def cell_type(self, rowx, colx):
@@ -425,6 +463,9 @@ class Sheet(BaseObject):
 
         Refer to the documentation of the :class:`Cell` class.
         """
+        if self._projected() and not self._in_wanted_region(rowx, colx) \
+                and self._in_grid(rowx, colx):
+            return XL_CELL_EMPTY
         return self._cell_types[rowx][colx]
 
     def cell_xf_index(self, rowx, colx):
@@ -435,6 +476,11 @@ class Sheet(BaseObject):
         .. versionadded:: 0.6.1
         """
         self.req_fmt_info()
+        if self._projected() and not self._in_wanted_region(rowx, colx) \
+                and self._in_grid(rowx, colx):
+            # This cell was not materialised; use the global default XF.
+            self._xf_index_stats[3] += 1
+            return 15
         xfx = self._cell_xf_indexes[rowx][colx]
         if xfx > -1:
             self._xf_index_stats[0] += 1
@@ -502,6 +548,11 @@ class Sheet(BaseObject):
         """
         Returns a slice of the types of the cells in the given row.
         """
+        if self._projected():
+            if end_colx is None:
+                end_colx = self._grid_ncols()
+            return [self.cell_type(rowx, colx)
+                    for colx in xrange(start_colx, end_colx)]
         if end_colx is None:
             return self._cell_types[rowx][start_colx:]
         return self._cell_types[rowx][start_colx:end_colx]
@@ -510,6 +561,11 @@ class Sheet(BaseObject):
         """
         Returns a slice of the values of the cells in the given row.
         """
+        if self._projected():
+            if end_colx is None:
+                end_colx = self._grid_ncols()
+            return [self.cell_value(rowx, colx)
+                    for colx in xrange(start_colx, end_colx)]
         if end_colx is None:
             return self._cell_values[rowx][start_colx:]
         return self._cell_values[rowx][start_colx:end_colx]
@@ -563,6 +619,9 @@ class Sheet(BaseObject):
             end_rowx = nr
         elif end_rowx < 0:
             end_rowx += nr
+        if self._projected():
+            return [self.cell_value(rowx, colx)
+                    for rowx in xrange(start_rowx, end_rowx)]
         return [
             self._cell_values[rowx][colx]
             for rowx in xrange(start_rowx, end_rowx)
@@ -581,6 +640,9 @@ class Sheet(BaseObject):
             end_rowx = nr
         elif end_rowx < 0:
             end_rowx += nr
+        if self._projected():
+            return [self.cell_type(rowx, colx)
+                    for rowx in xrange(start_rowx, end_rowx)]
         return [
             self._cell_types[rowx][colx]
             for rowx in xrange(start_rowx, end_rowx)
@@ -786,6 +848,76 @@ class Sheet(BaseObject):
 
     # === Methods after this line neither know nor care about how cells are stored.
 
+    def _in_wanted_region(self, rowx, colx):
+        # The audit region is the target columns plus, where requested, the
+        # whole of the few subtotal rows.
+        if self._wanted_colxs is None and self._wanted_rowxs is None:
+            return True
+        if self._wanted_colxs is not None and colx in self._wanted_colxs:
+            return True
+        if self._wanted_rowxs is not None and rowx in self._wanted_rowxs:
+            return True
+        return False
+
+    def _book_numeric(self, value):
+        """Banker's-rounded warehouse cents plus exact half-cent flag."""
+        return bankers_round_2(value), is_exact_half_cent(value)
+
+    def _record_provenance(self, rowx, colx, ctype, xf_index, value,
+                           record_code, record_offset, storage, display_source,
+                           raw=b'', member_index=None, member_offset=None,
+                           encoding_flags=None, verified=True):
+        """Retain the physical origin without changing the exposed value."""
+        if not self.provenance_enabled:
+            return
+        if ctype is None:
+            ctype = self._xf_index_to_xl_type_map[xf_index]
+        booked = half_cent = None
+        # Only plain numeric cells are money amounts; date serials never
+        # enter the cent-accurate posting balance.
+        if ctype == XL_CELL_NUMBER:
+            booked, half_cent = self._book_numeric(value)
+        provenance = CellProvenance(
+            rowx, colx, ctype, xf_index, value,
+            record_code, record_offset, storage, display_source,
+            raw=raw, member_index=member_index, member_offset=member_offset,
+            encoding_flags=encoding_flags, booked=booked,
+            half_cent=half_cent, verified=verified,
+        )
+        self.provenance_map[(rowx, colx)] = provenance
+
+    def cell_provenance(self, rowx, colx):
+        """
+        Return the :class:`~xlrd.provenance.CellProvenance` for a cell.
+
+        Requires ``open_workbook(..., provenance=True)``.
+        Blank/empty padding that cannot confirm a legal value is returned
+        with ``verified=False``; its bytes are never invented or copied from
+        a neighbouring compressed cell.
+        """
+        if self.provenance_map is None:
+            raise XLRDError(
+                "Provenance requires open_workbook(..., provenance=True)")
+        try:
+            return self.provenance_map[(rowx, colx)]
+        except KeyError:
+            if not self._in_grid(rowx, colx):
+                raise KeyError("No physical record provenance for R%dC%d"
+                               % (rowx + 1, colx + 1))
+            # In-grid padding has no physical record and cannot confirm a
+            # legal value; report it as unverified empty rather than copying
+            # a neighbouring compressed cell or inventing a blank style.
+            return CellProvenance(
+                rowx, colx, XL_CELL_EMPTY, -1, UNICODE_LITERAL(''),
+                0, -1, STORAGE_EMPTY, DISPLAY_EMPTY_PADDING, verified=False)
+
+    def decode_cell_from_bytes(self, rowx, colx):
+        """
+        Re-decode the amount straight from the cell's retained original
+        bytes, independently of the displayed value.
+        """
+        return decode_raw_value(self.cell_provenance(rowx, colx))
+
     def read(self, bk):
         global rc_stats
         DEBUG = 0
@@ -800,6 +932,14 @@ class Sheet(BaseObject):
             XL_ARRAY2, XL_TABLEOP_B2,
         )
         self_put_cell = self.put_cell
+        if self._wanted_colxs is not None or self._wanted_rowxs is not None:
+            # Column/row projection: cells outside the audit region are not
+            # decoded or materialised, so unrelated pages and columns never
+            # occupy whole-sheet memory.
+            _unfiltered_put_cell = self_put_cell
+            def self_put_cell(rowx, colx, ctype, value, xf_index):
+                if self._in_wanted_region(rowx, colx):
+                    _unfiltered_put_cell(rowx, colx, ctype, value, xf_index)
         local_unpack = unpack
         bk_get_record_parts = bk.get_record_parts
         bv = self.biff_version
@@ -811,6 +951,8 @@ class Sheet(BaseObject):
         while 1:
             # if DEBUG: print "SHEET.READ: about to read from position %d" % bk._position
             rc, data_len, data = bk_get_record_parts()
+            # Absolute stream offset of this record's 4-byte header.
+            record_offset = bk._position - data_len - 4
             # if rc in rc_stats:
             #     rc_stats[rc] += 1
             # else:
@@ -824,10 +966,21 @@ class Sheet(BaseObject):
                 #     fprintf(self.logfile,
                 #         "NUMBER: r=%d c=%d xfx=%d %f\n", rowx, colx, xf_index, d)
                 self_put_cell(rowx, colx, None, d, xf_index)
+                if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                    self._record_provenance(
+                        rowx, colx, None, xf_index, d, XL_NUMBER,
+                        record_offset, STORAGE_IEEE754_DOUBLE,
+                        DISPLAY_NUMBER_DOUBLE, raw=data[6:14])
             elif rc == XL_LABELSST:
                 rowx, colx, xf_index, sstindex = local_unpack('<HHHi', data)
                 # print "LABELSST", rowx, colx, sstindex, bk._sharedstrings[sstindex]
-                self_put_cell(rowx, colx, XL_CELL_TEXT, bk._sharedstrings[sstindex], xf_index)
+                sst_text = bk._sharedstrings[sstindex]
+                self_put_cell(rowx, colx, XL_CELL_TEXT, sst_text, xf_index)
+                if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                    self._record_provenance(
+                        rowx, colx, XL_CELL_TEXT, xf_index, sst_text,
+                        XL_LABELSST, record_offset, STORAGE_TEXT,
+                        DISPLAY_TEXT, raw=data)
                 if do_sst_rich_text:
                     runlist = bk._rich_text_runlist_map.get(sstindex)
                     if runlist:
@@ -839,6 +992,10 @@ class Sheet(BaseObject):
                 else:
                     strg = unpack_unicode(data, 6, lenlen=2)
                 self_put_cell(rowx, colx, XL_CELL_TEXT, strg, xf_index)
+                if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                    self._record_provenance(
+                        rowx, colx, XL_CELL_TEXT, xf_index, strg, XL_LABEL,
+                        record_offset, STORAGE_TEXT, DISPLAY_TEXT, raw=data)
             elif rc == XL_RSTRING:
                 rowx, colx, xf_index = local_unpack('<HHH', data[0:6])
                 if bv < BIFF_FIRST_UNICODE:
@@ -860,20 +1017,44 @@ class Sheet(BaseObject):
                         pos += 4
                     assert pos == len(data)
                 self_put_cell(rowx, colx, XL_CELL_TEXT, strg, xf_index)
+                if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                    self._record_provenance(
+                        rowx, colx, XL_CELL_TEXT, xf_index, strg, XL_RSTRING,
+                        record_offset, STORAGE_TEXT, DISPLAY_TEXT, raw=data)
                 self.rich_text_runlist_map[(rowx, colx)] = runlist
             elif rc == XL_RK:
                 rowx, colx, xf_index = local_unpack('<HHH', data[:6])
-                d = unpack_RK(data[6:10])
+                rk_bytes = data[6:10]
+                d = unpack_RK(rk_bytes)
                 self_put_cell(rowx, colx, None, d, xf_index)
+                if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                    self._record_provenance(
+                        rowx, colx, None, xf_index, d, XL_RK,
+                        record_offset,
+                        rk_storage_kind(BYTES_ORD(rk_bytes[0])),
+                        DISPLAY_RK, raw=rk_bytes,
+                        encoding_flags=BYTES_ORD(rk_bytes[0]) & 0x03)
             elif rc == XL_MULRK:
                 mulrk_row, mulrk_first = local_unpack('<HH', data[0:4])
                 mulrk_last, = local_unpack('<H', data[-2:])
                 pos = 4
-                for colx in xrange(mulrk_first, mulrk_last+1):
+                for member_index in xrange(mulrk_last - mulrk_first + 1):
+                    colx = mulrk_first + member_index
                     xf_index, = local_unpack('<H', data[pos:pos+2])
-                    d = unpack_RK(data[pos+2:pos+6])
+                    rk_bytes = data[pos+2:pos+6]
+                    member_value_offset = record_offset + 4 + pos + 2
+                    d = unpack_RK(rk_bytes)
                     pos += 6
                     self_put_cell(mulrk_row, colx, None, d, xf_index)
+                    if self.provenance_enabled and self._in_wanted_region(mulrk_row, colx):
+                        self._record_provenance(
+                            mulrk_row, colx, None, xf_index, d, XL_MULRK,
+                            record_offset,
+                            rk_storage_kind(BYTES_ORD(rk_bytes[0])),
+                            DISPLAY_MULRK, raw=rk_bytes,
+                            member_index=member_index,
+                            member_offset=member_value_offset,
+                            encoding_flags=BYTES_ORD(rk_bytes[0]) & 0x03)
             elif rc == XL_ROW:
                 # Version 0.6.0a3: ROW records are just not worth using (for memory allocation).
                 # Version 0.6.1: now used for formatting info.
@@ -979,25 +1160,50 @@ class Sheet(BaseObject):
                                 raise XLRDError("Expected STRING record; found 0x%04x" % rc2)
                         # if DEBUG: print "STRING: data=%r BIFF=%d cp=%d" % (data2, self.biff_version, bk.encoding)
                         strg = self.string_record_contents(data2)
-                        self.put_cell(rowx, colx, XL_CELL_TEXT, strg, xf_index)
+                        self_put_cell(rowx, colx, XL_CELL_TEXT, strg, xf_index)
+                        if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                            self._record_provenance(
+                                rowx, colx, XL_CELL_TEXT, xf_index, strg, rc,
+                                record_offset, STORAGE_TEXT,
+                                DISPLAY_FORMULA_CACHE, raw=result_str)
                         # if DEBUG: print "FORMULA strg %r" % strg
                     elif first_byte == 1:
                         # boolean formula result
                         value = BYTES_ORD(result_str[2])
                         self_put_cell(rowx, colx, XL_CELL_BOOLEAN, value, xf_index)
+                        if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                            self._record_provenance(
+                                rowx, colx, XL_CELL_BOOLEAN, xf_index, value, rc,
+                                record_offset, STORAGE_BOOL,
+                                DISPLAY_FORMULA_CACHE, raw=result_str)
                     elif first_byte == 2:
                         # Error in cell
                         value = BYTES_ORD(result_str[2])
                         self_put_cell(rowx, colx, XL_CELL_ERROR, value, xf_index)
+                        if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                            self._record_provenance(
+                                rowx, colx, XL_CELL_ERROR, xf_index, value, rc,
+                                record_offset, STORAGE_ERROR,
+                                DISPLAY_FORMULA_CACHE, raw=result_str)
                     elif first_byte == 3:
                         # empty ... i.e. empty (zero-length) string, NOT an empty cell.
                         self_put_cell(rowx, colx, XL_CELL_TEXT, "", xf_index)
+                        if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                            self._record_provenance(
+                                rowx, colx, XL_CELL_TEXT, xf_index, "", rc,
+                                record_offset, STORAGE_TEXT,
+                                DISPLAY_FORMULA_CACHE, raw=result_str)
                     else:
                         raise XLRDError("unexpected special case (0x%02x) in FORMULA" % first_byte)
                 else:
                     # it is a number
                     d = local_unpack('<d', result_str)[0]
                     self_put_cell(rowx, colx, None, d, xf_index)
+                    if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                        self._record_provenance(
+                            rowx, colx, None, xf_index, d, rc,
+                            record_offset, STORAGE_IEEE754_DOUBLE,
+                            DISPLAY_FORMULA_CACHE, raw=result_str)
             elif rc == XL_BOOLERR:
                 rowx, colx, xf_index, value, is_err = local_unpack('<HHHBB', data[:8])
                 # Note OOo Calc 2.0 writes 9-byte BOOLERR records.
@@ -1005,6 +1211,12 @@ class Sheet(BaseObject):
                 cellty = (XL_CELL_BOOLEAN, XL_CELL_ERROR)[is_err]
                 # if DEBUG: print "XL_BOOLERR", rowx, colx, xf_index, value, is_err
                 self_put_cell(rowx, colx, cellty, value, xf_index)
+                if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                    self._record_provenance(
+                        rowx, colx, cellty, xf_index, value, XL_BOOLERR,
+                        record_offset,
+                        STORAGE_BOOL if not is_err else STORAGE_ERROR,
+                        DISPLAY_BOOLERR, raw=data[6:8])
             elif rc == XL_COLINFO:
                 if not fmt_info: continue
                 c = Colinfo()
@@ -1069,6 +1281,14 @@ class Sheet(BaseObject):
                 rowx, colx, xf_index = local_unpack('<HHH', data[:6])
                 # if 0: print >> self.logfile, "BLANK", rowx, colx, xf_index
                 self_put_cell(rowx, colx, XL_CELL_BLANK, '', xf_index)
+                if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                    # A BLANK record carries no legal numeric value; mark it
+                    # unverified rather than filling it from style or a
+                    # neighbouring compressed cell.
+                    self._record_provenance(
+                        rowx, colx, XL_CELL_BLANK, xf_index, '', XL_BLANK,
+                        record_offset, STORAGE_BLANK, DISPLAY_BLANK,
+                        raw=data[:6], verified=False)
             elif rc == XL_MULBLANK: # 00BE
                 if not fmt_info: continue
                 nitems = data_len >> 1
@@ -1078,8 +1298,18 @@ class Sheet(BaseObject):
                 # print >> self.logfile, "MULBLANK", rowx, mul_first, mul_last, data_len, nitems, mul_last + 4 - mul_first
                 assert nitems == mul_last + 4 - mul_first
                 pos = 2
-                for colx in xrange(mul_first, mul_last + 1):
-                    self_put_cell(rowx, colx, XL_CELL_BLANK, '', result[pos])
+                for member_index in xrange(mul_last - mul_first + 1):
+                    colx = mul_first + member_index
+                    member_xf_index = result[pos]
+                    self_put_cell(rowx, colx, XL_CELL_BLANK, '', member_xf_index)
+                    if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                        self._record_provenance(
+                            rowx, colx, XL_CELL_BLANK, member_xf_index, '',
+                            XL_MULBLANK, record_offset, STORAGE_BLANK,
+                            DISPLAY_BLANK, raw=data[pos:pos+2],
+                            member_index=member_index,
+                            member_offset=record_offset + 4 + pos,
+                            verified=False)
                     pos += 1
             elif rc == XL_DIMENSION or rc == XL_DIMENSION2:
                 if data_len == 0:
@@ -1378,23 +1608,54 @@ class Sheet(BaseObject):
                     self._ixfe = local_unpack('<H', data)[0]
                 elif rc == XL_NUMBER_B2:
                     rowx, colx, cell_attr, d = local_unpack('<HH3sd', data)
-                    self_put_cell(rowx, colx, None, d, self.fixed_BIFF2_xfindex(cell_attr, rowx, colx))
+                    xf_index = self.fixed_BIFF2_xfindex(cell_attr, rowx, colx)
+                    self_put_cell(rowx, colx, None, d, xf_index)
+                    if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                        self._record_provenance(
+                            rowx, colx, None, xf_index, d, XL_NUMBER_B2,
+                            record_offset, STORAGE_IEEE754_DOUBLE,
+                            DISPLAY_NUMBER_DOUBLE, raw=data[7:15])
                 elif rc == XL_INTEGER:
                     rowx, colx, cell_attr, d = local_unpack('<HH3sH', data)
-                    self_put_cell(rowx, colx, None, float(d), self.fixed_BIFF2_xfindex(cell_attr, rowx, colx))
+                    xf_index = self.fixed_BIFF2_xfindex(cell_attr, rowx, colx)
+                    self_put_cell(rowx, colx, None, float(d), xf_index)
+                    if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                        self._record_provenance(
+                            rowx, colx, None, xf_index, float(d), XL_INTEGER,
+                            record_offset, STORAGE_INTEGER16,
+                            DISPLAY_INTEGER_PROMOTED, raw=data[7:9])
                 elif rc == XL_LABEL_B2:
                     rowx, colx, cell_attr = local_unpack('<HH3s', data[0:7])
                     strg = unpack_string(data, 7, bk.encoding or bk.derive_encoding(), lenlen=1)
-                    self_put_cell(rowx, colx, XL_CELL_TEXT, strg, self.fixed_BIFF2_xfindex(cell_attr, rowx, colx))
+                    xf_index = self.fixed_BIFF2_xfindex(cell_attr, rowx, colx)
+                    self_put_cell(rowx, colx, XL_CELL_TEXT, strg, xf_index)
+                    if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                        self._record_provenance(
+                            rowx, colx, XL_CELL_TEXT, xf_index, strg,
+                            XL_LABEL_B2, record_offset, STORAGE_TEXT,
+                            DISPLAY_TEXT, raw=data)
                 elif rc == XL_BOOLERR_B2:
                     rowx, colx, cell_attr, value, is_err = local_unpack('<HH3sBB', data)
                     cellty = (XL_CELL_BOOLEAN, XL_CELL_ERROR)[is_err]
+                    xf_index = self.fixed_BIFF2_xfindex(cell_attr, rowx, colx)
                     # if DEBUG: print "XL_BOOLERR_B2", rowx, colx, cell_attr, value, is_err
-                    self_put_cell(rowx, colx, cellty, value, self.fixed_BIFF2_xfindex(cell_attr, rowx, colx))
+                    self_put_cell(rowx, colx, cellty, value, xf_index)
+                    if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                        self._record_provenance(
+                            rowx, colx, cellty, xf_index, value, XL_BOOLERR_B2,
+                            record_offset,
+                            STORAGE_BOOL if not is_err else STORAGE_ERROR,
+                            DISPLAY_BOOLERR, raw=data[7:9])
                 elif rc == XL_BLANK_B2:
                     if not fmt_info: continue
                     rowx, colx, cell_attr = local_unpack('<HH3s', data[:7])
-                    self_put_cell(rowx, colx, XL_CELL_BLANK, '', self.fixed_BIFF2_xfindex(cell_attr, rowx, colx))
+                    xf_index = self.fixed_BIFF2_xfindex(cell_attr, rowx, colx)
+                    self_put_cell(rowx, colx, XL_CELL_BLANK, '', xf_index)
+                    if self.provenance_enabled and self._in_wanted_region(rowx, colx):
+                        self._record_provenance(
+                            rowx, colx, XL_CELL_BLANK, xf_index, '', XL_BLANK_B2,
+                            record_offset, STORAGE_BLANK, DISPLAY_BLANK,
+                            raw=data[:7], verified=False)
                 elif rc == XL_EFONT:
                     bk.handle_efont(data)
                 elif rc == XL_ROW_B2:
