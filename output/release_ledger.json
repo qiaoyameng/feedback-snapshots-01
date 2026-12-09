@@ -1,0 +1,51 @@
+{
+  "ledger": "weekly-maintenance-release-records",
+  "entries": [
+    {
+      "event_type": "publish",
+      "release_id": "REL-2026-W49-V1",
+      "week_id": "2026-W49",
+      "edition": "v1",
+      "filename": "weekly_maintenance_W49_v1_initial.xlsx",
+      "sha256": "7621fc7379df6171776e20e839e1128a2cc83e26415b078b314aab8543a7999c",
+      "created_at": "2026-12-10T09:05:00",
+      "summary": {
+        "sample_day": "2026-11-30",
+        "sample_coverage": "2/3",
+        "sample_median": 2,
+        "week_coverage": "5/6",
+        "week_median": 6
+      },
+      "note": "周报首次发布；旧文件此后保持原发布记录"
+    },
+    {
+      "event_type": "correction",
+      "correction_id": "COR-2026-W49-SIGN-20261210-01",
+      "signoff_id": "SIGN-20261210-01",
+      "corrects_release_id": "REL-2026-W49-V1",
+      "week_id": "2026-W49",
+      "edition": "v2",
+      "filename": "weekly_maintenance_W49_v2_corrected.xlsx",
+      "sha256": "f89892b248ae3180d5e5ee10e192d642bd636d7e739e8b0cc58e0d9c16592aa1",
+      "created_at": "2026-12-10T09:30:00",
+      "summary": {
+        "sample_day_after": "2026-11-30",
+        "sample_day_coverage": "1/2",
+        "sample_day_median": 0,
+        "next_day": "2026-12-01",
+        "next_day_coverage": "2/2",
+        "next_day_median": 7,
+        "week_coverage": "5/6",
+        "week_median": 6
+      },
+      "reason": "值班补签：工单 B 获准顺延至次日（2026-12-01）处理"
+    },
+    {
+      "event_type": "resend",
+      "correction_id": "COR-2026-W49-SIGN-20261210-01",
+      "at": "2026-12-10T09:35:00",
+      "channel": "值班周报分发群",
+      "note": "更正版重新发送；同一更正不重复计数"
+    }
+  ]
+}

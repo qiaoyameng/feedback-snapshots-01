@@ -1,0 +1,30 @@
+{
+  "week_id": "2026-W48",
+  "monday": "2026-11-23",
+  "sunday": "2026-11-29",
+  "day_rows": [
+    {
+      "day": "2026-11-23",
+      "weekday": "周一",
+      "submission": "submitted",
+      "planned": 1,
+      "measured": 1,
+      "coverage_num": 1,
+      "coverage_den": 1,
+      "durations": [
+        3
+      ],
+      "median": 3,
+      "zero_count": 0,
+      "no_reading_count": 0,
+      "chart_value": 3
+    }
+  ],
+  "planned": 1,
+  "measured": 1,
+  "durations": [
+    3
+  ],
+  "median": 3,
+  "note": "v1 首次发布口径滚动表"
+}

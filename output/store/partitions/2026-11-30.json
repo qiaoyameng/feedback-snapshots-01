@@ -1,0 +1,35 @@
+{
+  "day": "2026-11-30",
+  "submission": "submitted",
+  "note": "题面样件日：A=0、B=4 同分钟，C 计划无读数",
+  "tickets": [
+    {
+      "ticket_id": "WX-20261130-001",
+      "original_doc_id": "YJ-20261130-A",
+      "source_doc": "值班维修原件单 20261130-001",
+      "service_date": "2026-11-30",
+      "original_time": "2026-11-30T09:00:00",
+      "minute_key": "2026-11-30 09:00",
+      "item": "循环水泵启停异常，到场即时恢复",
+      "state": "measured",
+      "duration": 0,
+      "planned": true,
+      "correction": null,
+      "note": "同一分钟联单 A；耗时 0 为确实报零"
+    },
+    {
+      "ticket_id": "WX-20261130-003",
+      "original_doc_id": "YJ-PLAN-20261130-C",
+      "source_doc": "周计划工单 JH-20261130-03",
+      "service_date": "2026-11-30",
+      "original_time": "2026-11-30T10:30:00",
+      "minute_key": "2026-11-30 10:30",
+      "item": "备用电源切换演练（已列计划）",
+      "state": "planned_no_reading",
+      "duration": null,
+      "planned": true,
+      "correction": null,
+      "note": "已列计划但未取得读数，覆盖分母计入、中位不参与"
+    }
+  ]
+}

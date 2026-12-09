@@ -1,0 +1,622 @@
+{
+  "task": "GSB1109-PERSONAL-62971",
+  "run_clock": "2026-12-10T09:30:00",
+  "all_passed": true,
+  "artifacts": {
+    "v1_workbook": "output/weekly_maintenance_W49_v1_initial.xlsx",
+    "v2_workbook": "output/weekly_maintenance_W49_v2_corrected.xlsx",
+    "ledger": "output/release_ledger.json",
+    "store_dir": "output/store",
+    "verification_json": "output/verification_report.json",
+    "verification_markdown": "output/verification_report.md"
+  },
+  "stats": {
+    "v1": {
+      "week_id": "2026-W49",
+      "planned": 6,
+      "measured": 5,
+      "coverage_text": "5/6",
+      "median": 6,
+      "days": [
+        {
+          "day": "2026-11-30",
+          "submission": "submitted",
+          "planned": 3,
+          "measured": 2,
+          "coverage": "2/3",
+          "median": 2,
+          "chart_value": 2,
+          "durations": [
+            0,
+            4
+          ],
+          "zero_count": 1,
+          "no_reading_count": 1
+        },
+        {
+          "day": "2026-12-01",
+          "submission": "submitted",
+          "planned": 1,
+          "measured": 1,
+          "coverage": "1/1",
+          "median": 10,
+          "chart_value": 10,
+          "durations": [
+            10
+          ],
+          "zero_count": 0,
+          "no_reading_count": 0
+        },
+        {
+          "day": "2026-12-02",
+          "submission": "not_submitted",
+          "planned": null,
+          "measured": null,
+          "coverage": "—",
+          "median": null,
+          "chart_value": null,
+          "durations": [],
+          "zero_count": 0,
+          "no_reading_count": 0
+        },
+        {
+          "day": "2026-12-03",
+          "submission": "submitted",
+          "planned": 1,
+          "measured": 1,
+          "coverage": "1/1",
+          "median": 6,
+          "chart_value": 6,
+          "durations": [
+            6
+          ],
+          "zero_count": 0,
+          "no_reading_count": 0
+        },
+        {
+          "day": "2026-12-04",
+          "submission": "submitted",
+          "planned": 1,
+          "measured": 1,
+          "coverage": "1/1",
+          "median": 12,
+          "chart_value": 12,
+          "durations": [
+            12
+          ],
+          "zero_count": 0,
+          "no_reading_count": 0
+        },
+        {
+          "day": "2026-12-05",
+          "submission": "no_schedule",
+          "planned": null,
+          "measured": null,
+          "coverage": "—",
+          "median": null,
+          "chart_value": null,
+          "durations": [],
+          "zero_count": 0,
+          "no_reading_count": 0
+        },
+        {
+          "day": "2026-12-06",
+          "submission": "no_schedule",
+          "planned": null,
+          "measured": null,
+          "coverage": "—",
+          "median": null,
+          "chart_value": null,
+          "durations": [],
+          "zero_count": 0,
+          "no_reading_count": 0
+        }
+      ]
+    },
+    "v2": {
+      "week_id": "2026-W49",
+      "planned": 6,
+      "measured": 5,
+      "coverage_text": "5/6",
+      "median": 6,
+      "days": [
+        {
+          "day": "2026-11-30",
+          "submission": "submitted",
+          "planned": 2,
+          "measured": 1,
+          "coverage": "1/2",
+          "median": 0,
+          "chart_value": 0,
+          "durations": [
+            0
+          ],
+          "zero_count": 1,
+          "no_reading_count": 1
+        },
+        {
+          "day": "2026-12-01",
+          "submission": "submitted",
+          "planned": 2,
+          "measured": 2,
+          "coverage": "2/2",
+          "median": 7,
+          "chart_value": 7,
+          "durations": [
+            4,
+            10
+          ],
+          "zero_count": 0,
+          "no_reading_count": 0
+        },
+        {
+          "day": "2026-12-02",
+          "submission": "not_submitted",
+          "planned": null,
+          "measured": null,
+          "coverage": "—",
+          "median": null,
+          "chart_value": null,
+          "durations": [],
+          "zero_count": 0,
+          "no_reading_count": 0
+        },
+        {
+          "day": "2026-12-03",
+          "submission": "submitted",
+          "planned": 1,
+          "measured": 1,
+          "coverage": "1/1",
+          "median": 6,
+          "chart_value": 6,
+          "durations": [
+            6
+          ],
+          "zero_count": 0,
+          "no_reading_count": 0
+        },
+        {
+          "day": "2026-12-04",
+          "submission": "submitted",
+          "planned": 1,
+          "measured": 1,
+          "coverage": "1/1",
+          "median": 12,
+          "chart_value": 12,
+          "durations": [
+            12
+          ],
+          "zero_count": 0,
+          "no_reading_count": 0
+        },
+        {
+          "day": "2026-12-05",
+          "submission": "no_schedule",
+          "planned": null,
+          "measured": null,
+          "coverage": "—",
+          "median": null,
+          "chart_value": null,
+          "durations": [],
+          "zero_count": 0,
+          "no_reading_count": 0
+        },
+        {
+          "day": "2026-12-06",
+          "submission": "no_schedule",
+          "planned": null,
+          "measured": null,
+          "coverage": "—",
+          "median": null,
+          "chart_value": null,
+          "durations": [],
+          "zero_count": 0,
+          "no_reading_count": 0
+        }
+      ]
+    }
+  },
+  "signoff": {
+    "signoff_id": "SIGN-20261210-01",
+    "ticket_id": "WX-20261130-002",
+    "from_date": "2026-11-30",
+    "to_date": "2026-12-01",
+    "week_id": "2026-W49",
+    "accessed_keys": [
+      "day:2026-11-30",
+      "day:2026-12-01",
+      "week:2026-W49"
+    ],
+    "moved_ticket_id": "WX-20261130-002"
+  },
+  "signoff_access_exact": true,
+  "ledger_summary": {
+    "publish_count": 1,
+    "correction_count": 1,
+    "resend_count": 1,
+    "entry_count": 3
+  },
+  "ledger_entries": [
+    {
+      "event_type": "publish",
+      "release_id": "REL-2026-W49-V1",
+      "week_id": "2026-W49",
+      "edition": "v1",
+      "filename": "weekly_maintenance_W49_v1_initial.xlsx",
+      "sha256": "7621fc7379df6171776e20e839e1128a2cc83e26415b078b314aab8543a7999c",
+      "created_at": "2026-12-10T09:05:00",
+      "summary": {
+        "sample_day": "2026-11-30",
+        "sample_coverage": "2/3",
+        "sample_median": 2,
+        "week_coverage": "5/6",
+        "week_median": 6
+      },
+      "note": "周报首次发布；旧文件此后保持原发布记录"
+    },
+    {
+      "event_type": "correction",
+      "correction_id": "COR-2026-W49-SIGN-20261210-01",
+      "signoff_id": "SIGN-20261210-01",
+      "corrects_release_id": "REL-2026-W49-V1",
+      "week_id": "2026-W49",
+      "edition": "v2",
+      "filename": "weekly_maintenance_W49_v2_corrected.xlsx",
+      "sha256": "f89892b248ae3180d5e5ee10e192d642bd636d7e739e8b0cc58e0d9c16592aa1",
+      "created_at": "2026-12-10T09:30:00",
+      "summary": {
+        "sample_day_after": "2026-11-30",
+        "sample_day_coverage": "1/2",
+        "sample_day_median": 0,
+        "next_day": "2026-12-01",
+        "next_day_coverage": "2/2",
+        "next_day_median": 7,
+        "week_coverage": "5/6",
+        "week_median": 6
+      },
+      "reason": "值班补签：工单 B 获准顺延至次日（2026-12-01）处理"
+    },
+    {
+      "event_type": "resend",
+      "correction_id": "COR-2026-W49-SIGN-20261210-01",
+      "at": "2026-12-10T09:35:00",
+      "channel": "值班周报分发群",
+      "note": "更正版重新发送；同一更正不重复计数"
+    }
+  ],
+  "v1_file_unchanged": true,
+  "v1_sha256": "7621fc7379df6171776e20e839e1128a2cc83e26415b078b314aab8543a7999c",
+  "v1_sha256_at_end": "7621fc7379df6171776e20e839e1128a2cc83e26415b078b314aab8543a7999c",
+  "idempotent_correction_reregister": {
+    "ok": true,
+    "added_entries": 0
+  },
+  "pipeline_invariants": {
+    "signoff_access_exact": true,
+    "v1_file_unchanged": true,
+    "idempotent_correction_reregister": {
+      "ok": true,
+      "added_entries": 0
+    },
+    "ledger_counts": {
+      "publish_count": true,
+      "correction_count": true,
+      "resend_count": true
+    }
+  },
+  "checks": [
+    {
+      "name": "包含全部复核工作表",
+      "ok": true,
+      "detail": "missing=[]"
+    },
+    {
+      "name": "维修明细保留 6 张不同工单（同分钟 A/B 不合并；行序随版本日期口径）",
+      "ok": true,
+      "detail": "ids=['WX-20261130-001', 'WX-20261130-002', 'WX-20261130-003', 'WX-20261201-001', 'WX-20261203-001', 'WX-20261204-001']"
+    },
+    {
+      "name": "A/B 同分钟但为独立两行且原件编号不同",
+      "ok": true,
+      "detail": "A=YJ-20261130-A B=YJ-20261130-B"
+    },
+    {
+      "name": "A 耗时单元格为显式 0（真零，不是空单元格）",
+      "ok": true,
+      "detail": "A 耗时=0"
+    },
+    {
+      "name": "B 耗时为 4",
+      "ok": true,
+      "detail": "B 耗时=4"
+    },
+    {
+      "name": "C 已列计划但耗时留空（未取得读数）",
+      "ok": true,
+      "detail": "C 耗时=None 情形=计划已列·未取得读数"
+    },
+    {
+      "name": "日统计 7 天口径全部符合题面/更正预期",
+      "ok": true,
+      "detail": "7 天全部一致"
+    },
+    {
+      "name": "周统计 W49 覆盖 5/6、周中位 6（改期不改变全周池）",
+      "ok": true,
+      "detail": "actual={planned:6, measured:5, coverage:5/6, median:6}"
+    },
+    {
+      "name": "折线缓存数值点与日统计 M 列逐点一致（首次保存）",
+      "ok": true,
+      "detail": "cache={0: 2.0, 1: 10.0, 3: 6.0, 4: 12.0} source={0: 2.0, 1: 10.0, 3: 6.0, 4: 12.0}"
+    },
+    {
+      "name": "折线类别缓存与日统计 L 列标签一致",
+      "ok": true,
+      "detail": "cat_cache={0: '11/30 周一', 1: '12/01 周二', 2: '12/02 周三', 3: '12/03 周四', 4: '12/04 周五', 5: '12/05 周六', 6: '12/06 周日'} source={0: '11/30 周一', 1: '12/01 周二', 2: '12/02 周三', 3: '12/03 周四', 4: '12/04 周五', 5: '12/05 周六', 6: '12/06 周日'}"
+    },
+    {
+      "name": "折线空白策略为 gap（未交/无读数形成缺口而非 0 点）",
+      "ok": true,
+      "detail": "dispBlanksAs=gap"
+    },
+    {
+      "name": "覆盖率柱图缓存与 G 列一致",
+      "ok": true,
+      "detail": "cache={0: 0.6666666666666666, 1: 1.0, 3: 1.0, 4: 1.0} source={0: 0.6666666666666666, 1: 1.0, 3: 1.0, 4: 1.0}"
+    },
+    {
+      "name": "v1 折线缓存点符合该版本预期（含 0 点/缺口索引）",
+      "ok": true,
+      "detail": "cache={0: 2.0, 1: 10.0, 3: 6.0, 4: 12.0} expected={0: 2.0, 1: 10.0, 3: 6.0, 4: 12.0}"
+    },
+    {
+      "name": "v1 样件日 D1 缓存 idx=0 为中位 2（A=0/B=4 的正确中位）",
+      "ok": true,
+      "detail": "idx0=2"
+    },
+    {
+      "name": "发布记录含 REL-2026-W49-V1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "发布记录不含未发生的 COR-2026-W49-SIGN-20261210-01",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "包含全部复核工作表",
+      "ok": true,
+      "detail": "missing=[]"
+    },
+    {
+      "name": "维修明细保留 6 张不同工单（同分钟 A/B 不合并；行序随版本日期口径）",
+      "ok": true,
+      "detail": "ids=['WX-20261130-001', 'WX-20261130-003', 'WX-20261201-001', 'WX-20261130-002', 'WX-20261203-001', 'WX-20261204-001']"
+    },
+    {
+      "name": "A/B 同分钟但为独立两行且原件编号不同",
+      "ok": true,
+      "detail": "A=YJ-20261130-A B=YJ-20261130-B"
+    },
+    {
+      "name": "A 耗时单元格为显式 0（真零，不是空单元格）",
+      "ok": true,
+      "detail": "A 耗时=0"
+    },
+    {
+      "name": "B 耗时为 4",
+      "ok": true,
+      "detail": "B 耗时=4"
+    },
+    {
+      "name": "C 已列计划但耗时留空（未取得读数）",
+      "ok": true,
+      "detail": "C 耗时=None 情形=计划已列·未取得读数"
+    },
+    {
+      "name": "日统计 7 天口径全部符合题面/更正预期",
+      "ok": true,
+      "detail": "7 天全部一致"
+    },
+    {
+      "name": "周统计 W49 覆盖 5/6、周中位 6（改期不改变全周池）",
+      "ok": true,
+      "detail": "actual={planned:6, measured:5, coverage:5/6, median:6}"
+    },
+    {
+      "name": "折线缓存数值点与日统计 M 列逐点一致（首次保存）",
+      "ok": true,
+      "detail": "cache={0: 0.0, 1: 7.0, 3: 6.0, 4: 12.0} source={0: 0.0, 1: 7.0, 3: 6.0, 4: 12.0}"
+    },
+    {
+      "name": "折线类别缓存与日统计 L 列标签一致",
+      "ok": true,
+      "detail": "cat_cache={0: '11/30 周一', 1: '12/01 周二', 2: '12/02 周三', 3: '12/03 周四', 4: '12/04 周五', 5: '12/05 周六', 6: '12/06 周日'} source={0: '11/30 周一', 1: '12/01 周二', 2: '12/02 周三', 3: '12/03 周四', 4: '12/04 周五', 5: '12/05 周六', 6: '12/06 周日'}"
+    },
+    {
+      "name": "折线空白策略为 gap（未交/无读数形成缺口而非 0 点）",
+      "ok": true,
+      "detail": "dispBlanksAs=gap"
+    },
+    {
+      "name": "覆盖率柱图缓存与 G 列一致",
+      "ok": true,
+      "detail": "cache={0: 0.5, 1: 1.0, 3: 1.0, 4: 1.0} source={0: 0.5, 1: 1.0, 3: 1.0, 4: 1.0}"
+    },
+    {
+      "name": "v2 折线缓存点符合该版本预期（含 0 点/缺口索引）",
+      "ok": true,
+      "detail": "cache={0: 0.0, 1: 7.0, 3: 6.0, 4: 12.0} expected={0: 0.0, 1: 7.0, 3: 6.0, 4: 12.0}"
+    },
+    {
+      "name": "v2 首日 D1 缓存 idx=0 显式为 0（真零成为图点而非空点）",
+      "ok": true,
+      "detail": "idx0=0"
+    },
+    {
+      "name": "发布记录含 REL-2026-W49-V1",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "发布记录含 COR-2026-W49-SIGN-20261210-01",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "v2 中 B 的服务日期已改到 2026-12-01 且保留补签轨迹",
+      "ok": true,
+      "detail": "B 服务日期=2026-12-01 补签=SIGN-20261210-01；2026-12-10T09:20:00；2026-11-30 改至 2026-12-01；值班补签：工单 B 获准顺延至次日（"
+    },
+    {
+      "name": "新版两天可查到互不相同的原件编号集合",
+      "ok": true,
+      "detail": "{\"2026-11-30\": [\"YJ-20261130-A\", \"YJ-PLAN-20261130-C\"], \"2026-12-01\": [\"YJ-20261130-B\", \"YJ-20261201-E\"], \"2026-12-03\": [\"YJ-20261203-F\"], \"2026-12-04\": [\"YJ-20261204-H\"]}"
+    }
+  ],
+  "openpyxl_crosscheck": {
+    "status": "passed",
+    "python": "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+    "returncode": 0,
+    "stderr_tail": "",
+    "report": {
+      "reports": [
+        {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62971/workspace/output/weekly_maintenance_W49_v1_initial.xlsx",
+          "sheets": [
+            "封面复核",
+            "维修明细",
+            "日统计",
+            "周统计",
+            "复核公式",
+            "发布记录",
+            "趋势图"
+          ],
+          "charts": [
+            {
+              "sheet": "趋势图",
+              "chart_type": "LineChart",
+              "series": [
+                {
+                  "val_formula": "'日统计'!$M$4:$M$10",
+                  "val_cache": {
+                    "0": 2.0,
+                    "1": 10.0,
+                    "3": 6.0,
+                    "4": 12.0
+                  },
+                  "cat_formula": "'日统计'!$L$4:$L$10",
+                  "cat_cache": {
+                    "0": "11/30 周一",
+                    "1": "12/01 周二",
+                    "2": "12/02 周三",
+                    "3": "12/03 周四",
+                    "4": "12/04 周五",
+                    "5": "12/05 周六",
+                    "6": "12/06 周日"
+                  }
+                }
+              ]
+            },
+            {
+              "sheet": "趋势图",
+              "chart_type": "BarChart",
+              "series": [
+                {
+                  "val_formula": "'日统计'!$G$4:$G$10",
+                  "val_cache": {
+                    "0": 0.6666666666666666,
+                    "1": 1.0,
+                    "3": 1.0,
+                    "4": 1.0
+                  },
+                  "cat_formula": "'日统计'!$L$4:$L$10",
+                  "cat_cache": {
+                    "0": "11/30 周一",
+                    "1": "12/01 周二",
+                    "2": "12/02 周三",
+                    "3": "12/03 周四",
+                    "4": "12/04 周五",
+                    "5": "12/05 周六",
+                    "6": "12/06 周日"
+                  }
+                }
+              ]
+            }
+          ],
+          "errors": [],
+          "reopen_copy": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62971/workspace/output/openpyxl_reopen/openpyxl_reopen_weekly_maintenance_W49_v1_initial.xlsx"
+        },
+        {
+          "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62971/workspace/output/weekly_maintenance_W49_v2_corrected.xlsx",
+          "sheets": [
+            "封面复核",
+            "维修明细",
+            "日统计",
+            "周统计",
+            "复核公式",
+            "发布记录",
+            "趋势图"
+          ],
+          "charts": [
+            {
+              "sheet": "趋势图",
+              "chart_type": "LineChart",
+              "series": [
+                {
+                  "val_formula": "'日统计'!$M$4:$M$10",
+                  "val_cache": {
+                    "0": 0.0,
+                    "1": 7.0,
+                    "3": 6.0,
+                    "4": 12.0
+                  },
+                  "cat_formula": "'日统计'!$L$4:$L$10",
+                  "cat_cache": {
+                    "0": "11/30 周一",
+                    "1": "12/01 周二",
+                    "2": "12/02 周三",
+                    "3": "12/03 周四",
+                    "4": "12/04 周五",
+                    "5": "12/05 周六",
+                    "6": "12/06 周日"
+                  }
+                }
+              ]
+            },
+            {
+              "sheet": "趋势图",
+              "chart_type": "BarChart",
+              "series": [
+                {
+                  "val_formula": "'日统计'!$G$4:$G$10",
+                  "val_cache": {
+                    "0": 0.5,
+                    "1": 1.0,
+                    "3": 1.0,
+                    "4": 1.0
+                  },
+                  "cat_formula": "'日统计'!$L$4:$L$10",
+                  "cat_cache": {
+                    "0": "11/30 周一",
+                    "1": "12/01 周二",
+                    "2": "12/02 周三",
+                    "3": "12/03 周四",
+                    "4": "12/04 周五",
+                    "5": "12/05 周六",
+                    "6": "12/06 周日"
+                  }
+                }
+              ]
+            }
+          ],
+          "errors": [],
+          "reopen_copy": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62971/workspace/output/openpyxl_reopen/openpyxl_reopen_weekly_maintenance_W49_v2_corrected.xlsx"
+        }
+      ],
+      "errors": []
+    }
+  }
+}

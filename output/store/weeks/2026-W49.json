@@ -1,0 +1,125 @@
+{
+  "week_id": "2026-W49",
+  "monday": "2026-11-30",
+  "sunday": "2026-12-06",
+  "day_rows": [
+    {
+      "day": "2026-11-30",
+      "weekday": "周一",
+      "submission": "submitted",
+      "planned": 2,
+      "measured": 1,
+      "coverage_num": 1,
+      "coverage_den": 2,
+      "durations": [
+        0
+      ],
+      "median": 0,
+      "zero_count": 1,
+      "no_reading_count": 1,
+      "chart_value": 0
+    },
+    {
+      "day": "2026-12-01",
+      "weekday": "周二",
+      "submission": "submitted",
+      "planned": 2,
+      "measured": 2,
+      "coverage_num": 2,
+      "coverage_den": 2,
+      "durations": [
+        4,
+        10
+      ],
+      "median": 7,
+      "zero_count": 0,
+      "no_reading_count": 0,
+      "chart_value": 7
+    },
+    {
+      "day": "2026-12-02",
+      "weekday": "周三",
+      "submission": "not_submitted",
+      "planned": null,
+      "measured": null,
+      "coverage_num": null,
+      "coverage_den": null,
+      "durations": [],
+      "median": null,
+      "zero_count": 0,
+      "no_reading_count": 0,
+      "chart_value": null
+    },
+    {
+      "day": "2026-12-03",
+      "weekday": "周四",
+      "submission": "submitted",
+      "planned": 1,
+      "measured": 1,
+      "coverage_num": 1,
+      "coverage_den": 1,
+      "durations": [
+        6
+      ],
+      "median": 6,
+      "zero_count": 0,
+      "no_reading_count": 0,
+      "chart_value": 6
+    },
+    {
+      "day": "2026-12-04",
+      "weekday": "周五",
+      "submission": "submitted",
+      "planned": 1,
+      "measured": 1,
+      "coverage_num": 1,
+      "coverage_den": 1,
+      "durations": [
+        12
+      ],
+      "median": 12,
+      "zero_count": 0,
+      "no_reading_count": 0,
+      "chart_value": 12
+    },
+    {
+      "day": "2026-12-05",
+      "weekday": "周六",
+      "submission": "no_schedule",
+      "planned": null,
+      "measured": null,
+      "coverage_num": null,
+      "coverage_den": null,
+      "durations": [],
+      "median": null,
+      "zero_count": 0,
+      "no_reading_count": 0,
+      "chart_value": null
+    },
+    {
+      "day": "2026-12-06",
+      "weekday": "周日",
+      "submission": "no_schedule",
+      "planned": null,
+      "measured": null,
+      "coverage_num": null,
+      "coverage_den": null,
+      "durations": [],
+      "median": null,
+      "zero_count": 0,
+      "no_reading_count": 0,
+      "chart_value": null
+    }
+  ],
+  "planned": 6,
+  "measured": 5,
+  "durations": [
+    0,
+    4,
+    6,
+    10,
+    12
+  ],
+  "median": 6,
+  "note": "v1 首次发布口径滚动表"
+}

@@ -1,0 +1,21 @@
+{
+  "day": "2026-12-04",
+  "submission": "submitted",
+  "note": "",
+  "tickets": [
+    {
+      "ticket_id": "WX-20261204-001",
+      "original_doc_id": "YJ-20261204-H",
+      "source_doc": "值班维修原件单 20261204-001",
+      "service_date": "2026-12-04",
+      "original_time": "2026-12-04T16:05:00",
+      "minute_key": "2026-12-04 16:05",
+      "item": "电梯紧急呼救装置复位",
+      "state": "measured",
+      "duration": 12,
+      "planned": true,
+      "correction": null,
+      "note": ""
+    }
+  ]
+}

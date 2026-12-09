@@ -1,0 +1,21 @@
+{
+  "day": "2026-12-03",
+  "submission": "submitted",
+  "note": "",
+  "tickets": [
+    {
+      "ticket_id": "WX-20261203-001",
+      "original_doc_id": "YJ-20261203-F",
+      "source_doc": "值班维修原件单 20261203-001",
+      "service_date": "2026-12-03",
+      "original_time": "2026-12-03T08:50:00",
+      "minute_key": "2026-12-03 08:50",
+      "item": "走廊照明回路故障排查",
+      "state": "measured",
+      "duration": 6,
+      "planned": true,
+      "correction": null,
+      "note": ""
+    }
+  ]
+}

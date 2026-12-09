@@ -1,0 +1,21 @@
+{
+  "day": "2026-11-23",
+  "submission": "submitted",
+  "note": "2026-W48",
+  "tickets": [
+    {
+      "ticket_id": "WX-20261123-001",
+      "original_doc_id": "YJ-20261123-I",
+      "source_doc": "值班维修原件单 20261123-001",
+      "service_date": "2026-11-23",
+      "original_time": "2026-11-23T10:10:00",
+      "minute_key": "2026-11-23 10:10",
+      "item": "楼顶空调外机异响检修",
+      "state": "measured",
+      "duration": 3,
+      "planned": true,
+      "correction": null,
+      "note": "上一周无关日期工单，补签不应读取"
+    }
+  ]
+}
