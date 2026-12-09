@@ -1,0 +1,3 @@
+plugins:
+  datasette-coverage-report:
+    coverage_report_path: coverage_report/coverage.sqlite3

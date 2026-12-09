@@ -1,0 +1,101 @@
+{
+  "identities": [
+    {"identity_id": "chan-L", "display_name": "L", "kind": "confirmed"},
+    {"identity_id": "chan-Q", "display_name": "P", "kind": "confirmed"},
+    {"identity_id": "chan-R", "display_name": "R", "kind": "confirmed"},
+    {"identity_id": "chan-S", "display_name": "S", "kind": "confirmed"},
+    {"identity_id": "chan-T", "display_name": "T", "kind": "confirmed"},
+    {"identity_id": "chan-X", "display_name": "X", "kind": "pending"}
+  ],
+  "numbers": [
+    {"number": "L", "identity_id": "chan-L", "kind": "legacy", "valid_from": "2026-11-01", "valid_to": null},
+    {"number": "N", "identity_id": "chan-L", "kind": "temporary", "valid_from": "2026-11-10", "valid_to": null},
+    {"number": "P", "identity_id": "chan-L", "kind": "current", "valid_from": "2026-11-16", "valid_to": null},
+    {"number": "Q", "identity_id": "chan-Q", "kind": "current", "valid_from": "2026-11-01", "valid_to": null},
+    {"number": "L2", "identity_id": "chan-R", "kind": "legacy", "valid_from": "2026-11-01", "valid_to": null},
+    {"number": "S1", "identity_id": "chan-S", "kind": "current", "valid_from": "2026-11-01", "valid_to": null},
+    {"number": "T1", "identity_id": "chan-T", "kind": "current", "valid_from": "2026-11-01", "valid_to": null},
+    {"number": "XK", "identity_id": "chan-X", "kind": "current", "valid_from": "2026-11-20", "valid_to": null}
+  ],
+  "confirmations": [
+    {"confirmation_id": "c1", "identity_id": "chan-L", "state": "confirmed", "signed_at": "2026-11-02", "effective_from": "2026-11-01", "effective_to": null, "note": "L confirmed; effective from 11-01"},
+    {"confirmation_id": "c2", "identity_id": "chan-Q", "state": "confirmed", "signed_at": "2026-11-01", "effective_from": "2026-11-01", "effective_to": null, "note": "Q is independent even though its display name equals P"},
+    {"confirmation_id": "c3", "identity_id": "chan-R", "state": "confirmed", "signed_at": "2026-11-01", "effective_from": "2026-11-01", "effective_to": null, "note": "unrelated legacy channel R"},
+    {"confirmation_id": "c4", "identity_id": "chan-S", "state": "confirmed", "signed_at": "2026-11-01", "effective_from": "2026-11-01", "effective_to": null, "note": "stable channel S"},
+    {"confirmation_id": "c5", "identity_id": "chan-T", "state": "confirmed", "signed_at": "2026-11-01", "effective_from": "2026-11-01", "effective_to": null, "note": "stable channel T with no service accounts"},
+    {"confirmation_id": "c6", "identity_id": "chan-X", "state": "pending", "signed_at": null, "effective_from": "2026-11-20", "effective_to": null, "note": "unconfirmed identity; review queue candidate"}
+  ],
+  "tickets": [
+    {"ticket_id": "m1", "from_number": "L", "to_number": "N", "signed_at": "2026-11-10", "effective_at": "2026-11-10", "state": "valid", "note": "first dated renumbering, L to N"},
+    {"ticket_id": "m2", "from_number": "N", "to_number": "P", "signed_at": "2026-11-16", "effective_at": "2026-11-16", "state": "valid", "note": "second dated renumbering, N to P"},
+    {"ticket_id": "m3", "from_number": "L", "to_number": "N", "signed_at": "2026-11-25", "effective_at": "2026-11-10", "state": "valid", "note": "reissued L to N ticket with the original effective date"},
+    {"ticket_id": "m4", "from_number": "N", "to_number": "Q", "signed_at": "2026-11-25", "effective_at": "2026-11-16", "state": "valid", "note": "supplemental ticket pairs N with Q in the same period"}
+  ],
+  "pending_candidates": [
+    {"candidate_id": "pc1", "number": "XK", "note": "pending identity X has an approved account on 2026-11-20"}
+  ],
+  "service_accounts": [
+    {"account_id": "sa1", "number": "L", "service_date": "2026-11-01", "review_status": "approved", "reviewed_at": "2026-11-01"},
+    {"account_id": "sa2", "number": "L2", "service_date": "2026-11-01", "review_status": "approved", "reviewed_at": "2026-11-01"},
+    {"account_id": "sa3", "number": "S1", "service_date": "2026-11-01", "review_status": "approved", "reviewed_at": "2026-11-01"},
+    {"account_id": "sa4", "number": "L", "service_date": "2026-11-09", "review_status": "approved", "reviewed_at": "2026-11-09"},
+    {"account_id": "sa5", "number": "L", "service_date": "2026-11-10", "review_status": "approved", "reviewed_at": "2026-11-10"},
+    {"account_id": "sa6", "number": "N", "service_date": "2026-11-10", "review_status": "approved", "reviewed_at": "2026-11-10"},
+    {"account_id": "sa7", "number": "N", "service_date": "2026-11-15", "review_status": "approved", "reviewed_at": "2026-11-15"},
+    {"account_id": "sa8", "number": "Q", "service_date": "2026-11-15", "review_status": "approved", "reviewed_at": "2026-11-15"},
+    {"account_id": "sa9", "number": "L", "service_date": "2026-11-16", "review_status": "approved", "reviewed_at": "2026-11-16"},
+    {"account_id": "sa10", "number": "P", "service_date": "2026-11-16", "review_status": "approved", "reviewed_at": "2026-11-16"},
+    {"account_id": "sa11", "number": "P", "service_date": "2026-11-20", "review_status": "approved", "reviewed_at": "2026-11-20"},
+    {"account_id": "sa12", "number": "N", "service_date": "2026-11-20", "review_status": "approved", "reviewed_at": "2026-11-20"},
+    {"account_id": "sa13", "number": "XK", "service_date": "2026-11-20", "review_status": "approved", "reviewed_at": "2026-11-20"},
+    {"account_id": "sa14", "number": "S1", "service_date": "2026-11-20", "review_status": "rejected", "reviewed_at": "2026-11-20"}
+  ],
+  "editions": [
+    {"edition_id": "ed-legacy", "label": "legacy", "issued_at": "2026-11-09", "signed_at": "2026-11-09", "previous_edition_id": null, "policy": "legacy", "attribution": "L", "window_from": "2026-11-01", "window_to": "2026-11-09", "note": "old daily report; L is its own attribution"},
+    {"edition_id": "ed-original", "label": "original", "issued_at": "2026-11-24", "signed_at": "2026-11-24", "previous_edition_id": "ed-legacy", "policy": "current", "attribution": "P", "window_from": "2026-11-01", "window_to": "2026-11-24", "note": "original signed version; m3 and m4 are not signed by this issue date"},
+    {"edition_id": "ed-current", "label": "current", "issued_at": "2026-11-30", "signed_at": "2026-11-30", "previous_edition_id": "ed-original", "policy": "current", "attribution": "P", "window_from": "2026-11-01", "window_to": "2026-11-30", "note": "current version exposes both feasible ticket outcomes"}
+  ],
+  "edition_identities": [
+    {"edition_id": "ed-legacy", "identity_id": "chan-L", "attribution_number": "L", "state": "confirmed"},
+    {"edition_id": "ed-legacy", "identity_id": "chan-Q", "attribution_number": "Q", "state": "confirmed"},
+    {"edition_id": "ed-legacy", "identity_id": "chan-R", "attribution_number": "L2", "state": "confirmed"},
+    {"edition_id": "ed-legacy", "identity_id": "chan-S", "attribution_number": "S1", "state": "confirmed"},
+    {"edition_id": "ed-legacy", "identity_id": "chan-T", "attribution_number": "T1", "state": "confirmed"},
+    {"edition_id": "ed-original", "identity_id": "chan-L", "attribution_number": "P", "state": "confirmed"},
+    {"edition_id": "ed-original", "identity_id": "chan-Q", "attribution_number": "Q", "state": "confirmed"},
+    {"edition_id": "ed-original", "identity_id": "chan-R", "attribution_number": "L2", "state": "confirmed"},
+    {"edition_id": "ed-original", "identity_id": "chan-S", "attribution_number": "S1", "state": "confirmed"},
+    {"edition_id": "ed-original", "identity_id": "chan-T", "attribution_number": "T1", "state": "confirmed"},
+    {"edition_id": "ed-current", "identity_id": "chan-L", "attribution_number": "P", "state": "confirmed"},
+    {"edition_id": "ed-current", "identity_id": "chan-Q", "attribution_number": "Q", "state": "confirmed"},
+    {"edition_id": "ed-current", "identity_id": "chan-R", "attribution_number": "L2", "state": "confirmed"},
+    {"edition_id": "ed-current", "identity_id": "chan-S", "attribution_number": "S1", "state": "confirmed"},
+    {"edition_id": "ed-current", "identity_id": "chan-T", "attribution_number": "T1", "state": "confirmed"},
+    {"edition_id": "ed-current", "identity_id": "chan-X", "attribution_number": "XK", "state": "pending"}
+  ],
+  "edition_scenarios": [
+    {"edition_id": "ed-legacy", "scenario_id": "base", "label": "signed 2026-11-09", "canonical": 1, "reason": "legacy edition and its own attribution"},
+    {"edition_id": "ed-original", "scenario_id": "base", "label": "original signatures", "canonical": 1, "reason": "m1 and m2 only; m3 and m4 are later tickets"},
+    {"edition_id": "ed-current", "scenario_id": "base", "label": "original signatures retained", "canonical": 1, "reason": "m1 and m2; m4 cannot be true together with m2, so the original signed version is retained"},
+    {"edition_id": "ed-current", "scenario_id": "supplemental", "label": "supplemental N to Q", "canonical": 0, "reason": "m3 and m4; N is paired with Q and Q stays a separate identity"}
+  ],
+  "edition_tickets": [
+    {"edition_id": "ed-legacy", "scenario_id": "base", "ticket_id": "m1", "applied": 0, "note": "not signed by this issue date"},
+    {"edition_id": "ed-legacy", "scenario_id": "base", "ticket_id": "m2", "applied": 0, "note": "not signed by this issue date"},
+    {"edition_id": "ed-legacy", "scenario_id": "base", "ticket_id": "m3", "applied": 0, "note": "not signed by this issue date"},
+    {"edition_id": "ed-legacy", "scenario_id": "base", "ticket_id": "m4", "applied": 0, "note": "not signed by this issue date"},
+    {"edition_id": "ed-original", "scenario_id": "base", "ticket_id": "m1", "applied": 1, "note": "original L to N"},
+    {"edition_id": "ed-original", "scenario_id": "base", "ticket_id": "m2", "applied": 1, "note": "original N to P"},
+    {"edition_id": "ed-original", "scenario_id": "base", "ticket_id": "m3", "applied": 0, "note": "signed after this issue date"},
+    {"edition_id": "ed-original", "scenario_id": "base", "ticket_id": "m4", "applied": 0, "note": "signed after this issue date"},
+    {"edition_id": "ed-current", "scenario_id": "base", "ticket_id": "m1", "applied": 1, "note": "original L to N"},
+    {"edition_id": "ed-current", "scenario_id": "base", "ticket_id": "m2", "applied": 1, "note": "original N to P"},
+    {"edition_id": "ed-current", "scenario_id": "base", "ticket_id": "m3", "applied": 0, "note": "later ticket not adopted in the retained version"},
+    {"edition_id": "ed-current", "scenario_id": "base", "ticket_id": "m4", "applied": 0, "note": "later ticket not adopted in the retained version"},
+    {"edition_id": "ed-current", "scenario_id": "supplemental", "ticket_id": "m1", "applied": 0, "note": "reissued L to N replaces m1"},
+    {"edition_id": "ed-current", "scenario_id": "supplemental", "ticket_id": "m2", "applied": 0, "note": "supplemental N to Q conflicts with m2"},
+    {"edition_id": "ed-current", "scenario_id": "supplemental", "ticket_id": "m3", "applied": 1, "note": "reissued L to N"},
+    {"edition_id": "ed-current", "scenario_id": "supplemental", "ticket_id": "m4", "applied": 1, "note": "N to Q"}
+  ],
+  "edition_aliases": []
+}
