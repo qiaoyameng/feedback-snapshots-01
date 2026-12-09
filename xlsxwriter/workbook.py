@@ -1733,11 +1733,12 @@ class Workbook(xmlwriter.XMLwriter):
             for c_range in chart.formula_ids:
                 r_id = chart.formula_ids[c_range]
 
-                # Skip if the series has user defined data.
+                # Skip if the series has user defined data. User defined data
+                # belongs to that series only and must never be shared via the
+                # range cache, otherwise a later series or chart reading the
+                # same range would receive a stale snapshot instead of the
+                # current worksheet values.
                 if chart.formula_data[r_id] is not None:
-                    if c_range not in seen_ranges or seen_ranges[c_range] is None:
-                        data = chart.formula_data[r_id]
-                        seen_ranges[c_range] = data
                     continue
 
                 # Check to see if the data is already cached locally.

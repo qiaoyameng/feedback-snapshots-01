@@ -6251,17 +6251,23 @@ class Worksheet(xmlwriter.XMLwriter):
                         data.append(string)
 
                     elif cell_type in ("Formula", "ArrayFormula"):
-                        # Return the formula value.
+                        # Return the formula value, or a missing value if it
+                        # doesn't have one. Don't invent a zero for an
+                        # uncalculated formula since a real measured zero
+                        # must remain distinguishable from missing data.
                         value = cell.value
-
-                        if value is None:
-                            value = 0
 
                         data.append(value)
 
+                    elif cell_type == "Error":
+                        # An error value isn't a usable chart point.
+                        data.append(None)
+
                     elif cell_type == "Blank":
-                        # Return a empty cell.
-                        data.append("")
+                        # Return a missing value. A formatted blank cell is
+                        # empty in Excel, not a measured zero, so it must not
+                        # be charted as a zero point.
+                        data.append(None)
                 else:
                     # Store None if column doesn't exist.
                     data.append(None)

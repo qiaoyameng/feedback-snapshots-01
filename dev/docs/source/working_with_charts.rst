@@ -75,6 +75,13 @@ A Scatter chart (but not a Line chart) has 2 value axes:
 
 .. image:: _images/chart_axes05.png
 
+A scatter point is defined by both of its values, taken from the same row of
+the category (X) and value (Y) ranges. If either cell is empty then the point
+is missing and is not plotted. The point positions of the remaining values are
+unchanged, which keeps each plotted point linked to the measurement run it
+came from. A cell containing a real ``0`` value is plotted as a zero and is
+distinct from an empty cell.
+
 :ref:`date_category_axes` are a special type of category axis that give them
 some of the properties of values axes such as ``min`` and ``max`` when used
 with date or time values.

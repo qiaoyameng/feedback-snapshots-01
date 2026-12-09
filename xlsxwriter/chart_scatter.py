@@ -264,8 +264,7 @@ class ChartScatter(chart.Chart):
     def _write_x_val(self, series) -> None:
         # Write the <c:xVal> element.
         formula = series.get("categories")
-        data_id = series.get("cat_data_id")
-        data = self.formula_data[data_id]
+        data, _ = self._get_scatter_pair_data(series)
 
         self._xml_start_tag("c:xVal")
 
@@ -284,8 +283,7 @@ class ChartScatter(chart.Chart):
     def _write_y_val(self, series) -> None:
         # Write the <c:yVal> element.
         formula = series.get("values")
-        data_id = series.get("val_data_id")
-        data = self.formula_data[data_id]
+        _, data = self._get_scatter_pair_data(series)
 
         self._xml_start_tag("c:yVal")
 
@@ -294,6 +292,38 @@ class ChartScatter(chart.Chart):
         self._write_num_ref(formula, data, "num")
 
         self._xml_end_tag("c:yVal")
+
+    def _get_scatter_pair_data(self, series):
+        # Return the X and Y cached data for a scatter series with a shared
+        # set of valid point positions.
+        #
+        # A scatter point only exists when both its X and Y cells contain
+        # data. If one side is missing the whole point is missing, so the
+        # value on the other side must not be charted as a separate point.
+        # Without this the X and Y caches can have different sparse index
+        # sets, and a reader pairing them by ordinal position would join the
+        # values of two unrelated measurement runs. Masking the counterpart
+        # keeps each point anchored to its original row position.
+
+        cat_id = series.get("cat_data_id")
+        val_id = series.get("val_data_id")
+
+        cat_data = self.formula_data[cat_id] if cat_id is not None else []
+        val_data = self.formula_data[val_id] if val_id is not None else []
+
+        if not isinstance(cat_data, list) or not isinstance(val_data, list):
+            return cat_data, val_data
+
+        count = max(len(cat_data), len(val_data))
+        x_data = list(cat_data) + [None] * (count - len(cat_data))
+        y_data = list(val_data) + [None] * (count - len(val_data))
+
+        for index in range(count):
+            if x_data[index] is None or y_data[index] is None:
+                x_data[index] = None
+                y_data[index] = None
+
+        return x_data, y_data
 
     def _write_scatter_style(self, val) -> None:
         # Write the <c:scatterStyle> element.

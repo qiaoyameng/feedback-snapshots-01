@@ -2,6 +2,21 @@
 Release 3.3.4 - November 22 2026
 --------------------------------
 
+* Fixed issue where a chart series with user supplied ``values_data`` or
+  ``categories_data`` could share that cached data with another series or
+  chart that used the same range formula. Each series now caches its own
+  user supplied data and worksheet reads are never replaced by a stale
+  snapshot from another chart.
+
+* Fixed issue where formatted blank cells, and formula cells without a
+  value, were cached as zero chart points. These are now written as missing
+  points so that a real measured zero remains distinct from absent data.
+
+* Fixed issue where a scatter chart point with a missing X or Y value was
+  still plotted from the value on the other axis, which shifted the
+  remaining points and paired values from different measurement runs. A
+  scatter point now requires both of its values.
+
 * Added support for custom ribbon UI XML files via the :func:`add_custom_ui`
   method. See :ref:`customui`.
 

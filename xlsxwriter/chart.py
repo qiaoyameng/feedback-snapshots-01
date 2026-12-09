@@ -147,7 +147,10 @@ class Chart(xmlwriter.XMLwriter):
             options.get("name"), options.get("name_formula")
         )
 
-        # Get an id for the data equivalent to the range formula.
+        # Get an id for the data equivalent to the range formula. Each
+        # series is given its own cache slot so that user supplied data or
+        # worksheet values for one series can never leak into another series
+        # or chart that happens to reference the same formula.
         cat_id = self._get_data_id(categories, options.get("categories_data"))
         val_id = self._get_data_id(values, options.get("values_data"))
         name_id = self._get_data_id(name_formula, options.get("name_data"))
@@ -943,19 +946,34 @@ class Chart(xmlwriter.XMLwriter):
 
         # Store the data id in a hash keyed by the formula and store the data
         # in a separate array with the same id.
-        if formula not in self.formula_ids:
-            # Haven't seen this formula before.
-            formula_id = len(self.formula_data)
-
-            self.formula_data.append(data)
-            self.formula_ids[formula] = formula_id
+        #
+        # Formula derived data is shared between series since it refers to the
+        # same cells. User supplied data, however, belongs to the individual
+        # series that supplied it and is never shared, even when another
+        # series uses the same range formula. Otherwise one series could
+        # silently donate its cached values to another, which makes two
+        # different measurement runs indistinguishable.
+        if data is None:
+            formula_key = formula
+            if formula_key not in self.formula_ids:
+                formula_id = len(self.formula_data)
+                self.formula_data.append(None)
+                self.formula_ids[formula_key] = formula_id
+            else:
+                formula_id = self.formula_ids[formula_key]
+        elif isinstance(data, list) and data and isinstance(data[0], list):
+            formula_key = formula
+            if formula_key not in self.formula_ids:
+                formula_id = len(self.formula_data)
+                self.formula_data.append(data)
+                self.formula_ids[formula_key] = formula_id
+            else:
+                formula_id = self.formula_ids[formula_key]
+                if self.formula_data[formula_id] is None:
+                    self.formula_data[formula_id] = data
         else:
-            # Formula already seen. Return existing id.
-            formula_id = self.formula_ids[formula]
-
-            # Store user defined data if it isn't already there.
-            if self.formula_data[formula_id] is None:
-                self.formula_data[formula_id] = data
+            formula_id = len(self.formula_data)
+            self.formula_data.append(data)
 
         return formula_id
 
