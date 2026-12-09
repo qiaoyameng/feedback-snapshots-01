@@ -56,3 +56,6 @@ Documentation = "https://prometheus.github.io/client_python/"
 
 [tool.setuptools.package-data]
 prometheus_client = ['py.typed']
+
+[tool.setuptools.packages.find]
+include = ["prometheus_client*", "gauge_shift*"]

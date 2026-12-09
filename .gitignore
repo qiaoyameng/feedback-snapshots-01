@@ -8,3 +8,8 @@ dist
 .tox
 .*cache
 htmlcov
+gauge_report_store/
+gauge_report_demo_store/
+.smoke_store/
+.smoke_demo.log
+.pytest_tmp/

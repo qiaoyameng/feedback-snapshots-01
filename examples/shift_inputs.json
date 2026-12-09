@@ -1,0 +1,62 @@
+{
+  "bundle_id": "example-shift-conflict-20261210",
+  "shifts": [
+    {
+      "shift_id": "day-20261210",
+      "name": "白班 08:00-09:00",
+      "start": "2026-12-10T08:00:00",
+      "end": "2026-12-10T09:00:00"
+    }
+  ],
+  "sources": [
+    { "source_id": "src-a", "name": "一号库区采集链路", "zone": "一号库区" },
+    { "source_id": "src-b", "name": "二号库区冗余链路", "zone": "一号库区" }
+  ],
+  "readings": [
+    {
+      "reading_id": "r-10min-10",
+      "device_id": "GZ-01",
+      "source_id": "src-a",
+      "value": 10,
+      "start": "2026-12-10T08:00:00",
+      "end": "2026-12-10T08:10:00",
+      "signed_at": "2026-12-10T07:59:00",
+      "evidence_code": "SIGN-1001",
+      "note": "8点起签认值10，有效十分钟"
+    },
+    {
+      "reading_id": "r-5min-20",
+      "device_id": "GZ-01",
+      "source_id": "src-a",
+      "value": 20,
+      "start": "2026-12-10T08:10:00",
+      "end": "2026-12-10T08:15:00",
+      "signed_at": "2026-12-10T08:09:00",
+      "evidence_code": "SIGN-1002",
+      "note": "随后签认值20，有效五分钟"
+    },
+    {
+      "reading_id": "r-b-conflict-2min",
+      "device_id": "GZ-01",
+      "source_id": "src-b",
+      "value": 12,
+      "start": "2026-12-10T08:03:00",
+      "end": "2026-12-10T08:05:00",
+      "signed_at": "2026-12-10T08:04:00",
+      "evidence_code": "SIGN-B-2002",
+      "note": "另一路对同一两分钟给出相冲值12"
+    }
+  ],
+  "stops": [
+    {
+      "stop_id": "stop-0815-0900",
+      "device_id": "GZ-01",
+      "source_id": "src-a",
+      "start": "2026-12-10T08:15:00",
+      "end": "2026-12-10T09:00:00",
+      "reason": "采集网关离线，明确停采",
+      "signed_at": "2026-12-10T08:16:00"
+    }
+  ],
+  "confirmations": []
+}
