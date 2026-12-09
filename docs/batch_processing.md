@@ -32,6 +32,17 @@ This can come in handy when you don't want to slow-down the CSV import of large 
 
 Setting the option `chunk_size` sets the max batch size.
 
+Chunk boundaries depend only on the number of successfully parsed rows, never on how
+the input arrives. A chunk is emitted when it reaches `chunk_size`; the remainder is
+emitted once, when the stream is exhausted. This holds for seekable files, pipes,
+`Zlib::GzipReader`, and any forward-only or asynchronously-fed source: a short pause
+between bursts is not treated as a flush point, and a quoted field that spans several
+physical lines (or several input blocks) is stitched before it counts toward a chunk.
+
+Chunks handed to a block are stable snapshots. The reader never reuses or clears a
+chunk after yielding it, so a consumer may store the chunk, hand it to a background
+worker, or keep processing while later chunks are read.
+
 When using a block, an optional second parameter `chunk_index` is passed, representing the 0-based index of the current chunk. This is useful for progress tracking and debugging:
 
 ```ruby

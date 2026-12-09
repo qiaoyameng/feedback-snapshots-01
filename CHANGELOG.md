@@ -4,6 +4,14 @@
 > [!TIP]
 > **Upgrading?** The [SmarterCSV Upgrade Wizard](https://tilo.github.io/smarter_csv/upgrade_wizard.html) walks you through what (if anything) you need to change for your specific version. Most steps do not require any changes.
 
+## 1.19.1 (unreleased)
+
+### Bug Fixes
+
+  - **Chunk boundaries no longer depend on how input arrives.** A chunk is flushed when it reaches `chunk_size`; the remainder is flushed once, when the stream is truly exhausted. Previously a partial chunk was also flushed whenever `#eof?` was true, which is a transient signal for pipes, `Zlib::GzipReader`, and any forward-only or multi-source stream. A stream delivered in several bursts therefore produced short chunks that other arrival patterns did not — rows landed in different chunks, and a source seam could flush a chunk before its later bytes were read. The reader no longer calls `#eof?` at all while consuming rows (for a live pipe that query can block waiting for bytes), so input block size and asynchronous arrival order cannot change the resulting chunks.
+
+  - **Block-form chunks are stable snapshots.** `SmarterCSV.process` / `Reader#process` with `chunk_size` yielded one reusable Array that was cleared after each block call, so a consumer that stored the chunk (or handed it to an async worker) saw every stored chunk alias the same now-empty Array. Each yielded chunk is now a distinct Array; the reader hands it off and starts a fresh buffer, so memory stays bounded by `chunk_size` even for a very large stream and no copy is made per chunk. `Reader#each_chunk` keeps the same guarantee.
+
 ## 1.19.0 (2026-08-10)
 
 RSpec tests: **2,595 → 3,164** (+569 tests)

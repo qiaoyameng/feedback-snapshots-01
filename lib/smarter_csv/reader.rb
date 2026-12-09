@@ -115,9 +115,10 @@ module SmarterCSV
       original_chunk_size = @options[:chunk_size]
       @options[:chunk_size] = chunk_size
       begin
-        # process reuses the same chunk Array (clearing it after each yield),
-        # so we dup to give callers a stable snapshot they can safely store.
-        process { |chunk, index| yield chunk.dup, index }
+        # process hands each yielded chunk off and starts a fresh buffer for the
+        # next one, so the chunk the block receives is already a stable snapshot
+        # that callers can safely store — no extra copy needed.
+        process { |chunk, index| yield chunk, index }
       ensure
         @options[:chunk_size] = original_chunk_size
       end
@@ -457,16 +458,28 @@ module SmarterCSV
           if use_chunks
             chunk << hash # append temp result to chunk
 
-            if chunk.size >= chunk_size || fh.eof? # if chunk if full, or EOF reached
+            # Flush only when the chunk is full. The end of the stream is handled by
+            # the "handling of last chunk" block after the loop, where next_line_with_counts
+            # returned nil. Never consult #eof? here: for pipes and any forward-only
+            # sequence of sources, #eof? is transient at every source boundary (and may
+            # block waiting for more bytes), so flushing on it would emit a short chunk
+            # at each boundary and change results with input segmentation alone.
+            if chunk.size >= chunk_size # if chunk is full
               on_chunk&.call({ chunk_number: @chunk_count + 1, rows_in_chunk: chunk.size, total_rows_so_far: @csv_line_count })
               # do something with the chunk
               if block_given?
-                yield chunk, @chunk_count # do something with the hashes in the chunk in the block
+                # Hand the filled chunk to the consumer and continue with a fresh
+                # buffer. No copy is made (important for large chunks): swapping
+                # in a new Array rather than clearing this one means the consumer
+                # keeps a stable snapshot, while the reader never accumulates the
+                # chunks it has already yielded.
+                yield chunk, @chunk_count
+                chunk = []
               else
                 @result << chunk.dup # Append chunk to result (use .dup to keep a copy after we do chunk.clear)
+                chunk.clear # re-initialize for next chunk of data
               end
               @chunk_count += 1
-              chunk.clear # re-initialize for next chunk of data
             else
               # the last chunk may contain partial data, which is handled below
             end
@@ -490,7 +503,7 @@ module SmarterCSV
           on_chunk&.call({ chunk_number: @chunk_count + 1, rows_in_chunk: chunk.size, total_rows_so_far: @csv_line_count })
           # do something with the chunk
           if block_given?
-            yield chunk, @chunk_count # do something with the hashes in the chunk in the block
+            yield chunk, @chunk_count # stable snapshot, same as the full-chunk path
           else
             @result << chunk.dup # Append chunk to result (use .dup to keep a copy after we do chunk.clear)
           end
