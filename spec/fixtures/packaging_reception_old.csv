@@ -1,0 +1,7 @@
+record_id,site,spec,quantity,unit,business_date,signed_edition
+r001,A,widget,2,case,2026-03-01,v1
+r002,A,widget,24,piece,2026-03-02,v1
+r003,A,widget,25,piece,2026-03-02,v1
+r004,B,widget,2,case,2026-03-03,v1
+r005,A,gadget,7,piece,2026-03-04,v1
+r006,C,widget,1,case,2026-03-05,v1

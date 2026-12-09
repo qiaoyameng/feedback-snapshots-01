@@ -1,0 +1,7 @@
+edition,effective_on,site,spec,unit,size
+v1,2026-01-01,A,widget,case,12
+v1,2026-01-01,B,widget,case,8
+v1,2026-01-01,A,gadget,piece,1
+v2,2026-06-01,A,widget,case,6
+v2,2026-06-01,B,widget,case,8
+v2,2026-06-01,A,gadget,piece,1

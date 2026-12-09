@@ -1,0 +1,6 @@
+record_id,site,spec,quantity,unit,business_date,signed_edition
+r101,A,widget,24,piece,2026-06-02,
+r102,A,widget,12,piece,2026-06-03,
+r103,A,widget,13,piece,2026-06-03,
+r104,B,widget,16,piece,2026-06-04,
+r105,A,widget,48,piece,2026-05-15,v1
