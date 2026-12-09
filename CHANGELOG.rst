@@ -1,6 +1,31 @@
 Changes
 =======
 
+2.0.3 (unreleased)
+------------------
+
+- Preserve every cell comment instead of overwriting a note whose current
+  display cell is shared by another note. Notes are now collected in
+  ``Sheet.note_list`` and indexed by the new ``Sheet.note_map``
+  (``xlrd.sheet.NoteMap``) using a stable ``Note.note_id``.
+
+- Record both the true anchor cell (``Note.anchor_rowx``/``anchor_colx``)
+  and the rendered display cell (``Note.display_rowx``/``display_colx``),
+  including notes attached inside a merged range; the original
+  ``Note.rowx``/``colx`` keep reporting the anchor.
+
+- Add note reconciliation helpers (``reconcile_notes`` and related
+  classes/functions) that distinguish confirmed, withdrawn, unresolved and
+  conflicting targets. Two independently plausible notes claiming the same
+  current cell are surfaced as a conflict rather than one overwriting the
+  other, and a new note may have only one source.
+
+- Add export/verification helpers (``export_note_index``,
+  ``verify_note_export``, ``export_note_reconciliation``) so a side table can
+  be checked against the actual NOTE records and coordinates of the original
+  XLS. The note index rebuilds correctly when a sheet is unloaded and
+  re-opened in ``on_demand`` mode.
+
 2.0.2 (14 June 2025)
 --------------------
 

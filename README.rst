@@ -24,8 +24,12 @@ files in the historical ``.xls`` format.
   This library will no longer read anything other than ``.xls`` files. For
   alternatives that read newer file formats, please see http://www.python-excel.org/.
 
-Cell comments are available through ``Sheet.cell_note_map``. Hyperlinks are
-available through ``Sheet.hyperlink_list`` and ``Sheet.hyperlink_map``.
+Cell comments are available through ``Sheet.cell_note_map``. Every comment,
+including comments with identical text, is also kept in ``Sheet.note_list``
+and indexed by ``Sheet.note_map`` using a stable ``Note.note_id``, with the
+true anchor cell and the rendered display cell recorded separately.
+Hyperlinks are available through ``Sheet.hyperlink_list`` and
+``Sheet.hyperlink_map``.
 
 The following are also not supported but will safely and reliably be ignored:
 

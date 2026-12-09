@@ -271,11 +271,31 @@ class Sheet(BaseObject):
     #: .. versionadded:: 0.7.2
     hyperlink_map = {}
 
-    #: A sparse mapping from ``(rowx, colx)`` to a :class:`Note` object.
+    #: A sparse mapping from ``(rowx, colx)`` to a single :class:`Note`.
     #: Cells not containing a note ("comment") are not mapped.
+    #:
+    #: This is a legacy, single-entry view keyed by the cell a note is
+    #: anchored to. When more than one note shares an anchor cell it can no
+    #: longer represent every note; use :attr:`note_list` and
+    #: :attr:`note_map` for the faithful, non-overwriting index (including
+    #: display positions and stable ids).
     #:
     #: .. versionadded:: 0.7.2
     cell_note_map = {}
+
+    #: Every :class:`Note` on the sheet, in the order the NOTE records were
+    #: read. Notes with identical text are kept as distinct entries.
+    #:
+    #: .. versionadded:: 2.0.3
+    note_list = []
+
+    #: A :class:`NoteMap` indexing every note by its stable id, its anchor
+    #: cell and its display cell. Nothing is ever silently overwritten:
+    #: several notes may share a display cell, and notes carrying identical
+    #: text remain separate.
+    #:
+    #: .. versionadded:: 2.0.3
+    note_map = None
 
     #: Number of columns in left pane (frozen panes; for split panes, see
     #: comments in code)
@@ -369,6 +389,8 @@ class Sheet(BaseObject):
         self.hyperlink_list = []
         self.hyperlink_map = {}
         self.cell_note_map = {}
+        self.note_list = []
+        self.note_map = NoteMap()
 
         # Values calculated by xlrd to predict the mag factors that
         # will actually be used by Excel to display your worksheet.
@@ -1503,6 +1525,7 @@ class Sheet(BaseObject):
             raise XLRDError("Sheet %d (%r) missing EOF record"
                 % (self.number, self.name))
         self.tidy_dimensions()
+        self._resolve_note_display_positions()
         self.update_cooked_mag_factors()
         bk._position = oldpos
         return 1
@@ -1960,6 +1983,35 @@ class Sheet(BaseObject):
             o.dump(self.logfile, header="=== MSOBj ===", footer= " ")
         return o
 
+    def _register_note(self, note):
+        # BIFF8 notes carry the OBJ record id; older formats have none, so
+        # synthesise a non-colliding negative id.
+        if note.note_id is None:
+            note.note_id = -(len(self.note_list) + 1)
+        note.anchor_rowx = note.rowx
+        note.anchor_colx = note.colx
+        self.note_list.append(note)
+        # Raises on a duplicated id so that a later note can never silently
+        # take over an earlier note's identity.
+        self.note_map.add(note)
+        # Backward-compatible single-entry view; note_map remains the
+        # authoritative, non-overwriting index.
+        self.cell_note_map[note.rowx, note.colx] = note
+
+    def _resolve_note_display_positions(self):
+        # The NOTE record gives the true anchor. A merged range renders only
+        # its top-left cell, so a note anchored inside the range is displayed
+        # at that top-left cell while its anchor is preserved.
+        for note in self.note_list:
+            display_rowx = note.anchor_rowx
+            display_colx = note.anchor_colx
+            for rlo, rhi, clo, chi in self.merged_cells:
+                if rlo <= note.anchor_rowx < rhi and clo <= note.anchor_colx < chi:
+                    display_rowx = rlo
+                    display_colx = clo
+                    break
+            self.note_map.set_display(note, display_rowx, display_colx)
+
     def handle_note(self, data, txos):
         if OBJ_MSO_DEBUG:
             fprintf(self.logfile, '... NOTE record ...\n')
@@ -1989,10 +2041,11 @@ class Sheet(BaseObject):
             o.col_hidden = 0
             o.author = UNICODE_LITERAL('')
             o._object_id = None
-            self.cell_note_map[o.rowx, o.colx] = o
+            self._register_note(o)
             return
         # Excel 8.0+
         o.rowx, o.colx, option_flags, o._object_id = unpack('<4H', data[:8])
+        o.note_id = o._object_id
         o.show = (option_flags >> 1) & 1
         o.row_hidden = (option_flags >> 7) & 1
         o.col_hidden = (option_flags >> 8) & 1
@@ -2009,7 +2062,7 @@ class Sheet(BaseObject):
         if txo:
             o.text = txo.text
             o.rich_text_runlist = txo.rich_text_runlist
-            self.cell_note_map[o.rowx, o.colx] = o
+            self._register_note(o)
 
     def handle_txo(self, data):
         if self.biff_version < 80:
@@ -2128,7 +2181,18 @@ class MSTxo(BaseObject):
 class Note(BaseObject):
     """
     Represents a user "comment" or "note".
-    Note objects are accessible through :attr:`Sheet.cell_note_map`.
+    Note objects are accessible through :attr:`Sheet.cell_note_map` and
+    :attr:`Sheet.note_list`.
+
+    A note has two kinds of location:
+
+    * the location where it is *anchored* in the file -- the cell recorded
+      by the NOTE record (and, in BIFF8, the associated OBJ/TXO records),
+      available as :attr:`anchor_rowx`/:attr:`anchor_colx` and kept verbatim
+      in :attr:`rowx`/:attr:`colx`;
+    * the location where it is *displayed*, which may differ from the anchor
+      (for example a note attached to an empty cell at the edge of a merged
+      range), available as :attr:`display_rowx`/:attr:`display_colx`.
 
     .. versionadded:: 0.7.2
     """
@@ -2139,8 +2203,29 @@ class Note(BaseObject):
     #: ``True`` if the containing column is hidden
     col_hidden = 0
 
-    #: Column index
+    #: Column index of the cell the note is anchored to
     colx = 0
+
+    #: Row index of the cell the note is anchored to
+    rowx = 0
+
+    #: Column index of the cell the note is anchored to.
+    #: Alias of :attr:`colx`, kept for clarity.
+    anchor_colx = 0
+
+    #: Row index of the cell the note is anchored to.
+    #: Alias of :attr:`rowx`, kept for clarity.
+    anchor_rowx = 0
+
+    #: Column index where the note is displayed. Equals :attr:`anchor_colx`
+    #: unless the note sits on the edge of a merged range and is rendered
+    #: elsewhere. ``None`` when no display location has been resolved.
+    display_colx = None
+
+    #: Row index where the note is displayed. Equals :attr:`anchor_rowx`
+    #: unless the note sits on the edge of a merged range and is rendered
+    #: elsewhere. ``None`` when no display location has been resolved.
+    display_rowx = None
 
     #: List of ``(offset_in_string, font_index)`` tuples.
     #: Unlike :attr:`Sheet.rich_text_runlist_map`, the first offset should
@@ -2150,14 +2235,443 @@ class Note(BaseObject):
     #: True if the containing row is hidden
     row_hidden = 0
 
-    #: Row index
-    rowx = 0
-
     #: True if note is always shown
     show = 0
 
     #: Text of the note
     text = UNICODE_LITERAL('')
+
+    #: Stable identifier of the OBJ record backing a BIFF8 note, or ``None``
+    #: for BIFF versions before 8. Two notes that share identical text but
+    #: have different anchors still get distinct identifiers.
+    note_id = None
+
+    def __init__(self):
+        # Per-instance copies so that the class-level defaults above act only
+        # as documentation/fallbacks.
+        self.author = UNICODE_LITERAL('')
+        self.col_hidden = 0
+        self.colx = 0
+        self.rowx = 0
+        self.anchor_colx = 0
+        self.anchor_rowx = 0
+        self.display_colx = None
+        self.display_rowx = None
+        self.rich_text_runlist = None
+        self.row_hidden = 0
+        self.show = 0
+        self.text = UNICODE_LITERAL('')
+        self.note_id = None
+        self._object_id = None
+
+
+#: Status of a :class:`NoteTarget` whose evidence is incomplete.
+NOTE_TARGET_UNRESOLVED = 0
+
+#: Status of a :class:`NoteTarget` backed by enough evidence to confirm it.
+NOTE_TARGET_CONFIRMED = 1
+
+#: Status marking an old target that was explicitly withdrawn and needs no
+#: replacement.
+NOTE_TARGET_WITHDRAWN = 2
+
+#: Status marking two independently plausible targets that claim the same
+#: current cell; the caller must decide rather than have one overwrite the
+#: other.
+NOTE_TARGET_CONFLICT = 3
+
+
+class NoteTarget(BaseObject):
+    """
+    A confirmed or candidate target for a note.
+
+    Only :attr:`anchor_rowx`/:attr:`anchor_colx` (the cell the note is
+    actually attached to) and :attr:`display_rowx`/:attr:`display_colx`
+    (the cell where it renders) describe physical positions. :attr:`status`
+    records how trustworthy the target is and :attr:`sources` enumerates the
+    notes (by :attr:`Note.note_id`) whose evidence points here.
+    """
+
+    def __init__(self, anchor_rowx, anchor_colx,
+                 display_rowx=None, display_colx=None,
+                 status=NOTE_TARGET_UNRESOLVED, note=None):
+        self.anchor_rowx = anchor_rowx
+        self.anchor_colx = anchor_colx
+        if display_rowx is None:
+            display_rowx = anchor_rowx
+        if display_colx is None:
+            display_colx = anchor_colx
+        self.display_rowx = display_rowx
+        self.display_colx = display_colx
+        self.status = status
+        #: The :class:`Note` physically present at this target, if any.
+        self.note = note
+        #: :class:`Note` instances whose evidence supports this target.
+        #: A confirmed target always has exactly one source note.
+        self.sources = []
+
+    @property
+    def rowx(self):
+        return self.anchor_rowx
+
+    @property
+    def colx(self):
+        return self.anchor_colx
+
+    def __repr__(self):
+        return "NoteTarget(anchor=(%d, %d), display=(%d, %d), status=%d, sources=%d)" % (
+            self.anchor_rowx, self.anchor_colx,
+            self.display_rowx, self.display_colx,
+            self.status, len(self.sources),
+        )
+
+
+class NoteConflict(BaseObject):
+    """
+    Two independently plausible interpretations that claim the same current
+    cell.
+
+    Neither interpretation is dropped silently. Callers reconciling an old
+    workbook against a new one must present the conflict (or both readings)
+    instead of letting one note overwrite another.
+    """
+
+    def __init__(self, cell_rowx, cell_colx, targets):
+        self.cell_rowx = cell_rowx
+        self.cell_colx = cell_colx
+        #: The competing :class:`NoteTarget` objects, each independently viable.
+        self.targets = list(targets)
+
+    @classmethod
+    def for_targets(cls, targets):
+        """Build a conflict, recording the shared cell only if all targets
+        agree on it; otherwise the competing cells are read from the
+        targets themselves and ``cell_*`` are ``None``."""
+        targets = list(targets)
+        cells = {(t.anchor_rowx, t.anchor_colx) for t in targets}
+        if len(cells) == 1:
+            cell_rowx, cell_colx = cells.pop()
+        else:
+            cell_rowx = cell_colx = None
+        return cls(cell_rowx, cell_colx, targets)
+
+    def __repr__(self):
+        return "NoteConflict(cell=(%r, %r), targets=%r)" % (
+            self.cell_rowx, self.cell_colx, self.targets,
+        )
+
+
+class NoteMap(BaseObject):
+    """
+    Faithful index of every note in a sheet.
+
+    The same note is reachable by its stable :attr:`Note.note_id`, by its
+    anchor cell and by its display cell. Notes with identical text but
+    different anchors are kept separate, and several notes may share one
+    display cell without overwriting each other.
+    """
+
+    def __init__(self):
+        self._notes_by_id = {}
+        self._anchor_index = {}
+        self._display_index = {}
+
+    def add(self, note):
+        if note.note_id is None:
+            raise XLRDError("Cannot index a note without a note_id")
+        existing = self._notes_by_id.get(note.note_id)
+        if existing is not None and existing is not note:
+            raise XLRDError(
+                "Duplicate note_id %r; a new note must have a unique source"
+                % (note.note_id,)
+            )
+        self._notes_by_id[note.note_id] = note
+        self._anchor_index.setdefault(
+            (note.anchor_rowx, note.anchor_colx), []
+        ).append(note)
+
+    def set_display(self, note, display_rowx, display_colx):
+        note.display_rowx = display_rowx
+        note.display_colx = display_colx
+        self._display_index.setdefault(
+            (display_rowx, display_colx), []
+        ).append(note)
+
+    def note_by_id(self, note_id):
+        return self._notes_by_id.get(note_id)
+
+    def notes_at_anchor(self, rowx, colx):
+        return list(self._anchor_index.get((rowx, colx), ()))
+
+    def notes_at_display(self, rowx, colx):
+        return list(self._display_index.get((rowx, colx), ()))
+
+    def notes(self):
+        return list(self._notes_by_id.values())
+
+    def __iter__(self):
+        return iter(self._notes_by_id.values())
+
+    def __len__(self):
+        return len(self._notes_by_id)
+
+    def __contains__(self, note_id):
+        return note_id in self._notes_by_id
+
+
+class NoteReconciliation(BaseObject):
+    """
+    Result of reconciling the notes of an old workbook against a later one.
+
+    * :attr:`confirmed` -- old targets that survived and each map to exactly
+      one actual new target, each new target having exactly one source;
+    * :attr:`withdrawn` -- old targets explicitly withdrawn (no mapping);
+    * :attr:`unresolved` -- independent targets whose evidence is incomplete
+      and which were neither explicitly kept nor withdrawn;
+    * :attr:`conflicts` -- :class:`NoteConflict` instances where two
+      independently workable readings claim the same current cell.
+    """
+
+    def __init__(self):
+        self.confirmed = []
+        self.withdrawn = []
+        self.unresolved = []
+        self.conflicts = []
+
+
+#: Directive action: the old target continues and must map to one new note.
+NOTE_ACTION_KEEP = 'keep'
+
+#: Directive action: the old target was explicitly withdrawn and needs no map.
+NOTE_ACTION_WITHDRAW = 'withdraw'
+
+#: Directive action: only candidate current-page targets are known.
+NOTE_ACTION_CANDIDATE = 'candidate'
+
+
+def note_target_from_note(note, status=NOTE_TARGET_UNRESOLVED):
+    """Build a :class:`NoteTarget` describing where ``note`` sits."""
+    target = NoteTarget(
+        note.anchor_rowx, note.anchor_colx,
+        note.display_rowx, note.display_colx,
+        status=status, note=note,
+    )
+    target.sources = [note]
+    return target
+
+
+def reconcile_notes(old_note_map, new_note_map, directives):
+    """
+    Reconcile an old sheet's notes against a later sheet's notes.
+
+    :param old_note_map: :class:`NoteMap` of the original workbook.
+    :param new_note_map: :class:`NoteMap` of the current workbook.
+    :param directives: mapping of an old :attr:`Note.note_id` to a directive.
+      Recognised directives are::
+
+        {'action': 'withdraw'}
+        {'action': 'keep', 'new_note_id': <id>}
+        {'action': 'candidate',
+         'new_note_ids': [<id>, ...], 'approved': <bool>}
+
+      Old notes with no directive are returned as independent, unresolved
+      targets.
+
+    The rules enforced are:
+
+    * a kept old target must resolve to an actual new note, and each new note
+      may have exactly one source -- a second claimant produces a
+      :class:`NoteConflict` rather than overwriting the first;
+    * an approved candidate that resolves to exactly one new note is
+      confirmed, while several independently viable candidates become a
+      :class:`NoteConflict`; unapproved candidates stay unresolved;
+    * withdrawn targets need no mapping;
+    * notes lacking evidence and neither kept nor withdrawn stay unresolved.
+
+    :returns: :class:`NoteReconciliation`.
+    """
+    result = NoteReconciliation()
+    # new_note_id -> (old_note_id, NoteTarget); guards the one-source rule.
+    claimed = {}
+    # old_note_id -> (new_note_id, NoteTarget), so a later dispute can retract
+    # an earlier confirmation instead of silently overwriting it.
+    confirmed_index = {}
+
+    def new_note(new_id):
+        note = new_note_map.note_by_id(new_id)
+        if note is None:
+            raise XLRDError(
+                "Directive references missing new note_id %r; evidence is "
+                "incomplete" % (new_id,)
+            )
+        return note
+
+    def claim(old_id, new_id):
+        note = new_note(new_id)
+        target = note_target_from_note(note, NOTE_TARGET_CONFIRMED)
+        target.sources = [old_note_map.note_by_id(old_id)]
+        prior = claimed.get(new_id)
+        if prior is not None and prior[0] != old_id:
+            prior_old_id, prior_target = prior
+            # Both readings are independently viable; neither wins by simply
+            # arriving later. Retract the earlier confirmation and surface a
+            # conflict covering the shared current cell.
+            confirmed_index.pop(prior_old_id, None)
+            result.conflicts.append(NoteConflict.for_targets(
+                [prior_target, target],
+            ))
+            return None
+        claimed[new_id] = (old_id, target)
+        confirmed_index[old_id] = (new_id, target)
+        return target
+
+    def emit_confirmed():
+        result.confirmed = [
+            (old_id, target) for old_id, (_, target) in sorted(confirmed_index.items())
+        ]
+
+    for old_note in old_note_map:
+        old_id = old_note.note_id
+        directive = directives.get(old_id)
+        if directive is None:
+            result.unresolved.append(
+                note_target_from_note(old_note, NOTE_TARGET_UNRESOLVED)
+            )
+            continue
+        action = directive['action']
+        if action == NOTE_ACTION_WITHDRAW:
+            result.withdrawn.append(
+                note_target_from_note(old_note, NOTE_TARGET_WITHDRAWN)
+            )
+        elif action == NOTE_ACTION_KEEP:
+            claim(old_id, directive['new_note_id'])
+        elif action == NOTE_ACTION_CANDIDATE:
+            candidate_notes = [new_note(i) for i in directive['new_note_ids']]
+            candidate_targets = [
+                note_target_from_note(n, NOTE_TARGET_UNRESOLVED)
+                for n in candidate_notes
+            ]
+            approved = directive.get('approved', False)
+            if approved and len(candidate_targets) == 1:
+                claim(old_id, directive['new_note_ids'][0])
+            elif len(candidate_targets) > 1:
+                result.conflicts.append(
+                    NoteConflict.for_targets(candidate_targets)
+                )
+            else:
+                target = candidate_targets[0]
+                target.sources = [old_note]
+                result.unresolved.append(target)
+        else:
+            raise XLRDError("Unknown note directive action %r" % (action,))
+    emit_confirmed()
+    return result
+
+
+def note_record(note):
+    """
+    Plain :class:`dict` view of a :class:`Note`, suitable for export.
+
+    The record carries the stable id, the verbatim original text/author, the
+    true anchor cell and the display cell separately, so an export can be
+    cross-checked against the actual NOTE records and coordinates of the
+    original XLS.
+    """
+    return {
+        'note_id': note.note_id,
+        'author': note.author,
+        'text': note.text,
+        'anchor': (note.anchor_rowx, note.anchor_colx),
+        'display': (note.display_rowx, note.display_colx),
+        'show': note.show,
+        'row_hidden': note.row_hidden,
+        'col_hidden': note.col_hidden,
+    }
+
+
+def note_target_record(target):
+    """Plain :class:`dict` view of a :class:`NoteTarget`."""
+    return {
+        'anchor': (target.anchor_rowx, target.anchor_colx),
+        'display': (target.display_rowx, target.display_colx),
+        'status': target.status,
+        'note_id': target.note.note_id if target.note is not None else None,
+        'text': target.note.text if target.note is not None else None,
+        'source_note_ids': [n.note_id for n in target.sources],
+    }
+
+
+def export_note_index(sheet):
+    """
+    Export every note on ``sheet`` as a list of plain records.
+
+    The records are derived directly from the parsed NOTE/OBJ/TXO records and
+    coordinates, not from any later mapping, which is what allows the export
+    to be independently verified against the original XLS.
+    """
+    return [note_record(note) for note in sheet.note_map]
+
+
+def verify_note_export(sheet, records):
+    """
+    Cross-check exported ``records`` against the notes actually parsed from
+    the original XLS.
+
+    :returns: a list of human-readable mismatch descriptions; an empty list
+      means every record matches a real note by id, anchor/display position
+      and verbatim text.
+    """
+    mismatches = []
+    seen_ids = set()
+    for record in records:
+        note_id = record.get('note_id')
+        seen_ids.add(note_id)
+        note = sheet.note_map.note_by_id(note_id)
+        if note is None:
+            mismatches.append("note_id %r is not present in the XLS" % (note_id,))
+            continue
+        expected = note_record(note)
+        for key, value in expected.items():
+            if record.get(key) != value:
+                mismatches.append(
+                    "note_id %r field %r: export=%r actual=%r"
+                    % (note_id, key, record.get(key), value)
+                )
+    for note in sheet.note_map:
+        if note.note_id not in seen_ids:
+            mismatches.append(
+                "note_id %r present in the XLS is missing from the export"
+                % (note.note_id,)
+            )
+    return mismatches
+
+
+def export_note_reconciliation(reconciliation):
+    """Plain :class:`dict` view of a :class:`NoteReconciliation`."""
+    return {
+        'confirmed': [
+            {
+                'old_note_id': old_id,
+                'new_note_id': target.note.note_id,
+                'anchor': (target.anchor_rowx, target.anchor_colx),
+                'display': (target.display_rowx, target.display_colx),
+                'text': target.note.text,
+            }
+            for old_id, target in reconciliation.confirmed
+        ],
+        'withdrawn': [note_target_record(t) for t in reconciliation.withdrawn],
+        'unresolved': [note_target_record(t) for t in reconciliation.unresolved],
+        'conflicts': [
+            {
+                'cell': (
+                    (conflict.cell_rowx, conflict.cell_colx)
+                    if conflict.cell_rowx is not None else None
+                ),
+                'targets': [note_target_record(t) for t in conflict.targets],
+            }
+            for conflict in reconciliation.conflicts
+        ],
+    }
 
 
 class Hyperlink(BaseObject):
