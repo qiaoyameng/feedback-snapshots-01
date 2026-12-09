@@ -1,0 +1,51 @@
+{
+  "edition_uid": "E-ALPHA-2026-12-08-1",
+  "supplier": "ALPHA",
+  "service_day": "2026-12-08",
+  "seq": 1,
+  "edition_label": "v1",
+  "kind": "full",
+  "batch_fingerprint": "5a8413ed13d4dc7a4b0c94ef439b8c809c69d13369600545bfe3e2e3294c582c",
+  "parent_uid": null,
+  "created_at": "2026-12-09T21:38:40+00:00",
+  "records": [
+    {
+      "record_id": "ALPHA-C-003",
+      "fields": {
+        "record_id": "ALPHA-C-003",
+        "service_day": "2026-12-08",
+        "region": "R2",
+        "item": "丙料",
+        "quantity": "7",
+        "amount": "700",
+        "unit_price": "",
+        "remark": "",
+        "op": ""
+      },
+      "source_file": "ALPHA_weekly_20261207_v1.xls",
+      "source_sheet": "ALPHA周报W1",
+      "source_row": 17,
+      "id_coord": "ALPHA周报W1!R17C1",
+      "segment_index": 1
+    },
+    {
+      "record_id": "ALPHA-E-005",
+      "fields": {
+        "record_id": "ALPHA-E-005",
+        "service_day": "2026-12-08",
+        "region": "R2",
+        "item": "戊料",
+        "quantity": "2",
+        "amount": "200",
+        "unit_price": "",
+        "remark": "",
+        "op": ""
+      },
+      "source_file": "ALPHA_weekly_20261207_v1.xls",
+      "source_sheet": "ALPHA周报W1",
+      "source_row": 18,
+      "id_coord": "ALPHA周报W1!R18C1",
+      "segment_index": 1
+    }
+  ]
+}

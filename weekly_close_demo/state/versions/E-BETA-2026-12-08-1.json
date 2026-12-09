@@ -1,0 +1,51 @@
+{
+  "edition_uid": "E-BETA-2026-12-08-1",
+  "supplier": "BETA",
+  "service_day": "2026-12-08",
+  "seq": 1,
+  "edition_label": "v1",
+  "kind": "full",
+  "batch_fingerprint": "46acd8215741bef9001a648b87b75a6bf81338a548b5fe2d0d6f18e99eaaf5d2",
+  "parent_uid": null,
+  "created_at": "2026-12-09T21:38:40+00:00",
+  "records": [
+    {
+      "record_id": "BETA-R3-01",
+      "fields": {
+        "record_id": "BETA-R3-01",
+        "service_day": "2026-12-08",
+        "region": "R3",
+        "item": "垫片",
+        "quantity": "50",
+        "amount": "250",
+        "unit_price": "",
+        "remark": "",
+        "op": ""
+      },
+      "source_file": "BETA_weekly_20261207_v1.xls",
+      "source_sheet": "BETA周报W1",
+      "source_row": 16,
+      "id_coord": "BETA周报W1!R16C1",
+      "segment_index": 1
+    },
+    {
+      "record_id": "BETA-R3-02",
+      "fields": {
+        "record_id": "BETA-R3-02",
+        "service_day": "2026-12-08",
+        "region": "R3",
+        "item": "弹簧",
+        "quantity": "30",
+        "amount": "300",
+        "unit_price": "",
+        "remark": "",
+        "op": ""
+      },
+      "source_file": "BETA_weekly_20261207_v1.xls",
+      "source_sheet": "BETA周报W1",
+      "source_row": 17,
+      "id_coord": "BETA周报W1!R17C1",
+      "segment_index": 1
+    }
+  ]
+}

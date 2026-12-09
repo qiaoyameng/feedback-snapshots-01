@@ -1,0 +1,70 @@
+{
+  "edition_uid": "E-ALPHA-2026-12-07-1",
+  "supplier": "ALPHA",
+  "service_day": "2026-12-07",
+  "seq": 1,
+  "edition_label": "v1",
+  "kind": "full",
+  "batch_fingerprint": "5a8413ed13d4dc7a4b0c94ef439b8c809c69d13369600545bfe3e2e3294c582c",
+  "parent_uid": null,
+  "created_at": "2026-12-09T21:38:40+00:00",
+  "records": [
+    {
+      "record_id": "ALPHA-A-001",
+      "fields": {
+        "record_id": "ALPHA-A-001",
+        "service_day": "2026-12-07",
+        "region": "R1",
+        "item": "甲料",
+        "quantity": "5",
+        "amount": "500",
+        "unit_price": "",
+        "remark": "",
+        "op": ""
+      },
+      "source_file": "ALPHA_weekly_20261207_v1.xls",
+      "source_sheet": "ALPHA周报W1",
+      "source_row": 12,
+      "id_coord": "ALPHA周报W1!R12C1",
+      "segment_index": 0
+    },
+    {
+      "record_id": "ALPHA-B-002",
+      "fields": {
+        "record_id": "ALPHA-B-002",
+        "service_day": "2026-12-07",
+        "region": "R1",
+        "item": "乙料",
+        "quantity": "10",
+        "amount": "1000",
+        "unit_price": "",
+        "remark": "",
+        "op": ""
+      },
+      "source_file": "ALPHA_weekly_20261207_v1.xls",
+      "source_sheet": "ALPHA周报W1",
+      "source_row": 13,
+      "id_coord": "ALPHA周报W1!R13C1",
+      "segment_index": 0
+    },
+    {
+      "record_id": "ALPHA-D-004",
+      "fields": {
+        "record_id": "ALPHA-D-004",
+        "service_day": "2026-12-07",
+        "region": "R1",
+        "item": "丁料",
+        "quantity": "3",
+        "amount": "300",
+        "unit_price": "",
+        "remark": "",
+        "op": ""
+      },
+      "source_file": "ALPHA_weekly_20261207_v1.xls",
+      "source_sheet": "ALPHA周报W1",
+      "source_row": 14,
+      "id_coord": "ALPHA周报W1!R14C1",
+      "segment_index": 0
+    }
+  ]
+}

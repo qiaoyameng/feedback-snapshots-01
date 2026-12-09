@@ -1,0 +1,35 @@
+{
+  "supplier": "GAMMA",
+  "service_day": "2026-12-07",
+  "current_edition_uid": "E-GAMMA-2026-12-07-1",
+  "seq": 1,
+  "edition_label": "v1",
+  "kind": "full",
+  "batch_fingerprint": "ecf4ffc0cc98dcc1223e7565afac261346e44b56d4bc7172705ca24482b27850",
+  "updated_at": "2026-12-09T21:38:40+00:00",
+  "record_count": 1,
+  "records": [
+    {
+      "supplier": "GAMMA",
+      "service_day": "2026-12-07",
+      "record_id": "GAMMA-M-01",
+      "edition_uid": "E-GAMMA-2026-12-07-1",
+      "source_file": "GAMMA_weekly_20261207_v1.xls",
+      "source_sheet": "GAMMA周报W1",
+      "source_row": 12,
+      "id_coord": "GAMMA周报W1!R12C1",
+      "segment_index": 0,
+      "fields": {
+        "record_id": "GAMMA-M-01",
+        "service_day": "2026-12-07",
+        "region": "R1",
+        "item": "铜件",
+        "quantity": "4",
+        "amount": "400",
+        "unit_price": "",
+        "remark": "",
+        "op": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "supplier": "BETA",
+  "service_day": "2026-12-07",
+  "current_edition_uid": "E-BETA-2026-12-07-1",
+  "seq": 1,
+  "edition_label": "v1",
+  "kind": "full",
+  "batch_fingerprint": "46acd8215741bef9001a648b87b75a6bf81338a548b5fe2d0d6f18e99eaaf5d2",
+  "updated_at": "2026-12-09T21:38:40+00:00",
+  "record_count": 2,
+  "records": [
+    {
+      "supplier": "BETA",
+      "service_day": "2026-12-07",
+      "record_id": "BETA-M-01",
+      "edition_uid": "E-BETA-2026-12-07-1",
+      "source_file": "BETA_weekly_20261207_v1.xls",
+      "source_sheet": "BETA周报W1",
+      "source_row": 12,
+      "id_coord": "BETA周报W1!R12C1",
+      "segment_index": 0,
+      "fields": {
+        "record_id": "BETA-M-01",
+        "service_day": "2026-12-07",
+        "region": "R1",
+        "item": "螺栓",
+        "quantity": "100",
+        "amount": "1000",
+        "unit_price": "",
+        "remark": "",
+        "op": ""
+      }
+    },
+    {
+      "supplier": "BETA",
+      "service_day": "2026-12-07",
+      "record_id": "BETA-M-02",
+      "edition_uid": "E-BETA-2026-12-07-1",
+      "source_file": "BETA_weekly_20261207_v1.xls",
+      "source_sheet": "BETA周报W1",
+      "source_row": 13,
+      "id_coord": "BETA周报W1!R13C1",
+      "segment_index": 0,
+      "fields": {
+        "record_id": "BETA-M-02",
+        "service_day": "2026-12-07",
+        "region": "R1",
+        "item": "螺母",
+        "quantity": "200",
+        "amount": "400",
+        "unit_price": "",
+        "remark": "",
+        "op": ""
+      }
+    }
+  ]
+}

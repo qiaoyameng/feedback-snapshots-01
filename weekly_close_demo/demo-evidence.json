@@ -1,0 +1,394 @@
+{
+  "workdir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63013/workspace/weekly_close_demo",
+  "steps": [
+    {
+      "step": "alpha_weekly_v1_accepted",
+      "file": "ALPHA_weekly_20261207_v1.xls",
+      "status": "accepted",
+      "scopes": [
+        "ALPHA/2026-12-07#1",
+        "ALPHA/2026-12-08#1"
+      ]
+    },
+    {
+      "step": "beta_weekly_v1_accepted",
+      "file": "BETA_weekly_20261207_v1.xls",
+      "status": "accepted"
+    },
+    {
+      "step": "gamma_weekly_v1_accepted",
+      "file": "GAMMA_weekly_20261207_v1.xls",
+      "status": "accepted"
+    },
+    {
+      "step": "beta_r3_blank_rejected",
+      "file": "BETA_R3_supplement_blank_first_page.xls",
+      "status": "rejected",
+      "reasons": [
+        "missing_signature",
+        "incomplete_page_boundaries",
+        "blank_first_page",
+        "declared_page_count_short"
+      ]
+    },
+    {
+      "step": "alpha_v2_interrupted",
+      "crash": "fault injection: interrupt before batch commit",
+      "monday_view_after_crash": [
+        "ALPHA-A-001",
+        "ALPHA-B-002",
+        "ALPHA-D-004"
+      ],
+      "tuesday_view_after_crash": [
+        "ALPHA-C-003",
+        "ALPHA-E-005"
+      ]
+    },
+    {
+      "step": "alpha_monday_v2_committed",
+      "file": "ALPHA_mon_20261207_v2_signed.xls",
+      "status": "accepted",
+      "additions": [
+        "ALPHA-N-009"
+      ],
+      "corrections": [
+        [
+          "ALPHA-B-002",
+          [
+            "quantity",
+            "amount"
+          ],
+          {
+            "quantity": "10",
+            "amount": "1000"
+          },
+          {
+            "quantity": "12",
+            "amount": "1200"
+          }
+        ]
+      ],
+      "cancellations": [
+        "ALPHA-A-001"
+      ],
+      "monday_ids": [
+        "ALPHA-B-002",
+        "ALPHA-D-004",
+        "ALPHA-N-009"
+      ],
+      "tuesday_ids": [
+        "ALPHA-C-003",
+        "ALPHA-E-005"
+      ]
+    },
+    {
+      "step": "alpha_v2_duplicate_upload",
+      "file": "ALPHA_mon_20261207_v2_signed.xls",
+      "status": "duplicate",
+      "original_status": "accepted",
+      "batch_rows_before": 5,
+      "batch_rows_after": 5,
+      "alpha_monday_editions": [
+        {
+          "edition_uid": "E-ALPHA-2026-12-07-1",
+          "seq": 1,
+          "edition_label": "v1"
+        },
+        {
+          "edition_uid": "E-ALPHA-2026-12-07-2",
+          "seq": 2,
+          "edition_label": "v2"
+        }
+      ]
+    },
+    {
+      "step": "gamma_tue_detail_applied",
+      "file": "GAMMA_tue_detail_20261208_v2.xls",
+      "status": "accepted",
+      "corrections": [
+        [
+          "GAMMA-G-01",
+          [
+            "quantity",
+            "amount",
+            "remark",
+            "op"
+          ]
+        ]
+      ],
+      "tuesday_ids": [
+        "GAMMA-G-01",
+        "GAMMA-G-02"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "baseline_alpha_monday",
+      "passed": true,
+      "detail": "基线周一含 A/B/D",
+      "observed": {
+        "ids": [
+          "ALPHA-A-001",
+          "ALPHA-B-002",
+          "ALPHA-D-004"
+        ]
+      }
+    },
+    {
+      "id": "baseline_alpha_tuesday_CE",
+      "passed": true,
+      "detail": "基线周二含 C/E",
+      "observed": {
+        "ids": [
+          "ALPHA-C-003",
+          "ALPHA-E-005"
+        ]
+      }
+    },
+    {
+      "id": "baseline_beta_r3",
+      "passed": true,
+      "detail": "BETA 周二 R3 账目存在",
+      "observed": {
+        "ids": [
+          "BETA-R3-01",
+          "BETA-R3-02"
+        ]
+      }
+    },
+    {
+      "id": "blank_supplement_rejected",
+      "passed": true,
+      "detail": "空白第一页补送被拒绝且原因含 blank_first_page/missing_signature",
+      "observed": {
+        "reasons": [
+          "missing_signature",
+          "incomplete_page_boundaries",
+          "blank_first_page",
+          "declared_page_count_short"
+        ]
+      }
+    },
+    {
+      "id": "blank_did_not_cancel_beta_r3",
+      "passed": true,
+      "detail": "空表未撤账：BETA R3 两条记录仍在",
+      "observed": {
+        "ids": [
+          "BETA-R3-01",
+          "BETA-R3-02"
+        ],
+        "edition": "E-BETA-2026-12-08-1"
+      }
+    },
+    {
+      "id": "interruption_keeps_old_monday_version",
+      "passed": true,
+      "detail": "中断回滚后对外仍是完整旧版周一（A 在、B 旧值 1000）",
+      "observed": {
+        "ids": [
+          "ALPHA-A-001",
+          "ALPHA-B-002",
+          "ALPHA-D-004"
+        ],
+        "b_amount": "1000"
+      }
+    },
+    {
+      "id": "interruption_keeps_tuesday_C",
+      "passed": true,
+      "detail": "中断不影响周二 C",
+      "observed": {
+        "ids": [
+          "ALPHA-C-003",
+          "ALPHA-E-005"
+        ]
+      }
+    },
+    {
+      "id": "monday_v2_A_cancelled",
+      "passed": true,
+      "detail": "签明完整周一新件中 A 消失（撤销范围）",
+      "observed": {
+        "cancellations": [
+          "ALPHA-A-001"
+        ]
+      }
+    },
+    {
+      "id": "monday_v2_B_corrected",
+      "passed": true,
+      "detail": "B 改值：数量 10→12、金额 1000→1200",
+      "observed": {
+        "corrections": [
+          [
+            "ALPHA-B-002",
+            [
+              "quantity",
+              "amount"
+            ],
+            {
+              "quantity": "10",
+              "amount": "1000"
+            },
+            {
+              "quantity": "12",
+              "amount": "1200"
+            }
+          ]
+        ],
+        "b_amount": "1200"
+      }
+    },
+    {
+      "id": "monday_v2_N_added",
+      "passed": true,
+      "detail": "周一新件真实新增 N",
+      "observed": {
+        "additions": [
+          "ALPHA-N-009"
+        ]
+      }
+    },
+    {
+      "id": "monday_v2_D_unchanged",
+      "passed": true,
+      "detail": "未变更记录 D 保持",
+      "observed": {}
+    },
+    {
+      "id": "tuesday_C_still_queryable_after_monday_v2",
+      "passed": true,
+      "detail": "周一新版只覆盖周一；原周二 C 仍在原 v1 版次可查",
+      "observed": {
+        "ids": [
+          "ALPHA-C-003",
+          "ALPHA-E-005"
+        ],
+        "edition": "E-ALPHA-2026-12-08-1",
+        "edition_label": "v1",
+        "seq": 1,
+        "v2_tuesday_scope_absent": true
+      }
+    },
+    {
+      "id": "monday_edition_bumped_to_v2_seq2",
+      "passed": true,
+      "detail": "周一版次推进到 v2/seq2",
+      "observed": {
+        "edition": "E-ALPHA-2026-12-07-2",
+        "seq": 2
+      }
+    },
+    {
+      "id": "duplicate_is_noop",
+      "passed": true,
+      "detail": "同一批字节重复上传识别为重复",
+      "observed": {
+        "status": "duplicate"
+      }
+    },
+    {
+      "id": "duplicate_no_new_edition_or_batch",
+      "passed": true,
+      "detail": "重复上传不增加批次数（重复前后均为 5 个已处理指纹）或周一版次（仍 v1/v2 两条）",
+      "observed": {
+        "batch_rows_before": 5,
+        "batch_rows_after": 5,
+        "editions": [
+          {
+            "edition_uid": "E-ALPHA-2026-12-07-1",
+            "seq": 1,
+            "edition_label": "v1"
+          },
+          {
+            "edition_uid": "E-ALPHA-2026-12-07-2",
+            "seq": 2,
+            "edition_label": "v2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gamma_detail_merges_correction",
+      "passed": true,
+      "detail": "更新明细只更正 G-01（数量 8→9、金额 800→900，含备注/操作留痕），不整日替换；G-02 与周一 M-01 不受影响",
+      "observed": {
+        "corrections": [
+          [
+            "GAMMA-G-01",
+            [
+              "quantity",
+              "amount",
+              "remark",
+              "op"
+            ]
+          ]
+        ],
+        "tuesday_ids": [
+          "GAMMA-G-01",
+          "GAMMA-G-02"
+        ],
+        "monday_ids": [
+          "GAMMA-M-01"
+        ]
+      }
+    },
+    {
+      "id": "all_six_unique_batches_recorded",
+      "passed": true,
+      "detail": "六个不同文件指纹各一条批次记录（重复上传与中断均未多出批次）",
+      "observed": {
+        "batch_rows": 6
+      }
+    },
+    {
+      "id": "tail_total_lookalikes_excluded",
+      "passed": true,
+      "detail": "4 个尾部总计中的疑似交易号字符串全部定位并排除，未成为实收记录",
+      "observed": {
+        "cells": [
+          "TXN-20261207-V2-TAIL-0002",
+          "TXN-20261208-BETA-TAIL-0003",
+          "TXN-20261208-GAMMA-TAIL-0004",
+          "TXN-20261208-TAIL-0007"
+        ],
+        "coords": [
+          "ALPHA周一新版v2!R15C7",
+          "ALPHA周报W1!R19C7",
+          "BETA周报W1!R18C7",
+          "GAMMA周报W1!R17C7"
+        ]
+      }
+    },
+    {
+      "id": "no_txn_like_string_in_ledger",
+      "passed": true,
+      "detail": "账册中不存在任何尾部总计疑似交易号记录",
+      "observed": {
+        "phantom": []
+      }
+    }
+  ],
+  "summary": {
+    "batches_total": 7,
+    "batches_accepted": 5,
+    "batches_rejected": 1,
+    "batches_duplicate": 1,
+    "additions": 13,
+    "corrections": 2,
+    "cancellations": 1,
+    "batch_rejections": 1,
+    "row_rejections": 4
+  },
+  "reconciliation_all_checks_passed": true,
+  "artifacts": {
+    "outgoing_json": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63013/workspace/weekly_close_demo/out/outgoing.json",
+    "outgoing_md": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63013/workspace/weekly_close_demo/out/outgoing.md",
+    "reconciliation_json": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63013/workspace/weekly_close_demo/out/reconciliation.json",
+    "reconciliation_md": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63013/workspace/weekly_close_demo/out/reconciliation.md",
+    "published_json": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63013/workspace/weekly_close_demo/out/published_view.json"
+  },
+  "all_checks_passed": true
+}

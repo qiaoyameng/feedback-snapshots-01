@@ -1,0 +1,2448 @@
+{
+  "run_id": "canonical-demo",
+  "started_at": "2026-12-09T21:38:40+00:00",
+  "finished_at": "2026-12-09T21:38:40+00:00",
+  "state_dir": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63013/workspace/weekly_close_demo/state",
+  "inbox": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63013/workspace/weekly_close_demo/inbox",
+  "summary": {
+    "batches_total": 7,
+    "batches_accepted": 5,
+    "batches_rejected": 1,
+    "batches_duplicate": 1,
+    "additions": 13,
+    "corrections": 2,
+    "cancellations": 1,
+    "batch_rejections": 1,
+    "row_rejections": 4
+  },
+  "outcomes": [
+    {
+      "file_name": "ALPHA_weekly_20261207_v1.xls",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63013/workspace/weekly_close_demo/inbox/ALPHA_weekly_20261207_v1.xls",
+      "sha256": "5a8413ed13d4dc7a4b0c94ef439b8c809c69d13369600545bfe3e2e3294c582c",
+      "status": "accepted",
+      "supplier": "ALPHA",
+      "region": null,
+      "edition": "v1",
+      "batch_id": "BATCH-ALPHA-W1-20261208",
+      "report_kind": "full",
+      "received_at": "2026-12-09T21:38:40+00:00",
+      "scopes": [
+        {
+          "supplier": "ALPHA",
+          "service_day": "2026-12-07",
+          "mode": "full",
+          "edition_label": "v1",
+          "parent_uid": null,
+          "edition_uid": "E-ALPHA-2026-12-07-1",
+          "seq": 1,
+          "items": [
+            {
+              "op": "add",
+              "record_id": "ALPHA-A-001",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "ALPHA-A-001",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "甲料",
+                "quantity": "5",
+                "amount": "500",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 12,
+                "id_coord": "ALPHA周报W1!R12C1",
+                "segment_index": 0
+              },
+              "prior_source": null
+            },
+            {
+              "op": "add",
+              "record_id": "ALPHA-B-002",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "ALPHA-B-002",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "乙料",
+                "quantity": "10",
+                "amount": "1000",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 13,
+                "id_coord": "ALPHA周报W1!R13C1",
+                "segment_index": 0
+              },
+              "prior_source": null
+            },
+            {
+              "op": "add",
+              "record_id": "ALPHA-D-004",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "ALPHA-D-004",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "丁料",
+                "quantity": "3",
+                "amount": "300",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 14,
+                "id_coord": "ALPHA周报W1!R14C1",
+                "segment_index": 0
+              },
+              "prior_source": null
+            }
+          ],
+          "touched": true,
+          "note": null,
+          "additions": [
+            {
+              "op": "add",
+              "record_id": "ALPHA-A-001",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "ALPHA-A-001",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "甲料",
+                "quantity": "5",
+                "amount": "500",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 12,
+                "id_coord": "ALPHA周报W1!R12C1",
+                "segment_index": 0
+              },
+              "prior_source": null
+            },
+            {
+              "op": "add",
+              "record_id": "ALPHA-B-002",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "ALPHA-B-002",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "乙料",
+                "quantity": "10",
+                "amount": "1000",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 13,
+                "id_coord": "ALPHA周报W1!R13C1",
+                "segment_index": 0
+              },
+              "prior_source": null
+            },
+            {
+              "op": "add",
+              "record_id": "ALPHA-D-004",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "ALPHA-D-004",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "丁料",
+                "quantity": "3",
+                "amount": "300",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 14,
+                "id_coord": "ALPHA周报W1!R14C1",
+                "segment_index": 0
+              },
+              "prior_source": null
+            }
+          ],
+          "corrections": [],
+          "cancellations": [],
+          "unchanged_count": 0
+        },
+        {
+          "supplier": "ALPHA",
+          "service_day": "2026-12-08",
+          "mode": "full",
+          "edition_label": "v1",
+          "parent_uid": null,
+          "edition_uid": "E-ALPHA-2026-12-08-1",
+          "seq": 1,
+          "items": [
+            {
+              "op": "add",
+              "record_id": "ALPHA-C-003",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-08",
+              "region": "R2",
+              "before": null,
+              "after": {
+                "record_id": "ALPHA-C-003",
+                "service_day": "2026-12-08",
+                "region": "R2",
+                "item": "丙料",
+                "quantity": "7",
+                "amount": "700",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 17,
+                "id_coord": "ALPHA周报W1!R17C1",
+                "segment_index": 1
+              },
+              "prior_source": null
+            },
+            {
+              "op": "add",
+              "record_id": "ALPHA-E-005",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-08",
+              "region": "R2",
+              "before": null,
+              "after": {
+                "record_id": "ALPHA-E-005",
+                "service_day": "2026-12-08",
+                "region": "R2",
+                "item": "戊料",
+                "quantity": "2",
+                "amount": "200",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 18,
+                "id_coord": "ALPHA周报W1!R18C1",
+                "segment_index": 1
+              },
+              "prior_source": null
+            }
+          ],
+          "touched": true,
+          "note": null,
+          "additions": [
+            {
+              "op": "add",
+              "record_id": "ALPHA-C-003",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-08",
+              "region": "R2",
+              "before": null,
+              "after": {
+                "record_id": "ALPHA-C-003",
+                "service_day": "2026-12-08",
+                "region": "R2",
+                "item": "丙料",
+                "quantity": "7",
+                "amount": "700",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 17,
+                "id_coord": "ALPHA周报W1!R17C1",
+                "segment_index": 1
+              },
+              "prior_source": null
+            },
+            {
+              "op": "add",
+              "record_id": "ALPHA-E-005",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-08",
+              "region": "R2",
+              "before": null,
+              "after": {
+                "record_id": "ALPHA-E-005",
+                "service_day": "2026-12-08",
+                "region": "R2",
+                "item": "戊料",
+                "quantity": "2",
+                "amount": "200",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 18,
+                "id_coord": "ALPHA周报W1!R18C1",
+                "segment_index": 1
+              },
+              "prior_source": null
+            }
+          ],
+          "corrections": [],
+          "cancellations": [],
+          "unchanged_count": 0
+        }
+      ],
+      "rejections": [
+        {
+          "level": "row",
+          "target": "ALPHA周报W1!R19C7",
+          "reason_codes": [
+            "tail_total_lookalike_string"
+          ],
+          "detail": "尾部总计行 ALPHA周报W1!R19C1（标签“尾部总计”）的 ALPHA周报W1!R19C7 含疑似交易号“TXN-20261208-TAIL-0007”；该字符串位于总计块，按汇总行处理，不得作为实收记录入账。",
+          "evidence": {
+            "tail_label": "尾部总计",
+            "tail_row": 19,
+            "tail_label_coord": "ALPHA周报W1!R19C1",
+            "cell_value": "TXN-20261208-TAIL-0007",
+            "matches": [
+              "TXN-20261208-TAIL-0007"
+            ]
+          }
+        }
+      ],
+      "coverage": {
+        "complete": true,
+        "reasons": [],
+        "signed": true,
+        "signer": "周签",
+        "signature_token_present": true,
+        "digest_verified": true,
+        "declared_days": [
+          "2026-12-07",
+          "2026-12-08"
+        ],
+        "declared_page_count": 2,
+        "segment_count": 2,
+        "first_page_blank": false,
+        "boundary_complete": true,
+        "segments": [
+          {
+            "index": 0,
+            "sheet": "ALPHA周报W1",
+            "marker_row": 10,
+            "page_no": 1,
+            "page_count": 2,
+            "declared_days": [
+              "2026-12-07"
+            ],
+            "start_row": 11,
+            "end_row": 14,
+            "raw_text": "【页段 P1/共2页】覆盖服务日：2026-12-07；页段边界：起始行 11，结束行 14"
+          },
+          {
+            "index": 1,
+            "sheet": "ALPHA周报W1",
+            "marker_row": 15,
+            "page_no": 2,
+            "page_count": 2,
+            "declared_days": [
+              "2026-12-08"
+            ],
+            "start_row": 16,
+            "end_row": 18,
+            "raw_text": "【页段 P2/共2页】覆盖服务日：2026-12-08；页段边界：起始行 16，结束行 18"
+          }
+        ]
+      },
+      "tail_totals": [
+        {
+          "sheet": "ALPHA周报W1",
+          "row": 19,
+          "label": "尾部总计",
+          "label_coord": "ALPHA周报W1!R19C1",
+          "totals": [
+            {
+              "col": 5,
+              "coord": "ALPHA周报W1!R19C5",
+              "value": 27.0,
+              "text": "27",
+              "field": "quantity"
+            },
+            {
+              "col": 6,
+              "coord": "ALPHA周报W1!R19C6",
+              "value": 2700.0,
+              "text": "2700",
+              "field": "amount"
+            },
+            {
+              "col": 7,
+              "coord": "ALPHA周报W1!R19C7",
+              "value": "TXN-20261208-TAIL-0007",
+              "text": "TXN-20261208-TAIL-0007"
+            }
+          ],
+          "lookalike_cells": [
+            {
+              "col": 7,
+              "coord": "ALPHA周报W1!R19C7",
+              "value": "TXN-20261208-TAIL-0007",
+              "matches": [
+                "TXN-20261208-TAIL-0007"
+              ]
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "duplicate_of": null,
+      "original_status": null,
+      "error": null
+    },
+    {
+      "file_name": "BETA_weekly_20261207_v1.xls",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63013/workspace/weekly_close_demo/inbox/BETA_weekly_20261207_v1.xls",
+      "sha256": "46acd8215741bef9001a648b87b75a6bf81338a548b5fe2d0d6f18e99eaaf5d2",
+      "status": "accepted",
+      "supplier": "BETA",
+      "region": null,
+      "edition": "v1",
+      "batch_id": "BATCH-BETA-W1-20261208",
+      "report_kind": "full",
+      "received_at": "2026-12-09T21:38:40+00:00",
+      "scopes": [
+        {
+          "supplier": "BETA",
+          "service_day": "2026-12-07",
+          "mode": "full",
+          "edition_label": "v1",
+          "parent_uid": null,
+          "edition_uid": "E-BETA-2026-12-07-1",
+          "seq": 1,
+          "items": [
+            {
+              "op": "add",
+              "record_id": "BETA-M-01",
+              "supplier": "BETA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "BETA-M-01",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "螺栓",
+                "quantity": "100",
+                "amount": "1000",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "BETA_weekly_20261207_v1.xls",
+                "source_sheet": "BETA周报W1",
+                "source_row": 12,
+                "id_coord": "BETA周报W1!R12C1",
+                "segment_index": 0
+              },
+              "prior_source": null
+            },
+            {
+              "op": "add",
+              "record_id": "BETA-M-02",
+              "supplier": "BETA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "BETA-M-02",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "螺母",
+                "quantity": "200",
+                "amount": "400",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "BETA_weekly_20261207_v1.xls",
+                "source_sheet": "BETA周报W1",
+                "source_row": 13,
+                "id_coord": "BETA周报W1!R13C1",
+                "segment_index": 0
+              },
+              "prior_source": null
+            }
+          ],
+          "touched": true,
+          "note": null,
+          "additions": [
+            {
+              "op": "add",
+              "record_id": "BETA-M-01",
+              "supplier": "BETA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "BETA-M-01",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "螺栓",
+                "quantity": "100",
+                "amount": "1000",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "BETA_weekly_20261207_v1.xls",
+                "source_sheet": "BETA周报W1",
+                "source_row": 12,
+                "id_coord": "BETA周报W1!R12C1",
+                "segment_index": 0
+              },
+              "prior_source": null
+            },
+            {
+              "op": "add",
+              "record_id": "BETA-M-02",
+              "supplier": "BETA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "BETA-M-02",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "螺母",
+                "quantity": "200",
+                "amount": "400",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "BETA_weekly_20261207_v1.xls",
+                "source_sheet": "BETA周报W1",
+                "source_row": 13,
+                "id_coord": "BETA周报W1!R13C1",
+                "segment_index": 0
+              },
+              "prior_source": null
+            }
+          ],
+          "corrections": [],
+          "cancellations": [],
+          "unchanged_count": 0
+        },
+        {
+          "supplier": "BETA",
+          "service_day": "2026-12-08",
+          "mode": "full",
+          "edition_label": "v1",
+          "parent_uid": null,
+          "edition_uid": "E-BETA-2026-12-08-1",
+          "seq": 1,
+          "items": [
+            {
+              "op": "add",
+              "record_id": "BETA-R3-01",
+              "supplier": "BETA",
+              "service_day": "2026-12-08",
+              "region": "R3",
+              "before": null,
+              "after": {
+                "record_id": "BETA-R3-01",
+                "service_day": "2026-12-08",
+                "region": "R3",
+                "item": "垫片",
+                "quantity": "50",
+                "amount": "250",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "BETA_weekly_20261207_v1.xls",
+                "source_sheet": "BETA周报W1",
+                "source_row": 16,
+                "id_coord": "BETA周报W1!R16C1",
+                "segment_index": 1
+              },
+              "prior_source": null
+            },
+            {
+              "op": "add",
+              "record_id": "BETA-R3-02",
+              "supplier": "BETA",
+              "service_day": "2026-12-08",
+              "region": "R3",
+              "before": null,
+              "after": {
+                "record_id": "BETA-R3-02",
+                "service_day": "2026-12-08",
+                "region": "R3",
+                "item": "弹簧",
+                "quantity": "30",
+                "amount": "300",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "BETA_weekly_20261207_v1.xls",
+                "source_sheet": "BETA周报W1",
+                "source_row": 17,
+                "id_coord": "BETA周报W1!R17C1",
+                "segment_index": 1
+              },
+              "prior_source": null
+            }
+          ],
+          "touched": true,
+          "note": null,
+          "additions": [
+            {
+              "op": "add",
+              "record_id": "BETA-R3-01",
+              "supplier": "BETA",
+              "service_day": "2026-12-08",
+              "region": "R3",
+              "before": null,
+              "after": {
+                "record_id": "BETA-R3-01",
+                "service_day": "2026-12-08",
+                "region": "R3",
+                "item": "垫片",
+                "quantity": "50",
+                "amount": "250",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "BETA_weekly_20261207_v1.xls",
+                "source_sheet": "BETA周报W1",
+                "source_row": 16,
+                "id_coord": "BETA周报W1!R16C1",
+                "segment_index": 1
+              },
+              "prior_source": null
+            },
+            {
+              "op": "add",
+              "record_id": "BETA-R3-02",
+              "supplier": "BETA",
+              "service_day": "2026-12-08",
+              "region": "R3",
+              "before": null,
+              "after": {
+                "record_id": "BETA-R3-02",
+                "service_day": "2026-12-08",
+                "region": "R3",
+                "item": "弹簧",
+                "quantity": "30",
+                "amount": "300",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "BETA_weekly_20261207_v1.xls",
+                "source_sheet": "BETA周报W1",
+                "source_row": 17,
+                "id_coord": "BETA周报W1!R17C1",
+                "segment_index": 1
+              },
+              "prior_source": null
+            }
+          ],
+          "corrections": [],
+          "cancellations": [],
+          "unchanged_count": 0
+        }
+      ],
+      "rejections": [
+        {
+          "level": "row",
+          "target": "BETA周报W1!R18C7",
+          "reason_codes": [
+            "tail_total_lookalike_string"
+          ],
+          "detail": "尾部总计行 BETA周报W1!R18C1（标签“尾部总计”）的 BETA周报W1!R18C7 含疑似交易号“TXN-20261208-BETA-TAIL-0003”；该字符串位于总计块，按汇总行处理，不得作为实收记录入账。",
+          "evidence": {
+            "tail_label": "尾部总计",
+            "tail_row": 18,
+            "tail_label_coord": "BETA周报W1!R18C1",
+            "cell_value": "TXN-20261208-BETA-TAIL-0003",
+            "matches": [
+              "TXN-20261208-BETA-TAIL-0003"
+            ]
+          }
+        }
+      ],
+      "coverage": {
+        "complete": true,
+        "reasons": [],
+        "signed": true,
+        "signer": "李签",
+        "signature_token_present": true,
+        "digest_verified": true,
+        "declared_days": [
+          "2026-12-07",
+          "2026-12-08"
+        ],
+        "declared_page_count": 2,
+        "segment_count": 2,
+        "first_page_blank": false,
+        "boundary_complete": true,
+        "segments": [
+          {
+            "index": 0,
+            "sheet": "BETA周报W1",
+            "marker_row": 10,
+            "page_no": 1,
+            "page_count": 2,
+            "declared_days": [
+              "2026-12-07"
+            ],
+            "start_row": 10,
+            "end_row": 12,
+            "raw_text": "【页段 P1/共2页】覆盖服务日：2026-12-07；页段边界：起始行 10，结束行 12"
+          },
+          {
+            "index": 1,
+            "sheet": "BETA周报W1",
+            "marker_row": 14,
+            "page_no": 2,
+            "page_count": 2,
+            "declared_days": [
+              "2026-12-08"
+            ],
+            "start_row": 14,
+            "end_row": 16,
+            "raw_text": "【页段 P2/共2页】覆盖服务日：2026-12-08；页段边界：起始行 14，结束行 16"
+          }
+        ]
+      },
+      "tail_totals": [
+        {
+          "sheet": "BETA周报W1",
+          "row": 18,
+          "label": "尾部总计",
+          "label_coord": "BETA周报W1!R18C1",
+          "totals": [
+            {
+              "col": 5,
+              "coord": "BETA周报W1!R18C5",
+              "value": 380.0,
+              "text": "380",
+              "field": "quantity"
+            },
+            {
+              "col": 6,
+              "coord": "BETA周报W1!R18C6",
+              "value": 1950.0,
+              "text": "1950",
+              "field": "amount"
+            },
+            {
+              "col": 7,
+              "coord": "BETA周报W1!R18C7",
+              "value": "TXN-20261208-BETA-TAIL-0003",
+              "text": "TXN-20261208-BETA-TAIL-0003"
+            }
+          ],
+          "lookalike_cells": [
+            {
+              "col": 7,
+              "coord": "BETA周报W1!R18C7",
+              "value": "TXN-20261208-BETA-TAIL-0003",
+              "matches": [
+                "TXN-20261208-BETA-TAIL-0003"
+              ]
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "duplicate_of": null,
+      "original_status": null,
+      "error": null
+    },
+    {
+      "file_name": "GAMMA_weekly_20261207_v1.xls",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63013/workspace/weekly_close_demo/inbox/GAMMA_weekly_20261207_v1.xls",
+      "sha256": "ecf4ffc0cc98dcc1223e7565afac261346e44b56d4bc7172705ca24482b27850",
+      "status": "accepted",
+      "supplier": "GAMMA",
+      "region": null,
+      "edition": "v1",
+      "batch_id": "BATCH-GAMMA-W1-20261208",
+      "report_kind": "full",
+      "received_at": "2026-12-09T21:38:40+00:00",
+      "scopes": [
+        {
+          "supplier": "GAMMA",
+          "service_day": "2026-12-07",
+          "mode": "full",
+          "edition_label": "v1",
+          "parent_uid": null,
+          "edition_uid": "E-GAMMA-2026-12-07-1",
+          "seq": 1,
+          "items": [
+            {
+              "op": "add",
+              "record_id": "GAMMA-M-01",
+              "supplier": "GAMMA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "GAMMA-M-01",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "铜件",
+                "quantity": "4",
+                "amount": "400",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "GAMMA_weekly_20261207_v1.xls",
+                "source_sheet": "GAMMA周报W1",
+                "source_row": 12,
+                "id_coord": "GAMMA周报W1!R12C1",
+                "segment_index": 0
+              },
+              "prior_source": null
+            }
+          ],
+          "touched": true,
+          "note": null,
+          "additions": [
+            {
+              "op": "add",
+              "record_id": "GAMMA-M-01",
+              "supplier": "GAMMA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "GAMMA-M-01",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "铜件",
+                "quantity": "4",
+                "amount": "400",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "GAMMA_weekly_20261207_v1.xls",
+                "source_sheet": "GAMMA周报W1",
+                "source_row": 12,
+                "id_coord": "GAMMA周报W1!R12C1",
+                "segment_index": 0
+              },
+              "prior_source": null
+            }
+          ],
+          "corrections": [],
+          "cancellations": [],
+          "unchanged_count": 0
+        },
+        {
+          "supplier": "GAMMA",
+          "service_day": "2026-12-08",
+          "mode": "full",
+          "edition_label": "v1",
+          "parent_uid": null,
+          "edition_uid": "E-GAMMA-2026-12-08-1",
+          "seq": 1,
+          "items": [
+            {
+              "op": "add",
+              "record_id": "GAMMA-G-01",
+              "supplier": "GAMMA",
+              "service_day": "2026-12-08",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "GAMMA-G-01",
+                "service_day": "2026-12-08",
+                "region": "R1",
+                "item": "铝件",
+                "quantity": "8",
+                "amount": "800",
+                "unit_price": "",
+                "remark": "原价",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "GAMMA_weekly_20261207_v1.xls",
+                "source_sheet": "GAMMA周报W1",
+                "source_row": 15,
+                "id_coord": "GAMMA周报W1!R15C1",
+                "segment_index": 1
+              },
+              "prior_source": null
+            },
+            {
+              "op": "add",
+              "record_id": "GAMMA-G-02",
+              "supplier": "GAMMA",
+              "service_day": "2026-12-08",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "GAMMA-G-02",
+                "service_day": "2026-12-08",
+                "region": "R1",
+                "item": "钢件",
+                "quantity": "1",
+                "amount": "50",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "GAMMA_weekly_20261207_v1.xls",
+                "source_sheet": "GAMMA周报W1",
+                "source_row": 16,
+                "id_coord": "GAMMA周报W1!R16C1",
+                "segment_index": 1
+              },
+              "prior_source": null
+            }
+          ],
+          "touched": true,
+          "note": null,
+          "additions": [
+            {
+              "op": "add",
+              "record_id": "GAMMA-G-01",
+              "supplier": "GAMMA",
+              "service_day": "2026-12-08",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "GAMMA-G-01",
+                "service_day": "2026-12-08",
+                "region": "R1",
+                "item": "铝件",
+                "quantity": "8",
+                "amount": "800",
+                "unit_price": "",
+                "remark": "原价",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "GAMMA_weekly_20261207_v1.xls",
+                "source_sheet": "GAMMA周报W1",
+                "source_row": 15,
+                "id_coord": "GAMMA周报W1!R15C1",
+                "segment_index": 1
+              },
+              "prior_source": null
+            },
+            {
+              "op": "add",
+              "record_id": "GAMMA-G-02",
+              "supplier": "GAMMA",
+              "service_day": "2026-12-08",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "GAMMA-G-02",
+                "service_day": "2026-12-08",
+                "region": "R1",
+                "item": "钢件",
+                "quantity": "1",
+                "amount": "50",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "GAMMA_weekly_20261207_v1.xls",
+                "source_sheet": "GAMMA周报W1",
+                "source_row": 16,
+                "id_coord": "GAMMA周报W1!R16C1",
+                "segment_index": 1
+              },
+              "prior_source": null
+            }
+          ],
+          "corrections": [],
+          "cancellations": [],
+          "unchanged_count": 0
+        }
+      ],
+      "rejections": [
+        {
+          "level": "row",
+          "target": "GAMMA周报W1!R17C7",
+          "reason_codes": [
+            "tail_total_lookalike_string"
+          ],
+          "detail": "尾部总计行 GAMMA周报W1!R17C1（标签“尾部总计”）的 GAMMA周报W1!R17C7 含疑似交易号“TXN-20261208-GAMMA-TAIL-0004”；该字符串位于总计块，按汇总行处理，不得作为实收记录入账。",
+          "evidence": {
+            "tail_label": "尾部总计",
+            "tail_row": 17,
+            "tail_label_coord": "GAMMA周报W1!R17C1",
+            "cell_value": "TXN-20261208-GAMMA-TAIL-0004",
+            "matches": [
+              "TXN-20261208-GAMMA-TAIL-0004"
+            ]
+          }
+        }
+      ],
+      "coverage": {
+        "complete": true,
+        "reasons": [],
+        "signed": true,
+        "signer": "赵签",
+        "signature_token_present": true,
+        "digest_verified": true,
+        "declared_days": [
+          "2026-12-07",
+          "2026-12-08"
+        ],
+        "declared_page_count": 2,
+        "segment_count": 2,
+        "first_page_blank": false,
+        "boundary_complete": true,
+        "segments": [
+          {
+            "index": 0,
+            "sheet": "GAMMA周报W1",
+            "marker_row": 10,
+            "page_no": 1,
+            "page_count": 2,
+            "declared_days": [
+              "2026-12-07"
+            ],
+            "start_row": 10,
+            "end_row": 10,
+            "raw_text": "【页段 P1/共2页】覆盖服务日：2026-12-07；页段边界：起始行 10，结束行 10"
+          },
+          {
+            "index": 1,
+            "sheet": "GAMMA周报W1",
+            "marker_row": 13,
+            "page_no": 2,
+            "page_count": 2,
+            "declared_days": [
+              "2026-12-08"
+            ],
+            "start_row": 12,
+            "end_row": 14,
+            "raw_text": "【页段 P2/共2页】覆盖服务日：2026-12-08；页段边界：起始行 12，结束行 14"
+          }
+        ]
+      },
+      "tail_totals": [
+        {
+          "sheet": "GAMMA周报W1",
+          "row": 17,
+          "label": "尾部总计",
+          "label_coord": "GAMMA周报W1!R17C1",
+          "totals": [
+            {
+              "col": 5,
+              "coord": "GAMMA周报W1!R17C5",
+              "value": 13.0,
+              "text": "13",
+              "field": "quantity"
+            },
+            {
+              "col": 6,
+              "coord": "GAMMA周报W1!R17C6",
+              "value": 1250.0,
+              "text": "1250",
+              "field": "amount"
+            },
+            {
+              "col": 7,
+              "coord": "GAMMA周报W1!R17C7",
+              "value": "TXN-20261208-GAMMA-TAIL-0004",
+              "text": "TXN-20261208-GAMMA-TAIL-0004"
+            }
+          ],
+          "lookalike_cells": [
+            {
+              "col": 7,
+              "coord": "GAMMA周报W1!R17C7",
+              "value": "TXN-20261208-GAMMA-TAIL-0004",
+              "matches": [
+                "TXN-20261208-GAMMA-TAIL-0004"
+              ]
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "duplicate_of": null,
+      "original_status": null,
+      "error": null
+    },
+    {
+      "file_name": "BETA_R3_supplement_blank_first_page.xls",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63013/workspace/weekly_close_demo/inbox/BETA_R3_supplement_blank_first_page.xls",
+      "sha256": "91da8010d15804f511cf27aa4edc0790e68ef31704851b18276306721425960d",
+      "status": "rejected",
+      "supplier": "BETA",
+      "region": "R3",
+      "edition": "v2",
+      "batch_id": "BATCH-BETA-R3-BLANK-20261210",
+      "report_kind": "full",
+      "received_at": "2026-12-09T21:38:40+00:00",
+      "scopes": [],
+      "rejections": [
+        {
+          "level": "batch",
+          "target": "BETA_R3_supplement_blank_first_page.xls",
+          "reason_codes": [
+            "missing_signature",
+            "incomplete_page_boundaries",
+            "blank_first_page",
+            "declared_page_count_short"
+          ],
+          "detail": "全量报告未获完整覆盖证明，不能替换或冲销任何已入账服务日。",
+          "evidence": {
+            "coverage": {
+              "complete": false,
+              "reasons": [
+                "missing_signature",
+                "incomplete_page_boundaries",
+                "blank_first_page",
+                "declared_page_count_short"
+              ],
+              "signed": false,
+              "signer": null,
+              "signature_token_present": false,
+              "digest_verified": null,
+              "declared_days": [
+                "2026-12-08"
+              ],
+              "declared_page_count": 2,
+              "segment_count": 1,
+              "first_page_blank": true,
+              "boundary_complete": false,
+              "segments": [
+                {
+                  "index": 0,
+                  "sheet": "R3补送空白页",
+                  "marker_row": 9,
+                  "page_no": 1,
+                  "page_count": 2,
+                  "declared_days": [],
+                  "start_row": null,
+                  "end_row": null,
+                  "raw_text": "【第1页/共2页】"
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "coverage": {
+        "complete": false,
+        "reasons": [
+          "missing_signature",
+          "incomplete_page_boundaries",
+          "blank_first_page",
+          "declared_page_count_short"
+        ],
+        "signed": false,
+        "signer": null,
+        "signature_token_present": false,
+        "digest_verified": null,
+        "declared_days": [
+          "2026-12-08"
+        ],
+        "declared_page_count": 2,
+        "segment_count": 1,
+        "first_page_blank": true,
+        "boundary_complete": false,
+        "segments": [
+          {
+            "index": 0,
+            "sheet": "R3补送空白页",
+            "marker_row": 9,
+            "page_no": 1,
+            "page_count": 2,
+            "declared_days": [],
+            "start_row": null,
+            "end_row": null,
+            "raw_text": "【第1页/共2页】"
+          }
+        ]
+      },
+      "tail_totals": [],
+      "warnings": [],
+      "duplicate_of": null,
+      "original_status": null,
+      "error": null
+    },
+    {
+      "file_name": "ALPHA_mon_20261207_v2_signed.xls",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63013/workspace/weekly_close_demo/inbox/ALPHA_mon_20261207_v2_signed.xls",
+      "sha256": "34bd862bc81579ae35a87435ffa3f93527599fa28b75706a8242f7d95a0c64aa",
+      "status": "accepted",
+      "supplier": "ALPHA",
+      "region": null,
+      "edition": "v2",
+      "batch_id": "BATCH-ALPHA-MON-V2-20261210",
+      "report_kind": "full",
+      "received_at": "2026-12-09T21:38:40+00:00",
+      "scopes": [
+        {
+          "supplier": "ALPHA",
+          "service_day": "2026-12-07",
+          "mode": "full",
+          "edition_label": "v2",
+          "parent_uid": "E-ALPHA-2026-12-07-1",
+          "edition_uid": "E-ALPHA-2026-12-07-2",
+          "seq": 2,
+          "items": [
+            {
+              "op": "correct",
+              "record_id": "ALPHA-B-002",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": {
+                "quantity": "10",
+                "amount": "1000"
+              },
+              "after": {
+                "quantity": "12",
+                "amount": "1200"
+              },
+              "changed_fields": [
+                "quantity",
+                "amount"
+              ],
+              "source": {
+                "source_file": "ALPHA_mon_20261207_v2_signed.xls",
+                "source_sheet": "ALPHA周一新版v2",
+                "source_row": 12,
+                "id_coord": "ALPHA周一新版v2!R12C1",
+                "segment_index": 0
+              },
+              "prior_source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 13,
+                "id_coord": "ALPHA周报W1!R13C1",
+                "segment_index": 0
+              }
+            },
+            {
+              "op": "unchanged",
+              "record_id": "ALPHA-D-004",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": {
+                "record_id": "ALPHA-D-004",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "丁料",
+                "quantity": "3",
+                "amount": "300",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "after": {
+                "record_id": "ALPHA-D-004",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "丁料",
+                "quantity": "3",
+                "amount": "300",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "ALPHA_mon_20261207_v2_signed.xls",
+                "source_sheet": "ALPHA周一新版v2",
+                "source_row": 13,
+                "id_coord": "ALPHA周一新版v2!R13C1",
+                "segment_index": 0
+              },
+              "prior_source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 14,
+                "id_coord": "ALPHA周报W1!R14C1",
+                "segment_index": 0
+              }
+            },
+            {
+              "op": "add",
+              "record_id": "ALPHA-N-009",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "ALPHA-N-009",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "新料",
+                "quantity": "2",
+                "amount": "200",
+                "unit_price": "",
+                "remark": "周一新版新增",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "ALPHA_mon_20261207_v2_signed.xls",
+                "source_sheet": "ALPHA周一新版v2",
+                "source_row": 14,
+                "id_coord": "ALPHA周一新版v2!R14C1",
+                "segment_index": 0
+              },
+              "prior_source": null
+            },
+            {
+              "op": "cancel",
+              "record_id": "ALPHA-A-001",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": {
+                "record_id": "ALPHA-A-001",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "甲料",
+                "quantity": "5",
+                "amount": "500",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "after": null,
+              "changed_fields": [],
+              "source": {},
+              "prior_source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 12,
+                "id_coord": "ALPHA周报W1!R12C1",
+                "segment_index": 0
+              }
+            }
+          ],
+          "touched": true,
+          "note": null,
+          "additions": [
+            {
+              "op": "add",
+              "record_id": "ALPHA-N-009",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "ALPHA-N-009",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "新料",
+                "quantity": "2",
+                "amount": "200",
+                "unit_price": "",
+                "remark": "周一新版新增",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "ALPHA_mon_20261207_v2_signed.xls",
+                "source_sheet": "ALPHA周一新版v2",
+                "source_row": 14,
+                "id_coord": "ALPHA周一新版v2!R14C1",
+                "segment_index": 0
+              },
+              "prior_source": null
+            }
+          ],
+          "corrections": [
+            {
+              "op": "correct",
+              "record_id": "ALPHA-B-002",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": {
+                "quantity": "10",
+                "amount": "1000"
+              },
+              "after": {
+                "quantity": "12",
+                "amount": "1200"
+              },
+              "changed_fields": [
+                "quantity",
+                "amount"
+              ],
+              "source": {
+                "source_file": "ALPHA_mon_20261207_v2_signed.xls",
+                "source_sheet": "ALPHA周一新版v2",
+                "source_row": 12,
+                "id_coord": "ALPHA周一新版v2!R12C1",
+                "segment_index": 0
+              },
+              "prior_source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 13,
+                "id_coord": "ALPHA周报W1!R13C1",
+                "segment_index": 0
+              }
+            }
+          ],
+          "cancellations": [
+            {
+              "op": "cancel",
+              "record_id": "ALPHA-A-001",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": {
+                "record_id": "ALPHA-A-001",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "甲料",
+                "quantity": "5",
+                "amount": "500",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "after": null,
+              "changed_fields": [],
+              "source": {},
+              "prior_source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 12,
+                "id_coord": "ALPHA周报W1!R12C1",
+                "segment_index": 0
+              }
+            }
+          ],
+          "unchanged_count": 1
+        }
+      ],
+      "rejections": [
+        {
+          "level": "row",
+          "target": "ALPHA周一新版v2!R15C7",
+          "reason_codes": [
+            "tail_total_lookalike_string"
+          ],
+          "detail": "尾部总计行 ALPHA周一新版v2!R15C1（标签“尾部总计”）的 ALPHA周一新版v2!R15C7 含疑似交易号“TXN-20261207-V2-TAIL-0002”；该字符串位于总计块，按汇总行处理，不得作为实收记录入账。",
+          "evidence": {
+            "tail_label": "尾部总计",
+            "tail_row": 15,
+            "tail_label_coord": "ALPHA周一新版v2!R15C1",
+            "cell_value": "TXN-20261207-V2-TAIL-0002",
+            "matches": [
+              "TXN-20261207-V2-TAIL-0002"
+            ]
+          }
+        }
+      ],
+      "coverage": {
+        "complete": true,
+        "reasons": [],
+        "signed": true,
+        "signer": "周签",
+        "signature_token_present": true,
+        "digest_verified": true,
+        "declared_days": [
+          "2026-12-07"
+        ],
+        "declared_page_count": 1,
+        "segment_count": 1,
+        "first_page_blank": false,
+        "boundary_complete": true,
+        "segments": [
+          {
+            "index": 0,
+            "sheet": "ALPHA周一新版v2",
+            "marker_row": 10,
+            "page_no": 1,
+            "page_count": 1,
+            "declared_days": [
+              "2026-12-07"
+            ],
+            "start_row": 10,
+            "end_row": 13,
+            "raw_text": "【页段 P1/共1页】覆盖服务日：2026-12-07；页段边界：起始行 10，结束行 13"
+          }
+        ]
+      },
+      "tail_totals": [
+        {
+          "sheet": "ALPHA周一新版v2",
+          "row": 15,
+          "label": "尾部总计",
+          "label_coord": "ALPHA周一新版v2!R15C1",
+          "totals": [
+            {
+              "col": 5,
+              "coord": "ALPHA周一新版v2!R15C5",
+              "value": 17.0,
+              "text": "17",
+              "field": "quantity"
+            },
+            {
+              "col": 6,
+              "coord": "ALPHA周一新版v2!R15C6",
+              "value": 1700.0,
+              "text": "1700",
+              "field": "amount"
+            },
+            {
+              "col": 7,
+              "coord": "ALPHA周一新版v2!R15C7",
+              "value": "TXN-20261207-V2-TAIL-0002",
+              "text": "TXN-20261207-V2-TAIL-0002"
+            }
+          ],
+          "lookalike_cells": [
+            {
+              "col": 7,
+              "coord": "ALPHA周一新版v2!R15C7",
+              "value": "TXN-20261207-V2-TAIL-0002",
+              "matches": [
+                "TXN-20261207-V2-TAIL-0002"
+              ]
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "duplicate_of": null,
+      "original_status": null,
+      "error": null
+    },
+    {
+      "file_name": "ALPHA_mon_20261207_v2_signed.xls",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63013/workspace/weekly_close_demo/inbox/ALPHA_mon_20261207_v2_signed.xls",
+      "sha256": "34bd862bc81579ae35a87435ffa3f93527599fa28b75706a8242f7d95a0c64aa",
+      "status": "duplicate",
+      "supplier": "ALPHA",
+      "region": null,
+      "edition": "v2",
+      "batch_id": "BATCH-ALPHA-MON-V2-20261210",
+      "report_kind": "full",
+      "received_at": "2026-12-09T21:38:40+00:00",
+      "scopes": [
+        {
+          "supplier": "ALPHA",
+          "service_day": "2026-12-07",
+          "mode": "full",
+          "edition_label": "v2",
+          "parent_uid": "E-ALPHA-2026-12-07-1",
+          "edition_uid": "E-ALPHA-2026-12-07-2",
+          "seq": 2,
+          "items": [
+            {
+              "op": "correct",
+              "record_id": "ALPHA-B-002",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": {
+                "quantity": "10",
+                "amount": "1000"
+              },
+              "after": {
+                "quantity": "12",
+                "amount": "1200"
+              },
+              "changed_fields": [
+                "quantity",
+                "amount"
+              ],
+              "source": {
+                "source_file": "ALPHA_mon_20261207_v2_signed.xls",
+                "source_sheet": "ALPHA周一新版v2",
+                "source_row": 12,
+                "id_coord": "ALPHA周一新版v2!R12C1",
+                "segment_index": 0
+              },
+              "prior_source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 13,
+                "id_coord": "ALPHA周报W1!R13C1",
+                "segment_index": 0
+              }
+            },
+            {
+              "op": "unchanged",
+              "record_id": "ALPHA-D-004",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": {
+                "record_id": "ALPHA-D-004",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "丁料",
+                "quantity": "3",
+                "amount": "300",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "after": {
+                "record_id": "ALPHA-D-004",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "丁料",
+                "quantity": "3",
+                "amount": "300",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "ALPHA_mon_20261207_v2_signed.xls",
+                "source_sheet": "ALPHA周一新版v2",
+                "source_row": 13,
+                "id_coord": "ALPHA周一新版v2!R13C1",
+                "segment_index": 0
+              },
+              "prior_source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 14,
+                "id_coord": "ALPHA周报W1!R14C1",
+                "segment_index": 0
+              }
+            },
+            {
+              "op": "add",
+              "record_id": "ALPHA-N-009",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "ALPHA-N-009",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "新料",
+                "quantity": "2",
+                "amount": "200",
+                "unit_price": "",
+                "remark": "周一新版新增",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "ALPHA_mon_20261207_v2_signed.xls",
+                "source_sheet": "ALPHA周一新版v2",
+                "source_row": 14,
+                "id_coord": "ALPHA周一新版v2!R14C1",
+                "segment_index": 0
+              },
+              "prior_source": null
+            },
+            {
+              "op": "cancel",
+              "record_id": "ALPHA-A-001",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": {
+                "record_id": "ALPHA-A-001",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "甲料",
+                "quantity": "5",
+                "amount": "500",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "after": null,
+              "changed_fields": [],
+              "source": {},
+              "prior_source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 12,
+                "id_coord": "ALPHA周报W1!R12C1",
+                "segment_index": 0
+              }
+            }
+          ],
+          "touched": true,
+          "note": null,
+          "additions": [
+            {
+              "op": "add",
+              "record_id": "ALPHA-N-009",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": null,
+              "after": {
+                "record_id": "ALPHA-N-009",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "新料",
+                "quantity": "2",
+                "amount": "200",
+                "unit_price": "",
+                "remark": "周一新版新增",
+                "op": ""
+              },
+              "changed_fields": [],
+              "source": {
+                "source_file": "ALPHA_mon_20261207_v2_signed.xls",
+                "source_sheet": "ALPHA周一新版v2",
+                "source_row": 14,
+                "id_coord": "ALPHA周一新版v2!R14C1",
+                "segment_index": 0
+              },
+              "prior_source": null
+            }
+          ],
+          "corrections": [
+            {
+              "op": "correct",
+              "record_id": "ALPHA-B-002",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": {
+                "quantity": "10",
+                "amount": "1000"
+              },
+              "after": {
+                "quantity": "12",
+                "amount": "1200"
+              },
+              "changed_fields": [
+                "quantity",
+                "amount"
+              ],
+              "source": {
+                "source_file": "ALPHA_mon_20261207_v2_signed.xls",
+                "source_sheet": "ALPHA周一新版v2",
+                "source_row": 12,
+                "id_coord": "ALPHA周一新版v2!R12C1",
+                "segment_index": 0
+              },
+              "prior_source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 13,
+                "id_coord": "ALPHA周报W1!R13C1",
+                "segment_index": 0
+              }
+            }
+          ],
+          "cancellations": [
+            {
+              "op": "cancel",
+              "record_id": "ALPHA-A-001",
+              "supplier": "ALPHA",
+              "service_day": "2026-12-07",
+              "region": "R1",
+              "before": {
+                "record_id": "ALPHA-A-001",
+                "service_day": "2026-12-07",
+                "region": "R1",
+                "item": "甲料",
+                "quantity": "5",
+                "amount": "500",
+                "unit_price": "",
+                "remark": "",
+                "op": ""
+              },
+              "after": null,
+              "changed_fields": [],
+              "source": {},
+              "prior_source": {
+                "source_file": "ALPHA_weekly_20261207_v1.xls",
+                "source_sheet": "ALPHA周报W1",
+                "source_row": 12,
+                "id_coord": "ALPHA周报W1!R12C1",
+                "segment_index": 0
+              }
+            }
+          ],
+          "unchanged_count": 1
+        }
+      ],
+      "rejections": [
+        {
+          "level": "row",
+          "target": "ALPHA周一新版v2!R15C7",
+          "reason_codes": [
+            "tail_total_lookalike_string"
+          ],
+          "detail": "尾部总计行 ALPHA周一新版v2!R15C1（标签“尾部总计”）的 ALPHA周一新版v2!R15C7 含疑似交易号“TXN-20261207-V2-TAIL-0002”；该字符串位于总计块，按汇总行处理，不得作为实收记录入账。",
+          "evidence": {
+            "tail_label": "尾部总计",
+            "tail_row": 15,
+            "tail_label_coord": "ALPHA周一新版v2!R15C1",
+            "cell_value": "TXN-20261207-V2-TAIL-0002",
+            "matches": [
+              "TXN-20261207-V2-TAIL-0002"
+            ]
+          }
+        }
+      ],
+      "coverage": {
+        "complete": true,
+        "reasons": [],
+        "signed": true,
+        "signer": "周签",
+        "signature_token_present": true,
+        "digest_verified": true,
+        "declared_days": [
+          "2026-12-07"
+        ],
+        "declared_page_count": 1,
+        "segment_count": 1,
+        "first_page_blank": false,
+        "boundary_complete": true,
+        "segments": [
+          {
+            "index": 0,
+            "sheet": "ALPHA周一新版v2",
+            "marker_row": 10,
+            "page_no": 1,
+            "page_count": 1,
+            "declared_days": [
+              "2026-12-07"
+            ],
+            "start_row": 10,
+            "end_row": 13,
+            "raw_text": "【页段 P1/共1页】覆盖服务日：2026-12-07；页段边界：起始行 10，结束行 13"
+          }
+        ]
+      },
+      "tail_totals": [
+        {
+          "sheet": "ALPHA周一新版v2",
+          "row": 15,
+          "label": "尾部总计",
+          "label_coord": "ALPHA周一新版v2!R15C1",
+          "totals": [
+            {
+              "col": 5,
+              "coord": "ALPHA周一新版v2!R15C5",
+              "value": 17.0,
+              "text": "17",
+              "field": "quantity"
+            },
+            {
+              "col": 6,
+              "coord": "ALPHA周一新版v2!R15C6",
+              "value": 1700.0,
+              "text": "1700",
+              "field": "amount"
+            },
+            {
+              "col": 7,
+              "coord": "ALPHA周一新版v2!R15C7",
+              "value": "TXN-20261207-V2-TAIL-0002",
+              "text": "TXN-20261207-V2-TAIL-0002"
+            }
+          ],
+          "lookalike_cells": [
+            {
+              "col": 7,
+              "coord": "ALPHA周一新版v2!R15C7",
+              "value": "TXN-20261207-V2-TAIL-0002",
+              "matches": [
+                "TXN-20261207-V2-TAIL-0002"
+              ]
+            }
+          ]
+        }
+      ],
+      "warnings": [],
+      "duplicate_of": "34bd862bc81579ae35a87435ffa3f93527599fa28b75706a8242f7d95a0c64aa",
+      "original_status": "accepted",
+      "error": null
+    },
+    {
+      "file_name": "GAMMA_tue_detail_20261208_v2.xls",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-63013/workspace/weekly_close_demo/inbox/GAMMA_tue_detail_20261208_v2.xls",
+      "sha256": "fadcca6b83e6a48f74be987df6edb4cee08494b54cfdc3fb0ab6c90d802a6d8c",
+      "status": "accepted",
+      "supplier": "GAMMA",
+      "region": null,
+      "edition": "v2",
+      "batch_id": "BATCH-GAMMA-TUE-D01-20261210",
+      "report_kind": "detail",
+      "received_at": "2026-12-09T21:38:40+00:00",
+      "scopes": [
+        {
+          "supplier": "GAMMA",
+          "service_day": "2026-12-08",
+          "mode": "detail",
+          "edition_label": "v2",
+          "parent_uid": "E-GAMMA-2026-12-08-1",
+          "edition_uid": "E-GAMMA-2026-12-08-2",
+          "seq": 2,
+          "items": [
+            {
+              "op": "correct",
+              "record_id": "GAMMA-G-01",
+              "supplier": "GAMMA",
+              "service_day": "2026-12-08",
+              "region": "R1",
+              "before": {
+                "quantity": "8",
+                "amount": "800",
+                "remark": "原价",
+                "op": ""
+              },
+              "after": {
+                "quantity": "9",
+                "amount": "900",
+                "remark": "单价调整",
+                "op": "更正"
+              },
+              "changed_fields": [
+                "quantity",
+                "amount",
+                "remark",
+                "op"
+              ],
+              "source": {
+                "source_file": "GAMMA_tue_detail_20261208_v2.xls",
+                "source_sheet": "GAMMA周二明细v2",
+                "source_row": 11,
+                "id_coord": "GAMMA周二明细v2!R11C1",
+                "segment_index": null
+              },
+              "prior_source": {
+                "source_file": "GAMMA_weekly_20261207_v1.xls",
+                "source_sheet": "GAMMA周报W1",
+                "source_row": 15,
+                "id_coord": "GAMMA周报W1!R15C1",
+                "segment_index": 1
+              }
+            }
+          ],
+          "touched": true,
+          "note": null,
+          "additions": [],
+          "corrections": [
+            {
+              "op": "correct",
+              "record_id": "GAMMA-G-01",
+              "supplier": "GAMMA",
+              "service_day": "2026-12-08",
+              "region": "R1",
+              "before": {
+                "quantity": "8",
+                "amount": "800",
+                "remark": "原价",
+                "op": ""
+              },
+              "after": {
+                "quantity": "9",
+                "amount": "900",
+                "remark": "单价调整",
+                "op": "更正"
+              },
+              "changed_fields": [
+                "quantity",
+                "amount",
+                "remark",
+                "op"
+              ],
+              "source": {
+                "source_file": "GAMMA_tue_detail_20261208_v2.xls",
+                "source_sheet": "GAMMA周二明细v2",
+                "source_row": 11,
+                "id_coord": "GAMMA周二明细v2!R11C1",
+                "segment_index": null
+              },
+              "prior_source": {
+                "source_file": "GAMMA_weekly_20261207_v1.xls",
+                "source_sheet": "GAMMA周报W1",
+                "source_row": 15,
+                "id_coord": "GAMMA周报W1!R15C1",
+                "segment_index": 1
+              }
+            }
+          ],
+          "cancellations": [],
+          "unchanged_count": 0
+        }
+      ],
+      "rejections": [],
+      "coverage": {
+        "complete": true,
+        "reasons": [],
+        "signed": true,
+        "signer": "赵签",
+        "signature_token_present": true,
+        "digest_verified": true,
+        "declared_days": [
+          "2026-12-08"
+        ],
+        "declared_page_count": null,
+        "segment_count": 1,
+        "first_page_blank": false,
+        "boundary_complete": true,
+        "segments": [
+          {
+            "index": 0,
+            "sheet": "GAMMA周二明细v2",
+            "marker_row": null,
+            "page_no": 2,
+            "page_count": 1,
+            "declared_days": [],
+            "start_row": 1,
+            "end_row": 11,
+            "raw_text": "worksheet-as-page:GAMMA周二明细v2"
+          }
+        ]
+      },
+      "tail_totals": [],
+      "warnings": [],
+      "duplicate_of": null,
+      "original_status": null,
+      "error": null
+    }
+  ],
+  "published": [
+    {
+      "supplier": "ALPHA",
+      "service_day": "2026-12-07",
+      "current_edition_uid": "E-ALPHA-2026-12-07-2",
+      "seq": 2,
+      "edition_label": "v2",
+      "kind": "full",
+      "batch_fingerprint": "34bd862bc81579ae35a87435ffa3f93527599fa28b75706a8242f7d95a0c64aa",
+      "updated_at": "2026-12-09T21:38:40+00:00",
+      "record_count": 3,
+      "records": [
+        {
+          "supplier": "ALPHA",
+          "service_day": "2026-12-07",
+          "record_id": "ALPHA-B-002",
+          "edition_uid": "E-ALPHA-2026-12-07-2",
+          "source_file": "ALPHA_mon_20261207_v2_signed.xls",
+          "source_sheet": "ALPHA周一新版v2",
+          "source_row": 12,
+          "id_coord": "ALPHA周一新版v2!R12C1",
+          "segment_index": 0,
+          "fields": {
+            "record_id": "ALPHA-B-002",
+            "service_day": "2026-12-07",
+            "region": "R1",
+            "item": "乙料",
+            "quantity": "12",
+            "amount": "1200",
+            "unit_price": "",
+            "remark": "",
+            "op": ""
+          }
+        },
+        {
+          "supplier": "ALPHA",
+          "service_day": "2026-12-07",
+          "record_id": "ALPHA-D-004",
+          "edition_uid": "E-ALPHA-2026-12-07-2",
+          "source_file": "ALPHA_mon_20261207_v2_signed.xls",
+          "source_sheet": "ALPHA周一新版v2",
+          "source_row": 13,
+          "id_coord": "ALPHA周一新版v2!R13C1",
+          "segment_index": 0,
+          "fields": {
+            "record_id": "ALPHA-D-004",
+            "service_day": "2026-12-07",
+            "region": "R1",
+            "item": "丁料",
+            "quantity": "3",
+            "amount": "300",
+            "unit_price": "",
+            "remark": "",
+            "op": ""
+          }
+        },
+        {
+          "supplier": "ALPHA",
+          "service_day": "2026-12-07",
+          "record_id": "ALPHA-N-009",
+          "edition_uid": "E-ALPHA-2026-12-07-2",
+          "source_file": "ALPHA_mon_20261207_v2_signed.xls",
+          "source_sheet": "ALPHA周一新版v2",
+          "source_row": 14,
+          "id_coord": "ALPHA周一新版v2!R14C1",
+          "segment_index": 0,
+          "fields": {
+            "record_id": "ALPHA-N-009",
+            "service_day": "2026-12-07",
+            "region": "R1",
+            "item": "新料",
+            "quantity": "2",
+            "amount": "200",
+            "unit_price": "",
+            "remark": "周一新版新增",
+            "op": ""
+          }
+        }
+      ]
+    },
+    {
+      "supplier": "ALPHA",
+      "service_day": "2026-12-08",
+      "current_edition_uid": "E-ALPHA-2026-12-08-1",
+      "seq": 1,
+      "edition_label": "v1",
+      "kind": "full",
+      "batch_fingerprint": "5a8413ed13d4dc7a4b0c94ef439b8c809c69d13369600545bfe3e2e3294c582c",
+      "updated_at": "2026-12-09T21:38:40+00:00",
+      "record_count": 2,
+      "records": [
+        {
+          "supplier": "ALPHA",
+          "service_day": "2026-12-08",
+          "record_id": "ALPHA-C-003",
+          "edition_uid": "E-ALPHA-2026-12-08-1",
+          "source_file": "ALPHA_weekly_20261207_v1.xls",
+          "source_sheet": "ALPHA周报W1",
+          "source_row": 17,
+          "id_coord": "ALPHA周报W1!R17C1",
+          "segment_index": 1,
+          "fields": {
+            "record_id": "ALPHA-C-003",
+            "service_day": "2026-12-08",
+            "region": "R2",
+            "item": "丙料",
+            "quantity": "7",
+            "amount": "700",
+            "unit_price": "",
+            "remark": "",
+            "op": ""
+          }
+        },
+        {
+          "supplier": "ALPHA",
+          "service_day": "2026-12-08",
+          "record_id": "ALPHA-E-005",
+          "edition_uid": "E-ALPHA-2026-12-08-1",
+          "source_file": "ALPHA_weekly_20261207_v1.xls",
+          "source_sheet": "ALPHA周报W1",
+          "source_row": 18,
+          "id_coord": "ALPHA周报W1!R18C1",
+          "segment_index": 1,
+          "fields": {
+            "record_id": "ALPHA-E-005",
+            "service_day": "2026-12-08",
+            "region": "R2",
+            "item": "戊料",
+            "quantity": "2",
+            "amount": "200",
+            "unit_price": "",
+            "remark": "",
+            "op": ""
+          }
+        }
+      ]
+    },
+    {
+      "supplier": "BETA",
+      "service_day": "2026-12-07",
+      "current_edition_uid": "E-BETA-2026-12-07-1",
+      "seq": 1,
+      "edition_label": "v1",
+      "kind": "full",
+      "batch_fingerprint": "46acd8215741bef9001a648b87b75a6bf81338a548b5fe2d0d6f18e99eaaf5d2",
+      "updated_at": "2026-12-09T21:38:40+00:00",
+      "record_count": 2,
+      "records": [
+        {
+          "supplier": "BETA",
+          "service_day": "2026-12-07",
+          "record_id": "BETA-M-01",
+          "edition_uid": "E-BETA-2026-12-07-1",
+          "source_file": "BETA_weekly_20261207_v1.xls",
+          "source_sheet": "BETA周报W1",
+          "source_row": 12,
+          "id_coord": "BETA周报W1!R12C1",
+          "segment_index": 0,
+          "fields": {
+            "record_id": "BETA-M-01",
+            "service_day": "2026-12-07",
+            "region": "R1",
+            "item": "螺栓",
+            "quantity": "100",
+            "amount": "1000",
+            "unit_price": "",
+            "remark": "",
+            "op": ""
+          }
+        },
+        {
+          "supplier": "BETA",
+          "service_day": "2026-12-07",
+          "record_id": "BETA-M-02",
+          "edition_uid": "E-BETA-2026-12-07-1",
+          "source_file": "BETA_weekly_20261207_v1.xls",
+          "source_sheet": "BETA周报W1",
+          "source_row": 13,
+          "id_coord": "BETA周报W1!R13C1",
+          "segment_index": 0,
+          "fields": {
+            "record_id": "BETA-M-02",
+            "service_day": "2026-12-07",
+            "region": "R1",
+            "item": "螺母",
+            "quantity": "200",
+            "amount": "400",
+            "unit_price": "",
+            "remark": "",
+            "op": ""
+          }
+        }
+      ]
+    },
+    {
+      "supplier": "BETA",
+      "service_day": "2026-12-08",
+      "current_edition_uid": "E-BETA-2026-12-08-1",
+      "seq": 1,
+      "edition_label": "v1",
+      "kind": "full",
+      "batch_fingerprint": "46acd8215741bef9001a648b87b75a6bf81338a548b5fe2d0d6f18e99eaaf5d2",
+      "updated_at": "2026-12-09T21:38:40+00:00",
+      "record_count": 2,
+      "records": [
+        {
+          "supplier": "BETA",
+          "service_day": "2026-12-08",
+          "record_id": "BETA-R3-01",
+          "edition_uid": "E-BETA-2026-12-08-1",
+          "source_file": "BETA_weekly_20261207_v1.xls",
+          "source_sheet": "BETA周报W1",
+          "source_row": 16,
+          "id_coord": "BETA周报W1!R16C1",
+          "segment_index": 1,
+          "fields": {
+            "record_id": "BETA-R3-01",
+            "service_day": "2026-12-08",
+            "region": "R3",
+            "item": "垫片",
+            "quantity": "50",
+            "amount": "250",
+            "unit_price": "",
+            "remark": "",
+            "op": ""
+          }
+        },
+        {
+          "supplier": "BETA",
+          "service_day": "2026-12-08",
+          "record_id": "BETA-R3-02",
+          "edition_uid": "E-BETA-2026-12-08-1",
+          "source_file": "BETA_weekly_20261207_v1.xls",
+          "source_sheet": "BETA周报W1",
+          "source_row": 17,
+          "id_coord": "BETA周报W1!R17C1",
+          "segment_index": 1,
+          "fields": {
+            "record_id": "BETA-R3-02",
+            "service_day": "2026-12-08",
+            "region": "R3",
+            "item": "弹簧",
+            "quantity": "30",
+            "amount": "300",
+            "unit_price": "",
+            "remark": "",
+            "op": ""
+          }
+        }
+      ]
+    },
+    {
+      "supplier": "GAMMA",
+      "service_day": "2026-12-07",
+      "current_edition_uid": "E-GAMMA-2026-12-07-1",
+      "seq": 1,
+      "edition_label": "v1",
+      "kind": "full",
+      "batch_fingerprint": "ecf4ffc0cc98dcc1223e7565afac261346e44b56d4bc7172705ca24482b27850",
+      "updated_at": "2026-12-09T21:38:40+00:00",
+      "record_count": 1,
+      "records": [
+        {
+          "supplier": "GAMMA",
+          "service_day": "2026-12-07",
+          "record_id": "GAMMA-M-01",
+          "edition_uid": "E-GAMMA-2026-12-07-1",
+          "source_file": "GAMMA_weekly_20261207_v1.xls",
+          "source_sheet": "GAMMA周报W1",
+          "source_row": 12,
+          "id_coord": "GAMMA周报W1!R12C1",
+          "segment_index": 0,
+          "fields": {
+            "record_id": "GAMMA-M-01",
+            "service_day": "2026-12-07",
+            "region": "R1",
+            "item": "铜件",
+            "quantity": "4",
+            "amount": "400",
+            "unit_price": "",
+            "remark": "",
+            "op": ""
+          }
+        }
+      ]
+    },
+    {
+      "supplier": "GAMMA",
+      "service_day": "2026-12-08",
+      "current_edition_uid": "E-GAMMA-2026-12-08-2",
+      "seq": 2,
+      "edition_label": "v2",
+      "kind": "detail",
+      "batch_fingerprint": "fadcca6b83e6a48f74be987df6edb4cee08494b54cfdc3fb0ab6c90d802a6d8c",
+      "updated_at": "2026-12-09T21:38:40+00:00",
+      "record_count": 2,
+      "records": [
+        {
+          "supplier": "GAMMA",
+          "service_day": "2026-12-08",
+          "record_id": "GAMMA-G-01",
+          "edition_uid": "E-GAMMA-2026-12-08-2",
+          "source_file": "GAMMA_tue_detail_20261208_v2.xls",
+          "source_sheet": "GAMMA周二明细v2",
+          "source_row": 11,
+          "id_coord": "GAMMA周二明细v2!R11C1",
+          "segment_index": null,
+          "fields": {
+            "record_id": "GAMMA-G-01",
+            "service_day": "2026-12-08",
+            "region": "R1",
+            "item": "铝件",
+            "quantity": "9",
+            "amount": "900",
+            "unit_price": "",
+            "remark": "单价调整",
+            "op": "更正"
+          }
+        },
+        {
+          "supplier": "GAMMA",
+          "service_day": "2026-12-08",
+          "record_id": "GAMMA-G-02",
+          "edition_uid": "E-GAMMA-2026-12-08-2",
+          "source_file": "GAMMA_weekly_20261207_v1.xls",
+          "source_sheet": "GAMMA周报W1",
+          "source_row": 16,
+          "id_coord": "GAMMA周报W1!R16C1",
+          "segment_index": 1,
+          "fields": {
+            "record_id": "GAMMA-G-02",
+            "service_day": "2026-12-08",
+            "region": "R1",
+            "item": "钢件",
+            "quantity": "1",
+            "amount": "50",
+            "unit_price": "",
+            "remark": "",
+            "op": ""
+          }
+        }
+      ]
+    }
+  ]
+}

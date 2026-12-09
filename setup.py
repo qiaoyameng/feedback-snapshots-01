@@ -8,7 +8,7 @@ setup(
     author='Chris Withers',
     author_email='chris@withers.org',
     url='http://www.python-excel.org/',
-    packages=['xlrd'],
+    packages=['xlrd', 'weekly_close'],
     scripts=[
         'scripts/runxlrd.py',
     ],

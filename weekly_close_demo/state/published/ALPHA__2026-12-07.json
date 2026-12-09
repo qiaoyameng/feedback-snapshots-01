@@ -1,0 +1,79 @@
+{
+  "supplier": "ALPHA",
+  "service_day": "2026-12-07",
+  "current_edition_uid": "E-ALPHA-2026-12-07-2",
+  "seq": 2,
+  "edition_label": "v2",
+  "kind": "full",
+  "batch_fingerprint": "34bd862bc81579ae35a87435ffa3f93527599fa28b75706a8242f7d95a0c64aa",
+  "updated_at": "2026-12-09T21:38:40+00:00",
+  "record_count": 3,
+  "records": [
+    {
+      "supplier": "ALPHA",
+      "service_day": "2026-12-07",
+      "record_id": "ALPHA-B-002",
+      "edition_uid": "E-ALPHA-2026-12-07-2",
+      "source_file": "ALPHA_mon_20261207_v2_signed.xls",
+      "source_sheet": "ALPHA周一新版v2",
+      "source_row": 12,
+      "id_coord": "ALPHA周一新版v2!R12C1",
+      "segment_index": 0,
+      "fields": {
+        "record_id": "ALPHA-B-002",
+        "service_day": "2026-12-07",
+        "region": "R1",
+        "item": "乙料",
+        "quantity": "12",
+        "amount": "1200",
+        "unit_price": "",
+        "remark": "",
+        "op": ""
+      }
+    },
+    {
+      "supplier": "ALPHA",
+      "service_day": "2026-12-07",
+      "record_id": "ALPHA-D-004",
+      "edition_uid": "E-ALPHA-2026-12-07-2",
+      "source_file": "ALPHA_mon_20261207_v2_signed.xls",
+      "source_sheet": "ALPHA周一新版v2",
+      "source_row": 13,
+      "id_coord": "ALPHA周一新版v2!R13C1",
+      "segment_index": 0,
+      "fields": {
+        "record_id": "ALPHA-D-004",
+        "service_day": "2026-12-07",
+        "region": "R1",
+        "item": "丁料",
+        "quantity": "3",
+        "amount": "300",
+        "unit_price": "",
+        "remark": "",
+        "op": ""
+      }
+    },
+    {
+      "supplier": "ALPHA",
+      "service_day": "2026-12-07",
+      "record_id": "ALPHA-N-009",
+      "edition_uid": "E-ALPHA-2026-12-07-2",
+      "source_file": "ALPHA_mon_20261207_v2_signed.xls",
+      "source_sheet": "ALPHA周一新版v2",
+      "source_row": 14,
+      "id_coord": "ALPHA周一新版v2!R14C1",
+      "segment_index": 0,
+      "fields": {
+        "record_id": "ALPHA-N-009",
+        "service_day": "2026-12-07",
+        "region": "R1",
+        "item": "新料",
+        "quantity": "2",
+        "amount": "200",
+        "unit_price": "",
+        "remark": "周一新版新增",
+        "op": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "supplier": "GAMMA",
+  "service_day": "2026-12-08",
+  "current_edition_uid": "E-GAMMA-2026-12-08-2",
+  "seq": 2,
+  "edition_label": "v2",
+  "kind": "detail",
+  "batch_fingerprint": "fadcca6b83e6a48f74be987df6edb4cee08494b54cfdc3fb0ab6c90d802a6d8c",
+  "updated_at": "2026-12-09T21:38:40+00:00",
+  "record_count": 2,
+  "records": [
+    {
+      "supplier": "GAMMA",
+      "service_day": "2026-12-08",
+      "record_id": "GAMMA-G-01",
+      "edition_uid": "E-GAMMA-2026-12-08-2",
+      "source_file": "GAMMA_tue_detail_20261208_v2.xls",
+      "source_sheet": "GAMMA周二明细v2",
+      "source_row": 11,
+      "id_coord": "GAMMA周二明细v2!R11C1",
+      "segment_index": null,
+      "fields": {
+        "record_id": "GAMMA-G-01",
+        "service_day": "2026-12-08",
+        "region": "R1",
+        "item": "铝件",
+        "quantity": "9",
+        "amount": "900",
+        "unit_price": "",
+        "remark": "单价调整",
+        "op": "更正"
+      }
+    },
+    {
+      "supplier": "GAMMA",
+      "service_day": "2026-12-08",
+      "record_id": "GAMMA-G-02",
+      "edition_uid": "E-GAMMA-2026-12-08-2",
+      "source_file": "GAMMA_weekly_20261207_v1.xls",
+      "source_sheet": "GAMMA周报W1",
+      "source_row": 16,
+      "id_coord": "GAMMA周报W1!R16C1",
+      "segment_index": 1,
+      "fields": {
+        "record_id": "GAMMA-G-02",
+        "service_day": "2026-12-08",
+        "region": "R1",
+        "item": "钢件",
+        "quantity": "1",
+        "amount": "50",
+        "unit_price": "",
+        "remark": "",
+        "op": ""
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Processing order for the canonical scenario; one file name per line.
+ALPHA_weekly_20261207_v1.xls
+BETA_weekly_20261207_v1.xls
+GAMMA_weekly_20261207_v1.xls
+BETA_R3_supplement_blank_first_page.xls
+ALPHA_mon_20261207_v2_signed.xls
+GAMMA_tue_detail_20261208_v2.xls
