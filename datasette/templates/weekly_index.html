@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Weekly settlement{% endblock %}
+
+{% block body_class %}weekly weekly-index{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Weekly settlement</h1>
+</div>
+<p class="weekly-intro">Each batch publishes the fullest allocation within its budget.
+Cases reported more than once are filed against one real number, and a case that
+has already been claimed is not offered again.</p>
+
+{% if batches %}
+<table class="weekly-table">
+    <thead>
+        <tr>
+            <th scope="col">Batch</th>
+            <th scope="col">Budget</th>
+            <th scope="col">Groups</th>
+            <th scope="col">Cases</th>
+            <th scope="col">Claimed</th>
+            <th scope="col">Seats offered</th>
+            <th scope="col">Latest signed version</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for batch in batches %}
+        <tr>
+            <td><a href="{{ urls.path('/-/weekly') }}/{{ batch.batch|urlencode }}">{{ batch.title or batch.batch }}</a></td>
+            <td>{{ batch.budget }}</td>
+            <td>{{ batch.groups }}</td>
+            <td>{{ batch.cases }}</td>
+            <td>{{ batch.claimed }}</td>
+            <td>{{ batch.total }}</td>
+            <td>{% if batch.latest_revision %}r{{ batch.latest_revision }}{% else %}not signed{% endif %}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="weekly-empty">No batches have been filed.</p>
+{% endif %}
+{% endblock %}

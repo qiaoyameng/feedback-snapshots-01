@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}{{ summary.title or summary.batch }} — weekly settlement{% endblock %}
+
+{% block body_class %}weekly weekly-batch{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{{ summary.title or summary.batch }}{% if summary.latest_revision %} <span class="weekly-version">signed r{{ summary.latest_revision }}</span>{% endif %}</h1>
+</div>
+
+<p class="homepage-summary weekly-summary">
+    <span>budget {{ summary.budget }}</span>
+    <span>{{ summary.total }} seat{% if summary.total != 1 %}s{% endif %} offered</span>
+    <span>{{ summary.claimed }} claimed case{% if summary.claimed != 1 %}s{% endif %}</span>
+    {% if allocation %}<span>deviation {{ format_number(allocation.deviation) }}</span>{% endif %}
+</p>
+
+{% if allocation %}
+<table class="weekly-groups">
+    <thead>
+        <tr>
+            <th scope="col">Group</th>
+            <th scope="col">Ideal</th>
+            <th scope="col">Cap</th>
+            <th scope="col">Seats</th>
+            <th scope="col">Deviation</th>
+            <th scope="col">Cases</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for group in allocation.groups %}
+        <tr>
+            <td><a href="{{ urls.path('/-/weekly') }}/{{ summary.batch|urlencode }}/group/{{ group.grp }}">Group {{ group.grp }}</a></td>
+            <td>{{ format_ideal(group.ideal) }}</td>
+            <td>{{ group.cap }}</td>
+            <td>{{ allocation.seats(group.grp) }}</td>
+            <td>{{ format_number((allocation.seats(group.grp) - group.ideal)|abs) }}</td>
+            <td>{{ allocation.report.groups[loop.index0].cases|join(", ") }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<h2>Actual list</h2>
+<p class="weekly-order">Ordered by registered impact priority, first received time, then real case number.</p>
+<table class="weekly-cases">
+    <thead>
+        <tr>
+            <th scope="col">Real no</th>
+            <th scope="col">Group</th>
+            <th scope="col">Priority</th>
+            <th scope="col">First received</th>
+            <th scope="col">Filings</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for case, grp in allocation.assigned %}
+        <tr>
+            <td>{{ case.real_no }}</td>
+            <td><a href="{{ urls.path('/-/weekly') }}/{{ summary.batch|urlencode }}/group/{{ grp }}">Group {{ grp }}</a></td>
+            <td>{{ case.priority }}</td>
+            <td>{{ case.received_at }}</td>
+            <td>{% set sources = filings.get(case.real_no) or [] %}{{ sources|length }}{% if sources %} ({{ sources|join(", ") }}){% endif %}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="weekly-empty">No allocation fits within the budget.</p>
+{% endif %}
+
+{% if claimed %}
+<h2>Already claimed</h2>
+<p class="weekly-claimed">{{ claimed|join(", ") }}</p>
+{% endif %}
+
+<div class="weekly-actions">
+    <a href="{{ urls.path('/-/weekly') }}/{{ summary.batch|urlencode }}/archive">Signed versions</a>
+    <a href="{{ urls.path('/-/weekly') }}/{{ summary.batch|urlencode }}.json">JSON</a>
+</div>
+{% endblock %}

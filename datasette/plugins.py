@@ -32,6 +32,7 @@ DEFAULT_PLUGINS = (
     "datasette.handle_exception",
     "datasette.forbidden",
     "datasette.events",
+    "datasette.weekly",
 )
 
 pm = pluggy.PluginManager("datasette")

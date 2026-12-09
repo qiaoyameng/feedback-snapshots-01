@@ -9,6 +9,7 @@ Changelog
 Unreleased
 ----------
 
+- New :ref:`weekly case settlement <weekly_settlement>` pages at ``/-/weekly`` publish the fullest allocation of cases within a batch's budget, then the one closest to each group's ideal share of seats. Cases reported to several systems and approved for several groups are filed once and assigned to one group, and every sign-off is stored as an immutable version whose page, drill-down and CSV stay on the scope it was signed with. A late responsibility vote only affects the new version, and re-signing after cases have been claimed leaves the earlier totals and signed evidence readable.
 - Arbitrary SQL queries can now use ``explain`` and ``explain query plan`` with ``insert``, ``update``, ``delete`` and ``replace`` statements.
 - Renaming a table using the :ref:`alter table API <TableAlterView>` or the alter table dialog now updates the foreign keys in other tables that reference it on every build of SQLite 3.26.0 or later. Previously those foreign keys were left pointing at the old name on builds where ``PRAGMA legacy_alter_table`` is on by default, including the SQLite that ships with macOS.
 

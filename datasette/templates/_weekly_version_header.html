@@ -1,0 +1,12 @@
+{# Header shared by every signed-version surface: the batch page for one
+   revision, its group drill-down, and the archive list. It reads only from
+   the stored report, so all of them describe the same version the same way. #}
+<div class="page-header weekly-version-header">
+    <h1>{{ report.title or report.batch }} <span class="weekly-version">signed r{{ report.revision }}</span></h1>
+</div>
+<p class="homepage-summary weekly-summary" data-weekly-version="{{ report.revision }}">
+    <span>budget {{ report.budget }}</span>
+    <span>{{ report.total }} seat{% if report.total != 1 %}s{% endif %}</span>
+    <span>deviation {{ format_number(report.deviation) }}</span>
+    {% if report.claimed %}<span>{{ report.claimed|length }} previously claimed</span>{% endif %}
+</p>

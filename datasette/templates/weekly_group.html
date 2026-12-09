@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}{{ report.title or batch }} r{{ report.revision }} Group {{ group }} — weekly settlement{% endblock %}
+
+{% block body_class %}weekly weekly-group{% endblock %}
+
+{% block content %}
+{% include "_weekly_version_header.html" %}
+
+<p class="weekly-drilldown"><a href="{{ urls.path('/-/weekly') }}/{{ batch|urlencode }}/archive/{{ report.revision }}">r{{ report.revision }} overview</a> / Group {{ group }}</p>
+
+<h2>Group {{ group }} cases</h2>
+{% if cases %}
+<table class="weekly-cases">
+    <thead>
+        <tr>
+            <th scope="col">Real no</th>
+            <th scope="col">Priority</th>
+            <th scope="col">First received</th>
+        </tr>
+    </thead>
+    <tbody>
+    {% for case in cases %}
+        <tr>
+            <td>{{ case.real_no }}</td>
+            <td>{{ case.priority }}</td>
+            <td>{{ case.received_at }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="weekly-empty">Group {{ group }} holds no cases in r{{ report.revision }}.</p>
+{% endif %}
+
+<div class="weekly-actions">
+    <a href="{{ urls.path('/-/weekly') }}/{{ batch|urlencode }}/archive/{{ report.revision }}.csv?group={{ group }}">CSV for this group at r{{ report.revision }}</a>
+    <a href="{{ urls.path('/-/weekly') }}/{{ batch|urlencode }}/archive/{{ report.revision }}.csv">CSV for r{{ report.revision }}</a>
+</div>
+{% endblock %}

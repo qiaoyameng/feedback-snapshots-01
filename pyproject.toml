@@ -101,7 +101,7 @@ build-backend = "setuptools.build_meta"
 include = ["datasette*"]
 
 [tool.setuptools.package-data]
-datasette = ["templates/*.html"]
+datasette = ["templates/*.html", "templates/*/*.html"]
 
 [tool.setuptools.dynamic]
 version = {attr = "datasette.version.__version__"}

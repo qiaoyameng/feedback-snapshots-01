@@ -59,6 +59,7 @@ Contents
    introspection
    custom_templates
    template_context
+   weekly
    plugins
    writing_plugins
    javascript_plugins
