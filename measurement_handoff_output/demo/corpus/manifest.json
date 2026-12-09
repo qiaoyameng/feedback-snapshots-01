@@ -1,0 +1,18 @@
+{
+  "format": "measurement-handoff-bson-volumes/v1",
+  "measurement_field": "temperature_c",
+  "receipt_field": "receipt_display",
+  "seed": 1,
+  "shuffle_seed": null,
+  "total": 24,
+  "volumes": [
+    {
+      "count": 12,
+      "name": "volume-000.bson"
+    },
+    {
+      "count": 12,
+      "name": "volume-001.bson"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "anomaly_count": 20,
+  "bson_version": "pymongo-bson",
+  "collision_group_count": 6,
+  "collisions_digest": "74d0e6c5c91b9a31bb1c3adc82bf13843329ec81c4a771b65147652c5d3811d9",
+  "corpus_dir": "measurement_handoff_output/demo/corpus",
+  "dangerous_group_count": 4,
+  "decision_counts": {
+    "canonical_ejson": {
+      "accepted": 12,
+      "hold_explicit_null": 1,
+      "hold_not_reported": 1,
+      "hold_unverified_receipt": 4,
+      "rejected_out_of_range": 6
+    },
+    "plain_json": {
+      "accepted": 13,
+      "hold_explicit_null": 1,
+      "hold_not_reported": 1,
+      "hold_unverified_receipt": 4,
+      "rejected_out_of_range": 5
+    }
+  },
+  "eligibility_flips": {
+    "canonical_ejson": 0,
+    "plain_json": 1
+  },
+  "first_loss_counts": {
+    "canonical_ejson": {
+      "preserved": 24
+    },
+    "plain_json": {
+      "plain_json_coerce": 13,
+      "preserved": 11
+    }
+  },
+  "kind_counts": {
+    "bson_decimal128": 5,
+    "bson_double": 5,
+    "bson_int32": 3,
+    "bson_int64": 5,
+    "bson_null": 1,
+    "display_receipt": 4,
+    "not_reported": 1
+  },
+  "ledger_digest": "09b9fe09ea6fd051fb02f537a88acd28790dd8aadf259b23327f365ed8c11fbf",
+  "loss_kind_counts": {
+    "canonical_ejson": {
+      "none": 24
+    },
+    "plain_json": {
+      "none": 11,
+      "precision_and_type": 5,
+      "type": 8
+    }
+  },
+  "memory_budget_mib": 64,
+  "out_dir": "measurement_handoff_output/demo/results",
+  "rss_max_mib": 25.640625,
+  "status_counts": {
+    "display_receipt_only": 4,
+    "explicit_null": 1,
+    "not_reported": 1,
+    "numeric_bson": 18
+  },
+  "total_rows": 24,
+  "tracemalloc_peak_mib": 0.1531543731689453,
+  "volume_order": [
+    "volume-000.bson",
+    "volume-001.bson"
+  ]
+}

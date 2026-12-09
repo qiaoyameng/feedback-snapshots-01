@@ -1,0 +1,116 @@
+{
+  "comparisons": {
+    "ordered_vs_shuffled_source_reorder": {
+      "collisions_digest_equal": true,
+      "collisions_equal": true,
+      "identical": true,
+      "ledger_digest_equal": true,
+      "mismatched_ids": [],
+      "only_in_a": [],
+      "only_in_b": [],
+      "rows_a": 100000,
+      "rows_b": 100000
+    },
+    "ordered_vs_shuffled_volume_order": {
+      "collisions_digest_equal": true,
+      "collisions_equal": true,
+      "identical": true,
+      "ledger_digest_equal": true,
+      "mismatched_ids": [],
+      "only_in_a": [],
+      "only_in_b": [],
+      "rows_a": 100000,
+      "rows_b": 100000
+    },
+    "v8_vs_v16": {
+      "collisions_digest_equal": true,
+      "collisions_equal": true,
+      "identical": true,
+      "ledger_digest_equal": true,
+      "mismatched_ids": [],
+      "only_in_a": [],
+      "only_in_b": [],
+      "rows_a": 100000,
+      "rows_b": 100000
+    }
+  },
+  "run_a_summary": {
+    "anomaly_count": 72090,
+    "bson_version": "pymongo-bson",
+    "collision_group_count": 152,
+    "collisions_digest": "98fcb19b9c8f9b7d993a1eb1dc4681c04cb1dd4b5241edcbb49b1d0f9dca5eae",
+    "corpus_dir": "/Users/guo/Documents/GSB/1109/batches/personal-20-20261209/control/questions/GSB1109-PERSONAL-62951/workspace/.tmp/pytest-of-guo/pytest-2/test_acceptance_battery_all_re0/acceptance/scale-corpus-v8",
+    "dangerous_group_count": 71,
+    "decision_counts": {
+      "canonical_ejson": {
+        "accepted": 16071,
+        "hold_explicit_null": 601,
+        "hold_not_reported": 601,
+        "hold_unverified_receipt": 16,
+        "rejected_out_of_range": 82711
+      },
+      "plain_json": {
+        "accepted": 16072,
+        "hold_explicit_null": 601,
+        "hold_not_reported": 601,
+        "hold_unverified_receipt": 16,
+        "rejected_out_of_range": 82710
+      }
+    },
+    "eligibility_flips": {
+      "canonical_ejson": 0,
+      "plain_json": 1
+    },
+    "first_loss_counts": {
+      "canonical_ejson": {
+        "preserved": 100000
+      },
+      "plain_json": {
+        "plain_json_coerce": 70871,
+        "preserved": 29129
+      }
+    },
+    "kind_counts": {
+      "bson_decimal128": 22409,
+      "bson_double": 27911,
+      "bson_int32": 24772,
+      "bson_int64": 23690,
+      "bson_null": 601,
+      "display_receipt": 16,
+      "not_reported": 601
+    },
+    "ledger_digest": "9311bcbb3a47bb07f6bb4ca76a3c569bfba0b7568003958bf7735921262f2ab7",
+    "loss_kind_counts": {
+      "canonical_ejson": {
+        "none": 100000
+      },
+      "plain_json": {
+        "none": 29129,
+        "precision_and_type": 42781,
+        "type": 28090
+      }
+    },
+    "memory_budget_mib": 64,
+    "out_dir": "/Users/guo/Documents/GSB/1109/batches/personal-20-20261209/control/questions/GSB1109-PERSONAL-62951/workspace/.tmp/pytest-of-guo/pytest-2/test_acceptance_battery_all_re0/acceptance/scale-out-a",
+    "rss_max_mib": 95.3125,
+    "status_counts": {
+      "display_receipt_only": 16,
+      "explicit_null": 601,
+      "not_reported": 601,
+      "numeric_bson": 98782
+    },
+    "total_rows": 100000,
+    "tracemalloc_peak_mib": 43.299317359924316,
+    "volume_order": [
+      "volume-000.bson",
+      "volume-001.bson",
+      "volume-002.bson",
+      "volume-003.bson",
+      "volume-004.bson",
+      "volume-005.bson",
+      "volume-006.bson",
+      "volume-007.bson"
+    ]
+  },
+  "source": "final pytest test_acceptance_battery_all_requirements (16 passed, 218s)"
+}

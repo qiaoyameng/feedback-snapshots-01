@@ -297,6 +297,22 @@ pycodestyle.max-doc-length = 100
 "hatch_build.py" = ["S"]
 "_setup.py" = ["SIM112"]
 "pymongo/event_loggers.py" = ["LOG"]
+# Task-specific measurement handoff regression harness: user-facing Chinese
+# report strings (ambiguous-Unicode checks), CLI stdout, token field names and
+# seeded non-cryptographic RNGs are intentional.
+"measurement_handoff/*.py" = [
+    "RUF001",
+    "RUF002",
+    "RUF003",
+    "T201",
+    "S105",
+    "S106",
+    "S311",
+    "PT018",
+]
+# Markdown report templates contain long CJK lines and append-only render loops.
+"measurement_handoff/report.py" = ["E501", "PERF401"]
+"test/test_measurement_handoff_regression.py" = ["RUF001", "RUF002", "RUF003", "E501"]
 
 [tool.coverage.run]
 branch = true

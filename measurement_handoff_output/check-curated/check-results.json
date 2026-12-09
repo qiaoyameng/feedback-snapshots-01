@@ -1,0 +1,57 @@
+[
+  {
+    "name": "curated.row_count_and_one_row_per_occurrence",
+    "ok": true,
+    "detail": "24 curated occurrences, one ledger row each"
+  },
+  {
+    "name": "incident.boundary_pair_first_loss_stage",
+    "ok": true,
+    "detail": "边界 Decimal128 对在 plain 路径首失环节=plain_json_coerce，终点同值 100.0，危险组已标记"
+  },
+  {
+    "name": "incident.boundary_eligibility_flip_detected",
+    "ok": true,
+    "detail": "上界外侧原件 SPEC-BND-HIGH 资格由拒收翻转为接纳；行数未变但区间判定已变"
+  },
+  {
+    "name": "incident.canonical_boundary_exact_preserved",
+    "ok": true,
+    "detail": "Canonical 路径两条边界件精确保留、判定与原件一致，未发生碰撞"
+  },
+  {
+    "name": "lineage.same_display_42_four_types_distinguished",
+    "ok": true,
+    "detail": "显示同为 42 的 int32/int64/Decimal128/double 在明细中类型可辨；plain 坍缩为 double 危险组，canonical 分组保留类型"
+  },
+  {
+    "name": "incident.int64_2p53_collision_detected",
+    "ok": true,
+    "detail": "2^53+1 的 int64 在普通 JSON 路径首次丢失发生在归一化环节，终点与 2^53 碰巧相同；Canonical 精确保留"
+  },
+  {
+    "name": "edge.negative_zero_sign_preserved",
+    "ok": true,
+    "detail": "负零符号在两条路径均保留并单独标记，未与正零合并"
+  },
+  {
+    "name": "evidence.null_missing_receipt_distinguished",
+    "ok": true,
+    "detail": "显式 null / 未上报 / 仅显示回条三类证据状态与挂起判定准确区分，回条原文保留"
+  },
+  {
+    "name": "evidence.receipt_not_promoted_to_bson_type",
+    "ok": true,
+    "detail": "同形显示值的历史回条保持独立证据命名空间，未被提升为 BSON 数值类型，也未混入边界碰撞组"
+  },
+  {
+    "name": "trace.every_item_has_stage_chain_and_range",
+    "ok": true,
+    "detail": "24 条事件的两条路径均具备完整检查点链与可证区间字段"
+  },
+  {
+    "name": "regression.finds_endpoint_equal_but_source_wrong",
+    "ok": true,
+    "detail": "端点-only 回归只能看到同值；谱系感知回归额外定位首失环节与资格翻转"
+  }
+]
