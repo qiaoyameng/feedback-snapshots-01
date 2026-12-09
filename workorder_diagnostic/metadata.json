@@ -1,0 +1,93 @@
+{
+  "title": "工单时效诊断 · 双截止发布版本对照（GSB1109-PERSONAL-62964）",
+  "description": "可重开的 Datasette 诊断库。每次发布同时登记业务截止与证据截止；快照按当时有效办理段与承诺时限重算，区分迟签票、被排除的在途与真正的已结耗时。R1=2026-12-02 午间签发旧版（A 显示周二 120 分钟已结）；R2=同一业务时点 12:00 的补齐版（A 见周三 09:00-12:00 共 180 分钟在途，重开票 14:20 才到）；R3=2026-11-25 另一时间段旧版，局部复查不得改变。",
+  "license": "合成诊断场景数据（仅用于本任务验收）",
+  "databases": {
+    "workorder_diagnostic": {
+      "tables": {
+        "releases": {
+          "description": "发布版本登记：business_cutoff_at=业务截止（回答哪个业务时点），evidence_cutoff_at=证据截止（哪些票已到），signed_at=发布签发时间。R2 与 R1 共用同一业务截止。"
+        },
+        "tickets": {
+          "description": "证据票台账（统一票证层）：接收票/承诺时限票/办理段票/签发办结票/重开票/审核证明/状态表行票。biz_at 为业务事实时间，evidence_at 为证据到达入池时间。"
+        },
+        "raw_receiving": {
+          "description": "上周接收表原始行（含 2026-W47/W48/W49 周标签），工单 A 与 B 均在其中。"
+        },
+        "raw_status": {
+          "description": "现有状态表（2026-12-10 导出）原始行；旧查询只取 current_status='CLOSED'，会剔除已重开的 A。"
+        },
+        "segments": {
+          "description": "办理段登记：首次办理/重开办理，关联当时有效的承诺时限 commitment_id；段端点由票载区间按截止时点重建。"
+        },
+        "commitments": {
+          "description": "承诺时限版本（分钟/单段），含生效区间与确立该承诺的公示票 source_ticket_id。"
+        },
+        "snap_order_state": {
+          "description": "每发布×每工单的冻结状态快照：state_class、已结段分钟、在途分钟、真正已结分钟、SLA、缺证票、采用票 JSON、行摘要。"
+        },
+        "snap_segment_state": {
+          "description": "每发布×每办理段的冻结快照：是否被该版证据支持、截止时分钟数、承诺与 SLA、支持票、排除原因。"
+        },
+        "snap_ticket_usage": {
+          "description": "每发布×每票的采用决策：ADMITTED / LATE_AFTER_EVIDENCE_CUTOFF / ADMITTED_FUTURE_BUSINESS 及用途。"
+        },
+        "snap_release_metrics": {
+          "description": "每发布汇总指标与整版快照摘要 snapshot_digest（旧版不可变校验）。"
+        },
+        "release_manifest": {
+          "description": "发布清单：快照摘要、源数据摘要与行数；局部复查后 R1-R3 摘要必须不变。"
+        },
+        "review_batches": {
+          "description": "局部复查批次（仅 D01 切片，追加 R4）。"
+        }
+      },
+      "queries": {
+        "key_cases_compare": {
+          "sql": "SELECT release_code, release_label, release_kind, business_cutoff_at, evidence_cutoff_at, signed_at, order_id, department_name, title, state_label, latest_status, closed_segment_minutes, open_segment_minutes, true_closed_minutes, sla_result, promise_minutes, missing_closure_evidence, used_ticket_ids FROM v_key_cases ORDER BY order_id, business_cutoff_at, evidence_cutoff_at",
+          "title": "关键对照：A（周二2h已结→周三180min在途）与 B（迟到审核证明→真结220min）跨版本"
+        },
+        "release_board": {
+          "sql": "SELECT release_code, release_label, department_name, order_id, title, state_label, closed_segment_minutes, open_segment_minutes, true_closed_minutes, sla_result, promise_minutes, missing_closure_evidence, used_ticket_ids FROM v_release_board ORDER BY release_id, department_id, order_id",
+          "title": "发布面板：全部版本×工单的双截止结论"
+        },
+        "late_tickets": {
+          "sql": "SELECT release_code, release_label, ticket_id, department_id, order_id, ticket_kind, title, biz_at, evidence_at, delay_minutes_vs_signoff, same_business_codes_admitting FROM v_late_tickets ORDER BY release_id, evidence_at",
+          "title": "迟签镜头：各发布截止后才到的票及延迟分钟"
+        },
+        "excluded_intransit": {
+          "sql": "SELECT release_code, release_label, business_cutoff_at, segment_id, order_id, department_id, segment_kind, started_at, excluded_in_transit_minutes, earliest_evidence_at, releases_including_segment, linked_ticket_ids FROM v_excluded_intransit ORDER BY release_id, segment_id",
+          "title": "被排除的在途：本版证据不足而漏算的开放办理段"
+        },
+        "true_closed_duration": {
+          "sql": "SELECT release_code, release_label, department_id, order_id, state_class, true_closed_minutes, closed_segment_minutes, promise_minutes, sla_result, used_ticket_ids, missing_closure_evidence FROM v_true_closed_duration ORDER BY release_id, department_id, order_id",
+          "title": "真正的已结耗时：闭环票齐备才计入"
+        },
+        "ticket_provenance": {
+          "sql": "SELECT release_code, order_id, ticket_id, ticket_kind_label, source_table, source_row_id, biz_at, evidence_at, status_value, admitted, decision, used_for, title FROM v_ticket_provenance WHERE order_id = :order_id ORDER BY release_code, ticket_id, used_for",
+          "title": "票证追溯：某工单在各版本采用了哪些票（填入 order_id，如 WO-20261201-007）"
+        },
+        "panel_reconciliation": {
+          "sql": "SELECT order_id, department_id, title, legacy_current_status, legacy_closed_minutes, r1_state, r1_closed_min, r1_open_min, r2_state, r2_closed_min, r2_open_min, r3_state, r3_closed_min, r3_open_min FROM v_panel_reconciliation ORDER BY department_id, order_id",
+          "title": "面板对账：旧查询（当前状态表）与 R1/R2/R3 对照"
+        },
+        "panel_bridge": {
+          "sql": "SELECT legacy_now_closed_minutes, legacy_now_closed_orders, current_reopened_orders, r1_true_closed_minutes, r2_true_closed_minutes, r1_intransit_minutes, r2_intransit_minutes, r1_excluded_intransit_minutes, r2_excluded_intransit_minutes FROM v_panel_bridge",
+          "title": "面板症状桥：已结耗时变短与在途变多的量化归因"
+        },
+        "legacy_current_panel": {
+          "sql": "SELECT department_id, order_id, status_row_id, last_event_at, legacy_closed_minutes, note FROM v_legacy_current_panel ORDER BY department_id, order_id",
+          "title": "旧查询复刻：只显示现在已结的工单"
+        },
+        "release_summary": {
+          "sql": "SELECT release_id, release_code, business_cutoff_at, evidence_cutoff_at, signed_at, true_closed_order_count, true_closed_minutes, pending_audit_count, in_transit_order_count, not_opened_count, in_transit_minutes, excluded_segment_minutes, late_ticket_count, late_ticket_rows, excluded_intransit_minutes_view, snapshot_digest FROM v_release_summary ORDER BY business_cutoff_at, evidence_cutoff_at",
+          "title": "发布汇总与快照摘要"
+        },
+        "segment_detail": {
+          "sql": "SELECT release_code, segment_id, order_id, segment_kind, started_at, commitment_id, promise_minutes, included, closed, asof_minutes, included_minutes, sla_result, supporting_ticket_ids, excluded_reason FROM v_release_segments ORDER BY release_id, order_id, seq",
+          "title": "办理段明细：各版本段时长、承诺与支持票"
+        }
+      }
+    }
+  }
+}

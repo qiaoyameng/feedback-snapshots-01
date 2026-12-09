@@ -1,0 +1,3 @@
+ticket_id,department_id,order_id,ticket_kind,source_table,source_row_id,biz_at,evidence_at,seg_start_at,seg_end_at,segment_id,commitment_id,status_value,required_for_closure,title
+TKT-D-RECHECK,D01,WO-20261202-003,REVIEW_PROOF,review_inbox,RV-20261210-D01-01,2026-12-02 09:10:00,2026-12-10 09:00:00,2026-12-02 09:10:00,,SEG-D-1,CMT-D01-240,,0,D01 局部复查补证：复核 SEG-D-1 开场时间 09:10（仅追加证据，不回写旧版）
+TKT-A-RECHECK-NOTE,D01,WO-20261201-007,REVIEW_NOTE,review_inbox,RV-20261210-D01-02,2026-12-10 09:00:00,2026-12-10 09:00:00,,,,,,0,D01 局部复查核对记录：A 的重开票与 R2 快照一致，无需改算 R1/R2/R3

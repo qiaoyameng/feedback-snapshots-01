@@ -1,0 +1,71 @@
+{
+  "db_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62964/workspace/workorder_diagnostic/data/workorder_diagnostic.db",
+  "department_filter": null,
+  "manifest": [
+    {
+      "order_rows": 15,
+      "release_id": "REL-20261125-EVENING",
+      "segment_rows": 16,
+      "snapshot_digest": "6966ba4cd0ac52c6d0100ea5936d50613a25fc4a1b30c493c6922fb7d623c1ed",
+      "usage_rows": 92
+    },
+    {
+      "order_rows": 15,
+      "release_id": "REL-20261202-NOON",
+      "segment_rows": 16,
+      "snapshot_digest": "9dbf4b99c477234628625acb25c21615b2e77489487cd0b3f5e079e91083a0e2",
+      "usage_rows": 92
+    },
+    {
+      "order_rows": 15,
+      "release_id": "REL-20261202-SUPP",
+      "segment_rows": 16,
+      "snapshot_digest": "e0f957ff431d5110b8193f33ab401bcb8924e58a946a423a31fd5779aa282df2",
+      "usage_rows": 92
+    }
+  ],
+  "releases": [
+    {
+      "order_rows": 15,
+      "release_id": "REL-20261125-EVENING",
+      "segment_rows": 16,
+      "snapshot_digest": "6966ba4cd0ac52c6d0100ea5936d50613a25fc4a1b30c493c6922fb7d623c1ed",
+      "usage_rows": 92
+    },
+    {
+      "order_rows": 15,
+      "release_id": "REL-20261202-NOON",
+      "segment_rows": 16,
+      "snapshot_digest": "9dbf4b99c477234628625acb25c21615b2e77489487cd0b3f5e079e91083a0e2",
+      "usage_rows": 92
+    },
+    {
+      "order_rows": 15,
+      "release_id": "REL-20261202-SUPP",
+      "segment_rows": 16,
+      "snapshot_digest": "e0f957ff431d5110b8193f33ab401bcb8924e58a946a423a31fd5779aa282df2",
+      "usage_rows": 92
+    }
+  ],
+  "shards": [
+    {
+      "db_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62964/workspace/workorder_diagnostic/data/shards/dept_d01.db",
+      "department_id": "D01",
+      "digest": "0c5b2434010f887ab571fa0468c4f8264d2f5c63de069eeae46883cb61ff9105",
+      "name": "综合受理一部"
+    },
+    {
+      "db_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62964/workspace/workorder_diagnostic/data/shards/dept_d02.db",
+      "department_id": "D02",
+      "digest": "24325d60b5d18645453a5eb3f67cf2a52dee76a818bf65cf80b0ce3cdbf471f8",
+      "name": "市场监管承办二部"
+    },
+    {
+      "db_path": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62964/workspace/workorder_diagnostic/data/shards/dept_d03.db",
+      "department_id": "D03",
+      "digest": "f4ab7bf5bf280b48b459106120882d354202169cf603d51defc78f07b2ef8d8f",
+      "name": "税务承办三部"
+    }
+  ],
+  "source_digest": "81da8e65b0f7f128d4c4d4e6662fb6f44703b61f958d0932c114659d55de885e"
+}

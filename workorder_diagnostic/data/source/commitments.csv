@@ -1,0 +1,5 @@
+commitment_id,department_id,order_type,promise_minutes,effective_from,effective_to,source_ticket_id,note
+CMT-D01-240,D01,*,240,2026-01-01 00:00:00,,TKT-CMT-D01,综合受理一部单段办理承诺时限 240 分钟
+CMT-D02-240,D02,*,240,2026-01-01 00:00:00,,TKT-CMT-D02,市场监管承办二部单段办理承诺时限 240 分钟
+CMT-D03-240,D03,*,240,2026-01-01 00:00:00,2026-11-30 23:59:59,TKT-CMT-D03-OLD,税务三部旧承诺时限 240 分钟（12-01 起调整）
+CMT-D03-180,D03,*,180,2026-12-01 00:00:00,,TKT-CMT-D03-NEW,税务三部新承诺时限 180 分钟（调整公示票）
