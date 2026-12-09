@@ -1,0 +1,11 @@
+{
+  "batch_id": "B-2025-03-OTHER",
+  "issued_at": "2025-04-04T09:00:00Z",
+  "file": "vendor_delivery_other_supplier.csv",
+  "columns": [
+    { "position": 1, "header": "Supplier", "kind": "key", "key_field": "supplier" },
+    { "position": 2, "header": "Contract", "kind": "key", "key_field": "contract" },
+    { "position": 3, "header": "March", "kind": "measure", "period": "2024-03", "unit": "kWh", "signed": true },
+    { "position": 4, "header": "March", "kind": "measure", "period": "2025-03", "unit": "kWh", "signed": true }
+  ]
+}

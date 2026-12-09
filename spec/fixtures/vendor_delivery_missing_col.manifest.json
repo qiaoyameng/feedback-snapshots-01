@@ -1,0 +1,11 @@
+{
+  "batch_id": "B-2025-03A-MISS",
+  "issued_at": "2025-04-03T09:00:00Z",
+  "file": "vendor_delivery_missing_col.csv",
+  "columns": [
+    { "position": 1, "header": "Supplier", "kind": "key", "key_field": "supplier" },
+    { "position": 2, "header": "Contract", "kind": "key", "key_field": "contract" },
+    { "position": 3, "header": "March", "kind": "measure", "period": "2024-03", "unit": "kWh", "signed": true },
+    { "position": 4, "header": "March", "kind": "measure", "period": "2025-03", "unit": "kWh", "signed": true }
+  ]
+}
