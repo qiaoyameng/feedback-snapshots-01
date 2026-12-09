@@ -1,0 +1,20 @@
+{
+  "task_id": "GSB1109-PERSONAL-62975",
+  "passed_assertions": 2080,
+  "failures": [],
+  "links_total": 562,
+  "value_checks": 1797,
+  "recompute": {
+    "old_qty": 1329,
+    "old_amt": 4482.0,
+    "overlap_conf_q": 1351,
+    "overlap_conf_a": 4627.0,
+    "h2_q": 1972,
+    "h2_a": 7318.5,
+    "backfill_amt": 164.0,
+    "rate_delta": 81.0,
+    "park_amt": 100.0,
+    "anchor_pool": 18.0
+  },
+  "status": "PASS"
+}
