@@ -53,6 +53,7 @@ CI = "https://github.com/simonw/datasette/actions?query=workflow%3ATest"
 
 [project.scripts]
 datasette = "datasette.cli:cli"
+store-pilot = "store_pilot.cli:main"
 
 [project.entry-points.pytest11]
 datasette = "datasette._pytest_plugin"
@@ -98,7 +99,7 @@ requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["datasette*"]
+include = ["datasette*", "store_pilot*"]
 
 [tool.setuptools.package-data]
 datasette = ["templates/*.html"]
