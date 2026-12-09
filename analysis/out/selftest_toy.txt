@@ -1,0 +1,176 @@
+== 小样独立复算 (verbatim sample) ==
+{
+  "cutoff": 1797000000.0,
+  "overall": {
+    "valid_pairs": 4,
+    "pearson_r": -0.986228,
+    "pearson_r_deviation_check": -0.986228,
+    "match": true,
+    "pairs": [
+      {
+        "pair_id": "DEV-A1|B0|R1",
+        "model": "A",
+        "device_id": "DEV-A1",
+        "batch_no": "B0",
+        "run_no": "R1",
+        "temp_record_id": "A-T1",
+        "energy_record_id": "A-E1",
+        "temp_version": "v1",
+        "energy_version": "v1",
+        "temperature": 1.0,
+        "energy": 20.0,
+        "temp_source": "prompt-小样",
+        "energy_source": "prompt-小样"
+      },
+      {
+        "pair_id": "DEV-A2|B0|R1",
+        "model": "A",
+        "device_id": "DEV-A2",
+        "batch_no": "B0",
+        "run_no": "R1",
+        "temp_record_id": "A-T2",
+        "energy_record_id": "A-E2",
+        "temp_version": "v1",
+        "energy_version": "v1",
+        "temperature": 2.0,
+        "energy": 21.0,
+        "temp_source": "prompt-小样",
+        "energy_source": "prompt-小样"
+      },
+      {
+        "pair_id": "DEV-B1|B0|R1",
+        "model": "B",
+        "device_id": "DEV-B1",
+        "batch_no": "B0",
+        "run_no": "R1",
+        "temp_record_id": "B-T1",
+        "energy_record_id": "B-E1",
+        "temp_version": "v1",
+        "energy_version": "v1",
+        "temperature": 10.0,
+        "energy": 2.0,
+        "temp_source": "prompt-小样",
+        "energy_source": "prompt-小样"
+      },
+      {
+        "pair_id": "DEV-B2|B0|R1",
+        "model": "B",
+        "device_id": "DEV-B2",
+        "batch_no": "B0",
+        "run_no": "R1",
+        "temp_record_id": "B-T2",
+        "energy_record_id": "B-E2",
+        "temp_version": "v1",
+        "energy_version": "v1",
+        "temperature": 11.0,
+        "energy": 3.0,
+        "temp_source": "prompt-小样",
+        "energy_source": "prompt-小样"
+      }
+    ]
+  },
+  "by_layer": {
+    "A": {
+      "valid_pairs": 2,
+      "pearson_r": 1.0,
+      "pearson_r_deviation_check": 1.0,
+      "match": true,
+      "pairs": [
+        {
+          "pair_id": "DEV-A1|B0|R1",
+          "model": "A",
+          "device_id": "DEV-A1",
+          "batch_no": "B0",
+          "run_no": "R1",
+          "temp_record_id": "A-T1",
+          "energy_record_id": "A-E1",
+          "temp_version": "v1",
+          "energy_version": "v1",
+          "temperature": 1.0,
+          "energy": 20.0,
+          "temp_source": "prompt-小样",
+          "energy_source": "prompt-小样"
+        },
+        {
+          "pair_id": "DEV-A2|B0|R1",
+          "model": "A",
+          "device_id": "DEV-A2",
+          "batch_no": "B0",
+          "run_no": "R1",
+          "temp_record_id": "A-T2",
+          "energy_record_id": "A-E2",
+          "temp_version": "v1",
+          "energy_version": "v1",
+          "temperature": 2.0,
+          "energy": 21.0,
+          "temp_source": "prompt-小样",
+          "energy_source": "prompt-小样"
+        }
+      ]
+    },
+    "B": {
+      "valid_pairs": 2,
+      "pearson_r": 1.0,
+      "pearson_r_deviation_check": 1.0,
+      "match": true,
+      "pairs": [
+        {
+          "pair_id": "DEV-B1|B0|R1",
+          "model": "B",
+          "device_id": "DEV-B1",
+          "batch_no": "B0",
+          "run_no": "R1",
+          "temp_record_id": "B-T1",
+          "energy_record_id": "B-E1",
+          "temp_version": "v1",
+          "energy_version": "v1",
+          "temperature": 10.0,
+          "energy": 2.0,
+          "temp_source": "prompt-小样",
+          "energy_source": "prompt-小样"
+        },
+        {
+          "pair_id": "DEV-B2|B0|R1",
+          "model": "B",
+          "device_id": "DEV-B2",
+          "batch_no": "B0",
+          "run_no": "R1",
+          "temp_record_id": "B-T2",
+          "energy_record_id": "B-E2",
+          "temp_version": "v1",
+          "energy_version": "v1",
+          "temperature": 11.0,
+          "energy": 3.0,
+          "temp_source": "prompt-小样",
+          "energy_source": "prompt-小样"
+        }
+      ]
+    }
+  },
+  "exception_counts": {
+    "missing_counterpart": 0,
+    "revoked": 0,
+    "version_conflict": 0,
+    "ambiguity_branches": 0
+  },
+  "missing_counterpart": [],
+  "revoked": [],
+  "version_conflict": [],
+  "ambiguity": []
+}
+
+== exact pooled arithmetic ==
+{
+  "n": 4,
+  "sum_t": 24,
+  "sum_e": 46,
+  "sum_t2": 226,
+  "sum_e2": 854,
+  "sum_te": 115,
+  "numerator": -644,
+  "denominator": 652.9931086925803,
+  "r_exact": -0.986227865849019,
+  "r_exact_fraction_note": "-161 / sqrt(26650) = -0.986228..."
+}
+
+SELFTEST PASSED: A/B layers r=+1.000000 (n=2 each); overall n=4 r=-0.9862278658 (negative) — Simpson pattern reproduced.

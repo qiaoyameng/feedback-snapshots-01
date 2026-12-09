@@ -1,0 +1,35 @@
+{
+  "missing_counterpart": [
+    {
+      "reason": "missing_energy_side",
+      "temp_record_id": "X-T-SEQ2",
+      "key": [
+        "DEV-X9",
+        "B0",
+        "R1"
+      ],
+      "temp_version": "v1",
+      "temp_source": "datasette:/mini_scenario/temperature"
+    }
+  ],
+  "revoked": [],
+  "unapproved": [
+    {
+      "reason": "not_approved_or_after_cutoff",
+      "side": "temp",
+      "record_id": "A-T2-DRAFT",
+      "key": [
+        "DEV-A2",
+        "B0",
+        "R1"
+      ],
+      "version": "v9-draft",
+      "audit_status": "draft",
+      "approved_at": null,
+      "value": 0.4,
+      "source": "datasette:/mini_scenario/temperature"
+    }
+  ],
+  "version_conflict": [],
+  "ambiguity": []
+}

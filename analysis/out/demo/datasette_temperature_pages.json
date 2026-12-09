@@ -1,0 +1,167 @@
+{
+  "sql_count": 7,
+  "by_page_size": {
+    "1": {
+      "rows_collected": 7,
+      "pages": 7,
+      "page_trace": [
+        {
+          "page": 1,
+          "url": "http://datasette.local/mini_scenario/temperature.json?_size=1",
+          "rows_on_page": 1,
+          "next": "A-T1",
+          "ok": true
+        },
+        {
+          "page": 2,
+          "url": "http://datasette.local/mini_scenario/temperature.json?_size=1&_next=A-T1",
+          "rows_on_page": 1,
+          "next": "A-T2",
+          "ok": true
+        },
+        {
+          "page": 3,
+          "url": "http://datasette.local/mini_scenario/temperature.json?_size=1&_next=A-T2",
+          "rows_on_page": 1,
+          "next": "A-T2-DRAFT",
+          "ok": true
+        },
+        {
+          "page": 4,
+          "url": "http://datasette.local/mini_scenario/temperature.json?_size=1&_next=A-T2-DRAFT",
+          "rows_on_page": 1,
+          "next": "A-T3",
+          "ok": true
+        },
+        {
+          "page": 5,
+          "url": "http://datasette.local/mini_scenario/temperature.json?_size=1&_next=A-T3",
+          "rows_on_page": 1,
+          "next": "B-T1",
+          "ok": true
+        },
+        {
+          "page": 6,
+          "url": "http://datasette.local/mini_scenario/temperature.json?_size=1&_next=B-T1",
+          "rows_on_page": 1,
+          "next": "B-T2",
+          "ok": true
+        },
+        {
+          "page": 7,
+          "url": "http://datasette.local/mini_scenario/temperature.json?_size=1&_next=B-T2",
+          "rows_on_page": 1,
+          "next": null,
+          "ok": true
+        }
+      ],
+      "matches_sql_full_set": true,
+      "unique_ids": 7
+    },
+    "2": {
+      "rows_collected": 7,
+      "pages": 4,
+      "page_trace": [
+        {
+          "page": 1,
+          "url": "http://datasette.local/mini_scenario/temperature.json?_size=2",
+          "rows_on_page": 2,
+          "next": "A-T2",
+          "ok": true
+        },
+        {
+          "page": 2,
+          "url": "http://datasette.local/mini_scenario/temperature.json?_size=2&_next=A-T2",
+          "rows_on_page": 2,
+          "next": "A-T3",
+          "ok": true
+        },
+        {
+          "page": 3,
+          "url": "http://datasette.local/mini_scenario/temperature.json?_size=2&_next=A-T3",
+          "rows_on_page": 2,
+          "next": "B-T2",
+          "ok": true
+        },
+        {
+          "page": 4,
+          "url": "http://datasette.local/mini_scenario/temperature.json?_size=2&_next=B-T2",
+          "rows_on_page": 1,
+          "next": null,
+          "ok": true
+        }
+      ],
+      "matches_sql_full_set": true,
+      "unique_ids": 7
+    },
+    "3": {
+      "rows_collected": 7,
+      "pages": 3,
+      "page_trace": [
+        {
+          "page": 1,
+          "url": "http://datasette.local/mini_scenario/temperature.json?_size=3",
+          "rows_on_page": 3,
+          "next": "A-T2-DRAFT",
+          "ok": true
+        },
+        {
+          "page": 2,
+          "url": "http://datasette.local/mini_scenario/temperature.json?_size=3&_next=A-T2-DRAFT",
+          "rows_on_page": 3,
+          "next": "B-T2",
+          "ok": true
+        },
+        {
+          "page": 3,
+          "url": "http://datasette.local/mini_scenario/temperature.json?_size=3&_next=B-T2",
+          "rows_on_page": 1,
+          "next": null,
+          "ok": true
+        }
+      ],
+      "matches_sql_full_set": true,
+      "unique_ids": 7
+    },
+    "5": {
+      "rows_collected": 7,
+      "pages": 2,
+      "page_trace": [
+        {
+          "page": 1,
+          "url": "http://datasette.local/mini_scenario/temperature.json?_size=5",
+          "rows_on_page": 5,
+          "next": "B-T1",
+          "ok": true
+        },
+        {
+          "page": 2,
+          "url": "http://datasette.local/mini_scenario/temperature.json?_size=5&_next=B-T1",
+          "rows_on_page": 2,
+          "next": null,
+          "ok": true
+        }
+      ],
+      "matches_sql_full_set": true,
+      "unique_ids": 7
+    },
+    "100": {
+      "rows_collected": 7,
+      "pages": 1,
+      "page_trace": [
+        {
+          "page": 1,
+          "url": "http://datasette.local/mini_scenario/temperature.json?_size=100",
+          "rows_on_page": 7,
+          "next": null,
+          "ok": true
+        }
+      ],
+      "matches_sql_full_set": true,
+      "unique_ids": 7
+    }
+  },
+  "csv_export_rows": 7,
+  "csv_matches_sql": true,
+  "page_size_invariant": true
+}

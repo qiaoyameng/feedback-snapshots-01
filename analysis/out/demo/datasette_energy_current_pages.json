@@ -1,0 +1,132 @@
+{
+  "sql_count": 5,
+  "by_page_size": {
+    "1": {
+      "rows_collected": 5,
+      "pages": 5,
+      "page_trace": [
+        {
+          "page": 1,
+          "url": "http://datasette.local/mini_scenario/energy_current.json?_size=1",
+          "rows_on_page": 1,
+          "next": "A-E1",
+          "ok": true
+        },
+        {
+          "page": 2,
+          "url": "http://datasette.local/mini_scenario/energy_current.json?_size=1&_next=A-E1",
+          "rows_on_page": 1,
+          "next": "A-E2",
+          "ok": true
+        },
+        {
+          "page": 3,
+          "url": "http://datasette.local/mini_scenario/energy_current.json?_size=1&_next=A-E2",
+          "rows_on_page": 1,
+          "next": "A-E3",
+          "ok": true
+        },
+        {
+          "page": 4,
+          "url": "http://datasette.local/mini_scenario/energy_current.json?_size=1&_next=A-E3",
+          "rows_on_page": 1,
+          "next": "B-E1",
+          "ok": true
+        },
+        {
+          "page": 5,
+          "url": "http://datasette.local/mini_scenario/energy_current.json?_size=1&_next=B-E1",
+          "rows_on_page": 1,
+          "next": null,
+          "ok": true
+        }
+      ],
+      "matches_sql_full_set": true,
+      "unique_ids": 5
+    },
+    "2": {
+      "rows_collected": 5,
+      "pages": 3,
+      "page_trace": [
+        {
+          "page": 1,
+          "url": "http://datasette.local/mini_scenario/energy_current.json?_size=2",
+          "rows_on_page": 2,
+          "next": "A-E2",
+          "ok": true
+        },
+        {
+          "page": 2,
+          "url": "http://datasette.local/mini_scenario/energy_current.json?_size=2&_next=A-E2",
+          "rows_on_page": 2,
+          "next": "B-E1",
+          "ok": true
+        },
+        {
+          "page": 3,
+          "url": "http://datasette.local/mini_scenario/energy_current.json?_size=2&_next=B-E1",
+          "rows_on_page": 1,
+          "next": null,
+          "ok": true
+        }
+      ],
+      "matches_sql_full_set": true,
+      "unique_ids": 5
+    },
+    "3": {
+      "rows_collected": 5,
+      "pages": 2,
+      "page_trace": [
+        {
+          "page": 1,
+          "url": "http://datasette.local/mini_scenario/energy_current.json?_size=3",
+          "rows_on_page": 3,
+          "next": "A-E3",
+          "ok": true
+        },
+        {
+          "page": 2,
+          "url": "http://datasette.local/mini_scenario/energy_current.json?_size=3&_next=A-E3",
+          "rows_on_page": 2,
+          "next": null,
+          "ok": true
+        }
+      ],
+      "matches_sql_full_set": true,
+      "unique_ids": 5
+    },
+    "5": {
+      "rows_collected": 5,
+      "pages": 1,
+      "page_trace": [
+        {
+          "page": 1,
+          "url": "http://datasette.local/mini_scenario/energy_current.json?_size=5",
+          "rows_on_page": 5,
+          "next": null,
+          "ok": true
+        }
+      ],
+      "matches_sql_full_set": true,
+      "unique_ids": 5
+    },
+    "100": {
+      "rows_collected": 5,
+      "pages": 1,
+      "page_trace": [
+        {
+          "page": 1,
+          "url": "http://datasette.local/mini_scenario/energy_current.json?_size=100",
+          "rows_on_page": 5,
+          "next": null,
+          "ok": true
+        }
+      ],
+      "matches_sql_full_set": true,
+      "unique_ids": 5
+    }
+  },
+  "csv_export_rows": 5,
+  "csv_matches_sql": true,
+  "page_size_invariant": true
+}

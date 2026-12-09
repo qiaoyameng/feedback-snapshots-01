@@ -1,0 +1,430 @@
+{
+  "what_this_is": "Method validation on labeled mini data; the four prompt 小样 pairs are the only fixed values.",
+  "datasette_pagination": {
+    "sizes": {},
+    "temperature": {
+      "sql_count": 7,
+      "by_page_size": {
+        "1": {
+          "rows_collected": 7,
+          "pages": 7,
+          "page_trace": [
+            {
+              "page": 1,
+              "url": "http://datasette.local/mini_scenario/temperature.json?_size=1",
+              "rows_on_page": 1,
+              "next": "A-T1",
+              "ok": true
+            },
+            {
+              "page": 2,
+              "url": "http://datasette.local/mini_scenario/temperature.json?_size=1&_next=A-T1",
+              "rows_on_page": 1,
+              "next": "A-T2",
+              "ok": true
+            },
+            {
+              "page": 3,
+              "url": "http://datasette.local/mini_scenario/temperature.json?_size=1&_next=A-T2",
+              "rows_on_page": 1,
+              "next": "A-T2-DRAFT",
+              "ok": true
+            },
+            {
+              "page": 4,
+              "url": "http://datasette.local/mini_scenario/temperature.json?_size=1&_next=A-T2-DRAFT",
+              "rows_on_page": 1,
+              "next": "A-T3",
+              "ok": true
+            },
+            {
+              "page": 5,
+              "url": "http://datasette.local/mini_scenario/temperature.json?_size=1&_next=A-T3",
+              "rows_on_page": 1,
+              "next": "B-T1",
+              "ok": true
+            },
+            {
+              "page": 6,
+              "url": "http://datasette.local/mini_scenario/temperature.json?_size=1&_next=B-T1",
+              "rows_on_page": 1,
+              "next": "B-T2",
+              "ok": true
+            },
+            {
+              "page": 7,
+              "url": "http://datasette.local/mini_scenario/temperature.json?_size=1&_next=B-T2",
+              "rows_on_page": 1,
+              "next": null,
+              "ok": true
+            }
+          ],
+          "matches_sql_full_set": true,
+          "unique_ids": 7
+        },
+        "2": {
+          "rows_collected": 7,
+          "pages": 4,
+          "page_trace": [
+            {
+              "page": 1,
+              "url": "http://datasette.local/mini_scenario/temperature.json?_size=2",
+              "rows_on_page": 2,
+              "next": "A-T2",
+              "ok": true
+            },
+            {
+              "page": 2,
+              "url": "http://datasette.local/mini_scenario/temperature.json?_size=2&_next=A-T2",
+              "rows_on_page": 2,
+              "next": "A-T3",
+              "ok": true
+            },
+            {
+              "page": 3,
+              "url": "http://datasette.local/mini_scenario/temperature.json?_size=2&_next=A-T3",
+              "rows_on_page": 2,
+              "next": "B-T2",
+              "ok": true
+            },
+            {
+              "page": 4,
+              "url": "http://datasette.local/mini_scenario/temperature.json?_size=2&_next=B-T2",
+              "rows_on_page": 1,
+              "next": null,
+              "ok": true
+            }
+          ],
+          "matches_sql_full_set": true,
+          "unique_ids": 7
+        },
+        "3": {
+          "rows_collected": 7,
+          "pages": 3,
+          "page_trace": [
+            {
+              "page": 1,
+              "url": "http://datasette.local/mini_scenario/temperature.json?_size=3",
+              "rows_on_page": 3,
+              "next": "A-T2-DRAFT",
+              "ok": true
+            },
+            {
+              "page": 2,
+              "url": "http://datasette.local/mini_scenario/temperature.json?_size=3&_next=A-T2-DRAFT",
+              "rows_on_page": 3,
+              "next": "B-T2",
+              "ok": true
+            },
+            {
+              "page": 3,
+              "url": "http://datasette.local/mini_scenario/temperature.json?_size=3&_next=B-T2",
+              "rows_on_page": 1,
+              "next": null,
+              "ok": true
+            }
+          ],
+          "matches_sql_full_set": true,
+          "unique_ids": 7
+        },
+        "5": {
+          "rows_collected": 7,
+          "pages": 2,
+          "page_trace": [
+            {
+              "page": 1,
+              "url": "http://datasette.local/mini_scenario/temperature.json?_size=5",
+              "rows_on_page": 5,
+              "next": "B-T1",
+              "ok": true
+            },
+            {
+              "page": 2,
+              "url": "http://datasette.local/mini_scenario/temperature.json?_size=5&_next=B-T1",
+              "rows_on_page": 2,
+              "next": null,
+              "ok": true
+            }
+          ],
+          "matches_sql_full_set": true,
+          "unique_ids": 7
+        },
+        "100": {
+          "rows_collected": 7,
+          "pages": 1,
+          "page_trace": [
+            {
+              "page": 1,
+              "url": "http://datasette.local/mini_scenario/temperature.json?_size=100",
+              "rows_on_page": 7,
+              "next": null,
+              "ok": true
+            }
+          ],
+          "matches_sql_full_set": true,
+          "unique_ids": 7
+        }
+      },
+      "csv_export_rows": 7,
+      "csv_matches_sql": true,
+      "page_size_invariant": true
+    },
+    "energy_current": {
+      "sql_count": 5,
+      "by_page_size": {
+        "1": {
+          "rows_collected": 5,
+          "pages": 5,
+          "page_trace": [
+            {
+              "page": 1,
+              "url": "http://datasette.local/mini_scenario/energy_current.json?_size=1",
+              "rows_on_page": 1,
+              "next": "A-E1",
+              "ok": true
+            },
+            {
+              "page": 2,
+              "url": "http://datasette.local/mini_scenario/energy_current.json?_size=1&_next=A-E1",
+              "rows_on_page": 1,
+              "next": "A-E2",
+              "ok": true
+            },
+            {
+              "page": 3,
+              "url": "http://datasette.local/mini_scenario/energy_current.json?_size=1&_next=A-E2",
+              "rows_on_page": 1,
+              "next": "A-E3",
+              "ok": true
+            },
+            {
+              "page": 4,
+              "url": "http://datasette.local/mini_scenario/energy_current.json?_size=1&_next=A-E3",
+              "rows_on_page": 1,
+              "next": "B-E1",
+              "ok": true
+            },
+            {
+              "page": 5,
+              "url": "http://datasette.local/mini_scenario/energy_current.json?_size=1&_next=B-E1",
+              "rows_on_page": 1,
+              "next": null,
+              "ok": true
+            }
+          ],
+          "matches_sql_full_set": true,
+          "unique_ids": 5
+        },
+        "2": {
+          "rows_collected": 5,
+          "pages": 3,
+          "page_trace": [
+            {
+              "page": 1,
+              "url": "http://datasette.local/mini_scenario/energy_current.json?_size=2",
+              "rows_on_page": 2,
+              "next": "A-E2",
+              "ok": true
+            },
+            {
+              "page": 2,
+              "url": "http://datasette.local/mini_scenario/energy_current.json?_size=2&_next=A-E2",
+              "rows_on_page": 2,
+              "next": "B-E1",
+              "ok": true
+            },
+            {
+              "page": 3,
+              "url": "http://datasette.local/mini_scenario/energy_current.json?_size=2&_next=B-E1",
+              "rows_on_page": 1,
+              "next": null,
+              "ok": true
+            }
+          ],
+          "matches_sql_full_set": true,
+          "unique_ids": 5
+        },
+        "3": {
+          "rows_collected": 5,
+          "pages": 2,
+          "page_trace": [
+            {
+              "page": 1,
+              "url": "http://datasette.local/mini_scenario/energy_current.json?_size=3",
+              "rows_on_page": 3,
+              "next": "A-E3",
+              "ok": true
+            },
+            {
+              "page": 2,
+              "url": "http://datasette.local/mini_scenario/energy_current.json?_size=3&_next=A-E3",
+              "rows_on_page": 2,
+              "next": null,
+              "ok": true
+            }
+          ],
+          "matches_sql_full_set": true,
+          "unique_ids": 5
+        },
+        "5": {
+          "rows_collected": 5,
+          "pages": 1,
+          "page_trace": [
+            {
+              "page": 1,
+              "url": "http://datasette.local/mini_scenario/energy_current.json?_size=5",
+              "rows_on_page": 5,
+              "next": null,
+              "ok": true
+            }
+          ],
+          "matches_sql_full_set": true,
+          "unique_ids": 5
+        },
+        "100": {
+          "rows_collected": 5,
+          "pages": 1,
+          "page_trace": [
+            {
+              "page": 1,
+              "url": "http://datasette.local/mini_scenario/energy_current.json?_size=100",
+              "rows_on_page": 5,
+              "next": null,
+              "ok": true
+            }
+          ],
+          "matches_sql_full_set": true,
+          "unique_ids": 5
+        }
+      },
+      "csv_export_rows": 5,
+      "csv_matches_sql": true,
+      "page_size_invariant": true
+    }
+  },
+  "canonical_completed_statistics": {
+    "overall": {
+      "valid_pairs": 5,
+      "pearson_r": -0.969878
+    },
+    "by_layer": {
+      "A": {
+        "valid_pairs": 3,
+        "pearson_r": 1.0
+      },
+      "B": {
+        "valid_pairs": 2,
+        "pearson_r": 1.0
+      }
+    },
+    "exception_counts": {
+      "missing_counterpart": 1,
+      "revoked": 0,
+      "unapproved": 1,
+      "version_conflict": 0,
+      "ambiguity_branches": 0
+    }
+  },
+  "canonical_pair_ids": [
+    "DEV-A1|B0|R1",
+    "DEV-A2|B0|R1",
+    "DEV-A3|B0|R2",
+    "DEV-B1|B0|R1",
+    "DEV-B2|B0|R1"
+  ],
+  "old_frozen_version_audit": {
+    "overall": {
+      "valid_pairs": 4,
+      "pearson_r": -0.986228
+    },
+    "by_layer": {
+      "A": {
+        "valid_pairs": 2,
+        "pearson_r": 1.0
+      },
+      "B": {
+        "valid_pairs": 2,
+        "pearson_r": 1.0
+      }
+    },
+    "missing": [
+      {
+        "reason": "missing_energy_side",
+        "temp_record_id": "A-T3",
+        "key": [
+          "DEV-A3",
+          "B0",
+          "R2"
+        ],
+        "temp_version": "v1",
+        "temp_source": "datasette:/mini_scenario/temperature"
+      },
+      {
+        "reason": "missing_energy_side",
+        "temp_record_id": "X-T-SEQ2",
+        "key": [
+          "DEV-X9",
+          "B0",
+          "R1"
+        ],
+        "temp_version": "v1",
+        "temp_source": "datasette:/mini_scenario/temperature"
+      }
+    ]
+  },
+  "old_report_naive_simulation": {
+    "note": "Illustrative OLD-report reconstruction; draft/collision values are demo placeholders.",
+    "old_a_pairs": [
+      {
+        "pair": "A1",
+        "temperature": 1.0,
+        "energy": 20.0
+      },
+      {
+        "pair": "A2-draft-first",
+        "temperature": 0.4,
+        "energy": 21.0
+      }
+    ],
+    "old_a_pearson_r": -1.0,
+    "cross_device_seq_collision_pairs": [
+      {
+        "pair": "SEQ2-collision",
+        "temperature": 7.7,
+        "energy": 3.0
+      }
+    ],
+    "old_all_pearson_r": -0.999696,
+    "mechanism_effect": "Draft-first flips the A-layer sign at n=2 (+1 canonical -> -1 old); display-seq-only joining injects a cross-device point and moves the pooled r."
+  },
+  "ambiguity": {
+    "caliber": "CALIBER-2026-12-10",
+    "rule": "Two mutually exclusive corrections with equal weight/authority; neither is merged into the determined set. Both branches are reported and the ambiguity is flagged if sample membership or any layer/overall direction changes.",
+    "determined_B_layer_r": 1.0,
+    "determined_overall_r": -0.969878,
+    "branches": {
+      "AMB-B1-A": {
+        "corrected_B_T1_temperature": 9.0,
+        "B_layer_n": 2,
+        "B_layer_pearson_r": 1.0,
+        "overall_n": 4,
+        "overall_pearson_r": -0.971998,
+        "direction_vs_determined": "same negative overall"
+      },
+      "AMB-B1-B": {
+        "corrected_B_T1_temperature": 11.0,
+        "B_layer_n": 2,
+        "B_layer_pearson_r": null,
+        "overall_n": 4,
+        "overall_pearson_r": -0.992795,
+        "direction_vs_determined": "same negative overall"
+      }
+    },
+    "material": true
+  },
+  "artifacts": {
+    "json": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62962/workspace/analysis/out/demo/canonical/correlation_report.json",
+    "pairs_csv": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62962/workspace/analysis/out/demo/canonical/pairs_detail.csv",
+    "exceptions": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62962/workspace/analysis/out/demo/canonical/exceptions.json"
+  }
+}

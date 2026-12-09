@@ -1,0 +1,6 @@
+﻿pair_id,model,device_id,batch_no,run_no,temp_record_id,energy_record_id,temp_version,energy_version,temperature,energy,temp_source,energy_source
+DEV-A1|B0|R1,A,DEV-A1,B0,R1,A-T1,A-E1,v1,v1,1.0,20.0,datasette:/mini_scenario/temperature,datasette:/mini_scenario/energy_current
+DEV-A2|B0|R1,A,DEV-A2,B0,R1,A-T2,A-E2,v2,v2,2.0,21.0,datasette:/mini_scenario/temperature,datasette:/mini_scenario/energy_current
+DEV-A3|B0|R2,A,DEV-A3,B0,R2,A-T3,A-E3,v1,v1,3.0,22.0,datasette:/mini_scenario/temperature,datasette:/mini_scenario/energy_current
+DEV-B1|B0|R1,B,DEV-B1,B0,R1,B-T1,B-E1,v1,v1,10.0,2.0,datasette:/mini_scenario/temperature,datasette:/mini_scenario/energy_current
+DEV-B2|B0|R1,B,DEV-B2,B0,R1,B-T2,B-E2,v1,v1,11.0,3.0,datasette:/mini_scenario/temperature,datasette:/mini_scenario/energy_current

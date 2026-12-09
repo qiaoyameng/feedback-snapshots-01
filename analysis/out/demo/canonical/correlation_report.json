@@ -1,0 +1,223 @@
+{
+  "cutoff": 1796800000.0,
+  "overall": {
+    "valid_pairs": 5,
+    "pearson_r": -0.969878,
+    "pearson_r_deviation_check": -0.969878,
+    "match": true,
+    "pairs": [
+      {
+        "pair_id": "DEV-A1|B0|R1",
+        "model": "A",
+        "device_id": "DEV-A1",
+        "batch_no": "B0",
+        "run_no": "R1",
+        "temp_record_id": "A-T1",
+        "energy_record_id": "A-E1",
+        "temp_version": "v1",
+        "energy_version": "v1",
+        "temperature": 1.0,
+        "energy": 20.0,
+        "temp_source": "datasette:/mini_scenario/temperature",
+        "energy_source": "datasette:/mini_scenario/energy_current"
+      },
+      {
+        "pair_id": "DEV-A2|B0|R1",
+        "model": "A",
+        "device_id": "DEV-A2",
+        "batch_no": "B0",
+        "run_no": "R1",
+        "temp_record_id": "A-T2",
+        "energy_record_id": "A-E2",
+        "temp_version": "v2",
+        "energy_version": "v2",
+        "temperature": 2.0,
+        "energy": 21.0,
+        "temp_source": "datasette:/mini_scenario/temperature",
+        "energy_source": "datasette:/mini_scenario/energy_current"
+      },
+      {
+        "pair_id": "DEV-A3|B0|R2",
+        "model": "A",
+        "device_id": "DEV-A3",
+        "batch_no": "B0",
+        "run_no": "R2",
+        "temp_record_id": "A-T3",
+        "energy_record_id": "A-E3",
+        "temp_version": "v1",
+        "energy_version": "v1",
+        "temperature": 3.0,
+        "energy": 22.0,
+        "temp_source": "datasette:/mini_scenario/temperature",
+        "energy_source": "datasette:/mini_scenario/energy_current"
+      },
+      {
+        "pair_id": "DEV-B1|B0|R1",
+        "model": "B",
+        "device_id": "DEV-B1",
+        "batch_no": "B0",
+        "run_no": "R1",
+        "temp_record_id": "B-T1",
+        "energy_record_id": "B-E1",
+        "temp_version": "v1",
+        "energy_version": "v1",
+        "temperature": 10.0,
+        "energy": 2.0,
+        "temp_source": "datasette:/mini_scenario/temperature",
+        "energy_source": "datasette:/mini_scenario/energy_current"
+      },
+      {
+        "pair_id": "DEV-B2|B0|R1",
+        "model": "B",
+        "device_id": "DEV-B2",
+        "batch_no": "B0",
+        "run_no": "R1",
+        "temp_record_id": "B-T2",
+        "energy_record_id": "B-E2",
+        "temp_version": "v1",
+        "energy_version": "v1",
+        "temperature": 11.0,
+        "energy": 3.0,
+        "temp_source": "datasette:/mini_scenario/temperature",
+        "energy_source": "datasette:/mini_scenario/energy_current"
+      }
+    ]
+  },
+  "by_layer": {
+    "A": {
+      "valid_pairs": 3,
+      "pearson_r": 1.0,
+      "pearson_r_deviation_check": 1.0,
+      "match": true,
+      "pairs": [
+        {
+          "pair_id": "DEV-A1|B0|R1",
+          "model": "A",
+          "device_id": "DEV-A1",
+          "batch_no": "B0",
+          "run_no": "R1",
+          "temp_record_id": "A-T1",
+          "energy_record_id": "A-E1",
+          "temp_version": "v1",
+          "energy_version": "v1",
+          "temperature": 1.0,
+          "energy": 20.0,
+          "temp_source": "datasette:/mini_scenario/temperature",
+          "energy_source": "datasette:/mini_scenario/energy_current"
+        },
+        {
+          "pair_id": "DEV-A2|B0|R1",
+          "model": "A",
+          "device_id": "DEV-A2",
+          "batch_no": "B0",
+          "run_no": "R1",
+          "temp_record_id": "A-T2",
+          "energy_record_id": "A-E2",
+          "temp_version": "v2",
+          "energy_version": "v2",
+          "temperature": 2.0,
+          "energy": 21.0,
+          "temp_source": "datasette:/mini_scenario/temperature",
+          "energy_source": "datasette:/mini_scenario/energy_current"
+        },
+        {
+          "pair_id": "DEV-A3|B0|R2",
+          "model": "A",
+          "device_id": "DEV-A3",
+          "batch_no": "B0",
+          "run_no": "R2",
+          "temp_record_id": "A-T3",
+          "energy_record_id": "A-E3",
+          "temp_version": "v1",
+          "energy_version": "v1",
+          "temperature": 3.0,
+          "energy": 22.0,
+          "temp_source": "datasette:/mini_scenario/temperature",
+          "energy_source": "datasette:/mini_scenario/energy_current"
+        }
+      ]
+    },
+    "B": {
+      "valid_pairs": 2,
+      "pearson_r": 1.0,
+      "pearson_r_deviation_check": 1.0,
+      "match": true,
+      "pairs": [
+        {
+          "pair_id": "DEV-B1|B0|R1",
+          "model": "B",
+          "device_id": "DEV-B1",
+          "batch_no": "B0",
+          "run_no": "R1",
+          "temp_record_id": "B-T1",
+          "energy_record_id": "B-E1",
+          "temp_version": "v1",
+          "energy_version": "v1",
+          "temperature": 10.0,
+          "energy": 2.0,
+          "temp_source": "datasette:/mini_scenario/temperature",
+          "energy_source": "datasette:/mini_scenario/energy_current"
+        },
+        {
+          "pair_id": "DEV-B2|B0|R1",
+          "model": "B",
+          "device_id": "DEV-B2",
+          "batch_no": "B0",
+          "run_no": "R1",
+          "temp_record_id": "B-T2",
+          "energy_record_id": "B-E2",
+          "temp_version": "v1",
+          "energy_version": "v1",
+          "temperature": 11.0,
+          "energy": 3.0,
+          "temp_source": "datasette:/mini_scenario/temperature",
+          "energy_source": "datasette:/mini_scenario/energy_current"
+        }
+      ]
+    }
+  },
+  "exception_counts": {
+    "missing_counterpart": 1,
+    "revoked": 0,
+    "unapproved": 1,
+    "version_conflict": 0,
+    "ambiguity_branches": 0
+  },
+  "missing_counterpart": [
+    {
+      "reason": "missing_energy_side",
+      "temp_record_id": "X-T-SEQ2",
+      "key": [
+        "DEV-X9",
+        "B0",
+        "R1"
+      ],
+      "temp_version": "v1",
+      "temp_source": "datasette:/mini_scenario/temperature"
+    }
+  ],
+  "revoked": [],
+  "unapproved": [
+    {
+      "reason": "not_approved_or_after_cutoff",
+      "side": "temp",
+      "record_id": "A-T2-DRAFT",
+      "key": [
+        "DEV-A2",
+        "B0",
+        "R1"
+      ],
+      "version": "v9-draft",
+      "audit_status": "draft",
+      "approved_at": null,
+      "value": 0.4,
+      "source": "datasette:/mini_scenario/temperature"
+    }
+  ],
+  "version_conflict": [],
+  "ambiguity": [],
+  "loader_meta": {
+    "mode": "method_demo",
+    "db": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62962/workspace/analysis/demo/mini_scenario.db"
+  }
+}
