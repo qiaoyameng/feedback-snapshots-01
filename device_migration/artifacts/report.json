@@ -1,0 +1,858 @@
+{
+  "ambiguous": {
+    "decode_matrix": {
+      "R1": [
+        {
+          "agree": true,
+          "c_extension": {
+            "decoded_uuid": null,
+            "payload_hex": "7766554433221100ffeeddccbbaa9988",
+            "python_type": "bson.binary.Binary",
+            "subtype": 3
+          },
+          "pure_python": {
+            "decoded_uuid": null,
+            "payload_hex": "7766554433221100ffeeddccbbaa9988",
+            "python_type": "bson.binary.Binary",
+            "subtype": 3
+          },
+          "representation": "UNSPECIFIED"
+        },
+        {
+          "agree": true,
+          "c_extension": {
+            "decoded_uuid": "77665544-3322-1100-ffee-ddccbbaa9988",
+            "payload_hex": "7766554433221100ffeeddccbbaa9988",
+            "python_type": "uuid.UUID",
+            "subtype": null
+          },
+          "pure_python": {
+            "decoded_uuid": "77665544-3322-1100-ffee-ddccbbaa9988",
+            "payload_hex": "7766554433221100ffeeddccbbaa9988",
+            "python_type": "uuid.UUID",
+            "subtype": null
+          },
+          "representation": "PYTHON_LEGACY"
+        },
+        {
+          "agree": true,
+          "c_extension": {
+            "decoded_uuid": "00112233-4455-6677-8899-aabbccddeeff",
+            "payload_hex": "00112233445566778899aabbccddeeff",
+            "python_type": "uuid.UUID",
+            "subtype": null
+          },
+          "pure_python": {
+            "decoded_uuid": "00112233-4455-6677-8899-aabbccddeeff",
+            "payload_hex": "00112233445566778899aabbccddeeff",
+            "python_type": "uuid.UUID",
+            "subtype": null
+          },
+          "representation": "JAVA_LEGACY"
+        },
+        {
+          "agree": true,
+          "c_extension": {
+            "decoded_uuid": "44556677-2233-0011-ffee-ddccbbaa9988",
+            "payload_hex": "4455667722330011ffeeddccbbaa9988",
+            "python_type": "uuid.UUID",
+            "subtype": null
+          },
+          "pure_python": {
+            "decoded_uuid": "44556677-2233-0011-ffee-ddccbbaa9988",
+            "payload_hex": "4455667722330011ffeeddccbbaa9988",
+            "python_type": "uuid.UUID",
+            "subtype": null
+          },
+          "representation": "CSHARP_LEGACY"
+        },
+        {
+          "agree": true,
+          "c_extension": {
+            "decoded_uuid": null,
+            "payload_hex": "7766554433221100ffeeddccbbaa9988",
+            "python_type": "bson.binary.Binary",
+            "subtype": 3
+          },
+          "pure_python": {
+            "decoded_uuid": null,
+            "payload_hex": "7766554433221100ffeeddccbbaa9988",
+            "python_type": "bson.binary.Binary",
+            "subtype": 3
+          },
+          "representation": "STANDARD"
+        }
+      ],
+      "R2": [
+        {
+          "agree": true,
+          "c_extension": {
+            "decoded_uuid": null,
+            "payload_hex": "11003322776655448899aabbccddeeff",
+            "python_type": "bson.binary.Binary",
+            "subtype": 3
+          },
+          "pure_python": {
+            "decoded_uuid": null,
+            "payload_hex": "11003322776655448899aabbccddeeff",
+            "python_type": "bson.binary.Binary",
+            "subtype": 3
+          },
+          "representation": "UNSPECIFIED"
+        },
+        {
+          "agree": true,
+          "c_extension": {
+            "decoded_uuid": "11003322-7766-5544-8899-aabbccddeeff",
+            "payload_hex": "11003322776655448899aabbccddeeff",
+            "python_type": "uuid.UUID",
+            "subtype": null
+          },
+          "pure_python": {
+            "decoded_uuid": "11003322-7766-5544-8899-aabbccddeeff",
+            "payload_hex": "11003322776655448899aabbccddeeff",
+            "python_type": "uuid.UUID",
+            "subtype": null
+          },
+          "representation": "PYTHON_LEGACY"
+        },
+        {
+          "agree": true,
+          "c_extension": {
+            "decoded_uuid": "44556677-2233-0011-ffee-ddccbbaa9988",
+            "payload_hex": "4455667722330011ffeeddccbbaa9988",
+            "python_type": "uuid.UUID",
+            "subtype": null
+          },
+          "pure_python": {
+            "decoded_uuid": "44556677-2233-0011-ffee-ddccbbaa9988",
+            "payload_hex": "4455667722330011ffeeddccbbaa9988",
+            "python_type": "uuid.UUID",
+            "subtype": null
+          },
+          "representation": "JAVA_LEGACY"
+        },
+        {
+          "agree": true,
+          "c_extension": {
+            "decoded_uuid": "22330011-6677-4455-8899-aabbccddeeff",
+            "payload_hex": "22330011667744558899aabbccddeeff",
+            "python_type": "uuid.UUID",
+            "subtype": null
+          },
+          "pure_python": {
+            "decoded_uuid": "22330011-6677-4455-8899-aabbccddeeff",
+            "payload_hex": "22330011667744558899aabbccddeeff",
+            "python_type": "uuid.UUID",
+            "subtype": null
+          },
+          "representation": "CSHARP_LEGACY"
+        },
+        {
+          "agree": true,
+          "c_extension": {
+            "decoded_uuid": null,
+            "payload_hex": "11003322776655448899aabbccddeeff",
+            "python_type": "bson.binary.Binary",
+            "subtype": 3
+          },
+          "pure_python": {
+            "decoded_uuid": null,
+            "payload_hex": "11003322776655448899aabbccddeeff",
+            "python_type": "bson.binary.Binary",
+            "subtype": 3
+          },
+          "representation": "STANDARD"
+        }
+      ]
+    },
+    "interpretations": [
+      {
+        "index": {
+          "R1": "D2",
+          "R2": "D3"
+        },
+        "rejected": [],
+        "retained": [],
+        "source_representation": "CSHARP_LEGACY",
+        "support": [
+          {
+            "device_id": "D2",
+            "ref_id": "R1",
+            "representation": "CSHARP_LEGACY"
+          },
+          {
+            "device_id": "D3",
+            "ref_id": "R2",
+            "representation": "CSHARP_LEGACY"
+          }
+        ],
+        "unresolved": []
+      },
+      {
+        "index": {
+          "R1": "D1",
+          "R2": "D2"
+        },
+        "rejected": [],
+        "retained": [],
+        "source_representation": "JAVA_LEGACY",
+        "support": [
+          {
+            "device_id": "D1",
+            "ref_id": "R1",
+            "representation": "JAVA_LEGACY"
+          },
+          {
+            "device_id": "D2",
+            "ref_id": "R2",
+            "representation": "JAVA_LEGACY"
+          }
+        ],
+        "unresolved": []
+      }
+    ],
+    "legal_index_count": 2,
+    "legal_indexes": [
+      {
+        "R1": "D1",
+        "R2": "D2"
+      },
+      {
+        "R1": "D2",
+        "R2": "D3"
+      }
+    ],
+    "missing_evidence": [
+      "source driver representation (Java vs C#) for the old inventory",
+      "verified old-to-new correspondence for at least one device"
+    ],
+    "mixed_branch_rejected": {
+      "mixtures": {
+        "R1_CSHARP_R2_JAVA": {
+          "devices": {
+            "R1": [
+              "D2"
+            ],
+            "R2": [
+              "D2"
+            ]
+          },
+          "one_to_one_legal": false,
+          "rejected_because": "both refs collide on the same current device",
+          "representations": {
+            "R1": "CSHARP_LEGACY",
+            "R2": "JAVA_LEGACY"
+          }
+        },
+        "R1_JAVA_R2_CSHARP": {
+          "devices": {
+            "R1": [
+              "D1"
+            ],
+            "R2": [
+              "D3"
+            ]
+          },
+          "one_to_one_legal": true,
+          "rejected_because": "mixture is one-to-one, but the writer's representation must be global",
+          "representations": {
+            "R1": "JAVA_LEGACY",
+            "R2": "CSHARP_LEGACY"
+          }
+        }
+      },
+      "reason": "The source representation is a property of the old writer, so mixing Java for one row and C# for another is not a legal inventory hypothesis.  One mixture additionally collides on D2 and fails one-to-one registration."
+    },
+    "origin_reading": {
+      "R1": {
+        "hex": "7766554433221100ffeeddccbbaa9988",
+        "identity": "binData[3]:7766554433221100ffeeddccbbaa9988",
+        "python_type": "Binary",
+        "read_exactly_as_stored": true,
+        "subtype": 3
+      },
+      "R2": {
+        "hex": "11003322776655448899aabbccddeeff",
+        "identity": "binData[3]:11003322776655448899aabbccddeeff",
+        "python_type": "Binary",
+        "read_exactly_as_stored": true,
+        "subtype": 3
+      }
+    },
+    "query_rows": [
+      {
+        "candidate_identity": "binData[4]:00112233445566778899aabbccddeeff",
+        "device_id": "D1",
+        "legacy_uuid_query": {
+          "CSHARP_LEGACY": "no-match",
+          "JAVA_LEGACY": "match"
+        },
+        "origin_identity": "binData[3]:7766554433221100ffeeddccbbaa9988",
+        "origin_query": "no-match",
+        "ref_id": "R1",
+        "typed_query": "representation-required"
+      },
+      {
+        "candidate_identity": "binData[4]:4455667722330011ffeeddccbbaa9988",
+        "device_id": "D2",
+        "legacy_uuid_query": {
+          "CSHARP_LEGACY": "match",
+          "JAVA_LEGACY": "no-match"
+        },
+        "origin_identity": "binData[3]:7766554433221100ffeeddccbbaa9988",
+        "origin_query": "no-match",
+        "ref_id": "R1",
+        "typed_query": "representation-required"
+      },
+      {
+        "candidate_identity": "binData[4]:22330011667744558899aabbccddeeff",
+        "device_id": "D3",
+        "legacy_uuid_query": {
+          "CSHARP_LEGACY": "no-match",
+          "JAVA_LEGACY": "no-match"
+        },
+        "origin_identity": "binData[3]:7766554433221100ffeeddccbbaa9988",
+        "origin_query": "no-match",
+        "ref_id": "R1",
+        "typed_query": "representation-required"
+      },
+      {
+        "candidate_identity": "binData[4]:00112233445566778899aabbccddeeff",
+        "device_id": "D1",
+        "legacy_uuid_query": {
+          "CSHARP_LEGACY": "no-match",
+          "JAVA_LEGACY": "no-match"
+        },
+        "origin_identity": "binData[3]:11003322776655448899aabbccddeeff",
+        "origin_query": "no-match",
+        "ref_id": "R2",
+        "typed_query": "representation-required"
+      },
+      {
+        "candidate_identity": "binData[4]:4455667722330011ffeeddccbbaa9988",
+        "device_id": "D2",
+        "legacy_uuid_query": {
+          "CSHARP_LEGACY": "no-match",
+          "JAVA_LEGACY": "match"
+        },
+        "origin_identity": "binData[3]:11003322776655448899aabbccddeeff",
+        "origin_query": "no-match",
+        "ref_id": "R2",
+        "typed_query": "representation-required"
+      },
+      {
+        "candidate_identity": "binData[4]:22330011667744558899aabbccddeeff",
+        "device_id": "D3",
+        "legacy_uuid_query": {
+          "CSHARP_LEGACY": "match",
+          "JAVA_LEGACY": "no-match"
+        },
+        "origin_identity": "binData[3]:11003322776655448899aabbccddeeff",
+        "origin_query": "no-match",
+        "ref_id": "R2",
+        "typed_query": "representation-required"
+      }
+    ],
+    "three_condition_check": [
+      {
+        "batch_one_to_one": true,
+        "binary_type_compatible": true,
+        "index": {
+          "R1": "D2",
+          "R2": "D3"
+        },
+        "source_representation": "CSHARP_LEGACY",
+        "source_type_compatible": true
+      },
+      {
+        "batch_one_to_one": true,
+        "binary_type_compatible": true,
+        "index": {
+          "R1": "D1",
+          "R2": "D2"
+        },
+        "source_representation": "JAVA_LEGACY",
+        "source_type_compatible": true
+      }
+    ],
+    "type_aware_matches": {
+      "CSHARP_LEGACY": {
+        "R1": [
+          "D2"
+        ],
+        "R2": [
+          "D3"
+        ]
+      },
+      "JAVA_LEGACY": {
+        "R1": [
+          "D1"
+        ],
+        "R2": [
+          "D2"
+        ]
+      }
+    }
+  },
+  "build": {
+    "artifact_root": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62958/workspace/device_migration/artifacts",
+    "originals": "artifacts/originals/*.bson (real BSON documents)"
+  },
+  "conflict": {
+    "cards": [
+      {
+        "claimed_device": "D2",
+        "detail": "Card claims old sensor-A's R1 became D2.",
+        "evidence_id": "EV-CONFLICT-R1-D2",
+        "kind": "verified_old_to_new",
+        "ref_id": "R1"
+      },
+      {
+        "claimed_device": "D2",
+        "detail": "Card claims old gateway-C's R2 also became D2.",
+        "evidence_id": "EV-CONFLICT-R2-D2",
+        "kind": "verified_old_to_new",
+        "ref_id": "R2"
+      }
+    ],
+    "claimed_index": {
+      "R1": "D2",
+      "R2": "D2"
+    },
+    "computed": [
+      {
+        "index": {
+          "R1": "D2",
+          "R2": "D3"
+        },
+        "rejected": [
+          {
+            "claimed_device": "D2",
+            "computed_device": "D3",
+            "reason": "evidence contradicts type-compatible support",
+            "ref_id": "R2"
+          }
+        ],
+        "retained": [],
+        "source_representation": "CSHARP_LEGACY",
+        "support": [
+          {
+            "device_id": "D2",
+            "ref_id": "R1",
+            "representation": "CSHARP_LEGACY"
+          },
+          {
+            "device_id": "D3",
+            "ref_id": "R2",
+            "representation": "CSHARP_LEGACY"
+          }
+        ],
+        "unresolved": []
+      }
+    ],
+    "conflicting_refs": [
+      "R2"
+    ],
+    "natural_index_without_cards": {
+      "R1": "D2",
+      "R2": "D3"
+    },
+    "original_queries": [
+      {
+        "claimed_device": "D2",
+        "claimed_device_identity": "44556677-2233-0011-ffee-ddccbbaa9988",
+        "evidence_id": "EV-CONFLICT-R1-D2",
+        "new_typed_query": "match",
+        "old_byte_blind_query": "no-match",
+        "ref_id": "R1",
+        "representation_pinned_result": "44556677-2233-0011-ffee-ddccbbaa9988"
+      },
+      {
+        "claimed_device": "D2",
+        "claimed_device_identity": "44556677-2233-0011-ffee-ddccbbaa9988",
+        "evidence_id": "EV-CONFLICT-R2-D2",
+        "new_typed_query": "no-match",
+        "old_byte_blind_query": "no-match",
+        "ref_id": "R2",
+        "representation_pinned_result": "22330011-6677-4455-8899-aabbccddeeff"
+      }
+    ],
+    "original_query_still_valid": true,
+    "pairwise_conflict": [
+      "EV-CONFLICT-R1-D2",
+      "EV-CONFLICT-R2-D2"
+    ],
+    "reason": "The evidence-supplied representation alone determines a support index; one card agrees with it and the other contradicts it.  The supported index is reported under natural_index_without_cards; the unsupported device is not written.  The two cards are the conflicting evidence pair."
+  },
+  "filter_document_example": {
+    "$binary": {
+      "base64": "RFVmdyIzABH/7t3Mu6qZiA==",
+      "subType": "04"
+    }
+  },
+  "invariants": {
+    "ambiguous_has_two_legal_indexes": true,
+    "ambiguous_indexes_differ_on_one_device": true,
+    "conflict_preserves_original_query": true,
+    "decode_paths_agree": true,
+    "plain_bytes_query_has_hit": true,
+    "plain_typed_query_has_no_uuid_hit": true,
+    "replay_stable": true,
+    "supervisor_confirmed_matches_d2_d3": true,
+    "supervisor_reduces_to_one": true
+  },
+  "ledger": {
+    "confirmed_merge_relations": {
+      "R1": {
+        "device_id": "D2",
+        "device_identity": "44556677-2233-0011-ffee-ddccbbaa9988",
+        "source_representation": "CSHARP_LEGACY"
+      },
+      "R2": {
+        "device_id": "D3",
+        "device_identity": "22330011-6677-4455-8899-aabbccddeeff",
+        "source_representation": "CSHARP_LEGACY"
+      }
+    },
+    "historical_refs_readable_from_both_origins": {
+      "R1": {
+        "candidate_devices_by_branch": {
+          "CSHARP_LEGACY": [
+            "D2"
+          ],
+          "JAVA_LEGACY": [
+            "D1"
+          ]
+        },
+        "origin": {
+          "hex": "7766554433221100ffeeddccbbaa9988",
+          "identity": "binData[3]:7766554433221100ffeeddccbbaa9988",
+          "python_type": "Binary",
+          "read_exactly_as_stored": true,
+          "subtype": 3
+        }
+      },
+      "R2": {
+        "candidate_devices_by_branch": {
+          "CSHARP_LEGACY": [
+            "D3"
+          ],
+          "JAVA_LEGACY": [
+            "D2"
+          ]
+        },
+        "origin": {
+          "hex": "11003322776655448899aabbccddeeff",
+          "identity": "binData[3]:11003322776655448899aabbccddeeff",
+          "python_type": "Binary",
+          "read_exactly_as_stored": true,
+          "subtype": 3
+        }
+      }
+    },
+    "open_items_before_evidence": {
+      "R1": {
+        "cannot_confirm_because": "both legacy byte orders are type-compatible and both remain legal under the whole-batch one-to-one rule",
+        "missing_evidence": [
+          "source driver representation (Java vs C#) for the whole old inventory",
+          "verified old-to-new device correspondence"
+        ],
+        "original": "binData[3]:7766554433221100ffeeddccbbaa9988"
+      },
+      "R2": {
+        "cannot_confirm_because": "both legacy byte orders are type-compatible and both remain legal under the whole-batch one-to-one rule",
+        "missing_evidence": [
+          "source driver representation (Java vs C#) for the whole old inventory",
+          "verified old-to-new device correspondence"
+        ],
+        "original": "binData[3]:11003322776655448899aabbccddeeff"
+      }
+    },
+    "ordinary_binary_retained": {
+      "R3": {
+        "original": "binData[0]:aabbccddeeff00112233445566778899",
+        "treatment": "retained as subtype 0; not a UUID; no evidence can promote it"
+      }
+    }
+  },
+  "ok": true,
+  "plain_binary": {
+    "divergence": {
+      "R3": {
+        "new_typed": [],
+        "old_bytes": [
+          "D4"
+        ]
+      }
+    },
+    "is_unresolved": false,
+    "legacy_and_plain_same_bytes": {
+      "divergence": {},
+      "note": "R4 (subtype 3) and R5 (subtype 0) carry the same 16 bytes.  R5 has no UUID interpretation; R4 remains eligible only under a pinned source representation.",
+      "origin_reading": {
+        "R4": {
+          "hex": "11003322776655448899aabbccddeeff",
+          "identity": "binData[3]:11003322776655448899aabbccddeeff",
+          "python_type": "Binary",
+          "read_exactly_as_stored": true,
+          "subtype": 3
+        },
+        "R5": {
+          "hex": "11003322776655448899aabbccddeeff",
+          "identity": "binData[0]:11003322776655448899aabbccddeeff",
+          "python_type": "bytes",
+          "read_exactly_as_stored": true,
+          "subtype": null
+        }
+      },
+      "query_rows": [
+        {
+          "candidate_identity": "binData[4]:4455667722330011ffeeddccbbaa9988",
+          "device_id": "D2",
+          "legacy_uuid_query": {
+            "CSHARP_LEGACY": "no-match",
+            "JAVA_LEGACY": "match"
+          },
+          "origin_identity": "binData[3]:11003322776655448899aabbccddeeff",
+          "origin_query": "no-match",
+          "ref_id": "R4",
+          "typed_query": "representation-required"
+        },
+        {
+          "candidate_identity": "binData[4]:22330011667744558899aabbccddeeff",
+          "device_id": "D3",
+          "legacy_uuid_query": {
+            "CSHARP_LEGACY": "match",
+            "JAVA_LEGACY": "no-match"
+          },
+          "origin_identity": "binData[3]:11003322776655448899aabbccddeeff",
+          "origin_query": "no-match",
+          "ref_id": "R4",
+          "typed_query": "representation-required"
+        },
+        {
+          "candidate_identity": "binData[4]:66778899aabbccddeeff001122334455",
+          "device_id": "D6",
+          "legacy_uuid_query": {
+            "CSHARP_LEGACY": "no-match",
+            "JAVA_LEGACY": "no-match"
+          },
+          "origin_identity": "binData[3]:11003322776655448899aabbccddeeff",
+          "origin_query": "no-match",
+          "ref_id": "R4",
+          "typed_query": "representation-required"
+        },
+        {
+          "candidate_identity": "binData[4]:4455667722330011ffeeddccbbaa9988",
+          "device_id": "D2",
+          "legacy_uuid_query": {
+            "CSHARP_LEGACY": "not-applicable",
+            "JAVA_LEGACY": "not-applicable"
+          },
+          "origin_identity": "binData[0]:11003322776655448899aabbccddeeff",
+          "origin_query": "no-match",
+          "ref_id": "R5",
+          "typed_query": "not-a-uuid-type"
+        },
+        {
+          "candidate_identity": "binData[4]:22330011667744558899aabbccddeeff",
+          "device_id": "D3",
+          "legacy_uuid_query": {
+            "CSHARP_LEGACY": "not-applicable",
+            "JAVA_LEGACY": "not-applicable"
+          },
+          "origin_identity": "binData[0]:11003322776655448899aabbccddeeff",
+          "origin_query": "no-match",
+          "ref_id": "R5",
+          "typed_query": "not-a-uuid-type"
+        },
+        {
+          "candidate_identity": "binData[4]:66778899aabbccddeeff001122334455",
+          "device_id": "D6",
+          "legacy_uuid_query": {
+            "CSHARP_LEGACY": "not-applicable",
+            "JAVA_LEGACY": "not-applicable"
+          },
+          "origin_identity": "binData[0]:11003322776655448899aabbccddeeff",
+          "origin_query": "no-match",
+          "ref_id": "R5",
+          "typed_query": "not-a-uuid-type"
+        }
+      ],
+      "type_aware_matches": {
+        "CSHARP_LEGACY": {
+          "R4": [
+            "D3"
+          ],
+          "R5": []
+        },
+        "JAVA_LEGACY": {
+          "R4": [
+            "D2"
+          ],
+          "R5": []
+        }
+      }
+    },
+    "origin_reading": {
+      "hex": "aabbccddeeff00112233445566778899",
+      "identity": "binData[0]:aabbccddeeff00112233445566778899",
+      "python_type": "bytes",
+      "read_exactly_as_stored": true,
+      "subtype": null
+    },
+    "policy": "Keep the ordinary Binary as Binary subtype 0.  It is readable exactly as written; it is never promoted to a UUID identity on byte equality alone.",
+    "query_rows": [
+      {
+        "candidate_identity": "binData[4]:aabbccddeeff00112233445566778899",
+        "device_id": "D4",
+        "legacy_uuid_query": {
+          "CSHARP_LEGACY": "not-applicable",
+          "JAVA_LEGACY": "not-applicable"
+        },
+        "origin_identity": "binData[0]:aabbccddeeff00112233445566778899",
+        "origin_query": "match",
+        "ref_id": "R3",
+        "typed_query": "not-a-uuid-type"
+      },
+      {
+        "candidate_identity": "binData[4]:0102030405060708090a0b0c0d0e0f10",
+        "device_id": "D5",
+        "legacy_uuid_query": {
+          "CSHARP_LEGACY": "not-applicable",
+          "JAVA_LEGACY": "not-applicable"
+        },
+        "origin_identity": "binData[0]:aabbccddeeff00112233445566778899",
+        "origin_query": "no-match",
+        "ref_id": "R3",
+        "typed_query": "not-a-uuid-type"
+      }
+    ],
+    "readable_as_stored": true,
+    "retained_as_stored": [
+      "R3"
+    ],
+    "uuid_index": {}
+  },
+  "replay": {
+    "first_digest": "a393938411662c70f6688ca9ac582e1ad2b5881866ac8b252a69025978dc465a",
+    "first_index": {
+      "R1": "D2",
+      "R2": "D3"
+    },
+    "second_digest": "a393938411662c70f6688ca9ac582e1ad2b5881866ac8b252a69025978dc465a",
+    "second_index": {
+      "R1": "D2",
+      "R2": "D3"
+    },
+    "stable": true
+  },
+  "supervisor": {
+    "ambiguity_removed": {
+      "index_set_after": [
+        {
+          "R1": "D2",
+          "R2": "D3"
+        }
+      ],
+      "index_set_before": [
+        {
+          "R1": "D1",
+          "R2": "D2"
+        },
+        {
+          "R1": "D2",
+          "R2": "D3"
+        }
+      ],
+      "ref_candidate_sets_after": {
+        "R1": [
+          "D2"
+        ],
+        "R2": [
+          "D3"
+        ]
+      },
+      "ref_candidate_sets_before": {
+        "R1": {
+          "CSHARP_LEGACY": [
+            "D2"
+          ],
+          "JAVA_LEGACY": [
+            "D1"
+          ]
+        },
+        "R2": {
+          "CSHARP_LEGACY": [
+            "D3"
+          ],
+          "JAVA_LEGACY": [
+            "D2"
+          ]
+        }
+      },
+      "removed_index": [
+        {
+          "R1": "D1",
+          "R2": "D2"
+        }
+      ],
+      "still_unresolved": []
+    },
+    "confirmed_index": {
+      "R1": "D2",
+      "R2": "D3"
+    },
+    "cross_merge_effect": {
+      "if_r1_is_csharp": {
+        "R1": "D2",
+        "R2": "D3 (D2 is already owned by R1, so R2 must move)",
+        "alternative_index": {
+          "R1": "D2",
+          "R2": "D3"
+        }
+      },
+      "if_r1_is_java": {
+        "R1": "D1",
+        "R2": "D2 (because R2's Java preimage is D2)",
+        "alternative_index": {
+          "R1": "D1",
+          "R2": "D2"
+        }
+      },
+      "note": "Fixing R1 to D2 removes D2 from R2; that is exactly why the verified R1->D2 card selects the CSHARP branch and forces R2->D3."
+    },
+    "eliminated": [
+      {
+        "R1": "D1",
+        "R2": "D2"
+      }
+    ],
+    "explanation": "The global source representation removes the Java/C# cross choice.  The verified R1->D2 card then pins the CSHARP_LEGACY branch and fixes R2 to D3, because R2 cannot also own D2.  Both prior ambiguities are gone and the confirmed index is total.",
+    "indexes_before": [
+      {
+        "R1": "D1",
+        "R2": "D2"
+      },
+      {
+        "R1": "D2",
+        "R2": "D3"
+      }
+    ],
+    "indexes_before_count": 2,
+    "mapping_card": {
+      "claimed_device": "D2",
+      "detail": "Supervisor's migration workbook row for old device R1 maps to current D2.",
+      "evidence_id": "EV-MAP-R1-D2",
+      "kind": "verified_old_to_new",
+      "ref_id": "R1"
+    },
+    "r1_csharp_preimage_matches_d2": true,
+    "r1_java_preimage_matches_d1": true,
+    "r2_csharp_preimage_matches_d3": true,
+    "r2_java_preimage_matches_d2": true,
+    "remaining_index_count": 1,
+    "source_representation_supplied": "CSHARP_LEGACY"
+  }
+}

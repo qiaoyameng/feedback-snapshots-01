@@ -1,0 +1,312 @@
+{
+  "batches": {
+    "ambiguous_no_java_record": {
+      "devices": {
+        "D1": {
+          "identity": "00112233-4455-6677-8899-aabbccddeeff",
+          "label": "parent-B current record"
+        },
+        "D2": {
+          "identity": "44556677-2233-0011-ffee-ddccbbaa9988",
+          "label": "shared candidate current record"
+        },
+        "D3": {
+          "identity": "22330011-6677-4455-8899-aabbccddeeff",
+          "label": "parent-D current record"
+        }
+      },
+      "files": {
+        "D1": "originals/ambiguous_no_java_record__device__D1.bson",
+        "D2": "originals/ambiguous_no_java_record__device__D2.bson",
+        "D3": "originals/ambiguous_no_java_record__device__D3.bson",
+        "R1": "originals/ambiguous_no_java_record__ref__R1.bson",
+        "R2": "originals/ambiguous_no_java_record__ref__R2.bson"
+      },
+      "refs": {
+        "R1": {
+          "identity": "binData[3]:7766554433221100ffeeddccbbaa9988",
+          "note": "Daily report: sensor-A references parent-B through an old subtype-3 UUID.",
+          "origin": {
+            "bson_type": "binData",
+            "hex": "7766554433221100ffeeddccbbaa9988",
+            "identity": "binData[3]:7766554433221100ffeeddccbbaa9988",
+            "length": 16,
+            "subtype": 3
+          },
+          "source_device": "sensor-A",
+          "target": "parent-B",
+          "type_compatible_representations": [
+            "JAVA_LEGACY",
+            "CSHARP_LEGACY"
+          ]
+        },
+        "R2": {
+          "identity": "binData[3]:11003322776655448899aabbccddeeff",
+          "note": "Second daily report uses a different subtype-3 payload.",
+          "origin": {
+            "bson_type": "binData",
+            "hex": "11003322776655448899aabbccddeeff",
+            "identity": "binData[3]:11003322776655448899aabbccddeeff",
+            "length": 16,
+            "subtype": 3
+          },
+          "source_device": "gateway-C",
+          "target": "parent-D",
+          "type_compatible_representations": [
+            "JAVA_LEGACY",
+            "CSHARP_LEGACY"
+          ]
+        }
+      }
+    },
+    "conflicting_evidence": {
+      "devices": {
+        "D1": {
+          "identity": "00112233-4455-6677-8899-aabbccddeeff",
+          "label": "parent-B current record"
+        },
+        "D2": {
+          "identity": "44556677-2233-0011-ffee-ddccbbaa9988",
+          "label": "shared candidate current record"
+        },
+        "D3": {
+          "identity": "22330011-6677-4455-8899-aabbccddeeff",
+          "label": "parent-D current record"
+        }
+      },
+      "files": {
+        "D1": "originals/conflicting_evidence__device__D1.bson",
+        "D2": "originals/conflicting_evidence__device__D2.bson",
+        "D3": "originals/conflicting_evidence__device__D3.bson",
+        "R1": "originals/conflicting_evidence__ref__R1.bson",
+        "R2": "originals/conflicting_evidence__ref__R2.bson"
+      },
+      "refs": {
+        "R1": {
+          "identity": "binData[3]:7766554433221100ffeeddccbbaa9988",
+          "note": "Daily report: sensor-A references parent-B through an old subtype-3 UUID.",
+          "origin": {
+            "bson_type": "binData",
+            "hex": "7766554433221100ffeeddccbbaa9988",
+            "identity": "binData[3]:7766554433221100ffeeddccbbaa9988",
+            "length": 16,
+            "subtype": 3
+          },
+          "source_device": "sensor-A",
+          "target": "parent-B",
+          "type_compatible_representations": [
+            "JAVA_LEGACY",
+            "CSHARP_LEGACY"
+          ]
+        },
+        "R2": {
+          "identity": "binData[3]:11003322776655448899aabbccddeeff",
+          "note": "Second daily report uses a different subtype-3 payload.",
+          "origin": {
+            "bson_type": "binData",
+            "hex": "11003322776655448899aabbccddeeff",
+            "identity": "binData[3]:11003322776655448899aabbccddeeff",
+            "length": 16,
+            "subtype": 3
+          },
+          "source_device": "gateway-C",
+          "target": "parent-D",
+          "type_compatible_representations": [
+            "JAVA_LEGACY",
+            "CSHARP_LEGACY"
+          ]
+        }
+      }
+    },
+    "plain_binary_same_bytes": {
+      "devices": {
+        "D4": {
+          "identity": "aabbccdd-eeff-0011-2233-445566778899",
+          "label": "current record whose UUID bytes collide with R3"
+        },
+        "D5": {
+          "identity": "01020304-0506-0708-090a-0b0c0d0e0f10",
+          "label": "unrelated control device"
+        }
+      },
+      "files": {
+        "D4": "originals/plain_binary_same_bytes__device__D4.bson",
+        "D5": "originals/plain_binary_same_bytes__device__D5.bson",
+        "R3": "originals/plain_binary_same_bytes__ref__R3.bson"
+      },
+      "refs": {
+        "R3": {
+          "identity": "binData[0]:aabbccddeeff00112233445566778899",
+          "note": "Plain Binary that happens to have the same 16 bytes as D4's UUID payload.",
+          "origin": {
+            "bson_type": "binData",
+            "hex": "aabbccddeeff00112233445566778899",
+            "identity": "binData[0]:aabbccddeeff00112233445566778899",
+            "length": 16,
+            "subtype": 0
+          },
+          "source_device": "sensor-E",
+          "target": "parent-F",
+          "type_compatible_representations": []
+        }
+      }
+    },
+    "same_bytes_legacy_and_plain": {
+      "devices": {
+        "D2": {
+          "identity": "44556677-2233-0011-ffee-ddccbbaa9988",
+          "label": "candidate for the legacy element only"
+        },
+        "D3": {
+          "identity": "22330011-6677-4455-8899-aabbccddeeff",
+          "label": "candidate for the legacy element's other representation"
+        },
+        "D6": {
+          "identity": "66778899-aabb-ccdd-eeff-001122334455",
+          "label": "control device"
+        }
+      },
+      "files": {
+        "D2": "originals/same_bytes_legacy_and_plain__device__D2.bson",
+        "D3": "originals/same_bytes_legacy_and_plain__device__D3.bson",
+        "D6": "originals/same_bytes_legacy_and_plain__device__D6.bson",
+        "R4": "originals/same_bytes_legacy_and_plain__ref__R4.bson",
+        "R5": "originals/same_bytes_legacy_and_plain__ref__R5.bson"
+      },
+      "refs": {
+        "R4": {
+          "identity": "binData[3]:11003322776655448899aabbccddeeff",
+          "note": "Legacy subtype-3 element whose 16 bytes equal R5's payload.",
+          "origin": {
+            "bson_type": "binData",
+            "hex": "11003322776655448899aabbccddeeff",
+            "identity": "binData[3]:11003322776655448899aabbccddeeff",
+            "length": 16,
+            "subtype": 3
+          },
+          "source_device": "sensor-G",
+          "target": "parent-H",
+          "type_compatible_representations": [
+            "JAVA_LEGACY",
+            "CSHARP_LEGACY"
+          ]
+        },
+        "R5": {
+          "identity": "binData[0]:11003322776655448899aabbccddeeff",
+          "note": "Ordinary Binary subtype 0; readable as written, never a UUID.",
+          "origin": {
+            "bson_type": "binData",
+            "hex": "11003322776655448899aabbccddeeff",
+            "identity": "binData[0]:11003322776655448899aabbccddeeff",
+            "length": 16,
+            "subtype": 0
+          },
+          "source_device": "sensor-I",
+          "target": "parent-J",
+          "type_compatible_representations": []
+        }
+      }
+    },
+    "standard_uuid": {
+      "devices": {
+        "D1": {
+          "identity": "00112233-4455-6677-8899-aabbccddeeff",
+          "label": "standard identity for R6"
+        },
+        "D7": {
+          "identity": "8899aabb-ccdd-eeff-0011-223344556677",
+          "label": "control device"
+        }
+      },
+      "files": {
+        "D1": "originals/standard_uuid__device__D1.bson",
+        "D7": "originals/standard_uuid__device__D7.bson",
+        "R6": "originals/standard_uuid__ref__R6.bson"
+      },
+      "refs": {
+        "R6": {
+          "identity": "binData[4]:00112233445566778899aabbccddeeff",
+          "note": "Standard subtype-4 element, unaffected by legacy byte order.",
+          "origin": {
+            "bson_type": "binData",
+            "hex": "00112233445566778899aabbccddeeff",
+            "identity": "binData[4]:00112233445566778899aabbccddeeff",
+            "length": 16,
+            "subtype": 4
+          },
+          "source_device": "sensor-K",
+          "target": "parent-L",
+          "type_compatible_representations": [
+            "STANDARD"
+          ]
+        }
+      }
+    },
+    "supervisor_evidence": {
+      "devices": {
+        "D1": {
+          "identity": "00112233-4455-6677-8899-aabbccddeeff",
+          "label": "parent-B current record"
+        },
+        "D2": {
+          "identity": "44556677-2233-0011-ffee-ddccbbaa9988",
+          "label": "shared candidate current record"
+        },
+        "D3": {
+          "identity": "22330011-6677-4455-8899-aabbccddeeff",
+          "label": "parent-D current record"
+        }
+      },
+      "files": {
+        "D1": "originals/supervisor_evidence__device__D1.bson",
+        "D2": "originals/supervisor_evidence__device__D2.bson",
+        "D3": "originals/supervisor_evidence__device__D3.bson",
+        "R1": "originals/supervisor_evidence__ref__R1.bson",
+        "R2": "originals/supervisor_evidence__ref__R2.bson"
+      },
+      "refs": {
+        "R1": {
+          "identity": "binData[3]:7766554433221100ffeeddccbbaa9988",
+          "note": "Daily report: sensor-A references parent-B through an old subtype-3 UUID.",
+          "origin": {
+            "bson_type": "binData",
+            "hex": "7766554433221100ffeeddccbbaa9988",
+            "identity": "binData[3]:7766554433221100ffeeddccbbaa9988",
+            "length": 16,
+            "subtype": 3
+          },
+          "source_device": "sensor-A",
+          "target": "parent-B",
+          "type_compatible_representations": [
+            "JAVA_LEGACY",
+            "CSHARP_LEGACY"
+          ]
+        },
+        "R2": {
+          "identity": "binData[3]:11003322776655448899aabbccddeeff",
+          "note": "Second daily report uses a different subtype-3 payload.",
+          "origin": {
+            "bson_type": "binData",
+            "hex": "11003322776655448899aabbccddeeff",
+            "identity": "binData[3]:11003322776655448899aabbccddeeff",
+            "length": 16,
+            "subtype": 3
+          },
+          "source_device": "gateway-C",
+          "target": "parent-D",
+          "type_compatible_representations": [
+            "JAVA_LEGACY",
+            "CSHARP_LEGACY"
+          ]
+        }
+      }
+    }
+  },
+  "build": {
+    "bson_file": "/Users/guo/Documents/GSB/1109/batches/personal-116-20261210/control/questions/GSB1109-PERSONAL-62958/workspace/bson/__init__.py",
+    "default_codec_uuid_representation": "UNSPECIFIED",
+    "has_c": true,
+    "pymongo": "4.20.2.dev0",
+    "python": "3.12.13"
+  }
+}
