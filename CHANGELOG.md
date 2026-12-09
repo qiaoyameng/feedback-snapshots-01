@@ -8,6 +8,46 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- `Dry::Schema::Inventory::Engine` for inventory intake, post-delivery quantity
+  corrections and carton-spec errata on top of the public `Dry::Schema.Params`
+  and `Dry::Schema.JSON` entry points.
+
+    Missing units default by form: `legacy_counter` is whole cartons and
+    `new_form` is kilograms. An explicitly blank unit is left pending instead of
+    guessed. Quantity corrections and spec errata are appended to an event
+    journal, so replay, restart catch-up and live intake share one applier, and
+    a correction only rewrites the items it touches.
+
+    ```ruby
+    require "dry/schema/inventory"
+
+    engine = Dry::Schema::Inventory::Engine.new("tmp/inventory", via: :params)
+
+    engine.open_baseline(
+      spec_id: "carton-2026",
+      reviewed_at: "2026-01-01",
+      entries: [{sku: "RICE", kg_per_carton: 10}]
+    )
+
+    engine.deliver(
+      document_id: "OLD-1",
+      form: "legacy_counter",
+      business_date: "2026-08-01",
+      items: [{item_id: "OLD-1-A", sku: "RICE", qty: 4}]
+    )
+
+    engine.revise(
+      revision_id: "ERR-SEP",
+      type: "carton_spec_erratum",
+      issued_at: "2026-10-01",
+      spec_id: "carton-2026-corr",
+      effective_dates: %w[2026-09-26 2026-09-27],
+      entries: [{sku: "RICE", kg_per_carton: 11.5}]
+    )
+
+    engine.audit_item("OLD-1-A").to_h
+    ```
+
 ### Changed
 
 ### Deprecated
