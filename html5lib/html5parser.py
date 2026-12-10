@@ -49,7 +49,9 @@ def parseFragment(doc, container="div", treebuilder="etree", namespaceHTMLElemen
 
     :arg doc: the fragment to parse as a string or file-like object
 
-    :arg container: the container context to parse the fragment in
+    :arg container: the container context to parse the fragment in; a
+        namespace-qualified context may be given as "<prefix> <local name>"
+        (e.g. "svg svg"), as in the html5lib-tests #document-fragment format
 
     :arg treebuilder: the treebuilder to use when parsing
 
@@ -67,6 +69,23 @@ def parseFragment(doc, container="div", treebuilder="etree", namespaceHTMLElemen
     tb = treebuilders.getTreeBuilder(treebuilder)
     p = HTMLParser(tb, namespaceHTMLElements=namespaceHTMLElements)
     return p.parseFragment(doc, container=container, **kwargs)
+
+
+class FragmentContext(object):
+    """The context element a fragment is parsed for
+
+    Stands in for the context element as the adjusted current node when
+    the stack of open elements contains only the html root element, so
+    that the fragment's content is processed as if the context element
+    were on the stack.
+
+    """
+    __slots__ = ("name", "namespace", "attributes")
+
+    def __init__(self, name, namespace):
+        self.name = name
+        self.namespace = namespace
+        self.attributes = {}
 
 
 class HTMLParser(object):
@@ -134,23 +153,51 @@ class HTMLParser(object):
         self.compatMode = "no quirks"
 
         if self.innerHTMLMode:
-            self.innerHTML = self.container.lower()
-
-            if self.innerHTML in cdataElements:
-                self.tokenizer.state = self.tokenizer.rcdataState
-            elif self.innerHTML in rcdataElements:
-                self.tokenizer.state = self.tokenizer.rawtextState
-            elif self.innerHTML == 'plaintext':
-                self.tokenizer.state = self.tokenizer.plaintextState
+            container = self.container
+            if " " in container:
+                # A context element in a specific namespace, given as
+                # "<prefix> <local name>" (e.g. "svg svg"), matching the
+                # #document-fragment format used by html5lib-tests
+                prefix, _, localName = container.partition(" ")
+                if not localName:
+                    raise ValueError("missing local name in fragment "
+                                     "container %r" % (self.container,))
+                if prefix == "html":
+                    containerNamespace = self.tree.defaultNamespace
+                elif prefix in namespaces:
+                    containerNamespace = namespaces[prefix]
+                else:
+                    raise ValueError("unknown namespace prefix %r in fragment "
+                                     "container %r" % (prefix, self.container))
+                self.containerName = localName
             else:
-                # state already is data state
-                # self.tokenizer.state = self.tokenizer.dataState
-                pass
+                containerNamespace = self.tree.defaultNamespace
+                self.containerName = container
+            self.containerNamespace = containerNamespace
+
+            self.innerHTML = self.containerName.lower()
+
+            # The context element only switches the tokenizer state when it
+            # is an HTML element
+            if self.containerNamespace == self.tree.defaultNamespace:
+                if self.innerHTML in cdataElements:
+                    self.tokenizer.state = self.tokenizer.rcdataState
+                elif self.innerHTML in rcdataElements:
+                    self.tokenizer.state = self.tokenizer.rawtextState
+                elif self.innerHTML == 'plaintext':
+                    self.tokenizer.state = self.tokenizer.plaintextState
+                else:
+                    # state already is data state
+                    # self.tokenizer.state = self.tokenizer.dataState
+                    pass
+            self.fragmentContext = FragmentContext(self.containerName,
+                                                   self.containerNamespace)
             self.phase = self.phases["beforeHtml"]
             self.phase.insertHtmlElement()
             self.resetInsertionMode()
         else:
             self.innerHTML = False  # pylint:disable=redefined-variable-type
+            self.fragmentContext = None
             self.phase = self.phases["initial"]
 
         self.lastPhase = None
@@ -168,6 +215,20 @@ class HTMLParser(object):
         if not hasattr(self, 'tokenizer'):
             return None
         return self.tokenizer.stream.charEncoding[0].name
+
+    @property
+    def adjustedCurrentNode(self):
+        """The adjusted current node used by the tree construction
+        dispatcher: in the fragment case, when the stack of open elements
+        contains only the html root element, this is the context element
+        the fragment is parsed for; otherwise it is the current node.
+
+        """
+        if self.tree.openElements:
+            if self.innerHTMLMode and len(self.tree.openElements) == 1:
+                return self.fragmentContext
+            return self.tree.openElements[-1]
+        return None
 
     def isHTMLIntegrationPoint(self, element):
         if (element.name == "annotation-xml" and
@@ -199,7 +260,7 @@ class HTMLParser(object):
             new_token = token
             while new_token is not None:
                 prev_token = new_token
-                currentNode = self.tree.openElements[-1] if self.tree.openElements else None
+                currentNode = self.adjustedCurrentNode
                 currentNodeNamespace = currentNode.namespace if currentNode else None
                 currentNodeName = currentNode.name if currentNode else None
 
@@ -292,7 +353,10 @@ class HTMLParser(object):
         """Parse a HTML fragment into a well-formed tree fragment
 
         :arg container: name of the element we're setting the innerHTML
-            property if set to None, default to 'div'
+            property if set to None, default to 'div'; a context element in
+            a non-HTML namespace may be given as "<prefix> <local name>"
+            (e.g. "svg svg"), as in the html5lib-tests #document-fragment
+            format
 
         :arg stream: a file-like object or string containing the HTML to be parsed
 
@@ -2475,7 +2539,7 @@ class InForeignContentPhase(Phase):
         Phase.processCharacters(self, token)
 
     def processStartTag(self, token):
-        currentNode = self.tree.openElements[-1]
+        currentNode = self.parser.adjustedCurrentNode
         if (token["name"] in self.breakoutElements or
             (token["name"] == "font" and
              set(token["data"].keys()) & {"color", "face", "size"})):
@@ -2486,6 +2550,13 @@ class InForeignContentPhase(Phase):
                    not self.parser.isHTMLIntegrationPoint(self.tree.openElements[-1]) and
                    not self.parser.isMathMLTextIntegrationPoint(self.tree.openElements[-1])):
                 self.tree.openElements.pop()
+            if (self.parser.innerHTMLMode and
+                    len(self.tree.openElements) == 1):
+                # Fragment case: the adjusted current node is still the
+                # foreign context element, so reprocessing the token would
+                # dispatch it back here; process it in the current
+                # insertion mode instead
+                return self.parser.phase.processStartTag(token)
             return token
 
         else:

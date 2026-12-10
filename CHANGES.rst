@@ -20,6 +20,12 @@ Bug fixes:
 
 * The sanitizer now permits ``<summary>`` tags. It used to allow ``<details>``
   already. (#423)
+* Fix fragment parsing with a non-HTML context element: ``parseFragment``
+  now accepts a namespace-qualified container (e.g. ``"svg svg"``, as in
+  the html5lib-tests ``#document-fragment`` format) and parses the
+  fragment's content as if the context element were on the stack of open
+  elements, so e.g. ``<title>`` in an SVG context is an SVG element,
+  matching full-document parsing.
 
 1.1
 ~~~

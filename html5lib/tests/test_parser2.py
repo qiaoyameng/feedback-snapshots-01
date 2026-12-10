@@ -4,6 +4,8 @@ from six import PY2, text_type
 
 import io
 
+import pytest
+
 from . import support  # noqa
 
 from html5lib.constants import namespaces
@@ -91,3 +93,72 @@ def test_self_closing_col():
     parser = HTMLParser()
     parser.parseFragment('<table><colgroup><col /></colgroup></table>')
     assert not parser.errors
+
+
+def test_fragment_foreign_context_svg():
+    frag = parseFragment("<title>a title</title><foreignObject><p>html</p></foreignObject>",
+                         container="svg svg")
+    (title, foreignObject) = frag
+    assert title.tag == "{%s}title" % (namespaces["svg"],)
+    assert title.text == "a title"
+    assert foreignObject.tag == "{%s}foreignObject" % (namespaces["svg"],)
+    (p,) = foreignObject
+    assert p.tag == "{%s}p" % (namespaces["html"],)
+    assert p.text == "html"
+
+
+def test_fragment_foreign_context_matches_document():
+    # a fragment parsed with an explicit foreign context element produces
+    # the same elements as the same markup parsed as a full document
+    input = "<title>a title</title><foreignObject><p>html</p></foreignObject>"
+    frag = parseFragment(input, container="svg svg")
+    doc = parse("<svg>%s</svg>" % (input,))
+    body = doc.find("{%s}body" % (namespaces["html"],))
+    svg = body.find("{%s}svg" % (namespaces["svg"],))
+
+    def signature(element):
+        return (element.tag,
+                element.text,
+                tuple(sorted(element.attrib.items())),
+                tuple(signature(child) for child in element))
+
+    assert (tuple(signature(child) for child in frag) ==
+            tuple(signature(child) for child in svg))
+
+
+def test_fragment_foreign_context_mathml():
+    frag = parseFragment("<mi>x</mi>", container="mathml math")
+    (mi,) = frag
+    assert mi.tag == "{%s}mi" % (namespaces["mathml"],)
+    assert mi.text == "x"
+
+
+def test_fragment_foreign_context_html_integration_point():
+    frag = parseFragment("<p>html</p>", container="svg foreignObject")
+    (p,) = frag
+    assert p.tag == "{%s}p" % (namespaces["html"],)
+
+
+def test_fragment_foreign_context_breakout():
+    frag = parseFragment("<p>html</p>", container="svg svg")
+    (p,) = frag
+    assert p.tag == "{%s}p" % (namespaces["html"],)
+    assert p.text == "html"
+
+
+def test_fragment_foreign_context_cdata():
+    frag = parseFragment("<![CDATA[text]]>", container="svg svg")
+    assert frag.text == "text"
+
+
+def test_fragment_foreign_context_no_rcdata():
+    # the context element only switches the tokenizer state when it is an
+    # HTML element, so markup in an SVG title context is parsed as tags
+    frag = parseFragment("<b>x</b>", container="svg title")
+    (b,) = frag
+    assert b.tag == "{%s}b" % (namespaces["html"],)
+
+
+def test_fragment_unknown_namespace_prefix():
+    with pytest.raises(ValueError):
+        parseFragment("<p>x</p>", container="foo bar")
