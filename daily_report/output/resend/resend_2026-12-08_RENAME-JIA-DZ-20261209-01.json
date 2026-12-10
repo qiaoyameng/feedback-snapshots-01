@@ -1,0 +1,190 @@
+{
+  "schema": "gsb.daily_report.resend_package/v1",
+  "package_id": "RESEND-2026-12-08-RENAME-JIA-DZ-20261209-01",
+  "kind": "impact_scoped_attribution_correction",
+  "created_at": "2026-12-09T20:15:00+08:00",
+  "trigger": {
+    "event": "signed_historical_rename",
+    "event_label": "甲区历史更名签批生效",
+    "rename_order_id": "RENAME-JIA-DZ-20261209-01",
+    "signed_at": "2026-12-09T19:40:00+08:00",
+    "latest_affected_warehoused_at": "2026-12-08T11:15:00+08:00",
+    "rename_signed_after_same_day_intake": true
+  },
+  "selection_rule": "业务日属于更名签批指定期间，且 v1 行当前挂在 old_store_id 下；其余归属与期间一律不选",
+  "scope": {
+    "business_dates": [
+      "2026-12-08"
+    ],
+    "periods": [
+      "2026-12-08"
+    ]
+  },
+  "affected": {
+    "row_count": 4,
+    "item_ids": [
+      "LR-20261208-001",
+      "LR-20261208-002",
+      "LR-20261208-003",
+      "LR-20261208-004"
+    ],
+    "periods": [
+      {
+        "business_date": "2026-12-08",
+        "report_period": "2026-12-08",
+        "from_store_id": "MD-JIA-DZ-001",
+        "to_store_id": "MD-JIA-DZ-007",
+        "correction_count": 4,
+        "correction_ids": [
+          "CORR-20261208-001",
+          "CORR-20261208-002",
+          "CORR-20261208-003",
+          "CORR-20261208-004"
+        ]
+      }
+    ]
+  },
+  "corrections": [
+    {
+      "correction_id": "CORR-20261208-001",
+      "item_id": "LR-20261208-001",
+      "request_id": "REQ-20261208-001",
+      "row_id_v1": "ROW-V1-001",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T08:12:00+08:00",
+      "attribution_before": {
+        "district": "甲区",
+        "store_id": "MD-JIA-DZ-001",
+        "store_name": "东站",
+        "geo_code": "GEO-JIA-DONGZHAN-01"
+      },
+      "attribution_after": {
+        "district": "甲区",
+        "store_id": "MD-JIA-DZ-007",
+        "store_name": "甲区东站",
+        "geo_code": "GEO-JIA-DONGZHAN-01"
+      },
+      "rename_order_id": "RENAME-JIA-DZ-20261209-01",
+      "signed_at": "2026-12-09T19:40:00+08:00",
+      "receipt_id": "RCPT-FORMAL-JIA-DZ-20261208",
+      "request_sha256": "c862095bb8fbfd78cd98f5c99c00fbcab314d461b3ea6e25b20c6a6a334b950e",
+      "receipt_sha256": "01caff558fe4df093bd736cadd15047ebc7271bf7cebbe0a58841a240f4a6c4c"
+    },
+    {
+      "correction_id": "CORR-20261208-002",
+      "item_id": "LR-20261208-002",
+      "request_id": "REQ-20261208-002",
+      "row_id_v1": "ROW-V1-003",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T09:03:00+08:00",
+      "attribution_before": {
+        "district": "甲区",
+        "store_id": "MD-JIA-DZ-001",
+        "store_name": "东站",
+        "geo_code": "GEO-JIA-DONGZHAN-01"
+      },
+      "attribution_after": {
+        "district": "甲区",
+        "store_id": "MD-JIA-DZ-007",
+        "store_name": "甲区东站",
+        "geo_code": "GEO-JIA-DONGZHAN-01"
+      },
+      "rename_order_id": "RENAME-JIA-DZ-20261209-01",
+      "signed_at": "2026-12-09T19:40:00+08:00",
+      "receipt_id": "RCPT-FORMAL-JIA-DZ-20261208",
+      "request_sha256": "5294a0dd3ca0cda652a56b9781fc5bb9ba570bc7bcb36c95c43230d9eb44945d",
+      "receipt_sha256": "01caff558fe4df093bd736cadd15047ebc7271bf7cebbe0a58841a240f4a6c4c"
+    },
+    {
+      "correction_id": "CORR-20261208-003",
+      "item_id": "LR-20261208-003",
+      "request_id": "REQ-20261208-003",
+      "row_id_v1": "ROW-V1-005",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T10:27:00+08:00",
+      "attribution_before": {
+        "district": "甲区",
+        "store_id": "MD-JIA-DZ-001",
+        "store_name": "东站",
+        "geo_code": "GEO-JIA-DONGZHAN-01"
+      },
+      "attribution_after": {
+        "district": "甲区",
+        "store_id": "MD-JIA-DZ-007",
+        "store_name": "甲区东站",
+        "geo_code": "GEO-JIA-DONGZHAN-01"
+      },
+      "rename_order_id": "RENAME-JIA-DZ-20261209-01",
+      "signed_at": "2026-12-09T19:40:00+08:00",
+      "receipt_id": "RCPT-FORMAL-JIA-DZ-20261208",
+      "request_sha256": "8497ccbe58f3a456a3185c7553eb1919e98c1c2c669ce6fa9ae319d88d4e76d3",
+      "receipt_sha256": "01caff558fe4df093bd736cadd15047ebc7271bf7cebbe0a58841a240f4a6c4c"
+    },
+    {
+      "correction_id": "CORR-20261208-004",
+      "item_id": "LR-20261208-004",
+      "request_id": "REQ-20261208-004",
+      "row_id_v1": "ROW-V1-007",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T11:15:00+08:00",
+      "attribution_before": {
+        "district": "甲区",
+        "store_id": "MD-JIA-DZ-001",
+        "store_name": "东站",
+        "geo_code": "GEO-JIA-DONGZHAN-01"
+      },
+      "attribution_after": {
+        "district": "甲区",
+        "store_id": "MD-JIA-DZ-007",
+        "store_name": "甲区东站",
+        "geo_code": "GEO-JIA-DONGZHAN-01"
+      },
+      "rename_order_id": "RENAME-JIA-DZ-20261209-01",
+      "signed_at": "2026-12-09T19:40:00+08:00",
+      "receipt_id": "RCPT-FORMAL-JIA-DZ-20261208",
+      "request_sha256": "a60665fe3f0873c9687b4b5a55bc0aecff5790ef13556bd360899ad8b8ef2c40",
+      "receipt_sha256": "01caff558fe4df093bd736cadd15047ebc7271bf7cebbe0a58841a240f4a6c4c"
+    }
+  ],
+  "excluded": {
+    "unchanged_store_rows": [
+      {
+        "store_id": "MD-YI-DZ-002",
+        "district": "乙区",
+        "store_name": "东站",
+        "item_count": 6,
+        "item_ids": [
+          "LR-20261208-005",
+          "LR-20261208-006",
+          "LR-20261208-007",
+          "LR-20261208-008",
+          "LR-20261208-009",
+          "LR-20261208-010"
+        ],
+        "reason": "门店稳定 ID 不在更名签批的 old_store_id 范围内，归属与期间均未改变"
+      }
+    ],
+    "pending_rows": {
+      "item_count": 1,
+      "item_ids": [
+        "LR-20261208-011"
+      ],
+      "entries": [
+        {
+          "item_id": "LR-20261208-011",
+          "reason": "来件缺区：原始请求未填写行政区，且没有覆盖该件的带地理标识正式回执，无法在两家同名「东站」间判定。"
+        }
+      ],
+      "reason": "缺区行归属未定，继续待核，不随更名重发"
+    },
+    "periods_out_of_scope": [
+
+    ]
+  },
+  "delivery": {
+    "mode": "resend_only_affected_attribution_and_period",
+    "recipient": "上报接收方与财务更正通道",
+    "preserves_original_finance_snapshot": true
+  },
+  "corrections_sha256": "385b8ca3eb4c629b6dcc15c6b368c9d87c26aec9f0ce712a4a1d2a2f3e19a8f0"
+}

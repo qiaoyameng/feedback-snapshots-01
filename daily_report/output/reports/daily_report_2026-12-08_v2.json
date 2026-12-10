@@ -1,0 +1,627 @@
+{
+  "schema": "gsb.daily_report/report/v2",
+  "title": "门店档案与上报清单合并日报（2026-12-08 · 更名后新版）",
+  "report_id": "DAILY-REPORT-20261208-V2",
+  "version": 2,
+  "business_date": "2026-12-08",
+  "report_period": "2026-12-08",
+  "built_at": "2026-12-09T20:15:00+08:00",
+  "status": "current_after_historical_rename",
+  "status_label": "当前新版（甲区历史更名已归属新稳定 ID）",
+  "supersedes": "DAILY-REPORT-20261208-V1",
+  "rename_order_id": "RENAME-JIA-DZ-20261209-01",
+  "merge_sources": {
+    "store_profiles": "data/store_profiles.json",
+    "submission_list": "data/submission_list.json",
+    "formal_receipts": "data/receipts.json",
+    "rename_orders": "data/rename_orders.json",
+    "v1_snapshot": "output/archive/finance/daily_report_2026-12-08_v1.json"
+  },
+  "summary": {
+    "total_incoming_items": 11,
+    "resolved_rows": 10,
+    "pending_verification": 1,
+    "by_store": [
+      {
+        "store_id": "MD-JIA-DZ-007",
+        "district": "甲区",
+        "store_name": "甲区东站",
+        "item_count": 4,
+        "item_ids": [
+          "LR-20261208-001",
+          "LR-20261208-002",
+          "LR-20261208-003",
+          "LR-20261208-004"
+        ],
+        "note": "经 RENAME-JIA-DZ-20261209-01 由 MD-JIA-DZ-001 转入"
+      },
+      {
+        "store_id": "MD-YI-DZ-002",
+        "district": "乙区",
+        "store_name": "东站",
+        "item_count": 6,
+        "item_ids": [
+          "LR-20261208-005",
+          "LR-20261208-006",
+          "LR-20261208-007",
+          "LR-20261208-008",
+          "LR-20261208-009",
+          "LR-20261208-010"
+        ]
+      }
+    ]
+  },
+  "attribution_movements": [
+    {
+      "rename_order_id": "RENAME-JIA-DZ-20261209-01",
+      "district": "甲区",
+      "from_store_id": "MD-JIA-DZ-001",
+      "to_store_id": "MD-JIA-DZ-007",
+      "new_store_name": "甲区东站",
+      "designated_business_dates": [
+        "2026-12-08"
+      ],
+      "moved_item_count": 4,
+      "moved_item_ids": [
+        "LR-20261208-001",
+        "LR-20261208-002",
+        "LR-20261208-003",
+        "LR-20261208-004"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "row_id": "ROW-V2-001",
+      "item_id": "LR-20261208-001",
+      "request_id": "REQ-20261208-001",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T08:12:00+08:00",
+      "intake_channel": "站点窗口",
+      "line_items": [
+        {
+          "doc_no": "JS-D20261208-001",
+          "title": "东站营业日报单",
+          "copies": 1
+        }
+      ],
+      "name_disambiguation": {
+        "requested_name": "东站",
+        "raw_district": null,
+        "candidate_store_ids": [
+          "MD-YI-DZ-002",
+          "MD-JIA-DZ-001"
+        ],
+        "candidate_districts": [
+          "乙区",
+          "甲区"
+        ],
+        "resolution_basis": "formal_receipt_geo_marker",
+        "receipt_id": "RCPT-FORMAL-JIA-DZ-20261208",
+        "geo_code": "GEO-JIA-DONGZHAN-01",
+        "geo_distance_km": 0.0,
+        "decision": "matched_store"
+      },
+      "evidence": {
+        "request_file": "evidence/requests/REQ-20261208-001.json",
+        "request_sha256": "c862095bb8fbfd78cd98f5c99c00fbcab314d461b3ea6e25b20c6a6a334b950e",
+        "receipt_file": "evidence/receipts/RCPT-FORMAL-JIA-DZ-20261208.json",
+        "receipt_sha256": "01caff558fe4df093bd736cadd15047ebc7271bf7cebbe0a58841a240f4a6c4c"
+      },
+      "status": "resolved",
+      "district": "甲区",
+      "store_id": "MD-JIA-DZ-007",
+      "store_name": "甲区东站",
+      "geo_code": "GEO-JIA-DONGZHAN-01",
+      "receipt_id": "RCPT-FORMAL-JIA-DZ-20261208",
+      "receipt_number": "HZ-JIA-20261208-0001",
+      "resolved_by": "store_profile_plus_formal_receipt_geo",
+      "attribution_change": {
+        "change": "historical_rename_reassignment",
+        "rename_order_id": "RENAME-JIA-DZ-20261209-01",
+        "from_store_id": "MD-JIA-DZ-001",
+        "to_store_id": "MD-JIA-DZ-007",
+        "new_store_name": "甲区东站",
+        "changed_at": "2026-12-09T20:15:00+08:00"
+      },
+      "source_row_id_v1": "ROW-V1-001"
+    },
+    {
+      "row_id": "ROW-V2-002",
+      "item_id": "LR-20261208-002",
+      "request_id": "REQ-20261208-002",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T09:03:00+08:00",
+      "intake_channel": "站点窗口",
+      "line_items": [
+        {
+          "doc_no": "JS-D20261208-002",
+          "title": "东站交接清单",
+          "copies": 2
+        }
+      ],
+      "name_disambiguation": {
+        "requested_name": "东站",
+        "raw_district": null,
+        "candidate_store_ids": [
+          "MD-YI-DZ-002",
+          "MD-JIA-DZ-001"
+        ],
+        "candidate_districts": [
+          "乙区",
+          "甲区"
+        ],
+        "resolution_basis": "formal_receipt_geo_marker",
+        "receipt_id": "RCPT-FORMAL-JIA-DZ-20261208",
+        "geo_code": "GEO-JIA-DONGZHAN-01",
+        "geo_distance_km": 0.0,
+        "decision": "matched_store"
+      },
+      "evidence": {
+        "request_file": "evidence/requests/REQ-20261208-002.json",
+        "request_sha256": "5294a0dd3ca0cda652a56b9781fc5bb9ba570bc7bcb36c95c43230d9eb44945d",
+        "receipt_file": "evidence/receipts/RCPT-FORMAL-JIA-DZ-20261208.json",
+        "receipt_sha256": "01caff558fe4df093bd736cadd15047ebc7271bf7cebbe0a58841a240f4a6c4c"
+      },
+      "status": "resolved",
+      "district": "甲区",
+      "store_id": "MD-JIA-DZ-007",
+      "store_name": "甲区东站",
+      "geo_code": "GEO-JIA-DONGZHAN-01",
+      "receipt_id": "RCPT-FORMAL-JIA-DZ-20261208",
+      "receipt_number": "HZ-JIA-20261208-0001",
+      "resolved_by": "store_profile_plus_formal_receipt_geo",
+      "attribution_change": {
+        "change": "historical_rename_reassignment",
+        "rename_order_id": "RENAME-JIA-DZ-20261209-01",
+        "from_store_id": "MD-JIA-DZ-001",
+        "to_store_id": "MD-JIA-DZ-007",
+        "new_store_name": "甲区东站",
+        "changed_at": "2026-12-09T20:15:00+08:00"
+      },
+      "source_row_id_v1": "ROW-V1-003"
+    },
+    {
+      "row_id": "ROW-V2-003",
+      "item_id": "LR-20261208-003",
+      "request_id": "REQ-20261208-003",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T10:27:00+08:00",
+      "intake_channel": "报送端系统",
+      "line_items": [
+        {
+          "doc_no": "JS-D20261208-003",
+          "title": "东站票据汇总表",
+          "copies": 1
+        }
+      ],
+      "name_disambiguation": {
+        "requested_name": "东站",
+        "raw_district": null,
+        "candidate_store_ids": [
+          "MD-YI-DZ-002",
+          "MD-JIA-DZ-001"
+        ],
+        "candidate_districts": [
+          "乙区",
+          "甲区"
+        ],
+        "resolution_basis": "formal_receipt_geo_marker",
+        "receipt_id": "RCPT-FORMAL-JIA-DZ-20261208",
+        "geo_code": "GEO-JIA-DONGZHAN-01",
+        "geo_distance_km": 0.0,
+        "decision": "matched_store"
+      },
+      "evidence": {
+        "request_file": "evidence/requests/REQ-20261208-003.json",
+        "request_sha256": "8497ccbe58f3a456a3185c7553eb1919e98c1c2c669ce6fa9ae319d88d4e76d3",
+        "receipt_file": "evidence/receipts/RCPT-FORMAL-JIA-DZ-20261208.json",
+        "receipt_sha256": "01caff558fe4df093bd736cadd15047ebc7271bf7cebbe0a58841a240f4a6c4c"
+      },
+      "status": "resolved",
+      "district": "甲区",
+      "store_id": "MD-JIA-DZ-007",
+      "store_name": "甲区东站",
+      "geo_code": "GEO-JIA-DONGZHAN-01",
+      "receipt_id": "RCPT-FORMAL-JIA-DZ-20261208",
+      "receipt_number": "HZ-JIA-20261208-0001",
+      "resolved_by": "store_profile_plus_formal_receipt_geo",
+      "attribution_change": {
+        "change": "historical_rename_reassignment",
+        "rename_order_id": "RENAME-JIA-DZ-20261209-01",
+        "from_store_id": "MD-JIA-DZ-001",
+        "to_store_id": "MD-JIA-DZ-007",
+        "new_store_name": "甲区东站",
+        "changed_at": "2026-12-09T20:15:00+08:00"
+      },
+      "source_row_id_v1": "ROW-V1-005"
+    },
+    {
+      "row_id": "ROW-V2-004",
+      "item_id": "LR-20261208-004",
+      "request_id": "REQ-20261208-004",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T11:15:00+08:00",
+      "intake_channel": "站点窗口",
+      "line_items": [
+        {
+          "doc_no": "JS-D20261208-004",
+          "title": "东站午间补报单",
+          "copies": 1
+        }
+      ],
+      "name_disambiguation": {
+        "requested_name": "东站",
+        "raw_district": null,
+        "candidate_store_ids": [
+          "MD-YI-DZ-002",
+          "MD-JIA-DZ-001"
+        ],
+        "candidate_districts": [
+          "乙区",
+          "甲区"
+        ],
+        "resolution_basis": "formal_receipt_geo_marker",
+        "receipt_id": "RCPT-FORMAL-JIA-DZ-20261208",
+        "geo_code": "GEO-JIA-DONGZHAN-01",
+        "geo_distance_km": 0.0,
+        "decision": "matched_store"
+      },
+      "evidence": {
+        "request_file": "evidence/requests/REQ-20261208-004.json",
+        "request_sha256": "a60665fe3f0873c9687b4b5a55bc0aecff5790ef13556bd360899ad8b8ef2c40",
+        "receipt_file": "evidence/receipts/RCPT-FORMAL-JIA-DZ-20261208.json",
+        "receipt_sha256": "01caff558fe4df093bd736cadd15047ebc7271bf7cebbe0a58841a240f4a6c4c"
+      },
+      "status": "resolved",
+      "district": "甲区",
+      "store_id": "MD-JIA-DZ-007",
+      "store_name": "甲区东站",
+      "geo_code": "GEO-JIA-DONGZHAN-01",
+      "receipt_id": "RCPT-FORMAL-JIA-DZ-20261208",
+      "receipt_number": "HZ-JIA-20261208-0001",
+      "resolved_by": "store_profile_plus_formal_receipt_geo",
+      "attribution_change": {
+        "change": "historical_rename_reassignment",
+        "rename_order_id": "RENAME-JIA-DZ-20261209-01",
+        "from_store_id": "MD-JIA-DZ-001",
+        "to_store_id": "MD-JIA-DZ-007",
+        "new_store_name": "甲区东站",
+        "changed_at": "2026-12-09T20:15:00+08:00"
+      },
+      "source_row_id_v1": "ROW-V1-007"
+    },
+    {
+      "row_id": "ROW-V2-005",
+      "item_id": "LR-20261208-005",
+      "request_id": "REQ-20261208-005",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T08:40:00+08:00",
+      "intake_channel": "站点窗口",
+      "line_items": [
+        {
+          "doc_no": "JS-D20261208-005",
+          "title": "东站营业日报单",
+          "copies": 1
+        }
+      ],
+      "name_disambiguation": {
+        "requested_name": "东站",
+        "raw_district": null,
+        "candidate_store_ids": [
+          "MD-YI-DZ-002",
+          "MD-JIA-DZ-001"
+        ],
+        "candidate_districts": [
+          "乙区",
+          "甲区"
+        ],
+        "resolution_basis": "formal_receipt_geo_marker",
+        "receipt_id": "RCPT-FORMAL-YI-DZ-20261208",
+        "geo_code": "GEO-YI-DONGZHAN-02",
+        "geo_distance_km": 0.0,
+        "decision": "matched_store"
+      },
+      "evidence": {
+        "request_file": "evidence/requests/REQ-20261208-005.json",
+        "request_sha256": "30073c4a98715319bec21e4fc4bf8b9bd3940ce053ff9fa1c31098212b53e23a",
+        "receipt_file": "evidence/receipts/RCPT-FORMAL-YI-DZ-20261208.json",
+        "receipt_sha256": "add75405e9f59861244c69d9e220c09ac23892b40a2c531ee94b44c9329a1898"
+      },
+      "status": "resolved",
+      "district": "乙区",
+      "store_id": "MD-YI-DZ-002",
+      "store_name": "东站",
+      "geo_code": "GEO-YI-DONGZHAN-02",
+      "receipt_id": "RCPT-FORMAL-YI-DZ-20261208",
+      "receipt_number": "HZ-YI-20261208-0002",
+      "resolved_by": "store_profile_plus_formal_receipt_geo"
+    },
+    {
+      "row_id": "ROW-V2-006",
+      "item_id": "LR-20261208-006",
+      "request_id": "REQ-20261208-006",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T09:52:00+08:00",
+      "intake_channel": "报送端系统",
+      "line_items": [
+        {
+          "doc_no": "JS-D20261208-006",
+          "title": "东站到货登记",
+          "copies": 1
+        }
+      ],
+      "name_disambiguation": {
+        "requested_name": "东站",
+        "raw_district": null,
+        "candidate_store_ids": [
+          "MD-YI-DZ-002",
+          "MD-JIA-DZ-001"
+        ],
+        "candidate_districts": [
+          "乙区",
+          "甲区"
+        ],
+        "resolution_basis": "formal_receipt_geo_marker",
+        "receipt_id": "RCPT-FORMAL-YI-DZ-20261208",
+        "geo_code": "GEO-YI-DONGZHAN-02",
+        "geo_distance_km": 0.0,
+        "decision": "matched_store"
+      },
+      "evidence": {
+        "request_file": "evidence/requests/REQ-20261208-006.json",
+        "request_sha256": "b46f1a195b8c06441cbb27eb04a5448c9fe3fbb18f5b953f9c0cc4d5694b1a73",
+        "receipt_file": "evidence/receipts/RCPT-FORMAL-YI-DZ-20261208.json",
+        "receipt_sha256": "add75405e9f59861244c69d9e220c09ac23892b40a2c531ee94b44c9329a1898"
+      },
+      "status": "resolved",
+      "district": "乙区",
+      "store_id": "MD-YI-DZ-002",
+      "store_name": "东站",
+      "geo_code": "GEO-YI-DONGZHAN-02",
+      "receipt_id": "RCPT-FORMAL-YI-DZ-20261208",
+      "receipt_number": "HZ-YI-20261208-0002",
+      "resolved_by": "store_profile_plus_formal_receipt_geo"
+    },
+    {
+      "row_id": "ROW-V2-007",
+      "item_id": "LR-20261208-007",
+      "request_id": "REQ-20261208-007",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T11:08:00+08:00",
+      "intake_channel": "站点窗口",
+      "line_items": [
+        {
+          "doc_no": "JS-D20261208-007",
+          "title": "东站费用凭证",
+          "copies": 3
+        }
+      ],
+      "name_disambiguation": {
+        "requested_name": "东站",
+        "raw_district": null,
+        "candidate_store_ids": [
+          "MD-YI-DZ-002",
+          "MD-JIA-DZ-001"
+        ],
+        "candidate_districts": [
+          "乙区",
+          "甲区"
+        ],
+        "resolution_basis": "formal_receipt_geo_marker",
+        "receipt_id": "RCPT-FORMAL-YI-DZ-20261208",
+        "geo_code": "GEO-YI-DONGZHAN-02",
+        "geo_distance_km": 0.0,
+        "decision": "matched_store"
+      },
+      "evidence": {
+        "request_file": "evidence/requests/REQ-20261208-007.json",
+        "request_sha256": "a47befe454b9edadc45dc7655d46156503947776d598e96beaf81bebcac18b30",
+        "receipt_file": "evidence/receipts/RCPT-FORMAL-YI-DZ-20261208.json",
+        "receipt_sha256": "add75405e9f59861244c69d9e220c09ac23892b40a2c531ee94b44c9329a1898"
+      },
+      "status": "resolved",
+      "district": "乙区",
+      "store_id": "MD-YI-DZ-002",
+      "store_name": "东站",
+      "geo_code": "GEO-YI-DONGZHAN-02",
+      "receipt_id": "RCPT-FORMAL-YI-DZ-20261208",
+      "receipt_number": "HZ-YI-20261208-0002",
+      "resolved_by": "store_profile_plus_formal_receipt_geo"
+    },
+    {
+      "row_id": "ROW-V2-008",
+      "item_id": "LR-20261208-008",
+      "request_id": "REQ-20261208-008",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T12:31:00+08:00",
+      "intake_channel": "站点窗口",
+      "line_items": [
+        {
+          "doc_no": "JS-D20261208-008",
+          "title": "东站午后交接单",
+          "copies": 1
+        }
+      ],
+      "name_disambiguation": {
+        "requested_name": "东站",
+        "raw_district": null,
+        "candidate_store_ids": [
+          "MD-YI-DZ-002",
+          "MD-JIA-DZ-001"
+        ],
+        "candidate_districts": [
+          "乙区",
+          "甲区"
+        ],
+        "resolution_basis": "formal_receipt_geo_marker",
+        "receipt_id": "RCPT-FORMAL-YI-DZ-20261208",
+        "geo_code": "GEO-YI-DONGZHAN-02",
+        "geo_distance_km": 0.0,
+        "decision": "matched_store"
+      },
+      "evidence": {
+        "request_file": "evidence/requests/REQ-20261208-008.json",
+        "request_sha256": "219e15bfb67628bad34be5fa81041b59ba9daa1ca82180c84e3f2e8559813692",
+        "receipt_file": "evidence/receipts/RCPT-FORMAL-YI-DZ-20261208.json",
+        "receipt_sha256": "add75405e9f59861244c69d9e220c09ac23892b40a2c531ee94b44c9329a1898"
+      },
+      "status": "resolved",
+      "district": "乙区",
+      "store_id": "MD-YI-DZ-002",
+      "store_name": "东站",
+      "geo_code": "GEO-YI-DONGZHAN-02",
+      "receipt_id": "RCPT-FORMAL-YI-DZ-20261208",
+      "receipt_number": "HZ-YI-20261208-0002",
+      "resolved_by": "store_profile_plus_formal_receipt_geo"
+    },
+    {
+      "row_id": "ROW-V2-009",
+      "item_id": "LR-20261208-009",
+      "request_id": "REQ-20261208-009",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T13:44:00+08:00",
+      "intake_channel": "报送端系统",
+      "line_items": [
+        {
+          "doc_no": "JS-D20261208-009",
+          "title": "东站异常说明",
+          "copies": 1
+        }
+      ],
+      "name_disambiguation": {
+        "requested_name": "东站",
+        "raw_district": null,
+        "candidate_store_ids": [
+          "MD-YI-DZ-002",
+          "MD-JIA-DZ-001"
+        ],
+        "candidate_districts": [
+          "乙区",
+          "甲区"
+        ],
+        "resolution_basis": "formal_receipt_geo_marker",
+        "receipt_id": "RCPT-FORMAL-YI-DZ-20261208",
+        "geo_code": "GEO-YI-DONGZHAN-02",
+        "geo_distance_km": 0.0,
+        "decision": "matched_store"
+      },
+      "evidence": {
+        "request_file": "evidence/requests/REQ-20261208-009.json",
+        "request_sha256": "381eaa9da27c066818d0310ad07a1e50ede1c02f646b0920361e6b897d306b59",
+        "receipt_file": "evidence/receipts/RCPT-FORMAL-YI-DZ-20261208.json",
+        "receipt_sha256": "add75405e9f59861244c69d9e220c09ac23892b40a2c531ee94b44c9329a1898"
+      },
+      "status": "resolved",
+      "district": "乙区",
+      "store_id": "MD-YI-DZ-002",
+      "store_name": "东站",
+      "geo_code": "GEO-YI-DONGZHAN-02",
+      "receipt_id": "RCPT-FORMAL-YI-DZ-20261208",
+      "receipt_number": "HZ-YI-20261208-0002",
+      "resolved_by": "store_profile_plus_formal_receipt_geo"
+    },
+    {
+      "row_id": "ROW-V2-010",
+      "item_id": "LR-20261208-010",
+      "request_id": "REQ-20261208-010",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T14:56:00+08:00",
+      "intake_channel": "站点窗口",
+      "line_items": [
+        {
+          "doc_no": "JS-D20261208-010",
+          "title": "东站下班前汇总",
+          "copies": 1
+        }
+      ],
+      "name_disambiguation": {
+        "requested_name": "东站",
+        "raw_district": null,
+        "candidate_store_ids": [
+          "MD-YI-DZ-002",
+          "MD-JIA-DZ-001"
+        ],
+        "candidate_districts": [
+          "乙区",
+          "甲区"
+        ],
+        "resolution_basis": "formal_receipt_geo_marker",
+        "receipt_id": "RCPT-FORMAL-YI-DZ-20261208",
+        "geo_code": "GEO-YI-DONGZHAN-02",
+        "geo_distance_km": 0.0,
+        "decision": "matched_store"
+      },
+      "evidence": {
+        "request_file": "evidence/requests/REQ-20261208-010.json",
+        "request_sha256": "7a8cac76f637de4e8c70c24af55da6962c4241c12721e7437d753b21a8735e5c",
+        "receipt_file": "evidence/receipts/RCPT-FORMAL-YI-DZ-20261208.json",
+        "receipt_sha256": "add75405e9f59861244c69d9e220c09ac23892b40a2c531ee94b44c9329a1898"
+      },
+      "status": "resolved",
+      "district": "乙区",
+      "store_id": "MD-YI-DZ-002",
+      "store_name": "东站",
+      "geo_code": "GEO-YI-DONGZHAN-02",
+      "receipt_id": "RCPT-FORMAL-YI-DZ-20261208",
+      "receipt_number": "HZ-YI-20261208-0002",
+      "resolved_by": "store_profile_plus_formal_receipt_geo"
+    }
+  ],
+  "pending_rows": [
+    {
+      "row_id": "ROW-V2-PEND-001",
+      "item_id": "LR-20261208-011",
+      "request_id": "REQ-20261208-011",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T15:22:00+08:00",
+      "intake_channel": "系统投递",
+      "line_items": [
+        {
+          "doc_no": "JS-D20261208-011",
+          "title": "未注明行政区的东站来件",
+          "copies": 1
+        }
+      ],
+      "name_disambiguation": {
+        "requested_name": "东站",
+        "raw_district": null,
+        "candidate_store_ids": [
+          "MD-YI-DZ-002",
+          "MD-JIA-DZ-001"
+        ],
+        "candidate_districts": [
+          "乙区",
+          "甲区"
+        ],
+        "resolution_basis": null,
+        "receipt_id": null,
+        "geo_code": null,
+        "geo_distance_km": null,
+        "decision": null
+      },
+      "evidence": {
+        "request_file": "evidence/requests/REQ-20261208-011.json",
+        "request_sha256": "994fcae5c8ee54202c32fb64c7ae537c0c9cef61da3750e03edb144793c3414d",
+        "receipt_file": null,
+        "receipt_sha256": null
+      },
+      "status": "pending_district_verification",
+      "district": null,
+      "store_id": null,
+      "store_name": "东站",
+      "geo_code": null,
+      "receipt_id": null,
+      "resolved_by": null,
+      "pending_reason": "来件缺区：原始请求未填写行政区，且没有覆盖该件的带地理标识正式回执，无法在两家同名「东站」间判定。",
+      "review_action": "核实行政区并补充可匹配门店档案地理标识的正式回执后再归属"
+    }
+  ],
+  "notes": [
+    "依据已签批的甲区历史更名 RENAME-JIA-DZ-20261209-01，指定业务日 2026-12-08 的 4 件来件由原稳定 ID MD-JIA-DZ-001 转归新稳定 ID MD-JIA-DZ-007。",
+    "乙区 MD-YI-DZ-002 的 6 件归属不变。",
+    "缺区行 LR-20261208-011 继续待核。",
+    "v1 财务快照保持旧归属可重开；本次仅对真正受影响的归属与期间生成定向重发包，不整报重发。",
+    "首次未区分同名行的原始请求与两份正式回执证据完整保留于 evidence 目录并登记哈希。"
+  ]
+}

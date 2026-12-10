@@ -1,0 +1,22 @@
+{
+  "schema": "gsb.daily_report.rename_orders/v1",
+  "description": "甲区东站历史更名签批。签批时间晚于 2026-12-08 同日来件入仓；明确指定 2026-12-08 上报业务日的归属由原稳定 ID 转到另一家稳定 ID。",
+  "orders": [
+    {
+      "rename_order_id": "RENAME-JIA-DZ-20261209-01",
+      "title": "甲区东站历史更名签批",
+      "district": "甲区",
+      "signed_at": "2026-12-09T19:40:00+08:00",
+      "signed_by": ["甲区档案管理处", "财务报备窗口"],
+      "signature_ref": "SIGN-RENAME-JIA-DZ-20261209",
+      "name_before": "东站",
+      "old_store_id": "MD-JIA-DZ-001",
+      "new_store_id": "MD-JIA-DZ-007",
+      "historical": true,
+      "designated_business_dates": ["2026-12-08"],
+      "designated_periods": ["2026-12-08"],
+      "timing_rule": "更名签批晚于指定业务日的同日来件入仓；仅重发归属与期间真正受影响的行。",
+      "directive": "指定上报业务日 2026-12-08 的日报中，原挂在甲区原稳定 ID MD-JIA-DZ-001 下的来件，统一转归新稳定 ID MD-JIA-DZ-007；乙区 MD-YI-DZ-002 不受影响。"
+    }
+  ]
+}

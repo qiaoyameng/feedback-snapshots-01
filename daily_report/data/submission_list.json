@@ -1,0 +1,207 @@
+{
+  "schema": "gsb.daily_report.submission_list/v1",
+  "list_id": "SB-LIST-20261208",
+  "description": "上报清单（同日来件入仓记录）。原始请求只写同名「东站」、未带行政区；甲、乙归属以后续两份带地理标识的正式回执为准。LR-20261208-011 为缺区行，且无匹配的正式地理回执。",
+  "business_date": "2026-12-08",
+  "items": [
+    {
+      "item_id": "LR-20261208-001",
+      "request_id": "REQ-20261208-001",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T08:12:00+08:00",
+      "intake_channel": "站点窗口",
+      "raw_request": {
+        "request_id": "REQ-20261208-001",
+        "submitted_at": "2026-12-08T08:10:00+08:00",
+        "target_store_name": "东站",
+        "district": null,
+        "request_type": "日报来件上报",
+        "documents": [
+          {"doc_no": "JS-D20261208-001", "title": "东站营业日报单", "copies": 1}
+        ],
+        "raw_text": "请将本日来件并入东站日报。"
+      }
+    },
+    {
+      "item_id": "LR-20261208-002",
+      "request_id": "REQ-20261208-002",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T09:03:00+08:00",
+      "intake_channel": "站点窗口",
+      "raw_request": {
+        "request_id": "REQ-20261208-002",
+        "submitted_at": "2026-12-08T09:00:00+08:00",
+        "target_store_name": "东站",
+        "district": null,
+        "request_type": "日报来件上报",
+        "documents": [
+          {"doc_no": "JS-D20261208-002", "title": "东站交接清单", "copies": 2}
+        ],
+        "raw_text": "东站上午批次来件，附交接清单两份。"
+      }
+    },
+    {
+      "item_id": "LR-20261208-003",
+      "request_id": "REQ-20261208-003",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T10:27:00+08:00",
+      "intake_channel": "报送端系统",
+      "raw_request": {
+        "request_id": "REQ-20261208-003",
+        "submitted_at": "2026-12-08T10:20:00+08:00",
+        "target_store_name": "东站",
+        "district": null,
+        "request_type": "日报来件上报",
+        "documents": [
+          {"doc_no": "JS-D20261208-003", "title": "东站票据汇总表", "copies": 1}
+        ],
+        "raw_text": "东站票据汇总，随日报合并。"
+      }
+    },
+    {
+      "item_id": "LR-20261208-004",
+      "request_id": "REQ-20261208-004",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T11:15:00+08:00",
+      "intake_channel": "站点窗口",
+      "raw_request": {
+        "request_id": "REQ-20261208-004",
+        "submitted_at": "2026-12-08T11:10:00+08:00",
+        "target_store_name": "东站",
+        "district": null,
+        "request_type": "日报来件上报",
+        "documents": [
+          {"doc_no": "JS-D20261208-004", "title": "东站午间补报单", "copies": 1}
+        ],
+        "raw_text": "东站午间补报一件，请计入本日日报。"
+      }
+    },
+    {
+      "item_id": "LR-20261208-005",
+      "request_id": "REQ-20261208-005",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T08:40:00+08:00",
+      "intake_channel": "站点窗口",
+      "raw_request": {
+        "request_id": "REQ-20261208-005",
+        "submitted_at": "2026-12-08T08:35:00+08:00",
+        "target_store_name": "东站",
+        "district": null,
+        "request_type": "日报来件上报",
+        "documents": [
+          {"doc_no": "JS-D20261208-005", "title": "东站营业日报单", "copies": 1}
+        ],
+        "raw_text": "东站早班来件，并入今日日报。"
+      }
+    },
+    {
+      "item_id": "LR-20261208-006",
+      "request_id": "REQ-20261208-006",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T09:52:00+08:00",
+      "intake_channel": "报送端系统",
+      "raw_request": {
+        "request_id": "REQ-20261208-006",
+        "submitted_at": "2026-12-08T09:45:00+08:00",
+        "target_store_name": "东站",
+        "district": null,
+        "request_type": "日报来件上报",
+        "documents": [
+          {"doc_no": "JS-D20261208-006", "title": "东站到货登记", "copies": 1}
+        ],
+        "raw_text": "东站到货登记一份。"
+      }
+    },
+    {
+      "item_id": "LR-20261208-007",
+      "request_id": "REQ-20261208-007",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T11:08:00+08:00",
+      "intake_channel": "站点窗口",
+      "raw_request": {
+        "request_id": "REQ-20261208-007",
+        "submitted_at": "2026-12-08T11:00:00+08:00",
+        "target_store_name": "东站",
+        "district": null,
+        "request_type": "日报来件上报",
+        "documents": [
+          {"doc_no": "JS-D20261208-007", "title": "东站费用凭证", "copies": 3}
+        ],
+        "raw_text": "东站费用凭证三张，随日报上报。"
+      }
+    },
+    {
+      "item_id": "LR-20261208-008",
+      "request_id": "REQ-20261208-008",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T12:31:00+08:00",
+      "intake_channel": "站点窗口",
+      "raw_request": {
+        "request_id": "REQ-20261208-008",
+        "submitted_at": "2026-12-08T12:25:00+08:00",
+        "target_store_name": "东站",
+        "district": null,
+        "request_type": "日报来件上报",
+        "documents": [
+          {"doc_no": "JS-D20261208-008", "title": "东站午后交接单", "copies": 1}
+        ],
+        "raw_text": "东站午后交接单。"
+      }
+    },
+    {
+      "item_id": "LR-20261208-009",
+      "request_id": "REQ-20261208-009",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T13:44:00+08:00",
+      "intake_channel": "报送端系统",
+      "raw_request": {
+        "request_id": "REQ-20261208-009",
+        "submitted_at": "2026-12-08T13:40:00+08:00",
+        "target_store_name": "东站",
+        "district": null,
+        "request_type": "日报来件上报",
+        "documents": [
+          {"doc_no": "JS-D20261208-009", "title": "东站异常说明", "copies": 1}
+        ],
+        "raw_text": "东站一份异常情况说明，请并入。"
+      }
+    },
+    {
+      "item_id": "LR-20261208-010",
+      "request_id": "REQ-20261208-010",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T14:56:00+08:00",
+      "intake_channel": "站点窗口",
+      "raw_request": {
+        "request_id": "REQ-20261208-010",
+        "submitted_at": "2026-12-08T14:50:00+08:00",
+        "target_store_name": "东站",
+        "district": null,
+        "request_type": "日报来件上报",
+        "documents": [
+          {"doc_no": "JS-D20261208-010", "title": "东站下班前汇总", "copies": 1}
+        ],
+        "raw_text": "东站下班前最后一批汇总。"
+      }
+    },
+    {
+      "item_id": "LR-20261208-011",
+      "request_id": "REQ-20261208-011",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T15:22:00+08:00",
+      "intake_channel": "系统投递",
+      "raw_request": {
+        "request_id": "REQ-20261208-011",
+        "submitted_at": "2026-12-08T15:21:00+08:00",
+        "target_store_name": "东站",
+        "district": null,
+        "request_type": "日报来件上报",
+        "documents": [
+          {"doc_no": "JS-D20261208-011", "title": "未注明行政区的东站来件", "copies": 1}
+        ],
+        "raw_text": "东站来件，系统未采集到行政区字段，暂无法确认甲区还是乙区。"
+      },
+      "intake_note": "入仓时缺区：请求中 district 为空；未检索到对应的带地理标识正式回执。"
+    }
+  ]
+}

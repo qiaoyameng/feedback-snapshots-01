@@ -1,0 +1,15 @@
+{
+  "schema": "gsb.daily_report.archive_manifest/v1",
+  "generated_at": "2026-12-09T20:15:00+08:00",
+  "immutable_policy": "已发送财务的日报快照只写一次；重开读取本文件，任何后续更名与重发均不回写。",
+  "files": [
+    {
+      "path": "archive/finance/daily_report_2026-12-08_v1.json",
+      "role": "finance_sent_snapshot_v1",
+      "report_id": "DAILY-REPORT-20261208-V1",
+      "sent_at": "2026-12-08T18:30:00+08:00",
+      "sha256": "b16d4e826a0d8c3c7c35109b4cbfd3713a9c02b3afe612fd46aeb1f998395c30",
+      "bytes": 19648
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "evidence_kind": "formal_receipt",
+  "evidence_id": "RCPT-FORMAL-JIA-DZ-20261208",
+  "captured_at": "2026-12-08T11:40:00+08:00",
+  "preservation_note": "带地理标识的正式回执原件证据，用于区分甲、乙同名门店。",
+  "payload": {
+    "receipt_id": "RCPT-FORMAL-JIA-DZ-20261208",
+    "receipt_number": "HZ-JIA-20261208-0001",
+    "receipt_type": "formal_official",
+    "title": "东站来件正式回执（甲区）",
+    "issued_by": "甲区东站收件窗口",
+    "issued_at": "2026-12-08T11:40:00+08:00",
+    "business_date": "2026-12-08",
+    "geo_marker": {
+      "geo_code": "GEO-JIA-DONGZHAN-01",
+      "lat": 23.12911,
+      "lng": 113.26438,
+      "geohash": "ws0e7k2x",
+      "marker_source": "正式回执落款地理标识"
+    },
+    "seal_id": "SEAL-JIA-DONGZHAN-001",
+    "acknowledges_item_ids": [
+      "LR-20261208-001",
+      "LR-20261208-002",
+      "LR-20261208-003",
+      "LR-20261208-004"
+    ],
+    "acknowledges_request_ids": [
+      "REQ-20261208-001",
+      "REQ-20261208-002",
+      "REQ-20261208-003",
+      "REQ-20261208-004"
+    ]
+  }
+}

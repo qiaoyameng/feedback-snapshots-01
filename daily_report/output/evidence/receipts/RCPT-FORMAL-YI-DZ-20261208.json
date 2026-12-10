@@ -1,0 +1,39 @@
+{
+  "evidence_kind": "formal_receipt",
+  "evidence_id": "RCPT-FORMAL-YI-DZ-20261208",
+  "captured_at": "2026-12-08T15:10:00+08:00",
+  "preservation_note": "带地理标识的正式回执原件证据，用于区分甲、乙同名门店。",
+  "payload": {
+    "receipt_id": "RCPT-FORMAL-YI-DZ-20261208",
+    "receipt_number": "HZ-YI-20261208-0002",
+    "receipt_type": "formal_official",
+    "title": "东站来件正式回执（乙区）",
+    "issued_by": "乙区东站收件窗口",
+    "issued_at": "2026-12-08T15:10:00+08:00",
+    "business_date": "2026-12-08",
+    "geo_marker": {
+      "geo_code": "GEO-YI-DONGZHAN-02",
+      "lat": 22.54309,
+      "lng": 114.05786,
+      "geohash": "wm6w9k3p",
+      "marker_source": "正式回执落款地理标识"
+    },
+    "seal_id": "SEAL-YI-DONGZHAN-002",
+    "acknowledges_item_ids": [
+      "LR-20261208-005",
+      "LR-20261208-006",
+      "LR-20261208-007",
+      "LR-20261208-008",
+      "LR-20261208-009",
+      "LR-20261208-010"
+    ],
+    "acknowledges_request_ids": [
+      "REQ-20261208-005",
+      "REQ-20261208-006",
+      "REQ-20261208-007",
+      "REQ-20261208-008",
+      "REQ-20261208-009",
+      "REQ-20261208-010"
+    ]
+  }
+}

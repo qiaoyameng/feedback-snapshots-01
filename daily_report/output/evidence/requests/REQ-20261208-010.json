@@ -1,0 +1,22 @@
+{
+  "evidence_kind": "original_request",
+  "evidence_id": "REQ-20261208-010",
+  "source_item_id": "LR-20261208-010",
+  "captured_at": "2026-12-08T14:50:00+08:00",
+  "preservation_note": "首次未区分同名「东站」时的原始请求，原样留存，不随更名改写。",
+  "payload": {
+    "request_id": "REQ-20261208-010",
+    "submitted_at": "2026-12-08T14:50:00+08:00",
+    "target_store_name": "东站",
+    "district": null,
+    "request_type": "日报来件上报",
+    "documents": [
+      {
+        "doc_no": "JS-D20261208-010",
+        "title": "东站下班前汇总",
+        "copies": 1
+      }
+    ],
+    "raw_text": "东站下班前最后一批汇总。"
+  }
+}

@@ -1,0 +1,15 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative "../lib/daily_report"
+
+begin
+  exit DailyReport::CLI.run(ARGV)
+rescue DailyReport::ScenarioError => e
+  warn "错误: #{e.message}"
+  exit 1
+rescue OptionParser::InvalidOption => e
+  warn e.message
+  warn "运行 `ruby bin/daily_report help` 查看用法。"
+  exit 2
+end

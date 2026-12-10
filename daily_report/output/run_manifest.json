@@ -1,0 +1,121 @@
+{
+  "schema": "gsb.daily_report.run_manifest/v1",
+  "generated_at": "2026-12-09T20:15:00+08:00",
+  "pipeline": "DailyReport::Pipeline",
+  "pipeline_version": "1.0.0",
+  "ruby_version": "3.3.12",
+  "data_inputs": [
+    {
+      "file": "data/store_profiles.json",
+      "sha256": "6e2f44382614e5b7c37716f6706789e60d0c49418e57cb3c1410646fca294595",
+      "bytes": 1911
+    },
+    {
+      "file": "data/receipts.json",
+      "sha256": "cff141c56e334d4caa6120e809c397c5809960ed4c826f819f1df1aba08883a5",
+      "bytes": 2116
+    },
+    {
+      "file": "data/submission_list.json",
+      "sha256": "f743623d0157b655960342386b5790914b7ecb69d1b6a8121c5d55196acea49f",
+      "bytes": 7613
+    },
+    {
+      "file": "data/rename_orders.json",
+      "sha256": "b13fc875ab82faa712cbe6843698529a099bf56187f76dc5e07d1a6a63cd0928",
+      "bytes": 1143
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "archive/finance/daily_report_2026-12-08_v1.json",
+      "exists": true,
+      "sha256": "b16d4e826a0d8c3c7c35109b4cbfd3713a9c02b3afe612fd46aeb1f998395c30",
+      "bytes": 19648
+    },
+    {
+      "path": "archive/finance/archive_manifest.json",
+      "exists": true,
+      "sha256": "49dcfdc297740a65cce792c6847b0268598d626514e16400690f4d63cfd82b02",
+      "bytes": 574
+    },
+    {
+      "path": "evidence/evidence_manifest.json",
+      "exists": true,
+      "sha256": "7ae0c33e26ef45683e0b76979b89df7423e165faf7de695023362ed31365ac83",
+      "bytes": 3945
+    },
+    {
+      "path": "reports/daily_report_2026-12-08_v2.json",
+      "exists": true,
+      "sha256": "43d6d08aa677fd3c09893c0103db6aed0db82e57ca2a31f3ff838593dadeea78",
+      "bytes": 21700
+    },
+    {
+      "path": "resend/resend_2026-12-08_RENAME-JIA-DZ-20261209-01.json",
+      "exists": true,
+      "sha256": "4c2794d710bd2e8a3a92c8c505c576c39a3bb5e70dc8bf85c6f0b6c1f84b68f2",
+      "bytes": 6460
+    },
+    {
+      "path": "review/pending_verification_2026-12-08.json",
+      "exists": true,
+      "sha256": "a48a9d1ea0fc3f84b746355f35c29581b49872301488de711b530d915bb434c3",
+      "bytes": 1764
+    },
+    {
+      "path": "reports/daily_report_2026-12-08_v2.csv",
+      "exists": true,
+      "sha256": "6d2423efb4dd4b7a2135faf3b642bcefac2f5c6ec7df8afa5536f6c8bf746f6c",
+      "bytes": 5319
+    },
+    {
+      "path": "reports/daily_report_2026-12-08_v2.md",
+      "exists": true,
+      "sha256": "451e0534224d3a393a42078dd1582b46c24aeea05b452398d5ff5e2a58931bd3",
+      "bytes": 4882
+    },
+    {
+      "path": "reports/daily_report_2026-12-08_v1_finance.csv",
+      "exists": true,
+      "sha256": "b8e80b084534c11618b3f089fbc8ddd3e77b691ce3d1530c9734a9c5c7db4901",
+      "bytes": 5043
+    },
+    {
+      "path": "reports/daily_report_2026-12-08_v1_finance.md",
+      "exists": true,
+      "sha256": "5faff0820e874e681f061d8f3db33e2a5e42c1e166c81888e29a60716c1b737b",
+      "bytes": 4670
+    },
+    {
+      "path": "resend/resend_notice_2026-12-08.md",
+      "exists": true,
+      "sha256": "1e685c02b5dd02bd5a39fa5c7cfc088fe1d2b9b0d4cc11ae2c1c2b14b7230650",
+      "bytes": 1551
+    },
+    {
+      "path": "review/pending_verification_2026-12-08.csv",
+      "exists": true,
+      "sha256": "da11ed4e12fa2283689d49ab63544ce31b67a3f0e05405c8d679590d51f3a739",
+      "bytes": 830
+    },
+    {
+      "path": "review/pending_verification_2026-12-08.md",
+      "exists": true,
+      "sha256": "e5774188a16e7962656e4f9e324bce37249b92844d92cd24366fc3c05115bfc3",
+      "bytes": 693
+    }
+  ],
+  "counts": {
+    "business_date": "2026-12-08",
+    "v1_jia_old_id_rows": 4,
+    "v1_yi_rows": 6,
+    "v1_pending_rows": 1,
+    "v2_jia_new_id_rows": 4,
+    "v2_jia_old_id_rows": 0,
+    "v2_yi_rows": 6,
+    "v2_pending_rows": 1,
+    "resend_corrections": 4,
+    "evidence_files": 13
+  }
+}

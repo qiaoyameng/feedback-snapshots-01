@@ -1,0 +1,55 @@
+{
+  "schema": "gsb.daily_report/pending_review/v1",
+  "business_date": "2026-12-08",
+  "generated_at": "2026-12-09T20:15:00+08:00",
+  "pending_count": 1,
+  "rows": [
+    {
+      "row_id": "ROW-V2-PEND-001",
+      "item_id": "LR-20261208-011",
+      "request_id": "REQ-20261208-011",
+      "business_date": "2026-12-08",
+      "warehoused_at": "2026-12-08T15:22:00+08:00",
+      "intake_channel": "系统投递",
+      "line_items": [
+        {
+          "doc_no": "JS-D20261208-011",
+          "title": "未注明行政区的东站来件",
+          "copies": 1
+        }
+      ],
+      "name_disambiguation": {
+        "requested_name": "东站",
+        "raw_district": null,
+        "candidate_store_ids": [
+          "MD-YI-DZ-002",
+          "MD-JIA-DZ-001"
+        ],
+        "candidate_districts": [
+          "乙区",
+          "甲区"
+        ],
+        "resolution_basis": null,
+        "receipt_id": null,
+        "geo_code": null,
+        "geo_distance_km": null,
+        "decision": null
+      },
+      "evidence": {
+        "request_file": "evidence/requests/REQ-20261208-011.json",
+        "request_sha256": "994fcae5c8ee54202c32fb64c7ae537c0c9cef61da3750e03edb144793c3414d",
+        "receipt_file": null,
+        "receipt_sha256": null
+      },
+      "status": "pending_district_verification",
+      "district": null,
+      "store_id": null,
+      "store_name": "东站",
+      "geo_code": null,
+      "receipt_id": null,
+      "resolved_by": null,
+      "pending_reason": "来件缺区：原始请求未填写行政区，且没有覆盖该件的带地理标识正式回执，无法在两家同名「东站」间判定。",
+      "review_action": "核实行政区并补充可匹配门店档案地理标识的正式回执后再归属"
+    }
+  ]
+}

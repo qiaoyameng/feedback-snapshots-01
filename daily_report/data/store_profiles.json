@@ -1,0 +1,62 @@
+{
+  "schema": "gsb.daily_report.store_profiles/v1",
+  "description": "门店档案：稳定 ID 为主键；甲、乙两区各有一家同名「东站」，甲区东站后经历史更名签批转入新稳定 ID。",
+  "updated_at": "2026-12-09T20:00:00+08:00",
+  "stores": [
+    {
+      "store_id": "MD-JIA-DZ-001",
+      "name": "东站",
+      "name_history": ["东站"],
+      "district": "甲区",
+      "district_code": "JIA",
+      "stable_id": true,
+      "registered_at": "2024-03-01T09:00:00+08:00",
+      "geo_marker": {
+        "geo_code": "GEO-JIA-DONGZHAN-01",
+        "lat": 23.129110,
+        "lng": 113.264380,
+        "geohash": "ws0e7k2x",
+        "address": "甲区东站路1号"
+      },
+      "status": "historical_predecessor",
+      "renamed_to_store_id": "MD-JIA-DZ-007",
+      "rename_order_id": "RENAME-JIA-DZ-20261209-01"
+    },
+    {
+      "store_id": "MD-JIA-DZ-007",
+      "name": "甲区东站",
+      "name_history": ["东站", "甲区东站"],
+      "district": "甲区",
+      "district_code": "JIA",
+      "stable_id": true,
+      "registered_at": "2026-12-09T19:40:00+08:00",
+      "geo_marker": {
+        "geo_code": "GEO-JIA-DONGZHAN-01",
+        "lat": 23.129110,
+        "lng": 113.264380,
+        "geohash": "ws0e7k2x",
+        "address": "甲区东站路1号"
+      },
+      "status": "active",
+      "previous_store_id": "MD-JIA-DZ-001",
+      "rename_order_id": "RENAME-JIA-DZ-20261209-01"
+    },
+    {
+      "store_id": "MD-YI-DZ-002",
+      "name": "东站",
+      "name_history": ["东站"],
+      "district": "乙区",
+      "district_code": "YI",
+      "stable_id": true,
+      "registered_at": "2023-07-15T10:30:00+08:00",
+      "geo_marker": {
+        "geo_code": "GEO-YI-DONGZHAN-02",
+        "lat": 22.543090,
+        "lng": 114.057860,
+        "geohash": "wm6w9k3p",
+        "address": "乙区东站大道88号"
+      },
+      "status": "active"
+    }
+  ]
+}
