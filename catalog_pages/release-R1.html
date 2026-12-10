@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>价格目录 R1</title>
+</head>
+<body>
+<h1 data-release-id="R1">价格目录发布 R1</h1>
+<p class="meta" data-date="2026-12-07" data-day-kind="workday">发布日期 2026-12-07 · workday</p>
+<table>
+<thead>
+<tr>
+<th>品目</th>
+<th data-column="formal">正式价</th>
+<th data-column="trial">试算价</th>
+<th>采用栏</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="catalog-row" data-code="A">
+<th scope="row">A</th>
+<td class="price formal" data-column="formal">10 <span class="adopted-marker" data-column="formal">采用栏</span></td>
+<td class="price trial" data-column="trial">10.5</td>
+<td class="adopted-column" data-column="formal">正式价 (formal)</td>
+<td class="evidence-list"><a class="evidence" data-evidence-kind="feed" href="#evidence-F1">feed:F1</a></td>
+</tr>
+<tr class="catalog-row" data-code="B">
+<th scope="row">B</th>
+<td class="price formal" data-column="formal">20 <span class="adopted-marker" data-column="formal">采用栏</span></td>
+<td class="price trial" data-column="trial">20.5</td>
+<td class="adopted-column" data-column="formal">正式价 (formal)</td>
+<td class="evidence-list"><a class="evidence" data-evidence-kind="feed" href="#evidence-F1">feed:F1</a></td>
+</tr>
+</tbody>
+</table>
+<section class="evidence">
+<p id="evidence-F1" data-evidence-kind="feed"><strong>feed:F1</strong> — supplier feed F1 supplies formal/trial columns</p>
+</section>
+</body>
+</html>
