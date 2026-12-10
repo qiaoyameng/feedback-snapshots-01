@@ -1,0 +1,13 @@
+{
+  "records": [
+    {
+      "region": "南区",
+      "model": "H",
+      "record_id": "R-502",
+      "confirmed_quantity": 4,
+      "state": "confirmed",
+      "label": "旧报告 2026-10-30",
+      "origin": {"kind": "prior_report", "received_at": "2026-10-30T12:00:00Z"}
+    }
+  ]
+}
