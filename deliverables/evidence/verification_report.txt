@@ -1,0 +1,14 @@
+GSB63028 verification report — 10/10 checks passed
+==============================================================================
+[PASS] C01-samples-valid            All DICOM samples exist and reopen :: 7 samples reopen as DICOM
+[PASS] C02-field-bytes-exact        Raw alias bytes match declaration-derived expectation :: 9 fields verified
+[PASS] C03-initial-pair-traceable   Two same-display initial writes: workstation/sample/bytes/declaration :: display='曜衡校准'; CW=1b 24 29 41 ea d7 ba e2… [['ISO_IR 6', 'ISO 2022 IR 58']] vs QX=e6 9b 9c e8 a1 a1 e6 a0… [ISO_IR 192]
+[PASS] C04-unchanged-reopen-bytes   Unchanged old samples reopen with original field bytes :: 5 immutable old-site fields re-extracted twice
+[PASS] C05-rename-range-and-chain   Rename within GB2312 range; single true original record preserved :: scope_guard=True; GEN2 prev-sha links GEN1; out-of-range sample rejected: True
+[PASS] C06-subcomponent-own-charset Unchanged M-2 reads via its own GB18030 declaration :: encodings=['GB18030'] bytes=ca b0 b2 a8 d0 a3 d7 bc
+[PASS] C07-parent-update-resend-scope Only parent-dependent X changes interpretation and is re-sent :: resend=['OCC-08-PKG-X-GEN2-RESENT']; misread_proof=True; strict_utf8_error=ValueError: Found unknown escape sequence in encoded string value
+[PASS] C08-current-catalog-queryable UTF-8 JSON/CSV/SQLite catalog returns the mandated results :: 5 demo queries + sqlite/csv cross-checks
+[PASS] C09-standalone-cli           Delivered search_catalog.py answers pair and history queries :: subprocess CLI checks passed
+[PASS] C10-fictional-only           No real vendor/device names in DICOM data or deliverable docs :: scanned 7 DICOM files and all evidence/catalog text
+==============================================================================
+RESULT: ALL CHECKS PASSED

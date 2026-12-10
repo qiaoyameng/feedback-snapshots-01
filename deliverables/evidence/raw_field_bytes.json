@@ -1,0 +1,180 @@
+{
+  "OCC-01-HD-CW-INIT": {
+    "artifact_path": "old_site_samples/initial_pair/INIT-CW-LEGACY-01_HD-alias_IR58.dcm",
+    "locator": {
+      "kind": "top",
+      "tag": "(0043,1003)",
+      "tag_int": 4395011,
+      "seq_tag": null,
+      "item_index": null
+    },
+    "scs_declared": [
+      "ISO_IR 6",
+      "ISO 2022 IR 58"
+    ],
+    "scs_resolution": "file-top",
+    "effective_python_encodings": [
+      "iso8859",
+      "iso_ir_58"
+    ],
+    "raw_field_hex": "1b 24 29 41 ea d7 ba e2 d0 a3 d7 bc",
+    "expected_raw_hex": "1b 24 29 41 ea d7 ba e2 d0 a3 d7 bc",
+    "decoded_alias": "曜衡校准"
+  },
+  "OCC-02-HD-QX-INIT": {
+    "artifact_path": "cross_site_samples/initial_pair/INIT-QX-UTF8-02_HD-alias_UTF8.dcm",
+    "locator": {
+      "kind": "top",
+      "tag": "(0043,1003)",
+      "tag_int": 4395011,
+      "seq_tag": null,
+      "item_index": null
+    },
+    "scs_declared": "ISO_IR 192",
+    "scs_resolution": "file-top",
+    "effective_python_encodings": [
+      "UTF8"
+    ],
+    "raw_field_hex": "e6 9b 9c e8 a1 a1 e6 a0 a1 e5 87 86",
+    "expected_raw_hex": "e6 9b 9c e8 a1 a1 e6 a0 a1 e5 87 86",
+    "decoded_alias": "曜衡校准"
+  },
+  "OCC-03-M2-CW-FINISHED": {
+    "artifact_path": "old_site_samples/old_finished/FIN-CW-LEGACY-01_M2-alias_GB18030.dcm",
+    "locator": {
+      "kind": "top",
+      "tag": "(0043,1003)",
+      "tag_int": 4395011,
+      "seq_tag": null,
+      "item_index": null
+    },
+    "scs_declared": "GB18030",
+    "scs_resolution": "file-top",
+    "effective_python_encodings": [
+      "GB18030"
+    ],
+    "raw_field_hex": "ca b0 b2 a8 d0 a3 d7 bc",
+    "expected_raw_hex": "ca b0 b2 a8 d0 a3 d7 bc",
+    "decoded_alias": "拾波校准"
+  },
+  "OCC-04-G1-CW-GEN1-ORIGINAL": {
+    "artifact_path": "old_site_samples/rename/REN-CW-LEGACY-01_G1-GEN1_original_IR58.dcm",
+    "locator": {
+      "kind": "top",
+      "tag": "(0043,1003)",
+      "tag_int": 4395011,
+      "seq_tag": null,
+      "item_index": null
+    },
+    "scs_declared": [
+      "ISO_IR 6",
+      "ISO 2022 IR 58"
+    ],
+    "scs_resolution": "file-top",
+    "effective_python_encodings": [
+      "iso8859",
+      "iso_ir_58"
+    ],
+    "raw_field_hex": "1b 24 29 41 b5 bc b9 e2 d0 a3 d7 bc",
+    "expected_raw_hex": "1b 24 29 41 b5 bc b9 e2 d0 a3 d7 bc",
+    "decoded_alias": "导光校准"
+  },
+  "OCC-05-G1-CW-GEN2-RENAMED": {
+    "artifact_path": "old_site_samples/rename/REN-CW-LEGACY-01_G1-GEN2_renamed_IR58.dcm",
+    "locator": {
+      "kind": "top",
+      "tag": "(0043,1003)",
+      "tag_int": 4395011,
+      "seq_tag": null,
+      "item_index": null
+    },
+    "scs_declared": [
+      "ISO_IR 6",
+      "ISO 2022 IR 58"
+    ],
+    "scs_resolution": "file-top",
+    "effective_python_encodings": [
+      "iso8859",
+      "iso_ir_58"
+    ],
+    "raw_field_hex": "1b 24 29 41 b5 bc b9 e2 b6 a8 b1 ea",
+    "expected_raw_hex": "1b 24 29 41 b5 bc b9 e2 b6 a8 b1 ea",
+    "decoded_alias": "导光定标"
+  },
+  "OCC-06-PKG-X-GEN1-DEPENDENT": {
+    "artifact_path": "old_site_samples/head_migration/HEAD-H630-PKG_GEN1_parent-IR58.dcm",
+    "locator": {
+      "kind": "sequence_item",
+      "tag": "(0043,1003)",
+      "tag_int": 4395011,
+      "seq_tag": "(0043,1007)",
+      "item_index": 0
+    },
+    "scs_declared": [
+      "ISO_IR 6",
+      "ISO 2022 IR 58"
+    ],
+    "scs_resolution": "inherited-from-file-top",
+    "effective_python_encodings": [
+      "iso8859",
+      "iso_ir_58"
+    ],
+    "raw_field_hex": "1b 24 29 41 cd ac ba e2 d0 a3 d7 bc",
+    "expected_raw_hex": "1b 24 29 41 cd ac ba e2 d0 a3 d7 bc",
+    "decoded_alias": "同衡校准"
+  },
+  "OCC-07-PKG-Y-GEN1-OWNCHARSET": {
+    "artifact_path": "old_site_samples/head_migration/HEAD-H630-PKG_GEN1_parent-IR58.dcm",
+    "locator": {
+      "kind": "sequence_item",
+      "tag": "(0043,1003)",
+      "tag_int": 4395011,
+      "seq_tag": "(0043,1007)",
+      "item_index": 1
+    },
+    "scs_declared": "ISO_IR 192",
+    "scs_resolution": "sequence-item-own",
+    "effective_python_encodings": [
+      "UTF8"
+    ],
+    "raw_field_hex": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+    "expected_raw_hex": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+    "decoded_alias": "同衡校准"
+  },
+  "OCC-08-PKG-X-GEN2-RESENT": {
+    "artifact_path": "old_site_samples/head_migration/HEAD-H630-PKG_GEN2_parent-UTF8.dcm",
+    "locator": {
+      "kind": "sequence_item",
+      "tag": "(0043,1003)",
+      "tag_int": 4395011,
+      "seq_tag": "(0043,1007)",
+      "item_index": 0
+    },
+    "scs_declared": "ISO_IR 192",
+    "scs_resolution": "inherited-from-file-top",
+    "effective_python_encodings": [
+      "UTF8"
+    ],
+    "raw_field_hex": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+    "expected_raw_hex": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+    "decoded_alias": "同衡校准"
+  },
+  "OCC-09-PKG-Y-GEN2-UNCHANGED": {
+    "artifact_path": "old_site_samples/head_migration/HEAD-H630-PKG_GEN2_parent-UTF8.dcm",
+    "locator": {
+      "kind": "sequence_item",
+      "tag": "(0043,1003)",
+      "tag_int": 4395011,
+      "seq_tag": "(0043,1007)",
+      "item_index": 1
+    },
+    "scs_declared": "ISO_IR 192",
+    "scs_resolution": "sequence-item-own",
+    "effective_python_encodings": [
+      "UTF8"
+    ],
+    "raw_field_hex": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+    "expected_raw_hex": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+    "decoded_alias": "同衡校准"
+  }
+}

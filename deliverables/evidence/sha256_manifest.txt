@@ -1,0 +1,9 @@
+# SHA-256 manifest of delivered DICOM samples
+
+3eb0c329f87493f9aa53d7f21e146aade3b78f842e3b5df615afe12b29006ca9  old_site_samples/initial_pair/INIT-CW-LEGACY-01_HD-alias_IR58.dcm  (786 bytes)
+bcb1f70f88ff05d1e9f8fc37ac26c96b8c14c00fc6a28ffbd03d3620039efdf8  cross_site_samples/initial_pair/INIT-QX-UTF8-02_HD-alias_UTF8.dcm  (772 bytes)
+bf9ad1356ba7d8461e05e51e6a7529798eb1935489a6d336611154d98e8dbee8  old_site_samples/old_finished/FIN-CW-LEGACY-01_M2-alias_GB18030.dcm  (772 bytes)
+f7ff4a0cb87b70a081c560f82be430555821c85f6367837e0356619e3b3cd660  old_site_samples/rename/REN-CW-LEGACY-01_G1-GEN1_original_IR58.dcm  (794 bytes)
+c5ed933ab389c9ba4582c321bd49d0078025b12ed8de9c944195d15d9b62ab91  old_site_samples/rename/REN-CW-LEGACY-01_G1-GEN2_renamed_IR58.dcm  (924 bytes)
+1ff6a19e9049b5d9651d6999480aea737c9d612b29af5ff9cdfce7ca8df1593d  old_site_samples/head_migration/HEAD-H630-PKG_GEN1_parent-IR58.dcm  (1108 bytes)
+8ed21759b7eea99baaed7a48d03ebcb2467f373ca2d6d071a7bb8f78aa246280  old_site_samples/head_migration/HEAD-H630-PKG_GEN2_parent-UTF8.dcm  (1240 bytes)

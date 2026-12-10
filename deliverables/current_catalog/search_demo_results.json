@@ -1,0 +1,243 @@
+{
+  "scenario_id": "GSB1109-PERSONAL-63028",
+  "queries": [
+    {
+      "query": "曜衡校准",
+      "normalized_query": "曜衡校准",
+      "include_history": false,
+      "purpose_zh": "两笔同显示别名分别命中苍梧旧台与栖霞新台的当前写入",
+      "expected_occ_ids": [
+        "OCC-01-HD-CW-INIT",
+        "OCC-02-HD-QX-INIT"
+      ],
+      "actual_occ_ids": [
+        "OCC-01-HD-CW-INIT",
+        "OCC-02-HD-QX-INIT"
+      ],
+      "passed": true,
+      "hits": [
+        {
+          "occ_id": "OCC-01-HD-CW-INIT",
+          "registration_id": "REG-630-HD",
+          "component_code": "CM-H630-HD",
+          "component_name_zh": "曜衡 H-630 校准头（虚构）",
+          "alias_utf8": "曜衡校准",
+          "alias_en": "YAOHENG-CAL-HEAD",
+          "display_alias_decoded": "曜衡校准",
+          "workstation_id": "CW-LEGACY-01",
+          "site_name_zh": "苍梧虚构校准站",
+          "artifact_path": "old_site_samples/initial_pair/INIT-CW-LEGACY-01_HD-alias_IR58.dcm",
+          "dicom_locator_human": "dataset root -> (0043,1003) ComponentAlias",
+          "scs_declared": [
+            "ISO_IR 6",
+            "ISO 2022 IR 58"
+          ],
+          "effective_python_encodings": [
+            "iso8859",
+            "iso_ir_58"
+          ],
+          "raw_field_hex": "1b 24 29 41 ea d7 ba e2 d0 a3 d7 bc",
+          "generation": "INIT",
+          "catalog_status": "current",
+          "parent_dependent": false
+        },
+        {
+          "occ_id": "OCC-02-HD-QX-INIT",
+          "registration_id": "REG-630-HD",
+          "component_code": "CM-H630-HD",
+          "component_name_zh": "曜衡 H-630 校准头（虚构）",
+          "alias_utf8": "曜衡校准",
+          "alias_en": "YAOHENG-CAL-HEAD",
+          "display_alias_decoded": "曜衡校准",
+          "workstation_id": "QX-UTF8-02",
+          "site_name_zh": "栖霞虚构校准站",
+          "artifact_path": "cross_site_samples/initial_pair/INIT-QX-UTF8-02_HD-alias_UTF8.dcm",
+          "dicom_locator_human": "dataset root -> (0043,1003) ComponentAlias",
+          "scs_declared": "ISO_IR 192",
+          "effective_python_encodings": [
+            "UTF8"
+          ],
+          "raw_field_hex": "e6 9b 9c e8 a1 a1 e6 a0 a1 e5 87 86",
+          "generation": "INIT",
+          "catalog_status": "current",
+          "parent_dependent": false
+        }
+      ]
+    },
+    {
+      "query": "同衡校准",
+      "normalized_query": "同衡校准",
+      "include_history": false,
+      "purpose_zh": "父声明更新后当前头包中两处同显示（一处重发、一处原样）",
+      "expected_occ_ids": [
+        "OCC-08-PKG-X-GEN2-RESENT",
+        "OCC-09-PKG-Y-GEN2-UNCHANGED"
+      ],
+      "actual_occ_ids": [
+        "OCC-08-PKG-X-GEN2-RESENT",
+        "OCC-09-PKG-Y-GEN2-UNCHANGED"
+      ],
+      "passed": true,
+      "hits": [
+        {
+          "occ_id": "OCC-08-PKG-X-GEN2-RESENT",
+          "registration_id": "REG-630-PX",
+          "component_code": "CM-H630-PX",
+          "component_name_zh": "头包·依赖父声明子件 X（虚构）",
+          "alias_utf8": "同衡校准",
+          "alias_en": "PARENT-DEPENDENT-X",
+          "display_alias_decoded": "同衡校准",
+          "workstation_id": "CW-LEGACY-01",
+          "site_name_zh": "苍梧虚构校准站",
+          "artifact_path": "old_site_samples/head_migration/HEAD-H630-PKG_GEN2_parent-UTF8.dcm",
+          "dicom_locator_human": "(0043,1007) ComponentRegistrationSequence item[0] -> (0043,1003) ComponentAlias",
+          "scs_declared": "ISO_IR 192",
+          "effective_python_encodings": [
+            "UTF8"
+          ],
+          "raw_field_hex": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+          "generation": "GEN2",
+          "catalog_status": "current",
+          "parent_dependent": true
+        },
+        {
+          "occ_id": "OCC-09-PKG-Y-GEN2-UNCHANGED",
+          "registration_id": "REG-630-PY",
+          "component_code": "CM-H630-PY",
+          "component_name_zh": "头包·自带字符设置子件 Y（虚构）",
+          "alias_utf8": "同衡校准",
+          "alias_en": "OWN-CHARSET-ITEM-Y",
+          "display_alias_decoded": "同衡校准",
+          "workstation_id": "CW-LEGACY-01",
+          "site_name_zh": "苍梧虚构校准站",
+          "artifact_path": "old_site_samples/head_migration/HEAD-H630-PKG_GEN2_parent-UTF8.dcm",
+          "dicom_locator_human": "(0043,1007) ComponentRegistrationSequence item[1] -> (0043,1003) ComponentAlias",
+          "scs_declared": "ISO_IR 192",
+          "effective_python_encodings": [
+            "UTF8"
+          ],
+          "raw_field_hex": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+          "generation": "GEN2",
+          "catalog_status": "current",
+          "parent_dependent": false
+        }
+      ]
+    },
+    {
+      "query": "导光定标",
+      "normalized_query": "导光定标",
+      "include_history": false,
+      "purpose_zh": "改名后的当前别名命中 G-1 GEN2",
+      "expected_occ_ids": [
+        "OCC-05-G1-CW-GEN2-RENAMED"
+      ],
+      "actual_occ_ids": [
+        "OCC-05-G1-CW-GEN2-RENAMED"
+      ],
+      "passed": true,
+      "hits": [
+        {
+          "occ_id": "OCC-05-G1-CW-GEN2-RENAMED",
+          "registration_id": "REG-630-G1",
+          "component_code": "CM-H630-G1",
+          "component_name_zh": "导光校准子件 G-1（虚构）",
+          "alias_utf8": "导光定标",
+          "alias_en": "LIGHT-GUIDE-CAL-G1",
+          "display_alias_decoded": "导光定标",
+          "workstation_id": "CW-LEGACY-01",
+          "site_name_zh": "苍梧虚构校准站",
+          "artifact_path": "old_site_samples/rename/REN-CW-LEGACY-01_G1-GEN2_renamed_IR58.dcm",
+          "dicom_locator_human": "dataset root -> (0043,1003) ComponentAlias",
+          "scs_declared": [
+            "ISO_IR 6",
+            "ISO 2022 IR 58"
+          ],
+          "effective_python_encodings": [
+            "iso8859",
+            "iso_ir_58"
+          ],
+          "raw_field_hex": "1b 24 29 41 b5 bc b9 e2 b6 a8 b1 ea",
+          "generation": "GEN2",
+          "catalog_status": "current",
+          "parent_dependent": false
+        }
+      ]
+    },
+    {
+      "query": "导光校准",
+      "normalized_query": "导光校准",
+      "include_history": true,
+      "purpose_zh": "带历史检索可回到 G-1 不可覆盖的原始别名与原字节",
+      "expected_occ_ids": [
+        "OCC-04-G1-CW-GEN1-ORIGINAL"
+      ],
+      "actual_occ_ids": [
+        "OCC-04-G1-CW-GEN1-ORIGINAL"
+      ],
+      "passed": true,
+      "hits": [
+        {
+          "occ_id": "OCC-04-G1-CW-GEN1-ORIGINAL",
+          "registration_id": "REG-630-G1",
+          "component_code": "CM-H630-G1",
+          "component_name_zh": "导光校准子件 G-1（虚构）",
+          "alias_utf8": "导光校准",
+          "alias_en": "LIGHT-GUIDE-CAL-G1",
+          "display_alias_decoded": "导光校准",
+          "workstation_id": "CW-LEGACY-01",
+          "site_name_zh": "苍梧虚构校准站",
+          "artifact_path": "old_site_samples/rename/REN-CW-LEGACY-01_G1-GEN1_original_IR58.dcm",
+          "dicom_locator_human": "dataset root -> (0043,1003) ComponentAlias",
+          "scs_declared": [
+            "ISO_IR 6",
+            "ISO 2022 IR 58"
+          ],
+          "effective_python_encodings": [
+            "iso8859",
+            "iso_ir_58"
+          ],
+          "raw_field_hex": "1b 24 29 41 b5 bc b9 e2 d0 a3 d7 bc",
+          "generation": "GEN1",
+          "catalog_status": "history",
+          "parent_dependent": false
+        }
+      ]
+    },
+    {
+      "query": "拾波校准",
+      "normalized_query": "拾波校准",
+      "include_history": false,
+      "purpose_zh": "未改子件 M-2 按自带 GB18030 原字节读出并可检索",
+      "expected_occ_ids": [
+        "OCC-03-M2-CW-FINISHED"
+      ],
+      "actual_occ_ids": [
+        "OCC-03-M2-CW-FINISHED"
+      ],
+      "passed": true,
+      "hits": [
+        {
+          "occ_id": "OCC-03-M2-CW-FINISHED",
+          "registration_id": "REG-630-M2",
+          "component_code": "CM-H630-M2",
+          "component_name_zh": "拾波校准子件 M-2（虚构）",
+          "alias_utf8": "拾波校准",
+          "alias_en": "PICKUP-CAL-CORE-M2",
+          "display_alias_decoded": "拾波校准",
+          "workstation_id": "CW-LEGACY-01",
+          "site_name_zh": "苍梧虚构校准站",
+          "artifact_path": "old_site_samples/old_finished/FIN-CW-LEGACY-01_M2-alias_GB18030.dcm",
+          "dicom_locator_human": "dataset root -> (0043,1003) ComponentAlias",
+          "scs_declared": "GB18030",
+          "effective_python_encodings": [
+            "GB18030"
+          ],
+          "raw_field_hex": "ca b0 b2 a8 d0 a3 d7 bc",
+          "generation": "FINISHED",
+          "catalog_status": "current",
+          "parent_dependent": false
+        }
+      ]
+    }
+  ]
+}

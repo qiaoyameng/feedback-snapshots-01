@@ -1,0 +1,910 @@
+{
+  "schema": "gsb63028-ledger/1",
+  "scenario_id": "GSB1109-PERSONAL-63028",
+  "title_zh": "双语校准台 DICOM 设备部件别名登记与字符集溯源",
+  "data_scope": "fictional-device-names-only",
+  "fictional_notice_zh": "本交付物中的设备、站点、工作站、机构与部件名称全部为虚构名称，不对应任何真实厂商、产品或机构。",
+  "normalization": "DICOM decode per (0008,0005) with sequence inheritance, then Unicode NFC; current catalog stored as UTF-8",
+  "stations": [
+    {
+      "station_id": "CW-LEGACY-01",
+      "site_code": "CANGWU",
+      "site_name_zh": "苍梧虚构校准站",
+      "bench_name_zh": "MOCKLUMEN BCS-630 双语校准台·旧台",
+      "role_zh": "旧工作站（原登记码位范围 GB2312 / ISO 2022 IR 58）"
+    },
+    {
+      "station_id": "QX-UTF8-02",
+      "site_code": "QIXIA",
+      "site_name_zh": "栖霞虚构校准站",
+      "bench_name_zh": "MOCKLUMEN BCS-630 双语校准台·新目录台",
+      "role_zh": "新工作站（统一 ISO_IR 192 / UTF-8 检索）"
+    }
+  ],
+  "artifacts": [
+    {
+      "artifact_id": "ART-01-INIT-CW-HD",
+      "relative_path": "old_site_samples/initial_pair/INIT-CW-LEGACY-01_HD-alias_IR58.dcm",
+      "title_zh": "初始件·苍梧旧台·同显示别名（GB2312/ISO2022 IR58 字节）",
+      "station_id": "CW-LEGACY-01",
+      "site_name_zh": "苍梧虚构校准站",
+      "scenario_group": "initial_pair",
+      "generation_label": "INIT",
+      "sop_instance_uid": "1.2.999.63028.63028.1.1.1",
+      "sha256": "3eb0c329f87493f9aa53d7f21e146aade3b78f842e3b5df615afe12b29006ca9",
+      "size_bytes": 786,
+      "prev_artifact_id": null,
+      "change_reason": null
+    },
+    {
+      "artifact_id": "ART-02-INIT-QX-HD",
+      "relative_path": "cross_site_samples/initial_pair/INIT-QX-UTF8-02_HD-alias_UTF8.dcm",
+      "title_zh": "初始件·栖霞新台·同显示别名（UTF-8 字节）",
+      "station_id": "QX-UTF8-02",
+      "site_name_zh": "栖霞虚构校准站",
+      "scenario_group": "initial_pair",
+      "generation_label": "INIT",
+      "sop_instance_uid": "1.2.999.63028.63028.1.2.1",
+      "sha256": "bcb1f70f88ff05d1e9f8fc37ac26c96b8c14c00fc6a28ffbd03d3620039efdf8",
+      "size_bytes": 772,
+      "prev_artifact_id": null,
+      "change_reason": null
+    },
+    {
+      "artifact_id": "ART-03-FINISHED-CW-M2",
+      "relative_path": "old_site_samples/old_finished/FIN-CW-LEGACY-01_M2-alias_GB18030.dcm",
+      "title_zh": "未改旧台成品·子件 M-2 自带 GB18030 设置",
+      "station_id": "CW-LEGACY-01",
+      "site_name_zh": "苍梧虚构校准站",
+      "scenario_group": "old_finished",
+      "generation_label": "FINISHED",
+      "sop_instance_uid": "1.2.999.63028.63028.1.3.1",
+      "sha256": "bf9ad1356ba7d8461e05e51e6a7529798eb1935489a6d336611154d98e8dbee8",
+      "size_bytes": 772,
+      "prev_artifact_id": null,
+      "change_reason": null
+    },
+    {
+      "artifact_id": "ART-04-RENAME-CW-G1-GEN1",
+      "relative_path": "old_site_samples/rename/REN-CW-LEGACY-01_G1-GEN1_original_IR58.dcm",
+      "title_zh": "G-1 别名原始真实记录 GEN1（不可覆盖）",
+      "station_id": "CW-LEGACY-01",
+      "site_name_zh": "苍梧虚构校准站",
+      "scenario_group": "rename",
+      "generation_label": "GEN1",
+      "sop_instance_uid": "1.2.999.63028.63028.1.4.1",
+      "sha256": "f7ff4a0cb87b70a081c560f82be430555821c85f6367837e0356619e3b3cd660",
+      "size_bytes": 794,
+      "prev_artifact_id": null,
+      "change_reason": null
+    },
+    {
+      "artifact_id": "ART-05-RENAME-CW-G1-GEN2",
+      "relative_path": "old_site_samples/rename/REN-CW-LEGACY-01_G1-GEN2_renamed_IR58.dcm",
+      "title_zh": "G-1 别名改名 GEN2（仍在原 GB2312 码位范围内）",
+      "station_id": "CW-LEGACY-01",
+      "site_name_zh": "苍梧虚构校准站",
+      "scenario_group": "rename",
+      "generation_label": "GEN2",
+      "sop_instance_uid": "1.2.999.63028.63028.1.5.1",
+      "sha256": "c5ed933ab389c9ba4582c321bd49d0078025b12ed8de9c944195d15d9b62ab91",
+      "size_bytes": 924,
+      "prev_artifact_id": "ART-04-RENAME-CW-G1-GEN1",
+      "change_reason": "ALIAS_RENAME_WITHIN_ORIGINAL_CODEPOINT_RANGE"
+    },
+    {
+      "artifact_id": "ART-06-HEAD-PKG-GEN1",
+      "relative_path": "old_site_samples/head_migration/HEAD-H630-PKG_GEN1_parent-IR58.dcm",
+      "title_zh": "校准头登记包 GEN1·父声明 GB2312/IR58（X 继承，Y 自带 UTF-8）",
+      "station_id": "CW-LEGACY-01",
+      "site_name_zh": "苍梧虚构校准站",
+      "scenario_group": "head_migration",
+      "generation_label": "GEN1",
+      "sop_instance_uid": "1.2.999.63028.63028.1.6.1",
+      "sha256": "1ff6a19e9049b5d9651d6999480aea737c9d612b29af5ff9cdfce7ca8df1593d",
+      "size_bytes": 1108,
+      "prev_artifact_id": null,
+      "change_reason": null
+    },
+    {
+      "artifact_id": "ART-07-HEAD-PKG-GEN2",
+      "relative_path": "old_site_samples/head_migration/HEAD-H630-PKG_GEN2_parent-UTF8.dcm",
+      "title_zh": "校准头登记包 GEN2·父声明更新 UTF-8（仅 X 重发，Y 原样）",
+      "station_id": "CW-LEGACY-01",
+      "site_name_zh": "苍梧虚构校准站",
+      "scenario_group": "head_migration",
+      "generation_label": "GEN2",
+      "sop_instance_uid": "1.2.999.63028.63028.1.7.1",
+      "sha256": "8ed21759b7eea99baaed7a48d03ebcb2467f373ca2d6d071a7bb8f78aa246280",
+      "size_bytes": 1240,
+      "prev_artifact_id": "ART-06-HEAD-PKG-GEN1",
+      "change_reason": "PARENT_SCS_UPDATE_IR58_TO_UTF8_RESEND_DEPENDENT_ITEM"
+    }
+  ],
+  "occurrences": [
+    {
+      "occ_id": "OCC-01-HD-CW-INIT",
+      "registration_id": "REG-630-HD",
+      "record_chain_id": null,
+      "component_code": "CM-H630-HD",
+      "component_name_zh": "曜衡 H-630 校准头（虚构）",
+      "alias_zh": "曜衡校准",
+      "alias_utf8": "曜衡校准",
+      "alias_en": "YAOHENG-CAL-HEAD",
+      "station_id": "CW-LEGACY-01",
+      "workstation_id": "CW-LEGACY-01",
+      "site_code": "CANGWU",
+      "site_name_zh": "苍梧虚构校准站",
+      "bench_name_zh": "MOCKLUMEN BCS-630 双语校准台·旧台",
+      "station_role_zh": "旧工作站（原登记码位范围 GB2312 / ISO 2022 IR 58）",
+      "generation": "INIT",
+      "catalog_status": "current",
+      "scs_declared": [
+        "ISO_IR 6",
+        "ISO 2022 IR 58"
+      ],
+      "scs_spec_value": [
+        "ISO_IR 6",
+        "ISO 2022 IR 58"
+      ],
+      "scs_resolution": "file-top",
+      "effective_python_encodings": [
+        "iso8859",
+        "iso_ir_58"
+      ],
+      "raw_field_hex": "1b 24 29 41 ea d7 ba e2 d0 a3 d7 bc",
+      "raw_field_hex_compact": "1b242941ead7bae2d0a3d7bc",
+      "stored_length": 12,
+      "expected_raw_hex": "1b 24 29 41 ea d7 ba e2 d0 a3 d7 bc",
+      "raw_matches_expected": true,
+      "decoded_alias": "曜衡校准",
+      "decoded_matches_spec": true,
+      "artifact_id": "ART-01-INIT-CW-HD",
+      "artifact_path": "old_site_samples/initial_pair/INIT-CW-LEGACY-01_HD-alias_IR58.dcm",
+      "artifact_sha256": "3eb0c329f87493f9aa53d7f21e146aade3b78f842e3b5df615afe12b29006ca9",
+      "dicom_locator": {
+        "kind": "top",
+        "tag": "(0043,1003)",
+        "tag_int": 4395011,
+        "seq_tag": null,
+        "item_index": null
+      },
+      "dicom_locator_human": "dataset root -> (0043,1003) ComponentAlias",
+      "scenario_group": "initial_pair",
+      "summary_zh": "初始件·苍梧旧台写入的同一显示别名；GB2312 经 ISO 2022 IR 58 转义表示，与栖霞新台的 UTF-8 字节不同但显示相同。",
+      "parent_dependent": false,
+      "change_reason": null,
+      "previous_artifact_sha256": null
+    },
+    {
+      "occ_id": "OCC-02-HD-QX-INIT",
+      "registration_id": "REG-630-HD",
+      "record_chain_id": null,
+      "component_code": "CM-H630-HD",
+      "component_name_zh": "曜衡 H-630 校准头（虚构）",
+      "alias_zh": "曜衡校准",
+      "alias_utf8": "曜衡校准",
+      "alias_en": "YAOHENG-CAL-HEAD",
+      "station_id": "QX-UTF8-02",
+      "workstation_id": "QX-UTF8-02",
+      "site_code": "QIXIA",
+      "site_name_zh": "栖霞虚构校准站",
+      "bench_name_zh": "MOCKLUMEN BCS-630 双语校准台·新目录台",
+      "station_role_zh": "新工作站（统一 ISO_IR 192 / UTF-8 检索）",
+      "generation": "INIT",
+      "catalog_status": "current",
+      "scs_declared": "ISO_IR 192",
+      "scs_spec_value": "ISO_IR 192",
+      "scs_resolution": "file-top",
+      "effective_python_encodings": [
+        "UTF8"
+      ],
+      "raw_field_hex": "e6 9b 9c e8 a1 a1 e6 a0 a1 e5 87 86",
+      "raw_field_hex_compact": "e69b9ce8a1a1e6a0a1e58786",
+      "stored_length": 12,
+      "expected_raw_hex": "e6 9b 9c e8 a1 a1 e6 a0 a1 e5 87 86",
+      "raw_matches_expected": true,
+      "decoded_alias": "曜衡校准",
+      "decoded_matches_spec": true,
+      "artifact_id": "ART-02-INIT-QX-HD",
+      "artifact_path": "cross_site_samples/initial_pair/INIT-QX-UTF8-02_HD-alias_UTF8.dcm",
+      "artifact_sha256": "bcb1f70f88ff05d1e9f8fc37ac26c96b8c14c00fc6a28ffbd03d3620039efdf8",
+      "dicom_locator": {
+        "kind": "top",
+        "tag": "(0043,1003)",
+        "tag_int": 4395011,
+        "seq_tag": null,
+        "item_index": null
+      },
+      "dicom_locator_human": "dataset root -> (0043,1003) ComponentAlias",
+      "scenario_group": "initial_pair",
+      "summary_zh": "初始件·栖霞新目录台写入的同一显示别名；ISO_IR 192 (UTF-8) 表示，是新目录 UTF-8 检索的规范来源之一。",
+      "parent_dependent": false,
+      "change_reason": null,
+      "previous_artifact_sha256": null
+    },
+    {
+      "occ_id": "OCC-03-M2-CW-FINISHED",
+      "registration_id": "REG-630-M2",
+      "record_chain_id": null,
+      "component_code": "CM-H630-M2",
+      "component_name_zh": "拾波校准子件 M-2（虚构）",
+      "alias_zh": "拾波校准",
+      "alias_utf8": "拾波校准",
+      "alias_en": "PICKUP-CAL-CORE-M2",
+      "station_id": "CW-LEGACY-01",
+      "workstation_id": "CW-LEGACY-01",
+      "site_code": "CANGWU",
+      "site_name_zh": "苍梧虚构校准站",
+      "bench_name_zh": "MOCKLUMEN BCS-630 双语校准台·旧台",
+      "station_role_zh": "旧工作站（原登记码位范围 GB2312 / ISO 2022 IR 58）",
+      "generation": "FINISHED",
+      "catalog_status": "current",
+      "scs_declared": "GB18030",
+      "scs_spec_value": "GB18030",
+      "scs_resolution": "file-top",
+      "effective_python_encodings": [
+        "GB18030"
+      ],
+      "raw_field_hex": "ca b0 b2 a8 d0 a3 d7 bc",
+      "raw_field_hex_compact": "cab0b2a8d0a3d7bc",
+      "stored_length": 8,
+      "expected_raw_hex": "ca b0 b2 a8 d0 a3 d7 bc",
+      "raw_matches_expected": true,
+      "decoded_alias": "拾波校准",
+      "decoded_matches_spec": true,
+      "artifact_id": "ART-03-FINISHED-CW-M2",
+      "artifact_path": "old_site_samples/old_finished/FIN-CW-LEGACY-01_M2-alias_GB18030.dcm",
+      "artifact_sha256": "bf9ad1356ba7d8461e05e51e6a7529798eb1935489a6d336611154d98e8dbee8",
+      "dicom_locator": {
+        "kind": "top",
+        "tag": "(0043,1003)",
+        "tag_int": 4395011,
+        "seq_tag": null,
+        "item_index": null
+      },
+      "dicom_locator_human": "dataset root -> (0043,1003) ComponentAlias",
+      "scenario_group": "old_finished",
+      "summary_zh": "未改的旧台成品：同一校准头的子部件 M-2 自带 GB18030 字符设置；重新打开后字段原字节必须与原件逐字节相同。",
+      "parent_dependent": false,
+      "change_reason": null,
+      "previous_artifact_sha256": null
+    },
+    {
+      "occ_id": "OCC-04-G1-CW-GEN1-ORIGINAL",
+      "registration_id": "REG-630-G1",
+      "record_chain_id": "CHAIN-REG-630-G1",
+      "component_code": "CM-H630-G1",
+      "component_name_zh": "导光校准子件 G-1（虚构）",
+      "alias_zh": "导光校准",
+      "alias_utf8": "导光校准",
+      "alias_en": "LIGHT-GUIDE-CAL-G1",
+      "station_id": "CW-LEGACY-01",
+      "workstation_id": "CW-LEGACY-01",
+      "site_code": "CANGWU",
+      "site_name_zh": "苍梧虚构校准站",
+      "bench_name_zh": "MOCKLUMEN BCS-630 双语校准台·旧台",
+      "station_role_zh": "旧工作站（原登记码位范围 GB2312 / ISO 2022 IR 58）",
+      "generation": "GEN1",
+      "catalog_status": "history",
+      "scs_declared": [
+        "ISO_IR 6",
+        "ISO 2022 IR 58"
+      ],
+      "scs_spec_value": [
+        "ISO_IR 6",
+        "ISO 2022 IR 58"
+      ],
+      "scs_resolution": "file-top",
+      "effective_python_encodings": [
+        "iso8859",
+        "iso_ir_58"
+      ],
+      "raw_field_hex": "1b 24 29 41 b5 bc b9 e2 d0 a3 d7 bc",
+      "raw_field_hex_compact": "1b242941b5bcb9e2d0a3d7bc",
+      "stored_length": 12,
+      "expected_raw_hex": "1b 24 29 41 b5 bc b9 e2 d0 a3 d7 bc",
+      "raw_matches_expected": true,
+      "decoded_alias": "导光校准",
+      "decoded_matches_spec": true,
+      "artifact_id": "ART-04-RENAME-CW-G1-GEN1",
+      "artifact_path": "old_site_samples/rename/REN-CW-LEGACY-01_G1-GEN1_original_IR58.dcm",
+      "artifact_sha256": "f7ff4a0cb87b70a081c560f82be430555821c85f6367837e0356619e3b3cd660",
+      "dicom_locator": {
+        "kind": "top",
+        "tag": "(0043,1003)",
+        "tag_int": 4395011,
+        "seq_tag": null,
+        "item_index": null
+      },
+      "dicom_locator_human": "dataset root -> (0043,1003) ComponentAlias",
+      "scenario_group": "rename",
+      "summary_zh": "G-1 别名第一次写入（真实原记录，永久保留、不被覆盖）；字节为原登记码位范围 GB2312 的 ISO 2022 IR 58 表示。",
+      "parent_dependent": false,
+      "change_reason": null,
+      "previous_artifact_sha256": null
+    },
+    {
+      "occ_id": "OCC-05-G1-CW-GEN2-RENAMED",
+      "registration_id": "REG-630-G1",
+      "record_chain_id": "CHAIN-REG-630-G1",
+      "component_code": "CM-H630-G1",
+      "component_name_zh": "导光校准子件 G-1（虚构）",
+      "alias_zh": "导光定标",
+      "alias_utf8": "导光定标",
+      "alias_en": "LIGHT-GUIDE-CAL-G1",
+      "station_id": "CW-LEGACY-01",
+      "workstation_id": "CW-LEGACY-01",
+      "site_code": "CANGWU",
+      "site_name_zh": "苍梧虚构校准站",
+      "bench_name_zh": "MOCKLUMEN BCS-630 双语校准台·旧台",
+      "station_role_zh": "旧工作站（原登记码位范围 GB2312 / ISO 2022 IR 58）",
+      "generation": "GEN2",
+      "catalog_status": "current",
+      "scs_declared": [
+        "ISO_IR 6",
+        "ISO 2022 IR 58"
+      ],
+      "scs_spec_value": [
+        "ISO_IR 6",
+        "ISO 2022 IR 58"
+      ],
+      "scs_resolution": "file-top",
+      "effective_python_encodings": [
+        "iso8859",
+        "iso_ir_58"
+      ],
+      "raw_field_hex": "1b 24 29 41 b5 bc b9 e2 b6 a8 b1 ea",
+      "raw_field_hex_compact": "1b242941b5bcb9e2b6a8b1ea",
+      "stored_length": 12,
+      "expected_raw_hex": "1b 24 29 41 b5 bc b9 e2 b6 a8 b1 ea",
+      "raw_matches_expected": true,
+      "decoded_alias": "导光定标",
+      "decoded_matches_spec": true,
+      "artifact_id": "ART-05-RENAME-CW-G1-GEN2",
+      "artifact_path": "old_site_samples/rename/REN-CW-LEGACY-01_G1-GEN2_renamed_IR58.dcm",
+      "artifact_sha256": "c5ed933ab389c9ba4582c321bd49d0078025b12ed8de9c944195d15d9b62ab91",
+      "dicom_locator": {
+        "kind": "top",
+        "tag": "(0043,1003)",
+        "tag_int": 4395011,
+        "seq_tag": null,
+        "item_index": null
+      },
+      "dicom_locator_human": "dataset root -> (0043,1003) ComponentAlias",
+      "scenario_group": "rename",
+      "summary_zh": "G-1 后来改用旧机能表达的另一个文字“导光定标”；新文字仍严格落在原登记码位范围 GB2312 内，与 GEN1 同属一条真实登记记录链。",
+      "parent_dependent": false,
+      "change_reason": "ALIAS_RENAME_WITHIN_ORIGINAL_CODEPOINT_RANGE",
+      "previous_artifact_sha256": "f7ff4a0cb87b70a081c560f82be430555821c85f6367837e0356619e3b3cd660"
+    },
+    {
+      "occ_id": "OCC-06-PKG-X-GEN1-DEPENDENT",
+      "registration_id": "REG-630-PX",
+      "record_chain_id": "CHAIN-REG-630-PX",
+      "component_code": "CM-H630-PX",
+      "component_name_zh": "头包·依赖父声明子件 X（虚构）",
+      "alias_zh": "同衡校准",
+      "alias_utf8": "同衡校准",
+      "alias_en": "PARENT-DEPENDENT-X",
+      "station_id": "CW-LEGACY-01",
+      "workstation_id": "CW-LEGACY-01",
+      "site_code": "CANGWU",
+      "site_name_zh": "苍梧虚构校准站",
+      "bench_name_zh": "MOCKLUMEN BCS-630 双语校准台·旧台",
+      "station_role_zh": "旧工作站（原登记码位范围 GB2312 / ISO 2022 IR 58）",
+      "generation": "GEN1",
+      "catalog_status": "history",
+      "scs_declared": [
+        "ISO_IR 6",
+        "ISO 2022 IR 58"
+      ],
+      "scs_spec_value": [
+        "ISO_IR 6",
+        "ISO 2022 IR 58"
+      ],
+      "scs_resolution": "inherited-from-file-top",
+      "effective_python_encodings": [
+        "iso8859",
+        "iso_ir_58"
+      ],
+      "raw_field_hex": "1b 24 29 41 cd ac ba e2 d0 a3 d7 bc",
+      "raw_field_hex_compact": "1b242941cdacbae2d0a3d7bc",
+      "stored_length": 12,
+      "expected_raw_hex": "1b 24 29 41 cd ac ba e2 d0 a3 d7 bc",
+      "raw_matches_expected": true,
+      "decoded_alias": "同衡校准",
+      "decoded_matches_spec": true,
+      "artifact_id": "ART-06-HEAD-PKG-GEN1",
+      "artifact_path": "old_site_samples/head_migration/HEAD-H630-PKG_GEN1_parent-IR58.dcm",
+      "artifact_sha256": "1ff6a19e9049b5d9651d6999480aea737c9d612b29af5ff9cdfce7ca8df1593d",
+      "dicom_locator": {
+        "kind": "sequence_item",
+        "tag": "(0043,1003)",
+        "tag_int": 4395011,
+        "seq_tag": "(0043,1007)",
+        "item_index": 0
+      },
+      "dicom_locator_human": "(0043,1007) ComponentRegistrationSequence item[0] -> (0043,1003) ComponentAlias",
+      "scenario_group": "head_migration",
+      "summary_zh": "头包 GEN1·子件 X 未自带 SpecificCharacterSet，按 DICOM 7.5.3 继承父声明 ISO_IR 6 + ISO 2022 IR 58；字段为 GB2312 转义字节。",
+      "parent_dependent": true,
+      "change_reason": null,
+      "previous_artifact_sha256": null
+    },
+    {
+      "occ_id": "OCC-07-PKG-Y-GEN1-OWNCHARSET",
+      "registration_id": "REG-630-PY",
+      "record_chain_id": "CHAIN-REG-630-PY",
+      "component_code": "CM-H630-PY",
+      "component_name_zh": "头包·自带字符设置子件 Y（虚构）",
+      "alias_zh": "同衡校准",
+      "alias_utf8": "同衡校准",
+      "alias_en": "OWN-CHARSET-ITEM-Y",
+      "station_id": "CW-LEGACY-01",
+      "workstation_id": "CW-LEGACY-01",
+      "site_code": "CANGWU",
+      "site_name_zh": "苍梧虚构校准站",
+      "bench_name_zh": "MOCKLUMEN BCS-630 双语校准台·旧台",
+      "station_role_zh": "旧工作站（原登记码位范围 GB2312 / ISO 2022 IR 58）",
+      "generation": "GEN1",
+      "catalog_status": "history",
+      "scs_declared": "ISO_IR 192",
+      "scs_spec_value": "ISO_IR 192",
+      "scs_resolution": "sequence-item-own",
+      "effective_python_encodings": [
+        "UTF8"
+      ],
+      "raw_field_hex": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+      "raw_field_hex_compact": "e5908ce8a1a1e6a0a1e58786",
+      "stored_length": 12,
+      "expected_raw_hex": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+      "raw_matches_expected": true,
+      "decoded_alias": "同衡校准",
+      "decoded_matches_spec": true,
+      "artifact_id": "ART-06-HEAD-PKG-GEN1",
+      "artifact_path": "old_site_samples/head_migration/HEAD-H630-PKG_GEN1_parent-IR58.dcm",
+      "artifact_sha256": "1ff6a19e9049b5d9651d6999480aea737c9d612b29af5ff9cdfce7ca8df1593d",
+      "dicom_locator": {
+        "kind": "sequence_item",
+        "tag": "(0043,1003)",
+        "tag_int": 4395011,
+        "seq_tag": "(0043,1007)",
+        "item_index": 1
+      },
+      "dicom_locator_human": "(0043,1007) ComponentRegistrationSequence item[1] -> (0043,1003) ComponentAlias",
+      "scenario_group": "head_migration",
+      "summary_zh": "头包 GEN1·子件 Y 自带 ISO_IR 192 声明，父声明为 GB2312 也不影响其解释；字段为 UTF-8 字节。",
+      "parent_dependent": false,
+      "change_reason": null,
+      "previous_artifact_sha256": null
+    },
+    {
+      "occ_id": "OCC-08-PKG-X-GEN2-RESENT",
+      "registration_id": "REG-630-PX",
+      "record_chain_id": "CHAIN-REG-630-PX",
+      "component_code": "CM-H630-PX",
+      "component_name_zh": "头包·依赖父声明子件 X（虚构）",
+      "alias_zh": "同衡校准",
+      "alias_utf8": "同衡校准",
+      "alias_en": "PARENT-DEPENDENT-X",
+      "station_id": "CW-LEGACY-01",
+      "workstation_id": "CW-LEGACY-01",
+      "site_code": "CANGWU",
+      "site_name_zh": "苍梧虚构校准站",
+      "bench_name_zh": "MOCKLUMEN BCS-630 双语校准台·旧台",
+      "station_role_zh": "旧工作站（原登记码位范围 GB2312 / ISO 2022 IR 58）",
+      "generation": "GEN2",
+      "catalog_status": "current",
+      "scs_declared": "ISO_IR 192",
+      "scs_spec_value": "ISO_IR 192",
+      "scs_resolution": "inherited-from-file-top",
+      "effective_python_encodings": [
+        "UTF8"
+      ],
+      "raw_field_hex": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+      "raw_field_hex_compact": "e5908ce8a1a1e6a0a1e58786",
+      "stored_length": 12,
+      "expected_raw_hex": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+      "raw_matches_expected": true,
+      "decoded_alias": "同衡校准",
+      "decoded_matches_spec": true,
+      "artifact_id": "ART-07-HEAD-PKG-GEN2",
+      "artifact_path": "old_site_samples/head_migration/HEAD-H630-PKG_GEN2_parent-UTF8.dcm",
+      "artifact_sha256": "8ed21759b7eea99baaed7a48d03ebcb2467f373ca2d6d071a7bb8f78aa246280",
+      "dicom_locator": {
+        "kind": "sequence_item",
+        "tag": "(0043,1003)",
+        "tag_int": 4395011,
+        "seq_tag": "(0043,1007)",
+        "item_index": 0
+      },
+      "dicom_locator_human": "(0043,1007) ComponentRegistrationSequence item[0] -> (0043,1003) ComponentAlias",
+      "scenario_group": "head_migration",
+      "summary_zh": "父声明更新为 ISO_IR 192 后，依赖父设置的 X 解释真正改变，因此只有 X 被要求重发：GEN2 中 X 以 UTF-8 原字节重写。",
+      "parent_dependent": true,
+      "change_reason": "PARENT_SCS_UPDATE_IR58_TO_UTF8_RESEND_DEPENDENT_ITEM",
+      "previous_artifact_sha256": "1ff6a19e9049b5d9651d6999480aea737c9d612b29af5ff9cdfce7ca8df1593d"
+    },
+    {
+      "occ_id": "OCC-09-PKG-Y-GEN2-UNCHANGED",
+      "registration_id": "REG-630-PY",
+      "record_chain_id": "CHAIN-REG-630-PY",
+      "component_code": "CM-H630-PY",
+      "component_name_zh": "头包·自带字符设置子件 Y（虚构）",
+      "alias_zh": "同衡校准",
+      "alias_utf8": "同衡校准",
+      "alias_en": "OWN-CHARSET-ITEM-Y",
+      "station_id": "CW-LEGACY-01",
+      "workstation_id": "CW-LEGACY-01",
+      "site_code": "CANGWU",
+      "site_name_zh": "苍梧虚构校准站",
+      "bench_name_zh": "MOCKLUMEN BCS-630 双语校准台·旧台",
+      "station_role_zh": "旧工作站（原登记码位范围 GB2312 / ISO 2022 IR 58）",
+      "generation": "GEN2",
+      "catalog_status": "current",
+      "scs_declared": "ISO_IR 192",
+      "scs_spec_value": "ISO_IR 192",
+      "scs_resolution": "sequence-item-own",
+      "effective_python_encodings": [
+        "UTF8"
+      ],
+      "raw_field_hex": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+      "raw_field_hex_compact": "e5908ce8a1a1e6a0a1e58786",
+      "stored_length": 12,
+      "expected_raw_hex": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+      "raw_matches_expected": true,
+      "decoded_alias": "同衡校准",
+      "decoded_matches_spec": true,
+      "artifact_id": "ART-07-HEAD-PKG-GEN2",
+      "artifact_path": "old_site_samples/head_migration/HEAD-H630-PKG_GEN2_parent-UTF8.dcm",
+      "artifact_sha256": "8ed21759b7eea99baaed7a48d03ebcb2467f373ca2d6d071a7bb8f78aa246280",
+      "dicom_locator": {
+        "kind": "sequence_item",
+        "tag": "(0043,1003)",
+        "tag_int": 4395011,
+        "seq_tag": "(0043,1007)",
+        "item_index": 1
+      },
+      "dicom_locator_human": "(0043,1007) ComponentRegistrationSequence item[1] -> (0043,1003) ComponentAlias",
+      "scenario_group": "head_migration",
+      "summary_zh": "自带设置的 Y 不受父声明更新影响，无需重发；GEN1/GEN2 两处字段原字节逐字节相同，仍按自带 UTF-8 读出。",
+      "parent_dependent": false,
+      "change_reason": null,
+      "previous_artifact_sha256": null
+    }
+  ],
+  "initial_pair_proof": {
+    "shared_display_alias": "曜衡校准",
+    "occ_ids": [
+      "OCC-01-HD-CW-INIT",
+      "OCC-02-HD-QX-INIT"
+    ],
+    "display_equal": true,
+    "raw_bytes_differ": true,
+    "declarations_differ": true,
+    "stations_differ": true
+  },
+  "scope_guard": {
+    "registered_scope": "GB2312 (ISO 2022 IR 58)",
+    "codec": "gb2312",
+    "accepted_aliases": [
+      "导光校准",
+      "导光定标",
+      "曜衡校准",
+      "同衡校准",
+      "拾波校准"
+    ],
+    "rejected_out_of_scope": {
+      "text": "导光𠮷准",
+      "error": "Alias '导光𠮷准' contains '𠮷' (U+20BB7) outside the originally registered code-point range GB2312 (GB2312 (ISO 2022 IR 58)); old bench refuses the write"
+    },
+    "guard_enforces_range": true
+  },
+  "parent_migration": {
+    "parent_scs_gen1": [
+      "ISO_IR 6",
+      "ISO 2022 IR 58"
+    ],
+    "parent_scs_gen2": "ISO_IR 192",
+    "items": [
+      {
+        "item": "X",
+        "registration_id": "REG-630-PX",
+        "has_own_scs": false,
+        "depends_on_parent": true,
+        "effective_encodings_gen1": [
+          "iso8859",
+          "iso_ir_58"
+        ],
+        "effective_encodings_gen2": [
+          "UTF8"
+        ],
+        "interpretation_changed": true,
+        "raw_bytes_generation_1": "1b 24 29 41 cd ac ba e2 d0 a3 d7 bc",
+        "raw_bytes_generation_2": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+        "raw_bytes_differ_across_generations": true,
+        "required_resend": true
+      },
+      {
+        "item": "Y",
+        "registration_id": "REG-630-PY",
+        "has_own_scs": true,
+        "own_scs": "ISO_IR 192",
+        "depends_on_parent": false,
+        "effective_encodings_gen1": [
+          "UTF8"
+        ],
+        "effective_encodings_gen2": [
+          "UTF8"
+        ],
+        "interpretation_changed": false,
+        "raw_bytes_generation_1": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+        "raw_bytes_generation_2": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+        "raw_bytes_identical_across_generations": true,
+        "required_resend": false
+      }
+    ],
+    "resend_required": [
+      "OCC-08-PKG-X-GEN2-RESENT"
+    ],
+    "resend_decisions": [
+      {
+        "occ_id_gen1": "OCC-06-PKG-X-GEN1-DEPENDENT",
+        "occ_id_gen2": "OCC-08-PKG-X-GEN2-RESENT",
+        "label": "X (parent-dependent item)",
+        "reason": "effective character set changed with parent declaration",
+        "gen1_raw_hex": "1b 24 29 41 cd ac ba e2 d0 a3 d7 bc",
+        "gen2_raw_hex": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86"
+      }
+    ],
+    "rule": "Only the parent-dependent field whose effective interpretation changes is re-sent; the self-declared field keeps its true original bytes and needs no re-send."
+  },
+  "misread_proof": {
+    "old_x_raw_hex": "1b 24 29 41 cd ac ba e2 d0 a3 d7 bc",
+    "decoded_under_gen1_declaration": "同衡校准",
+    "strict_decode_under_gen2_utf8_raises": "ValueError: Found unknown escape sequence in encoded string value",
+    "lenient_utf8_rendering": "\u001b$)Aͬ��У׼",
+    "interpretation_change_proven": true
+  },
+  "query_demos": [
+    {
+      "query": "曜衡校准",
+      "normalized_query": "曜衡校准",
+      "include_history": false,
+      "purpose_zh": "两笔同显示别名分别命中苍梧旧台与栖霞新台的当前写入",
+      "expected_occ_ids": [
+        "OCC-01-HD-CW-INIT",
+        "OCC-02-HD-QX-INIT"
+      ],
+      "actual_occ_ids": [
+        "OCC-01-HD-CW-INIT",
+        "OCC-02-HD-QX-INIT"
+      ],
+      "passed": true,
+      "hits": [
+        {
+          "occ_id": "OCC-01-HD-CW-INIT",
+          "registration_id": "REG-630-HD",
+          "component_code": "CM-H630-HD",
+          "component_name_zh": "曜衡 H-630 校准头（虚构）",
+          "alias_utf8": "曜衡校准",
+          "alias_en": "YAOHENG-CAL-HEAD",
+          "display_alias_decoded": "曜衡校准",
+          "workstation_id": "CW-LEGACY-01",
+          "site_name_zh": "苍梧虚构校准站",
+          "artifact_path": "old_site_samples/initial_pair/INIT-CW-LEGACY-01_HD-alias_IR58.dcm",
+          "dicom_locator_human": "dataset root -> (0043,1003) ComponentAlias",
+          "scs_declared": [
+            "ISO_IR 6",
+            "ISO 2022 IR 58"
+          ],
+          "effective_python_encodings": [
+            "iso8859",
+            "iso_ir_58"
+          ],
+          "raw_field_hex": "1b 24 29 41 ea d7 ba e2 d0 a3 d7 bc",
+          "generation": "INIT",
+          "catalog_status": "current",
+          "parent_dependent": false
+        },
+        {
+          "occ_id": "OCC-02-HD-QX-INIT",
+          "registration_id": "REG-630-HD",
+          "component_code": "CM-H630-HD",
+          "component_name_zh": "曜衡 H-630 校准头（虚构）",
+          "alias_utf8": "曜衡校准",
+          "alias_en": "YAOHENG-CAL-HEAD",
+          "display_alias_decoded": "曜衡校准",
+          "workstation_id": "QX-UTF8-02",
+          "site_name_zh": "栖霞虚构校准站",
+          "artifact_path": "cross_site_samples/initial_pair/INIT-QX-UTF8-02_HD-alias_UTF8.dcm",
+          "dicom_locator_human": "dataset root -> (0043,1003) ComponentAlias",
+          "scs_declared": "ISO_IR 192",
+          "effective_python_encodings": [
+            "UTF8"
+          ],
+          "raw_field_hex": "e6 9b 9c e8 a1 a1 e6 a0 a1 e5 87 86",
+          "generation": "INIT",
+          "catalog_status": "current",
+          "parent_dependent": false
+        }
+      ]
+    },
+    {
+      "query": "同衡校准",
+      "normalized_query": "同衡校准",
+      "include_history": false,
+      "purpose_zh": "父声明更新后当前头包中两处同显示（一处重发、一处原样）",
+      "expected_occ_ids": [
+        "OCC-08-PKG-X-GEN2-RESENT",
+        "OCC-09-PKG-Y-GEN2-UNCHANGED"
+      ],
+      "actual_occ_ids": [
+        "OCC-08-PKG-X-GEN2-RESENT",
+        "OCC-09-PKG-Y-GEN2-UNCHANGED"
+      ],
+      "passed": true,
+      "hits": [
+        {
+          "occ_id": "OCC-08-PKG-X-GEN2-RESENT",
+          "registration_id": "REG-630-PX",
+          "component_code": "CM-H630-PX",
+          "component_name_zh": "头包·依赖父声明子件 X（虚构）",
+          "alias_utf8": "同衡校准",
+          "alias_en": "PARENT-DEPENDENT-X",
+          "display_alias_decoded": "同衡校准",
+          "workstation_id": "CW-LEGACY-01",
+          "site_name_zh": "苍梧虚构校准站",
+          "artifact_path": "old_site_samples/head_migration/HEAD-H630-PKG_GEN2_parent-UTF8.dcm",
+          "dicom_locator_human": "(0043,1007) ComponentRegistrationSequence item[0] -> (0043,1003) ComponentAlias",
+          "scs_declared": "ISO_IR 192",
+          "effective_python_encodings": [
+            "UTF8"
+          ],
+          "raw_field_hex": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+          "generation": "GEN2",
+          "catalog_status": "current",
+          "parent_dependent": true
+        },
+        {
+          "occ_id": "OCC-09-PKG-Y-GEN2-UNCHANGED",
+          "registration_id": "REG-630-PY",
+          "component_code": "CM-H630-PY",
+          "component_name_zh": "头包·自带字符设置子件 Y（虚构）",
+          "alias_utf8": "同衡校准",
+          "alias_en": "OWN-CHARSET-ITEM-Y",
+          "display_alias_decoded": "同衡校准",
+          "workstation_id": "CW-LEGACY-01",
+          "site_name_zh": "苍梧虚构校准站",
+          "artifact_path": "old_site_samples/head_migration/HEAD-H630-PKG_GEN2_parent-UTF8.dcm",
+          "dicom_locator_human": "(0043,1007) ComponentRegistrationSequence item[1] -> (0043,1003) ComponentAlias",
+          "scs_declared": "ISO_IR 192",
+          "effective_python_encodings": [
+            "UTF8"
+          ],
+          "raw_field_hex": "e5 90 8c e8 a1 a1 e6 a0 a1 e5 87 86",
+          "generation": "GEN2",
+          "catalog_status": "current",
+          "parent_dependent": false
+        }
+      ]
+    },
+    {
+      "query": "导光定标",
+      "normalized_query": "导光定标",
+      "include_history": false,
+      "purpose_zh": "改名后的当前别名命中 G-1 GEN2",
+      "expected_occ_ids": [
+        "OCC-05-G1-CW-GEN2-RENAMED"
+      ],
+      "actual_occ_ids": [
+        "OCC-05-G1-CW-GEN2-RENAMED"
+      ],
+      "passed": true,
+      "hits": [
+        {
+          "occ_id": "OCC-05-G1-CW-GEN2-RENAMED",
+          "registration_id": "REG-630-G1",
+          "component_code": "CM-H630-G1",
+          "component_name_zh": "导光校准子件 G-1（虚构）",
+          "alias_utf8": "导光定标",
+          "alias_en": "LIGHT-GUIDE-CAL-G1",
+          "display_alias_decoded": "导光定标",
+          "workstation_id": "CW-LEGACY-01",
+          "site_name_zh": "苍梧虚构校准站",
+          "artifact_path": "old_site_samples/rename/REN-CW-LEGACY-01_G1-GEN2_renamed_IR58.dcm",
+          "dicom_locator_human": "dataset root -> (0043,1003) ComponentAlias",
+          "scs_declared": [
+            "ISO_IR 6",
+            "ISO 2022 IR 58"
+          ],
+          "effective_python_encodings": [
+            "iso8859",
+            "iso_ir_58"
+          ],
+          "raw_field_hex": "1b 24 29 41 b5 bc b9 e2 b6 a8 b1 ea",
+          "generation": "GEN2",
+          "catalog_status": "current",
+          "parent_dependent": false
+        }
+      ]
+    },
+    {
+      "query": "导光校准",
+      "normalized_query": "导光校准",
+      "include_history": true,
+      "purpose_zh": "带历史检索可回到 G-1 不可覆盖的原始别名与原字节",
+      "expected_occ_ids": [
+        "OCC-04-G1-CW-GEN1-ORIGINAL"
+      ],
+      "actual_occ_ids": [
+        "OCC-04-G1-CW-GEN1-ORIGINAL"
+      ],
+      "passed": true,
+      "hits": [
+        {
+          "occ_id": "OCC-04-G1-CW-GEN1-ORIGINAL",
+          "registration_id": "REG-630-G1",
+          "component_code": "CM-H630-G1",
+          "component_name_zh": "导光校准子件 G-1（虚构）",
+          "alias_utf8": "导光校准",
+          "alias_en": "LIGHT-GUIDE-CAL-G1",
+          "display_alias_decoded": "导光校准",
+          "workstation_id": "CW-LEGACY-01",
+          "site_name_zh": "苍梧虚构校准站",
+          "artifact_path": "old_site_samples/rename/REN-CW-LEGACY-01_G1-GEN1_original_IR58.dcm",
+          "dicom_locator_human": "dataset root -> (0043,1003) ComponentAlias",
+          "scs_declared": [
+            "ISO_IR 6",
+            "ISO 2022 IR 58"
+          ],
+          "effective_python_encodings": [
+            "iso8859",
+            "iso_ir_58"
+          ],
+          "raw_field_hex": "1b 24 29 41 b5 bc b9 e2 d0 a3 d7 bc",
+          "generation": "GEN1",
+          "catalog_status": "history",
+          "parent_dependent": false
+        }
+      ]
+    },
+    {
+      "query": "拾波校准",
+      "normalized_query": "拾波校准",
+      "include_history": false,
+      "purpose_zh": "未改子件 M-2 按自带 GB18030 原字节读出并可检索",
+      "expected_occ_ids": [
+        "OCC-03-M2-CW-FINISHED"
+      ],
+      "actual_occ_ids": [
+        "OCC-03-M2-CW-FINISHED"
+      ],
+      "passed": true,
+      "hits": [
+        {
+          "occ_id": "OCC-03-M2-CW-FINISHED",
+          "registration_id": "REG-630-M2",
+          "component_code": "CM-H630-M2",
+          "component_name_zh": "拾波校准子件 M-2（虚构）",
+          "alias_utf8": "拾波校准",
+          "alias_en": "PICKUP-CAL-CORE-M2",
+          "display_alias_decoded": "拾波校准",
+          "workstation_id": "CW-LEGACY-01",
+          "site_name_zh": "苍梧虚构校准站",
+          "artifact_path": "old_site_samples/old_finished/FIN-CW-LEGACY-01_M2-alias_GB18030.dcm",
+          "dicom_locator_human": "dataset root -> (0043,1003) ComponentAlias",
+          "scs_declared": "GB18030",
+          "effective_python_encodings": [
+            "GB18030"
+          ],
+          "raw_field_hex": "ca b0 b2 a8 d0 a3 d7 bc",
+          "generation": "FINISHED",
+          "catalog_status": "current",
+          "parent_dependent": false
+        }
+      ]
+    }
+  ]
+}
