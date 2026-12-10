@@ -1,0 +1,109 @@
+{
+  "fixtures": [
+    {
+      "declared_books": [],
+      "fixture_id": "home-a-1",
+      "parts": [],
+      "status": 200,
+      "title": "",
+      "url": "/a/"
+    },
+    {
+      "declared_books": [
+        "A"
+      ],
+      "fixture_id": "a-cont-1",
+      "parts": [
+        {
+          "book": "A",
+          "item_count": 2,
+          "items": [
+            {
+              "item_id": "A-2-1",
+              "payload": "甲件",
+              "signature": "06da10efc99c6832d197441040ef0c0cb29d6abd6ffbb0edbcdb28d7f7344607",
+              "signature_valid": true
+            },
+            {
+              "item_id": "A-2-2",
+              "payload": "乙件",
+              "signature": "b5be47511575220685efa7ce244f0d034aa4e224b2b4cf73d7847ef82107cd92",
+              "signature_valid": true
+            }
+          ],
+          "manifest_signature": "39aa34f7f9f87decc15958a2f58b647017adb658f411c85064b1cb8fed473c03",
+          "manifest_signature_valid": true,
+          "page": 2,
+          "total": 2
+        }
+      ],
+      "status": 200,
+      "title": "",
+      "url": "/a/2"
+    },
+    {
+      "declared_books": [],
+      "fixture_id": "home-b-1",
+      "parts": [],
+      "status": 200,
+      "title": "",
+      "url": "/b/"
+    },
+    {
+      "declared_books": [],
+      "fixture_id": "b-cont-1",
+      "parts": [],
+      "status": 200,
+      "title": "制单中",
+      "url": "/b/2"
+    },
+    {
+      "declared_books": [
+        "B"
+      ],
+      "fixture_id": "b-cont-2",
+      "parts": [
+        {
+          "book": "B",
+          "item_count": 0,
+          "items": [],
+          "manifest_signature": null,
+          "manifest_signature_valid": null,
+          "page": 2,
+          "total": 0
+        }
+      ],
+      "status": 200,
+      "title": "",
+      "url": "/b/2"
+    },
+    {
+      "declared_books": [],
+      "fixture_id": "home-c-1",
+      "parts": [],
+      "status": 200,
+      "title": "",
+      "url": "/c/"
+    },
+    {
+      "declared_books": [
+        "B"
+      ],
+      "fixture_id": "c-cont-1",
+      "parts": [
+        {
+          "book": "B",
+          "item_count": 0,
+          "items": [],
+          "manifest_signature": null,
+          "manifest_signature_valid": null,
+          "page": 2,
+          "total": 0
+        }
+      ],
+      "status": 200,
+      "title": "",
+      "url": "/c/2"
+    }
+  ]
+}

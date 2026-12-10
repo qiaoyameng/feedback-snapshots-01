@@ -1,0 +1,22 @@
+{
+  "requests": [
+    {
+      "action": "verify_coverage",
+      "already_confirmed_books": [
+        "A",
+        "B"
+      ],
+      "book": "C",
+      "evidence": "response at /c/2 declares B, not C; target unverified",
+      "expected": {
+        "data-page": "2",
+        "data-total": ">= 0 (0 is a valid empty part)",
+        "selector": "section[data-book=\"C\"]",
+        "signature": "required on non-empty items and manifest"
+      },
+      "publish_on_success": false,
+      "request_url": "/c/2",
+      "state": "pending_verification"
+    }
+  ]
+}

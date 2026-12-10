@@ -1,0 +1,38 @@
+{
+  "requests": [
+    {
+      "action": "retry_candidate",
+      "already_confirmed_books": [
+        "A"
+      ],
+      "book": "B",
+      "evidence": "placeholder at /b/2 (b-cont-1); retryable, not a part",
+      "expected": {
+        "data-page": "2",
+        "data-total": ">= 0 (0 is a valid empty part)",
+        "selector": "section[data-book=\"B\"]",
+        "signature": "required on non-empty items and manifest"
+      },
+      "publish_on_success": true,
+      "request_url": "/b/2",
+      "state": "pending_fetch"
+    },
+    {
+      "action": "verify_coverage",
+      "already_confirmed_books": [
+        "A"
+      ],
+      "book": "C",
+      "evidence": "response at /c/2 declares B, not C; target unverified",
+      "expected": {
+        "data-page": "2",
+        "data-total": ">= 0 (0 is a valid empty part)",
+        "selector": "section[data-book=\"C\"]",
+        "signature": "required on non-empty items and manifest"
+      },
+      "publish_on_success": false,
+      "request_url": "/c/2",
+      "state": "pending_verification"
+    }
+  ]
+}

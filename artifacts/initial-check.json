@@ -1,0 +1,333 @@
+{
+  "diagnostics": {
+    "books": [
+      {
+        "attempts": [
+          {
+            "attempt": 1,
+            "fixture_id": "a-cont-1",
+            "purpose": "continuation",
+            "status": 200
+          }
+        ],
+        "book": "A",
+        "declared_books": [
+          "A"
+        ],
+        "expected_page": "/a/2",
+        "publication": {
+          "body": "<!doctype html>\n<section data-book=\"A\" data-page=\"2\" data-total=\"2\" data-signature=\"39aa34f7f9f87decc15958a2f58b647017adb658f411c85064b1cb8fed473c03\">\n<item data-id=\"A-2-1\" data-signature=\"06da10efc99c6832d197441040ef0c0cb29d6abd6ffbb0edbcdb28d7f7344607\">甲件</item>\n<item data-id=\"A-2-2\" data-signature=\"b5be47511575220685efa7ce244f0d034aa4e224b2b4cf73d7847ef82107cd92\">乙件</item>\n</section>",
+          "book": "A",
+          "fixture_id": "a-cont-1",
+          "page": 2,
+          "part": {
+            "book": "A",
+            "item_count": 2,
+            "items": [
+              {
+                "item_id": "A-2-1",
+                "payload": "甲件",
+                "signature": "06da10efc99c6832d197441040ef0c0cb29d6abd6ffbb0edbcdb28d7f7344607",
+                "signature_valid": true
+              },
+              {
+                "item_id": "A-2-2",
+                "payload": "乙件",
+                "signature": "b5be47511575220685efa7ce244f0d034aa4e224b2b4cf73d7847ef82107cd92",
+                "signature_valid": true
+              }
+            ],
+            "manifest_signature": "39aa34f7f9f87decc15958a2f58b647017adb658f411c85064b1cb8fed473c03",
+            "manifest_signature_valid": true,
+            "page": 2,
+            "total": 2
+          },
+          "published_by": "initial",
+          "url": "/a/2"
+        },
+        "reason": "",
+        "state": "confirmed",
+        "url": "/a/2"
+      },
+      {
+        "attempts": [
+          {
+            "attempt": 1,
+            "fixture_id": "b-cont-1",
+            "purpose": "continuation",
+            "status": 200
+          }
+        ],
+        "book": "B",
+        "declared_books": [],
+        "expected_page": "/b/2",
+        "publication": null,
+        "reason": "placeholder at /b/2 (b-cont-1); retryable, not a part",
+        "state": "pending_fetch",
+        "url": "/b/2"
+      },
+      {
+        "attempts": [
+          {
+            "attempt": 1,
+            "fixture_id": "c-cont-1",
+            "purpose": "continuation",
+            "status": 200
+          }
+        ],
+        "book": "C",
+        "declared_books": [
+          "B"
+        ],
+        "expected_page": "/c/2",
+        "publication": null,
+        "reason": "response at /c/2 declares B, not C; target unverified",
+        "state": "pending_verification",
+        "url": "/c/2"
+      }
+    ]
+  },
+  "evidence": {
+    "A": {
+      "book": "A",
+      "continuation_attempts": [
+        {
+          "attempt": 1,
+          "classification": {
+            "declared_books": [
+              "A"
+            ],
+            "kind": "part",
+            "parts": [
+              {
+                "book": "A",
+                "item_count": 2,
+                "items": [
+                  {
+                    "item_id": "A-2-1",
+                    "payload": "甲件",
+                    "signature": "06da10efc99c6832d197441040ef0c0cb29d6abd6ffbb0edbcdb28d7f7344607",
+                    "signature_valid": true
+                  },
+                  {
+                    "item_id": "A-2-2",
+                    "payload": "乙件",
+                    "signature": "b5be47511575220685efa7ce244f0d034aa4e224b2b4cf73d7847ef82107cd92",
+                    "signature_valid": true
+                  }
+                ],
+                "manifest_signature": "39aa34f7f9f87decc15958a2f58b647017adb658f411c85064b1cb8fed473c03",
+                "manifest_signature_valid": true,
+                "page": 2,
+                "total": 2
+              }
+            ],
+            "reason": "valid part document declaring A",
+            "title": "",
+            "warnings": []
+          },
+          "fixture_id": "a-cont-1",
+          "purpose": "continuation",
+          "response": {
+            "body": "<!doctype html>\n<section data-book=\"A\" data-page=\"2\" data-total=\"2\" data-signature=\"39aa34f7f9f87decc15958a2f58b647017adb658f411c85064b1cb8fed473c03\">\n<item data-id=\"A-2-1\" data-signature=\"06da10efc99c6832d197441040ef0c0cb29d6abd6ffbb0edbcdb28d7f7344607\">甲件</item>\n<item data-id=\"A-2-2\" data-signature=\"b5be47511575220685efa7ce244f0d034aa4e224b2b4cf73d7847ef82107cd92\">乙件</item>\n</section>",
+            "fixture_id": "a-cont-1",
+            "headers": {
+              "content-type": "text/html; charset=utf-8",
+              "x-offline-fixture": "a-cont-1"
+            },
+            "source": "offline-replay",
+            "status": 200
+          },
+          "status": 200
+        }
+      ],
+      "continuation_url": "/a/2",
+      "home_fixture": "home-a-1",
+      "home_registered_links": [
+        {
+          "book": "A",
+          "href": "/a/2",
+          "registered": true,
+          "text": "续页"
+        }
+      ],
+      "home_unregistered_links": [
+        {
+          "book": null,
+          "href": "/b/2",
+          "registered": false,
+          "text": "说明"
+        }
+      ],
+      "home_url": "/a/",
+      "home_warnings": [
+        {
+          "code": "unexpected-start-tag-implies-table-voodoo",
+          "datavars": {
+            "name": "a"
+          },
+          "message": "Unexpected start tag (a) in table context caused voodoo mode.",
+          "position": {
+            "column": 37,
+            "line": 1
+          }
+        },
+        {
+          "code": "unexpected-end-tag-implies-table-voodoo",
+          "datavars": {
+            "name": "a"
+          },
+          "message": "Unexpected end tag (a) in table context caused voodoo mode.",
+          "position": {
+            "column": 43,
+            "line": 1
+          }
+        }
+      ]
+    },
+    "B": {
+      "book": "B",
+      "continuation_attempts": [
+        {
+          "attempt": 1,
+          "classification": {
+            "declared_books": [],
+            "kind": "placeholder",
+            "parts": [],
+            "reason": "HTTP 200 placeholder body (\"制单中\"); not a part",
+            "title": "制单中",
+            "warnings": [
+              {
+                "code": "expected-doctype-but-got-start-tag",
+                "datavars": {
+                  "name": "title"
+                },
+                "message": "Unexpected start tag (title). Expected DOCTYPE.",
+                "position": {
+                  "column": 7,
+                  "line": 1
+                }
+              }
+            ]
+          },
+          "fixture_id": "b-cont-1",
+          "purpose": "continuation",
+          "response": {
+            "body": "<title>制单中</title>",
+            "fixture_id": "b-cont-1",
+            "headers": {
+              "content-type": "text/html; charset=utf-8",
+              "x-offline-fixture": "b-cont-1"
+            },
+            "source": "offline-replay",
+            "status": 200
+          },
+          "status": 200
+        }
+      ],
+      "continuation_url": "/b/2",
+      "home_fixture": "home-b-1",
+      "home_registered_links": [
+        {
+          "book": "B",
+          "href": "/b/2",
+          "registered": true,
+          "text": "续页"
+        }
+      ],
+      "home_unregistered_links": [],
+      "home_url": "/b/",
+      "home_warnings": []
+    },
+    "C": {
+      "book": "C",
+      "continuation_attempts": [
+        {
+          "attempt": 1,
+          "classification": {
+            "declared_books": [
+              "B"
+            ],
+            "kind": "part",
+            "parts": [
+              {
+                "book": "B",
+                "item_count": 0,
+                "items": [],
+                "manifest_signature": null,
+                "manifest_signature_valid": null,
+                "page": 2,
+                "total": 0
+              }
+            ],
+            "reason": "valid part document declaring B",
+            "title": "",
+            "warnings": []
+          },
+          "fixture_id": "c-cont-1",
+          "purpose": "continuation",
+          "response": {
+            "body": "<!doctype html><section data-book=\"B\" data-page=\"2\" data-total=\"0\"></section>",
+            "fixture_id": "c-cont-1",
+            "headers": {
+              "content-type": "text/html; charset=utf-8",
+              "x-offline-fixture": "c-cont-1"
+            },
+            "source": "offline-replay",
+            "status": 200
+          },
+          "status": 200
+        }
+      ],
+      "continuation_url": "/c/2",
+      "home_fixture": "home-c-1",
+      "home_registered_links": [
+        {
+          "book": "C",
+          "href": "/c/2",
+          "registered": true,
+          "text": "续页"
+        }
+      ],
+      "home_unregistered_links": [],
+      "home_url": "/c/",
+      "home_warnings": []
+    }
+  },
+  "summary": {
+    "books": {
+      "A": "confirmed",
+      "B": "pending_fetch",
+      "C": "pending_verification"
+    },
+    "phase": "collected",
+    "published": [
+      "A"
+    ],
+    "recovery_plan": [
+      {
+        "action": "retry_candidate",
+        "book": "B",
+        "candidate_urls": [
+          "/b/2"
+        ],
+        "expected_page": "/b/2",
+        "publish": false,
+        "reason": "placeholder at /b/2 (b-cont-1); retryable, not a part",
+        "state": "pending_fetch"
+      },
+      {
+        "action": "verify_coverage",
+        "book": "C",
+        "candidate_urls": [
+          "/c/2"
+        ],
+        "expected_page": "/c/2",
+        "publish": false,
+        "reason": "response at /c/2 declares B, not C; target unverified",
+        "state": "pending_verification"
+      }
+    ],
+    "request_total": 6
+  }
+}

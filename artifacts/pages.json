@@ -1,0 +1,151 @@
+{
+  "pages": [
+    {
+      "classification": {
+        "declared_books": [],
+        "kind": "unrecognized",
+        "parts": [],
+        "reason": "HTTP 200 body declares no part and is not the known placeholder",
+        "title": "",
+        "warnings": [
+          {
+            "code": "unexpected-start-tag-implies-table-voodoo",
+            "datavars": {
+              "name": "a"
+            },
+            "message": "Unexpected start tag (a) in table context caused voodoo mode.",
+            "position": {
+              "column": 37,
+              "line": 1
+            }
+          },
+          {
+            "code": "unexpected-end-tag-implies-table-voodoo",
+            "datavars": {
+              "name": "a"
+            },
+            "message": "Unexpected end tag (a) in table context caused voodoo mode.",
+            "position": {
+              "column": 43,
+              "line": 1
+            }
+          }
+        ]
+      },
+      "fixture_id": "home-a-1",
+      "scan": {
+        "registered_links": [
+          {
+            "book": "A",
+            "href": "/a/2",
+            "registered": true,
+            "text": "续页"
+          }
+        ],
+        "title": "",
+        "unregistered_links": [
+          {
+            "book": null,
+            "href": "/b/2",
+            "registered": false,
+            "text": "说明"
+          }
+        ],
+        "warnings": [
+          {
+            "code": "unexpected-start-tag-implies-table-voodoo",
+            "datavars": {
+              "name": "a"
+            },
+            "message": "Unexpected start tag (a) in table context caused voodoo mode.",
+            "position": {
+              "column": 37,
+              "line": 1
+            }
+          },
+          {
+            "code": "unexpected-end-tag-implies-table-voodoo",
+            "datavars": {
+              "name": "a"
+            },
+            "message": "Unexpected end tag (a) in table context caused voodoo mode.",
+            "position": {
+              "column": 43,
+              "line": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "classification": {
+        "declared_books": [],
+        "kind": "placeholder",
+        "parts": [],
+        "reason": "HTTP 200 placeholder body (\"制单中\"); not a part",
+        "title": "制单中",
+        "warnings": [
+          {
+            "code": "expected-doctype-but-got-start-tag",
+            "datavars": {
+              "name": "title"
+            },
+            "message": "Unexpected start tag (title). Expected DOCTYPE.",
+            "position": {
+              "column": 7,
+              "line": 1
+            }
+          }
+        ]
+      },
+      "fixture_id": "b-cont-1",
+      "scan": {
+        "registered_links": [],
+        "title": "制单中",
+        "unregistered_links": [],
+        "warnings": [
+          {
+            "code": "expected-doctype-but-got-start-tag",
+            "datavars": {
+              "name": "title"
+            },
+            "message": "Unexpected start tag (title). Expected DOCTYPE.",
+            "position": {
+              "column": 7,
+              "line": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "classification": {
+        "declared_books": [
+          "B"
+        ],
+        "kind": "part",
+        "parts": [
+          {
+            "book": "B",
+            "item_count": 0,
+            "items": [],
+            "manifest_signature": null,
+            "manifest_signature_valid": null,
+            "page": 2,
+            "total": 0
+          }
+        ],
+        "reason": "valid part document declaring B",
+        "title": "",
+        "warnings": []
+      },
+      "fixture_id": "b-cont-2",
+      "scan": {
+        "registered_links": [],
+        "title": "",
+        "unregistered_links": [],
+        "warnings": []
+      }
+    }
+  ]
+}
