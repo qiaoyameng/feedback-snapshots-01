@@ -7,7 +7,7 @@ require "rake/clean"
 Rake::TestTask.new(:test) do |t|
   t.libs << "test/lib"
   t.ruby_opts << "-rhelper"
-  t.test_files = FileList["test/**/test_*.rb"]
+  t.test_files = FileList["test/**/test_*.rb", "archiver/test/test_*.rb"]
 end
 
 task :default => :test
