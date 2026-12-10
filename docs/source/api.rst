@@ -44,6 +44,22 @@ API
    :members:
    :inherited-members:
 
+.. currentmodule:: gcsfs.daily_report
+
+GCS Daily Business-Time Reports
+-------------------------------
+
+The :mod:`gcsfs.daily_report` subsystem registers the supplier-declared
+``business_time`` (bucketed by the date in its own UTC offset) alongside the
+real GCS storage modification time, records reconciliation deliveries as
+unique handover receipts, proves notifications with a cache-bypassing
+``info`` confirmation, and publishes immutable daily accounts with
+revocation and targeted refresh support.
+
+.. automodule:: gcsfs.daily_report
+   :members:
+   :undoc-members:
+
 .. currentmodule:: gcsfs.mapping
 
 .. raw:: html

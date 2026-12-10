@@ -13,6 +13,16 @@ except ImportError:
 
 logger = logging.getLogger(__name__)
 from .core import GCSFileSystem
+from .daily_report import (
+    ConfirmationResult,
+    DailyAccount,
+    DailyReport,
+    DailyReportRegistry,
+    HandoverWindow,
+    InMemoryObjectReader,
+    Receipt,
+    ReconciliationNotice,
+)
 from .mapping import GCSMap
 
 if os.getenv("GCSFS_EXPERIMENTAL_ZB_HNS_SUPPORT", "true").lower() in ("true", "1"):
@@ -28,4 +38,15 @@ if os.getenv("GCSFS_EXPERIMENTAL_ZB_HNS_SUPPORT", "true").lower() in ("true", "1
         )
         # Fallback to core GCSFileSystem, do not register here
 
-__all__ = ["GCSFileSystem", "GCSMap"]
+__all__ = [
+    "GCSFileSystem",
+    "GCSMap",
+    "DailyReport",
+    "DailyReportRegistry",
+    "HandoverWindow",
+    "Receipt",
+    "ReconciliationNotice",
+    "ConfirmationResult",
+    "DailyAccount",
+    "InMemoryObjectReader",
+]

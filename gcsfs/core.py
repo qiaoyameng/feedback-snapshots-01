@@ -774,7 +774,7 @@ class GCSFileSystem(DirCacheUpdater, asyn.AsyncFileSystem):
 
     make_bucket_requester_pays = asyn.sync_wrapper(_make_bucket_requester_pays)
 
-    async def _get_object(self, path):
+    async def _get_object(self, path, metageneration=None):
         """Return object information at the given path."""
         bucket, key, generation = self.split_path(path)
 
@@ -782,14 +782,24 @@ class GCSFileSystem(DirCacheUpdater, asyn.AsyncFileSystem):
         listing = self._ls_from_cache(path)
         if listing:
             name = "/".join((bucket, key))
+            version_match_seen = False
             for file_details in listing:
                 if (
                     file_details["type"] == "file"
                     and file_details["name"] == name
                     and (not generation or file_details.get("generation") == generation)
                 ):
-                    return file_details
-            else:
+                    version_match_seen = True
+                    if (
+                        metageneration is None
+                        or file_details.get("metageneration") == metageneration
+                    ):
+                        return file_details
+                    # Same object generation but a different cached
+                    # metageneration: the listing is stale for the pinned
+                    # metadata version, so fall through to a fresh object GET.
+                    break
+            if not version_match_seen:
                 raise FileNotFoundError(path)
 
         if not key:
@@ -825,6 +835,24 @@ class GCSFileSystem(DirCacheUpdater, asyn.AsyncFileSystem):
             if res is None:
                 raise FileNotFoundError(path)
         return self._process_object(bucket, res)
+
+    async def _read_object_metadata(self, path, generation=None):
+        """Fetch fresh object metadata with a single ``storage.objects.get``.
+
+        Unlike :meth:`_get_object`, this never consults the directory listing
+        cache, so reconciliation confirmation can prove a specific
+        generation/metageneration even when a cached listing predates the latest
+        metadata correction.  Metadata-only reads do not touch the object body.
+        """
+        path = self._strip_protocol(path).rstrip("/")
+        bucket, key, path_generation = self.split_path(path)
+        generation = _coalesce_generation(generation, path_generation)
+        res = await self._call(
+            "GET", "b/{}/o/{}", bucket, key, json_out=True, generation=generation
+        )
+        return self._process_object(bucket, res)
+
+    read_object_metadata = asyn.sync_wrapper(_read_object_metadata)
 
     async def _list_objects(self, path, prefix="", versions=False, **kwargs):
         bucket, key, generation = self.split_path(path)
@@ -1265,7 +1293,7 @@ class GCSFileSystem(DirCacheUpdater, asyn.AsyncFileSystem):
         timestamp = timestamp + "0" * (6 - len(timestamp.rsplit(".", 1)[-1]))
         return datetime.fromisoformat(timestamp + "+00:00")
 
-    async def _info(self, path, generation=None, **kwargs):
+    async def _info(self, path, generation=None, metageneration=None, **kwargs):
         """File information about this path."""
         path = self._strip_protocol(path).rstrip("/")
         if "/" not in path:
@@ -1285,14 +1313,21 @@ class GCSFileSystem(DirCacheUpdater, asyn.AsyncFileSystem):
         parent_cache = self._ls_from_cache(parent_path)
         bucket, key, path_generation = self.split_path(path)
         generation = _coalesce_generation(generation, path_generation)
+        stale_pinned_metadata = False
         if parent_cache:
             name = "/".join((bucket, key))
             for o in parent_cache:
-                if o["name"].rstrip("/") == name and (
-                    not generation or o.get("generation") == generation
+                if o["name"].rstrip("/") != name or (
+                    generation and o.get("generation") != generation
                 ):
+                    continue
+                if metageneration is None or o.get("metageneration") == metageneration:
                     return o
-        if self._ls_from_cache(path):
+                # Name and generation match but the cached metageneration is
+                # stale for the pinned confirmation target: refresh directly.
+                stale_pinned_metadata = True
+                break
+        if not stale_pinned_metadata and self._ls_from_cache(path):
             # this is a directory
             return {
                 "bucket": bucket,
@@ -1304,7 +1339,7 @@ class GCSFileSystem(DirCacheUpdater, asyn.AsyncFileSystem):
 
         async with parallel_tasks_first_completed(
             [
-                self._get_object(path),
+                self._get_object(path, metageneration=metageneration),
                 self._get_directory_info(path, bucket, key, generation),
             ]
         ) as (tasks, done, pending):
