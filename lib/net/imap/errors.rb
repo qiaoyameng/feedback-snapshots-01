@@ -21,6 +21,70 @@ module Net
     class ResponseReadError < Error
     end
 
+    # Error raised when the connection reaches end-of-file in the middle of a
+    # response, e.g. while reading the declared length of a literal.
+    #
+    # The bytes which were actually received before the disconnect are retained
+    # on the error (as #partial_response and #prefix), so a caller may archive
+    # the confirmed prefix and resume reading the remainder after reconnecting.
+    # A response which raised this error must not be treated as a complete
+    # response.
+    class PartialResponseError < ResponseReadError
+      # The full raw bytes which were actually received from the connection
+      # before it was closed, in their original encoding.
+      attr_reader :partial_response
+      alias prefix partial_response
+
+      # The byte position at which the next byte is needed, i.e. the number of
+      # bytes in #partial_response.
+      attr_reader :bytes_read
+
+      # The declared size of the literal which was being read when the
+      # connection was closed, or +nil+ if the connection was closed while
+      # reading a line (before any literal size was declared).
+      attr_reader :literal_size
+
+      # The number of bytes of the declared #literal_size which had been
+      # confirmed before the connection was closed.
+      attr_reader :literal_bytes_read
+
+      # The byte offset within the full response at which the missing
+      # continuation must resume, always equal to #bytes_read.
+      attr_reader :resume_offset
+
+      def initialize(message = nil, *args,
+                     partial_response:,
+                     literal_size: nil,
+                     literal_bytes_read: nil,
+                     **kwargs)
+        @partial_response    = partial_response
+        @literal_size        = literal_size
+        @literal_bytes_read  = literal_bytes_read
+        @bytes_read          = partial_response.bytesize
+        @resume_offset       = @bytes_read
+        message ||= default_message
+        super(message, *args, **kwargs)
+      end
+
+      # A closed range of byte offsets within the full response which must be
+      # fetched to complete it: from #resume_offset up to (but not including)
+      # the end of the declared literal.
+      def continuation_range
+        return nil unless literal_size
+        resume_offset ... (resume_offset + literal_size - literal_bytes_read.to_i)
+      end
+
+      private
+
+      def default_message
+        details = +"#{bytes_read}B confirmed"
+        if literal_size
+          details << ", #{literal_bytes_read.to_i}/#{literal_size}B literal"
+        end
+        "end of file reached while reading response (#{details})"
+      end
+    end
+
     # Error raised when a response is larger than IMAP#max_response_size.
     class ResponseTooLargeError < ResponseReadError
       attr_reader :bytes_read, :literal_size
