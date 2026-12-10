@@ -65,6 +65,7 @@ pydicom = "pydicom.cli.main:main"
 
 [project.entry-points.pydicom_subcommands]
 codify = "pydicom.cli.codify:add_subparser"
+reconcile = "pydicom.cli.reconcile:add_subparser"
 show = "pydicom.cli.show:add_subparser"
 
 

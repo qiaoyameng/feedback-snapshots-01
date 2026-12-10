@@ -146,3 +146,13 @@ Enhancements
   :meth:`~pydicom.dataset.Dataset.update_raw_element` (:issue:`2170`)
 * The error for an unknown VR now names the pydicom version and the edition of the DICOM
   Standard it implements (:issue:`2336`)
+* Added :meth:`FileSet.reconcile()<pydicom.fileset.FileSet.reconcile>`, which compares a
+  DICOMDIR and a signed-off CSV manifest with each referenced instance's header and
+  reports the instances that were read and matched, those only known from the indices
+  and those with conflicting evidence. Files are read once each and without pixel data.
+* Added the :func:`pydicom.fileset.reconcile` and
+  :func:`pydicom.fileset.read_manifest_csv` convenience functions, the
+  :class:`~pydicom.fileset.Reconciliation`,
+  :class:`~pydicom.fileset.InventoryEntry` and
+  :class:`~pydicom.fileset.DeviceIdentity` classes and the ``pydicom reconcile``
+  command line subcommand.

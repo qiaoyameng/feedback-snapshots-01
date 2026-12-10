@@ -514,3 +514,58 @@ Conclusion
 In this tutorial you've learned about DICOM File-sets and the DICOMDIR file.
 You should now be able to use the :class:`~pydicom.fileset.FileSet` class
 to create new File-sets, and to load, search and modify existing ones.
+
+Reconciling with a signed-off manifest
+======================================
+
+A File-set's DICOMDIR and a signed-off CSV manifest are two independent
+indices of the same instances. :meth:`FileSet.reconcile()
+<pydicom.fileset.FileSet.reconcile>` compares them with each instance's
+header and returns a :class:`~pydicom.fileset.Reconciliation` that tells
+which instances were actually read and matched, which are only known from
+the indices, and which have conflicting evidence:
+
+.. code-block:: python
+
+    >>> fs.reconcile("manifest.csv")
+    >>> result = fs.reconcile("manifest.csv")
+    >>> for entry in result.entries:
+    ...     print(entry.sop_instance_uid, entry.status)
+    ...
+    1.2.3 verified
+    1.2.4 index_only
+    1.2.5 conflict
+
+The manifest is matched using a header row and accepts ``file_id`` (or
+``ReferencedFileID``/``path``), ``SOPInstanceUID``, ``SOPClassUID`` and the
+registered device identity elements (``DeviceSerialNumber``, ``StationName``,
+``Manufacturer``, ``ManufacturerModelName`` and ``InstitutionName``).
+Identities are compared only for the fields that both the registration and
+the header provide.
+
+Each file is read only once, no matter how many directory records or manifest
+entries reference it, and reading stops before *Pixel Data* so an
+reconciliation doesn't need any pixel data. When an instance is registered by
+both the DICOMDIR and the manifest, or by more than one directory record, the
+canonical registration is given by
+:attr:`InventoryEntry.canonical_path <pydicom.fileset.InventoryEntry>`
+and the other registrations are attributed to it as duplicates. The originally
+registered paths remain available as a receipt from
+:meth:`Reconciliation.receipt() <pydicom.fileset.Reconciliation.receipt>`
+even after a file has moved.
+
+If a file's identity conflicts with its registration, both the header and the
+registration are kept, and the entry remains in
+:attr:`Reconciliation.pending <pydicom.fileset.Reconciliation>` until it is
+resolved. After replacing an incorrect file with the correct one, call
+:meth:`Reconciliation.refresh() <pydicom.fileset.Reconciliation.refresh>` to
+read the files again and recalculate the inventory. The conflict is then
+cleared and the entry appears in
+:attr:`Reconciliation.resolved <pydicom.fileset.Reconciliation>`.
+
+.. code-block:: python
+
+    >>> result.to_csv("inventory.csv")
+    >>> result.refresh().pending
+    []
+

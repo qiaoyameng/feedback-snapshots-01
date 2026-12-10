@@ -1,14 +1,16 @@
 # Copyright 2008-2020 pydicom authors. See LICENSE file for details.
 """DICOM File-set handling."""
 
-from collections.abc import Iterator, Iterable, Callable
+from collections.abc import Iterator, Iterable, Callable, Mapping
 import copy
+import csv
+from dataclasses import dataclass, field
 import os
 from pathlib import Path
 import re
 import shutil
 from tempfile import TemporaryDirectory
-from typing import Optional, Union, Any, cast
+from typing import Optional, Union, Any, TextIO, cast
 import uuid
 
 from pydicom.charset import default_encoding
@@ -71,6 +73,1058 @@ _FIRST_OFFSET = "OffsetOfTheFirstDirectoryRecordOfTheRootDirectoryEntity"
 _NEXT_OFFSET = "OffsetOfTheNextDirectoryRecord"
 _LOWER_OFFSET = "OffsetOfReferencedLowerLevelDirectoryEntity"
 _LAST_OFFSET = "OffsetOfTheLastDirectoryRecordOfTheRootDirectoryEntity"
+
+# Status values used by reconciliation
+VERIFIED = "verified"
+INDEX_ONLY = "index_only"
+CONFLICT = "conflict"
+
+# The identifying elements read from a SOP Instance's header. Reading is
+#   stopped before Pixel Data so no pixel data is needed
+_IDENTITY_KEYWORDS = (
+    "SOPClassUID",
+    "SOPInstanceUID",
+    "Manufacturer",
+    "ManufacturerModelName",
+    "DeviceSerialNumber",
+    "StationName",
+    "InstitutionName",
+)
+_IDENTITY_TAGS = [Tag(cast(int, tag_for_keyword(kw))) for kw in _IDENTITY_KEYWORDS]
+
+# The device identity fields, in the order used when describing an identity
+_DEVICE_FIELDS = (
+    "manufacturer",
+    "model",
+    "serial_number",
+    "station_name",
+    "institution_name",
+)
+
+# Accepted CSV column names, normalised by `_normalise_csv_key()`
+_CSV_ALIASES = {
+    # File identifier (required)
+    "fileid": "file_id",
+    "referencedfileid": "file_id",
+    "referencedfileidinfile": "file_id",
+    "file": "file_id",
+    "filename": "file_id",
+    "path": "file_id",
+    "filepath": "file_id",
+    "relativepath": "file_id",
+    "relativepathid": "file_id",
+    # SOP identifiers
+    "sopinstanceuid": "sop_instance_uid",
+    "referencedsopinstanceuid": "sop_instance_uid",
+    "referencedsopinstanceuidinfile": "sop_instance_uid",
+    "sopclassuid": "sop_class_uid",
+    "referencedsopclassuid": "sop_class_uid",
+    "referencedsopclassuidinfile": "sop_class_uid",
+    # Registered device identity
+    "manufacturer": "manufacturer",
+    "devicemanufacturer": "manufacturer",
+    "manufacturermodelname": "model",
+    "model": "model",
+    "devicemodelname": "model",
+    "deviceserialnumber": "serial_number",
+    "deviceserial": "serial_number",
+    "serialnumber": "serial_number",
+    "serial": "serial_number",
+    "stationname": "station_name",
+    "station": "station_name",
+    "deviceid": "station_name",
+    "deviceidentity": "station_name",
+    "institutionname": "institution_name",
+    "institution": "institution_name",
+    "source": "source",
+    "sourceid": "source",
+}
+
+
+def _normalise_csv_key(key: str) -> str:
+    """Return `key` without spaces or punctuation, in lower case."""
+    return re.sub(r"[^a-z0-9]", "", key.strip().lower())
+
+
+def _manifest_from_rows(
+    rows: Iterable[Mapping[str, Any]], source: str = ""
+) -> list["ManifestEntry"]:
+    """Return manifest entries from an iterable of mappings."""
+    entries = []
+    for index, row in enumerate(rows, 1):
+        values: dict[str, str] = {}
+        for key, value in row.items():
+            if key is None:
+                continue
+
+            canonical = _CSV_ALIASES.get(_normalise_csv_key(str(key)))
+            if canonical:
+                values[canonical] = str(value or "").strip()
+
+        file_id = values.get("file_id", "")
+        if not file_id:
+            raise ValueError(
+                f"Manifest entry {index} has no file identifier, expected one "
+                "of 'file_id', 'ReferencedFileID' or 'path'"
+            )
+
+        device = DeviceIdentity(
+            **{name: values.get(name, "") for name in _DEVICE_FIELDS}
+        )
+        entries.append(
+            ManifestEntry(
+                file_id=file_id,
+                sop_instance_uid=values.get("sop_instance_uid", ""),
+                sop_class_uid=values.get("sop_class_uid", ""),
+                device=device if device.has_values else None,
+                source=source or values.get("source") or f"manifest:{index}",
+            )
+        )
+
+    return entries
+
+
+def read_manifest_csv(
+    source: "str | os.PathLike | TextIO | Iterable[Mapping[str, Any]]",
+    default_device: "DeviceIdentity | Mapping[str, str] | None" = None,
+) -> list["ManifestEntry"]:
+    """Read a signed-off CSV manifest of instances.
+
+    The CSV is matched using a header row; column names are matched
+    case-insensitively and ignoring spaces, hyphens and underscores. The
+    following columns are recognised:
+
+    * The file identifier: ``file_id``, ``ReferencedFileID``, ``path`` or
+      ``filename`` - **required**
+    * ``SOPInstanceUID`` or ``ReferencedSOPInstanceUIDInFile``
+    * ``SOPClassUID`` or ``ReferencedSOPClassUIDInFile``
+    * The registered device identity: ``DeviceSerialNumber``,
+      ``StationName``, ``Manufacturer``, ``ManufacturerModelName`` and
+      ``InstitutionName``
+    * An optional ``source`` column to name the origin of the registration
+
+    Parameters
+    ----------
+    source : str, PathLike, text file-like or iterable of mapping
+        The manifest to read. A path is opened and parsed as CSV, a text
+        file-like is parsed as CSV and an iterable of mappings is used as-is.
+    default_device : DeviceIdentity or mapping, optional
+        The device identity to use for entries that have no values of their
+        own.
+
+    Returns
+    -------
+    list of ManifestEntry
+        The registered instances, in the order they occur in the manifest.
+
+    Raises
+    ------
+    ValueError
+        If a row has no file identifier or if the CSV has no header row with
+        a recognised file identifier column.
+    """
+    if isinstance(default_device, Mapping):
+        default_device = DeviceIdentity(
+            **{name: str(default_device.get(name, "") or "") for name in _DEVICE_FIELDS}
+        )
+
+    def parse(fp: TextIO) -> list[ManifestEntry]:
+        reader = csv.DictReader(fp)
+        names = reader.fieldnames or []
+        if not any(
+            _CSV_ALIASES.get(_normalise_csv_key(name)) == "file_id" for name in names
+        ):
+            raise ValueError(
+                "The manifest has no file identifier column, expected one of "
+                "'file_id', 'ReferencedFileID' or 'path'"
+            )
+
+        return _manifest_from_rows(reader)
+
+    if isinstance(source, str | os.PathLike):
+        with open(source, newline="", encoding="utf-8-sig") as fp:
+            entries = parse(fp)
+    elif hasattr(source, "read") and not isinstance(source, Mapping):
+        entries = parse(cast(TextIO, source))
+    else:
+        entries = _manifest_from_rows(cast(Iterable[Mapping[str, Any]], source))
+
+    if default_device is not None:
+        entries = [
+            ManifestEntry(
+                file_id=entry.file_id,
+                sop_instance_uid=entry.sop_instance_uid,
+                sop_class_uid=entry.sop_class_uid,
+                device=entry.device or default_device,
+                source=entry.source,
+            )
+            for entry in entries
+        ]
+
+    return entries
+
+
+@dataclass(frozen=True)
+class DeviceIdentity:
+    """The identity of the device that produced or registered an instance.
+
+    Only the values that are actually available are comparable, so an identity
+    with a serial number can be compared with one that only has a station name
+    without raising a false conflict.
+    """
+
+    manufacturer: str = ""
+    model: str = ""
+    serial_number: str = ""
+    station_name: str = ""
+    institution_name: str = ""
+
+    @classmethod
+    def from_dataset(cls, ds: Dataset) -> "DeviceIdentity":
+        """Return the identity values available in `ds`."""
+        return cls(
+            **{
+                name: str(getattr(ds, kw, "") or "").strip()
+                for name, kw in (
+                    ("manufacturer", "Manufacturer"),
+                    ("model", "ManufacturerModelName"),
+                    ("serial_number", "DeviceSerialNumber"),
+                    ("station_name", "StationName"),
+                    ("institution_name", "InstitutionName"),
+                )
+            }
+        )
+
+    @classmethod
+    def from_mapping(cls, values: Mapping[str, Any]) -> "DeviceIdentity":
+        """Return an identity from a mapping using the identity field names."""
+        return cls(
+            **{
+                name: str(values.get(name, "") or "").strip()
+                for name in _DEVICE_FIELDS
+            }
+        )
+
+    @property
+    def has_values(self) -> bool:
+        """Return ``True`` if at least one identity value is available."""
+        return any(getattr(self, name) for name in _DEVICE_FIELDS)
+
+    def conflicts(self, other: "DeviceIdentity") -> list[str]:
+        """Return the identity fields that conflict with `other`.
+
+        A conflict occurs when both identities have a value for the same field
+        and the values differ.
+        """
+        return [
+            name
+            for name in _DEVICE_FIELDS
+            if getattr(self, name)
+            and getattr(other, name)
+            and getattr(self, name) != getattr(other, name)
+        ]
+
+    def describe(self) -> str:
+        """Return the available identity values as ``name=value`` pairs."""
+        return ";".join(
+            f"{name}={getattr(self, name)}"
+            for name in _DEVICE_FIELDS
+            if getattr(self, name)
+        )
+
+
+@dataclass(frozen=True)
+class ManifestEntry:
+    """An instance registered in a signed-off CSV manifest.
+
+    Attributes
+    ----------
+    file_id : str
+        The *Referenced File ID* of the registration.
+    sop_instance_uid : str
+        The *SOP Instance UID* given by the manifest (if any).
+    sop_class_uid : str
+        The *SOP Class UID* given by the manifest (if any).
+    device : DeviceIdentity or None
+        The identity of the device that registered the instance (if any).
+    source : str
+        A description of the registration's origin.
+    """
+
+    file_id: str
+    sop_instance_uid: str = ""
+    sop_class_uid: str = ""
+    device: Optional[DeviceIdentity] = None
+    source: str = ""
+
+
+@dataclass(frozen=True)
+class _Header:
+    """The identity evidence read from a SOP Instance's header."""
+
+    path: str
+    sop_instance_uid: str
+    sop_class_uid: str
+    media_storage_sop_instance_uid: str
+    device: DeviceIdentity
+    error: str = ""
+
+
+def read_instance_header(path: str | os.PathLike) -> Dataset:
+    """Read the identifying elements from a SOP Instance without its pixels.
+
+    Only the elements in :data:`_IDENTITY_KEYWORDS` are returned, together
+    with the *File Meta Information* and the dataset's encoding. Reading stops
+    before (7FE0,0010) *Pixel Data* so the function can be used on large
+    instances and on samples that contain no pixel data at all.
+
+    Parameters
+    ----------
+    path : str or PathLike
+        The path to the SOP Instance to read.
+
+    Returns
+    -------
+    pydicom.dataset.FileDataset
+        The instance's header, containing only the identifying elements.
+
+    Raises
+    ------
+    OSError
+        If `path` cannot be read.
+    pydicom.errors.InvalidDicomError
+        If `path` is not a DICOM File Format file.
+    """
+    return dcmread(
+        os.fspath(path), stop_before_pixels=True, specific_tags=_IDENTITY_TAGS
+    )
+
+
+@dataclass(frozen=True)
+class _IndexEntry:
+    """An instance registration from the DICOMDIR or a CSV manifest."""
+
+    file_id: str
+    sop_instance_uid: str
+    sop_class_uid: str
+    device: Optional[DeviceIdentity]
+    source: str
+
+
+@dataclass
+class _Evidence:
+    """Header evidence for a registered file, shared by all its sources."""
+
+    file_id: str
+    header: Optional[_Header]
+    resolved: Optional[str]
+    error: str
+    sources: list[str] = field(default_factory=list)
+    matching_sources: list[str] = field(default_factory=list)
+    reasons: list[str] = field(default_factory=list)
+
+
+def _read_header(path: Path, cache: dict[tuple[str, int, int], _Header]) -> _Header:
+    """Return the header evidence for `path`, reading it at most once."""
+    try:
+        stat = path.stat()
+    except FileNotFoundError:
+        return _Header(
+            path=os.fspath(path),
+            sop_instance_uid="",
+            sop_class_uid="",
+            media_storage_sop_instance_uid="",
+            device=DeviceIdentity(),
+            error="File not found",
+        )
+    except OSError as exc:
+        return _Header(
+            path=os.fspath(path),
+            sop_instance_uid="",
+            sop_class_uid="",
+            media_storage_sop_instance_uid="",
+            device=DeviceIdentity(),
+            error=f"Unable to access file: {exc}",
+        )
+
+    key = (os.fspath(path), stat.st_mtime_ns, stat.st_size)
+    if key in cache:
+        return cache[key]
+
+    try:
+        ds = read_instance_header(path)
+        file_meta = getattr(ds, "file_meta", None)
+        header = _Header(
+            path=os.fspath(path),
+            sop_instance_uid=str(ds.get("SOPInstanceUID", "") or "").strip(),
+            sop_class_uid=str(ds.get("SOPClassUID", "") or "").strip(),
+            media_storage_sop_instance_uid=str(
+                file_meta.get("MediaStorageSOPInstanceUID", "") or ""
+            ).strip()
+            if file_meta
+            else "",
+            device=DeviceIdentity.from_dataset(ds),
+        )
+    except Exception as exc:
+        header = _Header(
+            path=os.fspath(path),
+            sop_instance_uid="",
+            sop_class_uid="",
+            media_storage_sop_instance_uid="",
+            device=DeviceIdentity(),
+            error=f"{type(exc).__name__}: {exc}",
+        )
+
+    cache[key] = header
+    return header
+
+
+def _normalise_file_id(file_id: str) -> str:
+    """Return `file_id` as a relative, forward-slash separated path."""
+    parts = Path(file_id.replace("\\", "/")).parts
+    return "/".join(parts)
+
+
+def _resolve(root: Path, file_id: str) -> tuple[str, Optional[Path], str]:
+    """Return the normalised file ID, its resolved path and any error."""
+    relative = _normalise_file_id(file_id)
+    if not relative:
+        return relative, None, "The registration has an empty file identifier"
+
+    try:
+        path = Path(relative)
+        if path.is_absolute():
+            return relative, None, "The file identifier is outside the File-set"
+
+        resolved = (root / path).resolve()
+        root = root.resolve()
+    except (OSError, ValueError) as exc:
+        return relative, None, f"Invalid file identifier: {exc}"
+
+    if not resolved.is_relative_to(root):
+        return relative, None, "The file identifier is outside the File-set"
+
+    return relative, resolved, ""
+
+
+def _source_kind(source: str) -> str:
+    """Return the kind of registration `source` represents."""
+    return "manifest" if source.startswith("manifest") else "dicomdir"
+
+
+def _reconcile(
+    root: Path,
+    registrations: list[_IndexEntry],
+    refresh: Optional[Callable[[], "Reconciliation"]] = None,
+) -> "Reconciliation":
+    """Reconcile `registrations` against the headers of the referenced files."""
+    root = root.resolve()
+    headers: dict[tuple[str, int, int], _Header] = {}
+    evidence_by_file: dict[str, _Evidence] = {}
+
+    for registration in registrations:
+        relative, resolved, error = _resolve(root, registration.file_id)
+        # Registrations for the same file share one read, no matter how many
+        #   directory records or manifest entries reference it
+        key = os.fspath(resolved) if resolved is not None else f"missing:{relative}"
+
+        if key not in evidence_by_file:
+            header = _read_header(resolved, headers) if resolved else None
+            evidence_by_file[key] = _Evidence(
+                file_id=relative,
+                header=header,
+                resolved=os.fspath(resolved) if resolved else None,
+                error=error or (header.error if header else ""),
+            )
+
+        evidence = evidence_by_file[key]
+        if registration.source not in evidence.sources:
+            evidence.sources.append(registration.source)
+
+        # A registration can only be compared when its file was read
+        if not evidence.header or evidence.header.error:
+            continue
+
+        evidence.matching_sources.append(registration.source)
+        header = evidence.header
+
+        if (
+            registration.sop_instance_uid
+            and registration.sop_instance_uid != header.sop_instance_uid
+        ):
+            evidence.reasons.append(
+                f"SOP Instance UID mismatch for {relative}: {registration.source} "
+                f"has {registration.sop_instance_uid}, the header has "
+                f"{header.sop_instance_uid}"
+            )
+
+        if (
+            registration.sop_class_uid
+            and header.sop_class_uid
+            and registration.sop_class_uid != header.sop_class_uid
+        ):
+            evidence.reasons.append(
+                f"SOP Class UID mismatch for {relative}: {registration.source} "
+                f"has {registration.sop_class_uid}, the header has "
+                f"{header.sop_class_uid}"
+            )
+
+        if registration.device:
+            for name in registration.device.conflicts(header.device):
+                evidence.reasons.append(
+                    f"Device identity mismatch for {name} at {relative}: "
+                    f"{registration.source} registered "
+                    f"{getattr(registration.device, name)!r}, the header has "
+                    f"{getattr(header.device, name)!r}"
+                )
+
+    # A read file belongs to the instance whose UID its header carries. A
+    #   file that couldn't be read belongs to the instance its registrations
+    #   name, or is only known by its file identifier
+    groups: dict[str, list[_Evidence]] = {}
+    for evidence in evidence_by_file.values():
+        if evidence.header and not evidence.header.error:
+            key = evidence.header.sop_instance_uid
+        else:
+            key = next(
+                (
+                    registration.sop_instance_uid
+                    for registration in registrations
+                    if _normalise_file_id(registration.file_id) == evidence.file_id
+                    and registration.sop_instance_uid
+                ),
+                "",
+            )
+
+        key = key or f"path:{evidence.file_id}"
+        groups.setdefault(key, []).append(evidence)
+
+    entries = []
+    for key, group in groups.items():
+        uid = "" if key.startswith("path:") else key
+        readable = [e for e in group if e.header and not e.header.error]
+        reasons: list[str] = []
+
+        for evidence in group:
+            reasons.extend(evidence.reasons)
+            if evidence.error and evidence.error == "File not found":
+                # Missing files are index-only evidence, not an identity
+                #   conflict
+                continue
+            if evidence.header and evidence.header.error:
+                reasons.append(
+                    f"Unable to read the header of {evidence.file_id}: "
+                    f"{evidence.header.error}"
+                )
+            elif evidence.error:
+                reasons.append(
+                    f"Unable to use the registration {evidence.file_id}: "
+                    f"{evidence.error}"
+                )
+
+        # Headers that share a SOP Instance UID are only the same evidence when
+        #   their registered identities agree - otherwise both are kept
+        for index, first in enumerate(readable):
+            for second in readable[index + 1 :]:
+                header_a = cast(_Header, first.header)
+                header_b = cast(_Header, second.header)
+                for name in header_a.device.conflicts(header_b.device):
+                    reasons.append(
+                        f"Conflicting device identity for {name} between "
+                        f"{first.file_id} and {second.file_id}"
+                    )
+                if (
+                    header_a.sop_class_uid
+                    and header_b.sop_class_uid
+                    and header_a.sop_class_uid != header_b.sop_class_uid
+                ):
+                    reasons.append(
+                        f"Conflicting SOP Class UID between {first.file_id} and "
+                        f"{second.file_id}"
+                    )
+
+        for evidence in readable:
+            header = cast(_Header, evidence.header)
+            if not header.sop_instance_uid:
+                reasons.append(
+                    f"The header of {evidence.file_id} has no SOP Instance UID"
+                )
+            if header.media_storage_sop_instance_uid and (
+                header.media_storage_sop_instance_uid != header.sop_instance_uid
+            ):
+                reasons.append(
+                    "The Media Storage SOP Instance UID in the file meta of "
+                    f"{evidence.file_id} does not match the dataset"
+                )
+
+        class_uid = ""
+        if readable:
+            class_uid = cast(_Header, readable[0].header).sop_class_uid
+        if not class_uid:
+            class_uid = next(
+                (
+                    registration.sop_class_uid
+                    for registration in registrations
+                    if _normalise_file_id(registration.file_id) == group[0].file_id
+                    and registration.sop_class_uid
+                ),
+                "",
+            )
+
+        if reasons:
+            status = CONFLICT
+        elif readable:
+            status = VERIFIED
+        else:
+            status = INDEX_ONLY
+
+        # The canonical registration is the one duplicates are attributed to:
+        #   the manifest registration that was read, otherwise any read file,
+        #   otherwise an existing registration, in that order of preference
+        def preference(evidence: _Evidence) -> tuple[int, int, str]:
+            read = int(bool(evidence.header and not evidence.header.error))
+            manifest = int(
+                any(
+                    _source_kind(source) == "manifest"
+                    for source in evidence.matching_sources
+                )
+            )
+            return (read, manifest, evidence.file_id)
+
+        canonical = max(group, key=preference).file_id if group else None
+
+        registered_paths = []
+        read_paths = []
+        for evidence in group:
+            if evidence.file_id not in registered_paths:
+                registered_paths.append(evidence.file_id)
+            if evidence.header and not evidence.header.error:
+                if evidence.file_id not in read_paths:
+                    read_paths.append(evidence.file_id)
+
+        dicomdir_count = sum(
+            _source_kind(source) == "dicomdir"
+            for evidence in group
+            for source in evidence.sources
+        )
+        manifest_count = sum(
+            _source_kind(source) == "manifest"
+            for evidence in group
+            for source in evidence.sources
+        )
+
+        evidence_items = [
+            InventoryEvidence(
+                path=evidence.file_id,
+                read=bool(evidence.header and not evidence.header.error),
+                sop_instance_uid=(
+                    evidence.header.sop_instance_uid if evidence.header else ""
+                ),
+                sop_class_uid=(
+                    evidence.header.sop_class_uid if evidence.header else ""
+                ),
+                device=evidence.header.device if evidence.header else None,
+                error=evidence.error,
+                sources=tuple(evidence.sources),
+            )
+            for evidence in group
+        ]
+
+        entry = InventoryEntry(
+            sop_instance_uid=uid,
+            status=status,
+            sop_class_uid=class_uid,
+            canonical_path=canonical,
+            registered_paths=registered_paths,
+            read_paths=read_paths,
+            duplicate_paths=[path for path in registered_paths if path != canonical],
+            sources=[
+                source for evidence in group for source in evidence.matching_sources
+            ],
+            evidence=evidence_items,
+            conflict_reasons=list(dict.fromkeys(reasons)),
+            registration_count=dicomdir_count + manifest_count,
+            dicomdir_count=dicomdir_count,
+            manifest_count=manifest_count,
+        )
+        entries.append(entry)
+
+    read_paths = [
+        os.fspath(evidence.header.path)
+        for evidence in evidence_by_file.values()
+        if evidence.header and not evidence.header.error
+    ]
+
+    return Reconciliation(
+        entries=entries,
+        read_count=len(read_paths),
+        read_once_paths=read_paths,
+        _refresh=refresh,
+    )
+
+
+def _normalise_manifest(
+    manifest: "str | os.PathLike | TextIO | Iterable[ManifestEntry | Mapping[str, Any]]",
+    device_identity: "DeviceIdentity | Mapping[str, str] | None" = None,
+) -> list[ManifestEntry]:
+    """Return `manifest` as a list of manifest entries."""
+    if isinstance(manifest, str | os.PathLike) or (
+        hasattr(manifest, "read") and not isinstance(manifest, Mapping)
+    ):
+        return read_manifest_csv(manifest, default_device=device_identity)
+
+    items = list(manifest)
+    if not all(isinstance(entry, ManifestEntry) for entry in items):
+        if not all(isinstance(item, Mapping) for item in items):
+            raise TypeError(
+                "The manifest must be a path, text file-like, iterable of "
+                "mappings or iterable of ManifestEntry"
+            )
+
+        return read_manifest_csv(items, default_device=device_identity)
+
+    entries = cast(list[ManifestEntry], items)
+    if device_identity is None:
+        return entries
+
+    default_device = (
+        DeviceIdentity.from_mapping(device_identity)
+        if isinstance(device_identity, Mapping)
+        else device_identity
+    )
+    return [
+        ManifestEntry(
+            file_id=entry.file_id,
+            sop_instance_uid=entry.sop_instance_uid,
+            sop_class_uid=entry.sop_class_uid,
+            device=entry.device or default_device,
+            source=entry.source,
+        )
+        for entry in entries
+    ]
+
+
+def reconcile(
+    dicomdir: "FileSet | Dataset | str | os.PathLike",
+    manifest: (
+        "str | os.PathLike | TextIO | Iterable[ManifestEntry | Mapping[str, Any]]"
+    ),
+    device_identity: "DeviceIdentity | Mapping[str, str] | None" = None,
+) -> "Reconciliation":
+    """Reconcile a signed-off CSV manifest with a DICOMDIR.
+
+    This is a convenience wrapper around :meth:`FileSet.reconcile`.
+
+    Parameters
+    ----------
+    dicomdir : FileSet, Dataset, str or PathLike
+        The DICOMDIR to reconcile against, either as a loaded
+        :class:`~pydicom.fileset.FileSet`, a DICOMDIR dataset or a path to a
+        ``DICOMDIR`` file.
+    manifest : str, PathLike, text file-like or iterable of mapping
+        The signed-off manifest. See :func:`read_manifest_csv`.
+    device_identity : DeviceIdentity or mapping, optional
+        The device identity to use for manifest entries without one.
+
+    Returns
+    -------
+    Reconciliation
+        The reconciliation result.
+    """
+    fs = dicomdir if isinstance(dicomdir, FileSet) else FileSet(dicomdir)
+    return fs.reconcile(manifest, device_identity=device_identity)
+
+
+@dataclass(frozen=True)
+class InventoryEvidence:
+    """The evidence available for one registered copy of an instance.
+
+    Attributes
+    ----------
+    path : str
+        The *Referenced File ID* of the registration.
+    read : bool
+        ``True`` if the file's header was read successfully.
+    sop_instance_uid : str
+        The *SOP Instance UID* read from the header (empty if not read).
+    sop_class_uid : str
+        The *SOP Class UID* read from the header (empty if not read).
+    device : DeviceIdentity or None
+        The device identity read from the header (``None`` if not read).
+    error : str
+        Why the file couldn't be read (empty if it was read).
+    sources : tuple of str
+        The registrations that reference this file.
+    """
+
+    path: str
+    read: bool
+    sop_instance_uid: str
+    sop_class_uid: str
+    device: Optional[DeviceIdentity]
+    error: str
+    sources: tuple[str, ...]
+
+
+@dataclass
+class InventoryEntry:
+    """The reconciliation result for one registered SOP Instance.
+
+    Attributes
+    ----------
+    sop_instance_uid : str
+        The *SOP Instance UID* read from the header, or from the index if the
+        file couldn't be read.
+    status : str
+        One of ``"verified"`` (read and matched the registration),
+        ``"index_only"`` (only known from the indices) or ``"conflict"``
+        (the evidence disagrees).
+    sop_class_uid : str
+        The *SOP Class UID* of the instance.
+    canonical_path : str or None
+        The *Referenced File ID* to use for the instance. When the instance
+        is registered more than once this is the registration the duplicates
+        are attributed to.
+    registered_paths : list of str
+        Every *Referenced File ID* registered for the instance, in the order
+        they were registered.
+    read_paths : list of str
+        The registrations whose file was read successfully.
+    duplicate_paths : list of str
+        The registrations other than `canonical_path`.
+    sources : list of str
+        The registrations that were read and matched the instance.
+    evidence : list of InventoryEvidence
+        The evidence for each registered copy.
+    conflict_reasons : list of str
+        The reasons the instance is in conflict (empty unless `status` is
+        ``"conflict"``).
+    registration_count : int
+        The number of registrations referencing the instance.
+    dicomdir_count : int
+        The number of DICOMDIR registrations referencing the instance.
+    manifest_count : int
+        The number of manifest registrations referencing the instance.
+    was_pending : bool
+        ``True`` if the instance was previously in conflict.
+    """
+
+    sop_instance_uid: str
+    status: str
+    sop_class_uid: str
+    canonical_path: Optional[str]
+    registered_paths: list[str]
+    read_paths: list[str]
+    duplicate_paths: list[str]
+    sources: list[str]
+    evidence: list[InventoryEvidence]
+    conflict_reasons: list[str]
+    registration_count: int
+    dicomdir_count: int
+    manifest_count: int
+    was_pending: bool = False
+
+    @property
+    def is_verified(self) -> bool:
+        """Return ``True`` if the instance was read and matched the index."""
+        return self.status == VERIFIED
+
+    @property
+    def is_index_only(self) -> bool:
+        """Return ``True`` if the instance is only known from the indices."""
+        return self.status == INDEX_ONLY
+
+    @property
+    def is_conflict(self) -> bool:
+        """Return ``True`` if the instance's identity evidence conflicts."""
+        return self.status == CONFLICT
+
+    @property
+    def is_duplicate(self) -> bool:
+        """Return ``True`` if the instance has multiple registered copies."""
+        return len(self.registered_paths) > 1
+
+    @property
+    def duplicate_of(self) -> Optional[str]:
+        """Return the canonical path when the registration is a duplicate."""
+        return self.canonical_path if self.is_duplicate else None
+
+    @property
+    def device(self) -> Optional[DeviceIdentity]:
+        """Return the device identity read from the instance (if any)."""
+        for evidence in self.evidence:
+            if evidence.read and evidence.device:
+                return evidence.device
+
+        return None
+
+
+@dataclass
+class Reconciliation:
+    """The result of reconciling a signed-off manifest with a File-set.
+
+    Attributes
+    ----------
+    entries : list of InventoryEntry
+        The reconciliation result for each instance.
+    read_count : int
+        The number of distinct files whose headers were read.
+    read_once_paths : list of str
+        The paths of the files whose headers were read.
+    """
+
+    entries: list[InventoryEntry]
+    read_count: int
+    read_once_paths: list[str]
+    _refresh: Optional[Callable[[], "Reconciliation"]] = field(
+        default=None, repr=False, compare=False
+    )
+
+    @property
+    def verified(self) -> list[InventoryEntry]:
+        """Return the entries that were read and matched their registration."""
+        return [entry for entry in self.entries if entry.is_verified]
+
+    @property
+    def index_only(self) -> list[InventoryEntry]:
+        """Return the entries that are only known from the indices."""
+        return [entry for entry in self.entries if entry.is_index_only]
+
+    @property
+    def conflicts(self) -> list[InventoryEntry]:
+        """Return the entries whose identity evidence conflicts."""
+        return [entry for entry in self.entries if entry.is_conflict]
+
+    @property
+    def pending(self) -> list[InventoryEntry]:
+        """Return the conflicted entries still awaiting resolution."""
+        return self.conflicts
+
+    @property
+    def duplicates(self) -> list[InventoryEntry]:
+        """Return the entries with more than one registration."""
+        return [entry for entry in self.entries if entry.is_duplicate]
+
+    @property
+    def resolved(self) -> list[InventoryEntry]:
+        """Return the entries that had conflicting evidence but no longer do."""
+        return [
+            entry
+            for entry in self.entries
+            if entry.status == VERIFIED and entry.was_pending
+        ]
+
+    def receipt(self, sop_instance_uid: str) -> list[str]:
+        """Return the originally registered paths for an instance.
+
+        The receipt is built from the manifest and DICOMDIR registrations, not
+        from the files that currently exist, so it remains available after the
+        instance has been moved to a new location.
+        """
+        for entry in self.entries:
+            if entry.sop_instance_uid == sop_instance_uid:
+                return entry.registered_paths[:]
+
+        return []
+
+    def refresh(self) -> "Reconciliation":
+        """Re-read the identities and recalculate the reconciliation.
+
+        Every file is read again rather than taken from the previous result,
+        so replacing an incorrect file with a correct one clears its conflict.
+        The previously registered paths are retained as receipts.
+        """
+        if self._refresh is None:
+            raise ValueError("This reconciliation cannot be refreshed")
+
+        pending = {entry.sop_instance_uid for entry in self.conflicts}
+        result = self._refresh()
+
+        # Registrations may be for the same file (and therefore share the
+        #   same header), so only the paths need carrying over
+        receipts = {
+            entry.sop_instance_uid: entry.registered_paths for entry in self.entries
+        }
+        registration_counts = {
+            entry.sop_instance_uid: (entry.dicomdir_count, entry.manifest_count)
+            for entry in self.entries
+        }
+        for entry in result.entries:
+            for path in receipts.get(entry.sop_instance_uid, []):
+                if path not in entry.registered_paths:
+                    entry.registered_paths.append(path)
+
+            dicomdir, manifest = registration_counts.get(entry.sop_instance_uid, (0, 0))
+            entry.dicomdir_count = max(entry.dicomdir_count, dicomdir)
+            entry.manifest_count = max(entry.manifest_count, manifest)
+            entry.registration_count = entry.dicomdir_count + entry.manifest_count
+            if entry.canonical_path:
+                entry.duplicate_paths = [
+                    path
+                    for path in entry.registered_paths
+                    if path != entry.canonical_path
+                ]
+
+            entry.was_pending = entry.sop_instance_uid in pending
+
+        return result
+
+    def to_csv(self, destination: "str | os.PathLike | TextIO") -> None:
+        """Write the inventory to `destination` as CSV."""
+        rows = self.rows()
+        fieldnames = [
+            "sop_instance_uid",
+            "status",
+            "sop_class_uid",
+            "canonical_path",
+            "duplicate_of",
+            "duplicate_paths",
+            "registered_paths",
+            "read_paths",
+            "device",
+            "conflict_reasons",
+            "registration_count",
+            "dicomdir_count",
+            "manifest_count",
+            "sources",
+        ]
+
+        def write(fp: TextIO) -> None:
+            writer = csv.DictWriter(fp, fieldnames=fieldnames)
+            writer.writeheader()
+            writer.writerows(rows)
+
+        if isinstance(destination, str | os.PathLike):
+            with open(destination, "w", newline="", encoding="utf-8") as fp:
+                write(fp)
+        else:
+            write(cast(TextIO, destination))
+
+    def rows(self) -> list[dict[str, str]]:
+        """Return the inventory as a list of CSV-ready rows."""
+        rows = []
+        for entry in self.entries:
+            device = entry.device
+            rows.append(
+                {
+                    "sop_instance_uid": entry.sop_instance_uid,
+                    "status": entry.status,
+                    "sop_class_uid": entry.sop_class_uid,
+                    "canonical_path": entry.canonical_path or "",
+                    "duplicate_of": entry.duplicate_of or "",
+                    "duplicate_paths": "|".join(entry.duplicate_paths),
+                    "registered_paths": "|".join(entry.registered_paths),
+                    "read_paths": "|".join(entry.read_paths),
+                    "device": device.describe() if device else "",
+                    "conflict_reasons": "|".join(entry.conflict_reasons),
+                    "registration_count": str(entry.registration_count),
+                    "dicomdir_count": str(entry.dicomdir_count),
+                    "manifest_count": str(entry.manifest_count),
+                    "sources": "|".join(entry.sources),
+                }
+            )
+
+        return rows
 
 
 def generate_filename(
@@ -1566,6 +2620,117 @@ class FileSet:
             return results[element_list[0]]
 
         return results
+
+    def _reconciliation_indexes(
+        self, manifest: list[ManifestEntry]
+    ) -> list[_IndexEntry]:
+        """Return the DICOMDIR and manifest registrations for reconciliation."""
+        indexes = []
+
+        def add_record(record: Dataset, offset: int | None) -> None:
+            if "ReferencedFileID" not in record:
+                return
+
+            file_id = record.ReferencedFileID
+            if isinstance(file_id, str):
+                file_id = [file_id]
+            if file_id is None or not list(file_id):
+                return
+
+            indexes.append(
+                _IndexEntry(
+                    file_id="/".join(str(part) for part in file_id),
+                    sop_instance_uid=str(
+                        record.get("ReferencedSOPInstanceUIDInFile", "") or ""
+                    ),
+                    sop_class_uid=str(
+                        record.get("ReferencedSOPClassUIDInFile", "") or ""
+                    ),
+                    device=None,
+                    source=f"dicomdir:{offset}",
+                )
+            )
+
+        represented = set()
+        for instance in self:
+            node = instance.node
+            represented.add(node._offset)
+            add_record(node._record, node._offset)
+
+        # `load()` drops directory records whose referenced file is missing,
+        #   but those records are still index evidence for reconciliation
+        sequence = getattr(self._ds, "DirectoryRecordSequence", None) or []
+        for record in sequence:
+            offset = getattr(record, "seq_item_tell", None)
+            if offset in represented:
+                continue
+
+            add_record(record, offset)
+
+        for entry in manifest:
+            indexes.append(
+                _IndexEntry(
+                    file_id=entry.file_id,
+                    sop_instance_uid=entry.sop_instance_uid,
+                    sop_class_uid=entry.sop_class_uid,
+                    device=entry.device,
+                    source=entry.source,
+                )
+            )
+
+        return indexes
+
+    def reconcile(
+        self,
+        manifest: (
+            "str | os.PathLike | TextIO | Iterable[ManifestEntry | Mapping[str, Any]]"
+        ),
+        device_identity: "DeviceIdentity | Mapping[str, str] | None" = None,
+    ) -> "Reconciliation":
+        """Reconcile a signed-off manifest with the File-set.
+
+        The File-set's directory records and the manifest's entries are used
+        as the indices of the instances. The referenced files are then read
+        without their pixel data and their identity is compared with the
+        registrations. The result distinguishes instances that were actually
+        read and matched (:attr:`InventoryEntry.is_verified`), instances that
+        are only known from the indices (:attr:`InventoryEntry.is_index_only`)
+        and instances whose evidence conflicts
+        (:attr:`InventoryEntry.is_conflict`).
+
+        Each file is read only once, no matter how many directory records or
+        manifest entries reference it, and no pixel data is read. Instances
+        with multiple registrations have a canonical registration
+        (:attr:`InventoryEntry.canonical_path`) that the duplicates are
+        attributed to.
+
+        Parameters
+        ----------
+        manifest : str, PathLike, text file-like or iterable of mapping
+            The signed-off manifest to reconcile. Passed to
+            :func:`read_manifest_csv` when it's a path or a text file-like.
+        device_identity : DeviceIdentity or mapping, optional
+            The device identity to use for manifest entries that don't
+            provide one.
+
+        Returns
+        -------
+        Reconciliation
+            The reconciliation result. Use its
+            :meth:`~Reconciliation.refresh` method after replacing a file to
+            recalculate the result.
+        """
+        entries = _normalise_manifest(manifest, device_identity)
+
+        indexes = self._reconciliation_indexes(entries)
+
+        def refresh() -> Reconciliation:
+            return _reconcile(
+                self.root_path,
+                self._reconciliation_indexes(entries),
+            )
+
+        return _reconcile(self.root_path, indexes, refresh)
 
     @property
     def ID(self) -> str | None:

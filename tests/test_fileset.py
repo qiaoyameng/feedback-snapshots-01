@@ -22,6 +22,15 @@ from pydicom.fileset import (
     _define_series,
     _define_image,
     _PREFIXES,
+    CONFLICT,
+    INDEX_ONLY,
+    VERIFIED,
+    DeviceIdentity,
+    ManifestEntry,
+    Reconciliation,
+    read_instance_header,
+    read_manifest_csv,
+    reconcile,
 )
 from pydicom.filewriter import write_dataset
 from pydicom.tag import Tag
@@ -2869,3 +2878,302 @@ def test_four_level_record(rtype, sop, modality, kw, dummy, tdir):
     ds.update(opt)
     fs = FileSet()
     fs.add(ds)
+
+
+class TestReconcile:
+    """Tests for reconciling a manifest with a File-set."""
+
+    @pytest.fixture
+    def fileset(self, dicomdir_copy):
+        """Return a loaded File-set."""
+        _, ds = dicomdir_copy
+        return FileSet(ds)
+
+    @pytest.fixture
+    def font_fileset(self, dicomdir_copy):
+        """Return a loaded File-set for header tests."""
+        _, ds = dicomdir_copy
+        return FileSet(ds)
+
+    def entry(self, result, uid):
+        """Return the entry for `uid`."""
+        return next(e for e in result.entries if e.sop_instance_uid == uid)
+
+    def manifest(self, fs, **extra):
+        """Return manifest rows for every instance in `fs`."""
+        rows = []
+        for instance in fs:
+            row = {
+                "file_id": "/".join(instance.ReferencedFileID),
+                "sop_instance_uid": instance.SOPInstanceUID,
+            }
+            row.update(extra)
+            rows.append(row)
+
+        return rows
+
+    def test_read_instance_header(self, font_fileset):
+        """The header is read without pixel data."""
+        instance = font_fileset._instances[0]
+        header = read_instance_header(instance.path)
+        assert header.SOPInstanceUID == instance.SOPInstanceUID
+        assert "PixelData" not in header
+
+    def test_read_manifest_csv(self, tdir):
+        """The manifest is read using its header row."""
+        path = Path(tdir.name) / "manifest.csv"
+        path.write_text(
+            "ReferencedFileID,ReferencedSOPInstanceUIDInFile,"
+            "DeviceSerialNumber,StationName\n"
+            "A/B/C,1.2.3,SN1,ST1\n"
+        )
+        manifest = read_manifest_csv(path)
+        assert 1 == len(manifest)
+        assert "A/B/C" == manifest[0].file_id
+        assert "1.2.3" == manifest[0].sop_instance_uid
+        assert "SN1" == manifest[0].device.serial_number
+        assert "ST1" == manifest[0].device.station_name
+
+    def test_read_manifest_csv_missing_file_id(self, tdir):
+        """A manifest without a file identifier column raises."""
+        path = Path(tdir.name) / "manifest.csv"
+        path.write_text("SOPInstanceUID\n1.2.3\n")
+        msg = r"no file identifier column"
+        with pytest.raises(ValueError, match=msg):
+            read_manifest_csv(path)
+
+    def test_verified(self, fileset):
+        """Instances read and matching their registrations are verified."""
+        result = fileset.reconcile(self.manifest(fileset))
+        assert 31 == len(result.entries)
+        assert 31 == len(result.verified)
+        assert [] == result.conflicts
+        assert [] == result.index_only
+        assert 31 == result.read_count
+        for entry in result.entries:
+            assert VERIFIED == entry.status
+            assert entry.is_verified
+            assert not entry.is_duplicate
+
+    def test_index_only(self, fileset):
+        """Instances that couldn't be read are only known from the indices."""
+        result = fileset.reconcile(
+            [{"file_id": "missing/IM000000", "sop_instance_uid": "1.2.3.4"}]
+        )
+        entry = self.entry(result, "1.2.3.4")
+        assert INDEX_ONLY == entry.status
+        assert entry.is_index_only
+        assert [] == entry.read_paths
+        assert "File not found" == entry.evidence[0].error
+        assert 1 == entry.manifest_count
+        assert 0 == entry.dicomdir_count
+
+    def test_dicomdir_index_only(self, fileset):
+        """A directory record with a missing file remains index-only evidence."""
+        instance = fileset._instances[0]
+        Path(instance.path).unlink()
+
+        result = fileset.reconcile([])
+        entry = self.entry(result, instance.SOPInstanceUID)
+        assert INDEX_ONLY == entry.status
+        assert entry.is_index_only
+        assert 1 == entry.dicomdir_count
+        assert 0 == entry.manifest_count
+        assert 30 == len(result.verified)
+        assert 1 == len(result.index_only)
+
+    def test_device_mismatch(self, fileset):
+        """A registered device identity that differs from the header conflicts."""
+        relative = "/".join(fileset._instances[0].ReferencedFileID)
+        result = fileset.reconcile(
+            [
+                {
+                    "file_id": relative,
+                    "sop_instance_uid": fileset._instances[0].SOPInstanceUID,
+                    "ManufacturerModelName": "WRONG-MODEL",
+                }
+            ]
+        )
+        entry = self.entry(result, fileset._instances[0].SOPInstanceUID)
+        assert CONFLICT == entry.status
+        assert entry.is_conflict
+        assert entry.evidence[0].read
+        assert entry.evidence[0].sop_instance_uid == entry.sop_instance_uid
+        assert "model" in entry.conflict_reasons[0]
+
+    def test_uid_mismatch(self, fileset):
+        """A registered SOP Instance UID that differs from the header conflicts."""
+        relative = "/".join(fileset._instances[0].ReferencedFileID)
+        result = fileset.reconcile(
+            [{"file_id": relative, "sop_instance_uid": "9.9.9"}]
+        )
+        entry = self.entry(result, fileset._instances[0].SOPInstanceUID)
+        assert CONFLICT == entry.status
+        assert "SOP Instance UID mismatch" in entry.conflict_reasons[0]
+
+    def test_duplicate_registration(self, fileset):
+        """Duplicate registrations are attributed to the canonical path."""
+        instance = fileset._instances[0]
+        relative = "/".join(instance.ReferencedFileID)
+        result = fileset.reconcile(
+            [
+                {"file_id": relative, "sop_instance_uid": instance.SOPInstanceUID},
+                {
+                    "file_id": "moved/IM000000",
+                    "sop_instance_uid": instance.SOPInstanceUID,
+                },
+            ]
+        )
+        entry = self.entry(result, instance.SOPInstanceUID)
+        assert entry.is_duplicate
+        assert relative == entry.canonical_path
+        assert entry.duplicate_of == relative
+        assert "moved/IM000000" == entry.duplicate_paths[0]
+        # One DICOMDIR registration and two manifest rows
+        assert 3 == entry.registration_count
+        assert 1 == entry.dicomdir_count
+        assert 2 == entry.manifest_count
+
+    def test_moved_file(self, fileset):
+        """A file moved to a new registered location is verified there."""
+        instance = fileset._instances[0]
+        old = "/".join(instance.ReferencedFileID)
+        new = "new/location/IM000000"
+        new_path = Path(fileset.path) / new
+        new_path.parent.mkdir(parents=True)
+        shutil.move(Path(fileset.path) / old, new_path)
+
+        result = fileset.reconcile(
+            [{"file_id": new, "sop_instance_uid": instance.SOPInstanceUID}]
+        )
+        entry = self.entry(result, instance.SOPInstanceUID)
+        assert VERIFIED == entry.status
+        assert new == entry.canonical_path
+        assert new in entry.read_paths
+        # The previous location remains available as a receipt
+        assert old in result.receipt(instance.SOPInstanceUID)
+        assert new in result.receipt(instance.SOPInstanceUID)
+
+    def test_two_directory_records_moved_file(self, fileset):
+        """Two directory records for one instance are attributed to the moved copy."""
+        instance = fileset._instances[0]
+        old = "/".join(instance.ReferencedFileID)
+        new = "moved/IM000000"
+        path = Path(fileset.path) / new
+        path.parent.mkdir(parents=True)
+        shutil.move(Path(fileset.path) / old, path)
+
+        from pydicom.fileset import _IndexEntry, _reconcile
+
+        result = _reconcile(
+            Path(fileset.path),
+            [
+                _IndexEntry(old, instance.SOPInstanceUID, "", None, "dicomdir:old"),
+                _IndexEntry(new, instance.SOPInstanceUID, "", None, "dicomdir:new"),
+            ],
+        )
+        [entry] = result.entries
+        assert VERIFIED == entry.status
+        assert new == entry.canonical_path
+        assert entry.registered_paths == [old, new]
+        assert entry.duplicate_paths == [old]
+        assert entry.duplicate_of == new
+        assert 2 == entry.dicomdir_count
+        assert 0 == entry.manifest_count
+        # The old directory record is retained as the receipt for the move
+        assert result.receipt(instance.SOPInstanceUID) == [old, new]
+
+    def test_same_uid_conflicting_devices(self, fileset):
+        """Two headers with the same UID but conflicting identity are both kept."""
+        instance = fileset._instances[0]
+        relative = "/".join(instance.ReferencedFileID)
+        other = "other/IM000000"
+        path = Path(fileset.path) / other
+        path.parent.mkdir(parents=True)
+        ds = dcmread(Path(fileset.path) / relative)
+        ds.ManufacturerModelName = "OTHER-MODEL"
+        ds.save_as(path, enforce_file_format=True)
+
+        result = fileset.reconcile(
+            [{"file_id": other, "sop_instance_uid": instance.SOPInstanceUID}]
+        )
+        entry = self.entry(result, instance.SOPInstanceUID)
+        assert CONFLICT == entry.status
+        # Evidence is ordered by preference, so the read registration comes first
+        assert 2 == len(entry.evidence)
+        assert {relative, other} == set(entry.registered_paths)
+        assert all(e.read for e in entry.evidence)
+        assert relative == entry.evidence[0].path
+
+    def test_read_once(self, fileset):
+        """A file referenced by multiple sources is only read once."""
+        rows = []
+        for instance in fileset:
+            row = {
+                "file_id": "/".join(instance.ReferencedFileID),
+                "sop_instance_uid": instance.SOPInstanceUID,
+            }
+            rows.append(row)
+            rows.append(dict(row))
+
+        result = fileset.reconcile(rows)
+        assert len(fileset) == result.read_count
+        assert len(fileset) == len(set(result.read_once_paths))
+        for entry in result.entries:
+            assert 3 == entry.registration_count
+            assert 1 == len(entry.read_paths)
+
+    def test_refresh(self, fileset):
+        """Replacing a file and refreshing clears the conflict."""
+        instance = fileset._instances[0]
+        relative = "/".join(instance.ReferencedFileID)
+        bad = "other/IM000000"
+        path = Path(fileset.path) / bad
+        path.parent.mkdir(parents=True)
+        ds = dcmread(Path(fileset.path) / relative)
+        ds.DeviceSerialNumber = "OTHER"
+        ds.save_as(path, enforce_file_format=True)
+
+        rows = [
+            {
+                "file_id": bad,
+                "sop_instance_uid": instance.SOPInstanceUID,
+                "DeviceSerialNumber": "WRONG",
+            }
+        ]
+        result = fileset.reconcile(rows)
+        entry = next(
+            e
+            for e in result.entries
+            if e.sop_instance_uid == instance.SOPInstanceUID
+        )
+        assert CONFLICT == entry.status
+        assert entry in result.pending
+
+        # Replace the incorrect file with the correct one
+        correct = dcmread(Path(fileset.path) / relative)
+        correct.save_as(path, enforce_file_format=True)
+        # The FileSet's index still names the original location, which is a
+        #   receipt, and the manifest still names the new location
+        result._refresh = lambda: fileset.reconcile(rows)
+        refreshed = result.refresh()
+        entry = next(
+            e
+            for e in refreshed.entries
+            if e.sop_instance_uid == instance.SOPInstanceUID
+        )
+        assert VERIFIED == entry.status
+        assert [] == refreshed.pending
+        assert [instance.SOPInstanceUID] == [
+            e.sop_instance_uid for e in refreshed.resolved
+        ]
+        assert bad in refreshed.receipt(instance.SOPInstanceUID)
+
+    def test_to_csv(self, fileset, tdir):
+        """The inventory can be written as CSV."""
+        result = fileset.reconcile(self.manifest(fileset))
+        path = Path(tdir.name) / "inventory.csv"
+        result.to_csv(path)
+        text = path.read_text()
+        assert "sop_instance_uid,status,sop_class_uid" in text
+        assert "verified" in text

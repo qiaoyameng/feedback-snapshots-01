@@ -13,6 +13,14 @@ Representation of DICOM File-sets.
    RecordNode
    FileInstance
    FileSet
+   DeviceIdentity
+   ManifestEntry
+   InventoryEvidence
+   InventoryEntry
+   Reconciliation
    generate_filename
    is_conformant_file_id
+   read_manifest_csv
+   read_instance_header
+   reconcile
    DIRECTORY_RECORDERS
