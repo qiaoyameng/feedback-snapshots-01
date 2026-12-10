@@ -1,0 +1,23 @@
+{
+  "batch_id": "GSB1109-PERSONAL-63021",
+  "root": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63021/workspace/artifacts/GSB1109-PERSONAL-63021",
+  "interruption_simulated": {
+    "phase": "new",
+    "state_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63021/workspace/artifacts/GSB1109-PERSONAL-63021/archive/state.json"
+  },
+  "receipt_id": "RCP-986c6d8c2d3d113a",
+  "receipt_status": "SUCCESS",
+  "new_products": 5,
+  "legacy_products": 5,
+  "blocked_deliveries": [
+    "D-ASSOC"
+  ],
+  "insufficient_license": [
+    "license-blocked"
+  ],
+  "untouched": [
+    "unrelated-01",
+    "unrelated-02"
+  ],
+  "all_verifications_ok": true
+}

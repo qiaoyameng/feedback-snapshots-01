@@ -1,0 +1,143 @@
+{
+  "receipt_id": "RCP-986c6d8c2d3d113a",
+  "batch_id": "GSB1109-PERSONAL-63021",
+  "title": "GSB1109-PERSONAL-63021 旧私有设备选项向新标准项双代迁移与归档",
+  "issued_at": "2026-12-10T17:20:50Z",
+  "status": "SUCCESS",
+  "rule": "one receipt only after BOTH export sets of the publish scope are fully verified",
+  "export_sets": {
+    "new_standard": {
+      "count": 5,
+      "products": [
+        {
+          "record_id": "jia-doublewrite",
+          "channel": "new",
+          "path": "exports/new/jia-doublewrite.new.dcm",
+          "sha256": "e0e78f2bcc9f002d21f0a6a7bfc772fdaa721a559317d72b70724be768c40a4c",
+          "bytes": 1332,
+          "verification_ok": true
+        },
+        {
+          "record_id": "yi-own-control",
+          "channel": "new",
+          "path": "exports/new/yi-own-control.new.dcm",
+          "sha256": "bdbe64f400451c4b4e8f3665f6ba332f6acbf78bbf99a38960b0797c1e87c1f9",
+          "bytes": 1086,
+          "verification_ok": true
+        },
+        {
+          "record_id": "auth-jia",
+          "channel": "new",
+          "path": "exports/new/auth-jia.new.dcm",
+          "sha256": "34adc14cf13e52caf2e1c01dd538b776d311d4bfab39b9e3446283557c99eddf",
+          "bytes": 1076,
+          "verification_ok": true
+        },
+        {
+          "record_id": "auth-yi",
+          "channel": "new",
+          "path": "exports/new/auth-yi.new.dcm",
+          "sha256": "649e1de473cc144823bbeadb8b348fd9bc7b568c9eb1995a2c5335b3ea96ce12",
+          "bytes": 1074,
+          "verification_ok": true
+        },
+        {
+          "record_id": "metrics-dual",
+          "channel": "new",
+          "path": "exports/new/metrics-dual.new.dcm",
+          "sha256": "e0513ca1f7a6b575bcacef0a0cac3c0b49f61a52b382b3c13e8d11d87f22c09b",
+          "bytes": 762,
+          "verification_ok": true
+        }
+      ]
+    },
+    "legacy_terminal": {
+      "count": 5,
+      "products": [
+        {
+          "record_id": "jia-doublewrite",
+          "channel": "legacy",
+          "path": "exports/legacy/jia-doublewrite.legacy.dcm",
+          "sha256": "3f5ab58441045a6e7b3b95a90418b89b266f6cbdcc0a125fb1d5251f655e6ef6",
+          "bytes": 838,
+          "verification_ok": true
+        },
+        {
+          "record_id": "yi-own-control",
+          "channel": "legacy",
+          "path": "exports/legacy/yi-own-control.legacy.dcm",
+          "sha256": "07b9dba94fe5b9b086bb335595d0df9de8d672308c6d6ea9e40471cecdcecf91",
+          "bytes": 722,
+          "verification_ok": true
+        },
+        {
+          "record_id": "auth-jia",
+          "channel": "legacy",
+          "path": "exports/legacy/auth-jia.legacy.dcm",
+          "sha256": "cd1b1a0ea35b5366320e1bf40a2281a6c8d917bd0acf91ceb51969fde610607f",
+          "bytes": 944,
+          "verification_ok": true
+        },
+        {
+          "record_id": "auth-yi",
+          "channel": "legacy",
+          "path": "exports/legacy/auth-yi.legacy.dcm",
+          "sha256": "e37467c2f2373b6f5ce811351b5bfdab6ae339274904bf5b655a9c6c7a3aa737",
+          "bytes": 942,
+          "verification_ok": true
+        },
+        {
+          "record_id": "metrics-dual",
+          "channel": "legacy",
+          "path": "exports/legacy/metrics-dual.legacy.dcm",
+          "sha256": "5334cd142e63dbcbf27fd32c5cb02b5ef80c874052c90934c972dc05ded07264",
+          "bytes": 952,
+          "verification_ok": true
+        }
+      ]
+    }
+  },
+  "certified_record_ids": [
+    "jia-doublewrite",
+    "yi-own-control",
+    "auth-jia",
+    "auth-yi",
+    "metrics-dual"
+  ],
+  "blocked_deliveries": [
+    {
+      "delivery_id": "D-ASSOC",
+      "reason": "associated segments have disjoint exclusive approvals batchb-seg4=[4] vs batchb-seg7=[7]; each segment can export alone but the joint delivery cannot publish both",
+      "publishable_joint": false,
+      "segment_ids": [
+        "batchb-seg4",
+        "batchb-seg7"
+      ],
+      "standalone_archives": [
+        "exports/standalone/batchb-seg4.segment.legacy.dcm",
+        "exports/standalone/batchb-seg7.segment.legacy.dcm"
+      ]
+    }
+  ],
+  "insufficient_license_records": [
+    {
+      "record_id": "license-blocked",
+      "reason": "来源 creator UNREGISTERED-X 未在正式设备单登记，也无签收授权；许可不足，原件保留可查，不生成迁移成品",
+      "original_path": "corpus/unknown_creator_device.dcm",
+      "source_sha256": "6f719cbe542101af30b89a40b2ddd695f306a92dfe7b9fa4fa7951976d425d98"
+    }
+  ],
+  "untouched_records": [
+    {
+      "record_id": "unrelated-01",
+      "original_path": "corpus/unrelated_device_01.dcm",
+      "source_sha256": "908f7a36205baafcd05183b70903cb35fd2705faa6759474a6d0581a88d71a70"
+    },
+    {
+      "record_id": "unrelated-02",
+      "original_path": "corpus/unrelated_device_02.dcm",
+      "source_sha256": "cd71cab4b4039ababf617c602c90972a6e3d00ecb55526246ebd8950fa2ba830"
+    }
+  ],
+  "single_receipt": true
+}

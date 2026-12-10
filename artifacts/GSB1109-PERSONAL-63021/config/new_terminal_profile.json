@@ -1,0 +1,24 @@
+{
+  "profile_id": "new-offline-terminal-63021",
+  "generation": "new",
+  "description": "新台按 GSB 新标准项 (0048,xxxx) 读取统一选项与来源/状态",
+  "creators": {
+    "GSB-STANDARD-0048": [
+      {
+        "tag": "0048,0010",
+        "vr": "CS",
+        "name": "新标准设备选项码"
+      },
+      {
+        "tag": "0048,0012",
+        "vr": "CS",
+        "name": "迁移状态"
+      },
+      {
+        "tag": "0048,0020",
+        "vr": "SQ",
+        "name": "分段双写细节序列"
+      }
+    ]
+  }
+}

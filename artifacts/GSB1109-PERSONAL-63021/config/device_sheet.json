@@ -1,0 +1,695 @@
+{
+  "batch_id": "GSB1109-PERSONAL-63021",
+  "title": "GSB1109-PERSONAL-63021 旧私有设备选项向新标准项双代迁移与归档",
+  "new_standard": {
+    "group": "0048",
+    "name": "GSB Device Option Standard (fictional, pixel-free)",
+    "option_code_vr": "CS",
+    "status_vr": "CS"
+  },
+  "mappings": [
+    {
+      "mapping_id": "m-jia-device",
+      "record_id": "jia-doublewrite",
+      "locator": [
+        [
+          "0021,1000",
+          0
+        ],
+        "0021,1001"
+      ],
+      "vr": "US",
+      "source_code": 4,
+      "real_creator": "JIA-DEVICE",
+      "meaning": "甲设备段旧选项代码 4",
+      "new_tag": "0048,0010",
+      "new_value": "GSB_HIGH_PERF",
+      "new_meaning": "高性能设备选项（旧码 4/7 同义，新标准码）",
+      "writable_legacy": [
+        4,
+        7
+      ],
+      "source_tag_display": "0021,1001"
+    },
+    {
+      "mapping_id": "m-jia-accessory",
+      "record_id": "jia-doublewrite",
+      "locator": [
+        [
+          "0021,1010",
+          0
+        ],
+        "0021,1011"
+      ],
+      "vr": "US",
+      "source_code": 7,
+      "real_creator": "JIA-DEVICE",
+      "meaning": "甲子配件段旧选项代码 7",
+      "new_tag": "0048,0010",
+      "new_value": "GSB_HIGH_PERF",
+      "new_meaning": "高性能设备选项（旧码 4/7 同义，新标准码）",
+      "writable_legacy": [
+        4,
+        7
+      ],
+      "source_tag_display": "0021,1011"
+    },
+    {
+      "mapping_id": "m-yi-segment",
+      "record_id": "yi-own-control",
+      "locator": [
+        [
+          "0021,1100",
+          0
+        ],
+        "0021,1101"
+      ],
+      "vr": "US",
+      "source_code": 7,
+      "real_creator": "YI-DEVICE",
+      "meaning": "乙段旧选项代码 7（与甲同新标准值）",
+      "new_tag": "0048,0010",
+      "new_value": "GSB_HIGH_PERF",
+      "new_meaning": "高性能设备选项（旧码 4/7 同义，新标准码）",
+      "writable_legacy": [
+        4,
+        7
+      ],
+      "source_tag_display": "0021,1101"
+    },
+    {
+      "mapping_id": "m-batchb-4",
+      "record_id": "batchb-seg4",
+      "locator": [
+        [
+          "0023,1000",
+          0
+        ],
+        "0023,1001"
+      ],
+      "vr": "US",
+      "source_code": 4,
+      "real_creator": "ASSOC-VND-A",
+      "meaning": "关联段 A 仅批准旧码 4",
+      "new_tag": "0048,0010",
+      "new_value": "GSB_OPT_MODE_A",
+      "new_meaning": "关联模式 A（新标准码）",
+      "writable_legacy": [
+        4
+      ],
+      "source_tag_display": "0023,1001"
+    },
+    {
+      "mapping_id": "m-batchb-7",
+      "record_id": "batchb-seg7",
+      "locator": [
+        [
+          "0023,1100",
+          0
+        ],
+        "0023,1101"
+      ],
+      "vr": "US",
+      "source_code": 7,
+      "real_creator": "ASSOC-VND-B",
+      "meaning": "关联段 B 仅批准旧码 7",
+      "new_tag": "0048,0010",
+      "new_value": "GSB_OPT_MODE_B",
+      "new_meaning": "关联模式 B（新标准码）",
+      "writable_legacy": [
+        7
+      ],
+      "source_tag_display": "0023,1101"
+    },
+    {
+      "mapping_id": "m-auth-jia",
+      "record_id": "auth-jia",
+      "locator": [
+        [
+          "0021,1000",
+          0
+        ],
+        "0021,1001"
+      ],
+      "vr": "US",
+      "source_code": 4,
+      "real_creator": "JIA-DEVICE",
+      "meaning": "同型号 GSB-OPT-100 甲创建者原件选项",
+      "new_tag": "0048,0010",
+      "new_value": "GSB_HIGH_PERF",
+      "new_meaning": "高性能设备选项（旧码 4/7 同义，新标准码）",
+      "writable_legacy": [
+        4,
+        7
+      ],
+      "source_tag_display": "0021,1001"
+    },
+    {
+      "mapping_id": "m-auth-yi",
+      "record_id": "auth-yi",
+      "locator": [
+        [
+          "0021,1100",
+          0
+        ],
+        "0021,1101"
+      ],
+      "vr": "US",
+      "source_code": 7,
+      "real_creator": "YI-DEVICE",
+      "meaning": "同型号 GSB-OPT-100 乙创建者原件选项",
+      "new_tag": "0048,0010",
+      "new_value": "GSB_HIGH_PERF",
+      "new_meaning": "高性能设备选项（旧码 4/7 同义，新标准码）",
+      "writable_legacy": [
+        4,
+        7
+      ],
+      "source_tag_display": "0021,1101"
+    }
+  ],
+  "control_policies": [
+    {
+      "vendor": "JIA",
+      "control_value": "JIA-DEV-FW-3",
+      "approved_codes": [
+        4
+      ],
+      "note": "甲设备段真实老版本只批准写回 4"
+    },
+    {
+      "vendor": "JIA",
+      "control_value": "JIA-ACC-FW-2",
+      "approved_codes": [
+        4,
+        7
+      ],
+      "note": "甲子配件段真实老版本批准 4、7"
+    },
+    {
+      "vendor": "YI",
+      "control_value": "YI-CTRL-FW-4",
+      "approved_codes": [
+        7
+      ],
+      "note": "乙自己的控制值只批准 7，不得沿用甲的批准"
+    },
+    {
+      "vendor": "ASSOC-A",
+      "control_value": "ASSOC-CTRL-A",
+      "approved_codes": [
+        4
+      ],
+      "note": "关联段 A 唯一批准 4"
+    },
+    {
+      "vendor": "ASSOC-B",
+      "control_value": "ASSOC-CTRL-B",
+      "approved_codes": [
+        7
+      ],
+      "note": "关联段 B 唯一批准 7"
+    }
+  ],
+  "segments": [
+    {
+      "segment_id": "jia-device",
+      "record_id": "jia-doublewrite",
+      "kind": "device",
+      "locator": [
+        [
+          "0021,1000",
+          0
+        ],
+        "0021,1001"
+      ],
+      "control_locator": [
+        [
+          "0021,1000",
+          0
+        ],
+        "0021,1003"
+      ],
+      "control_vr": "SH",
+      "vendor": "JIA",
+      "creator": "JIA-DEVICE",
+      "control_value": "JIA-DEV-FW-3",
+      "approved_codes": [
+        4
+      ],
+      "physical_object_id": "PHYS-JIA-OPT-1",
+      "delivery_id": "D-DOUBLEWRITE",
+      "linkage": "duplicate_physical",
+      "preferred_code": 4
+    },
+    {
+      "segment_id": "jia-accessory",
+      "record_id": "jia-doublewrite",
+      "kind": "accessory",
+      "locator": [
+        [
+          "0021,1010",
+          0
+        ],
+        "0021,1011"
+      ],
+      "control_locator": [
+        [
+          "0021,1010",
+          0
+        ],
+        "0021,1013"
+      ],
+      "control_vr": "SH",
+      "vendor": "JIA",
+      "creator": "JIA-DEVICE",
+      "control_value": "JIA-ACC-FW-2",
+      "approved_codes": [
+        4,
+        7
+      ],
+      "physical_object_id": "PHYS-JIA-OPT-1",
+      "delivery_id": "D-DOUBLEWRITE",
+      "linkage": "duplicate_physical",
+      "preferred_code": 7
+    },
+    {
+      "segment_id": "yi-segment",
+      "record_id": "yi-own-control",
+      "kind": "vendor",
+      "locator": [
+        [
+          "0021,1100",
+          0
+        ],
+        "0021,1101"
+      ],
+      "control_locator": [
+        [
+          "0021,1100",
+          0
+        ],
+        "0021,1103"
+      ],
+      "control_vr": "SH",
+      "vendor": "YI",
+      "creator": "YI-DEVICE",
+      "control_value": "YI-CTRL-FW-4",
+      "approved_codes": [
+        7
+      ],
+      "physical_object_id": null,
+      "delivery_id": "D-DOUBLEWRITE",
+      "linkage": null,
+      "preferred_code": 7
+    },
+    {
+      "segment_id": "batchb-seg4",
+      "record_id": "batchb-seg4",
+      "kind": "associated",
+      "locator": [
+        [
+          "0023,1000",
+          0
+        ],
+        "0023,1001"
+      ],
+      "control_locator": [
+        [
+          "0023,1000",
+          0
+        ],
+        "0023,1002"
+      ],
+      "control_vr": "SH",
+      "vendor": "ASSOC-A",
+      "creator": "ASSOC-VND-A",
+      "control_value": "ASSOC-CTRL-A",
+      "approved_codes": [
+        4
+      ],
+      "physical_object_id": null,
+      "delivery_id": "D-ASSOC",
+      "linkage": "associated_exclusive",
+      "preferred_code": 4
+    },
+    {
+      "segment_id": "batchb-seg7",
+      "record_id": "batchb-seg7",
+      "kind": "associated",
+      "locator": [
+        [
+          "0023,1100",
+          0
+        ],
+        "0023,1101"
+      ],
+      "control_locator": [
+        [
+          "0023,1100",
+          0
+        ],
+        "0023,1102"
+      ],
+      "control_vr": "SH",
+      "vendor": "ASSOC-B",
+      "creator": "ASSOC-VND-B",
+      "control_value": "ASSOC-CTRL-B",
+      "approved_codes": [
+        7
+      ],
+      "physical_object_id": null,
+      "delivery_id": "D-ASSOC",
+      "linkage": "associated_exclusive",
+      "preferred_code": 7
+    },
+    {
+      "segment_id": "auth-jia-seg",
+      "record_id": "auth-jia",
+      "kind": "device",
+      "locator": [
+        [
+          "0021,1000",
+          0
+        ],
+        "0021,1001"
+      ],
+      "control_locator": [
+        [
+          "0021,1000",
+          0
+        ],
+        "0021,1003"
+      ],
+      "control_vr": "SH",
+      "vendor": "JIA",
+      "creator": "JIA-DEVICE",
+      "control_value": "JIA-DEV-FW-3",
+      "approved_codes": [
+        4
+      ],
+      "physical_object_id": null,
+      "delivery_id": null,
+      "linkage": null,
+      "preferred_code": 4
+    },
+    {
+      "segment_id": "auth-yi-seg",
+      "record_id": "auth-yi",
+      "kind": "vendor",
+      "locator": [
+        [
+          "0021,1100",
+          0
+        ],
+        "0021,1101"
+      ],
+      "control_locator": [
+        [
+          "0021,1100",
+          0
+        ],
+        "0021,1103"
+      ],
+      "control_vr": "SH",
+      "vendor": "YI",
+      "creator": "YI-DEVICE",
+      "control_value": "YI-CTRL-FW-4",
+      "approved_codes": [
+        7
+      ],
+      "physical_object_id": null,
+      "delivery_id": null,
+      "linkage": null,
+      "preferred_code": 7
+    }
+  ],
+  "authorizations": [
+    {
+      "auth_id": "AUTH-V1",
+      "version": "v1",
+      "firmware": "GSB-FW-1 (换固件前旧授权)",
+      "creator": "GSB-AUTH-V1",
+      "group": "0031",
+      "slot": "20",
+      "token_locator": [
+        "0031,2010"
+      ],
+      "token_value": "AUTH-V1-2025",
+      "role": "legacy_colliding"
+    },
+    {
+      "auth_id": "AUTH-V2",
+      "version": "v2",
+      "firmware": "GSB-FW-2 (换固件后新授权)",
+      "creator": "GSB-AUTH-V2",
+      "group": "0035",
+      "slot": "10",
+      "token_locator": [
+        "0035,1010"
+      ],
+      "token_value": "AUTH-V2-2026",
+      "role": "current"
+    }
+  ],
+  "library_positions": [
+    {
+      "group": "0031",
+      "slot": "20",
+      "creator": "NEWLIB-DEV",
+      "attribute_tag": "0031,2001",
+      "attribute_name": "新库一处无关设备属性 NewLibUnrelatedDeviceClass",
+      "owner": "new-firmware-library"
+    }
+  ],
+  "directive": {
+    "directive_id": "SIGNOFF-WIRING-63021",
+    "signed_by": "归档签收方 (GSB Archive Sign-off)",
+    "colliding_group": "0031",
+    "colliding_slot": "20",
+    "designated_group": "0033",
+    "designated_slot": "10",
+    "wiring_tag": "0033,1010",
+    "wiring_vr": "SH",
+    "wiring_value": "GSB-WIRE-OK",
+    "protected_tags": [
+      "0031,2077",
+      "0033,1001",
+      "0033,1002"
+    ],
+    "instruction": "旧授权 creator 位置 (0031,0020) 与新库无关设备属性编号碰撞，禁止在该位置接线；只授权在指定的另一私有位置 (0033,1010) 补接线，并保留两个位置上第三方原有内容。"
+  },
+  "records": [
+    {
+      "record_id": "jia-doublewrite",
+      "file_name": "jia_device_doublewrite.dcm",
+      "role": "publish",
+      "device_model": "GSB-OPT-300",
+      "manufacturer": "JIA MEDICAL",
+      "expected_creators": [
+        "JIA-DEVICE"
+      ],
+      "mapping_ids": [
+        "m-jia-device",
+        "m-jia-accessory"
+      ],
+      "segment_ids": [
+        "jia-device",
+        "jia-accessory"
+      ],
+      "license_sufficient": true,
+      "license_reason": "",
+      "wiring_required": false,
+      "description": "甲双写：设备段{4}与子配件段{4,7}重复声明同一实物"
+    },
+    {
+      "record_id": "yi-own-control",
+      "file_name": "yi_device_same_newvalue.dcm",
+      "role": "publish",
+      "device_model": "GSB-OPT-300",
+      "manufacturer": "YI INSTRUMENTS",
+      "expected_creators": [
+        "YI-DEVICE"
+      ],
+      "mapping_ids": [
+        "m-yi-segment"
+      ],
+      "segment_ids": [
+        "yi-segment"
+      ],
+      "license_sufficient": true,
+      "license_reason": "",
+      "wiring_required": false,
+      "description": "乙段新标准值相同但须从乙自己控制值核查（批准7）"
+    },
+    {
+      "record_id": "batchb-seg4",
+      "file_name": "batchb_segment_4.dcm",
+      "role": "blocked_delivery",
+      "device_model": "GSB-LINK-4",
+      "manufacturer": "ASSOC VENDOR A",
+      "expected_creators": [
+        "ASSOC-VND-A"
+      ],
+      "mapping_ids": [
+        "m-batchb-4"
+      ],
+      "segment_ids": [
+        "batchb-seg4"
+      ],
+      "license_sufficient": true,
+      "license_reason": "",
+      "wiring_required": false,
+      "description": "另一批关联段之一：只准4，可单独出旧档"
+    },
+    {
+      "record_id": "batchb-seg7",
+      "file_name": "batchb_segment_7.dcm",
+      "role": "blocked_delivery",
+      "device_model": "GSB-LINK-7",
+      "manufacturer": "ASSOC VENDOR B",
+      "expected_creators": [
+        "ASSOC-VND-B"
+      ],
+      "mapping_ids": [
+        "m-batchb-7"
+      ],
+      "segment_ids": [
+        "batchb-seg7"
+      ],
+      "license_sufficient": true,
+      "license_reason": "",
+      "wiring_required": false,
+      "description": "另一批关联段之二：只准7，可单独出旧档；联合交割被拦"
+    },
+    {
+      "record_id": "auth-jia",
+      "file_name": "auth_case_model100_jia.dcm",
+      "role": "publish",
+      "device_model": "GSB-OPT-100",
+      "manufacturer": "JIA MEDICAL",
+      "expected_creators": [
+        "JIA-DEVICE",
+        "GSB-AUTH-V1",
+        "GSB-AUTH-V2",
+        "TP-WIRE-HOST"
+      ],
+      "mapping_ids": [
+        "m-auth-jia"
+      ],
+      "segment_ids": [
+        "auth-jia-seg"
+      ],
+      "license_sufficient": true,
+      "license_reason": "",
+      "wiring_required": true,
+      "description": "同类型GSB-OPT-100不同创建者原件（甲），含两版授权与碰撞位置"
+    },
+    {
+      "record_id": "auth-yi",
+      "file_name": "auth_case_model100_yi.dcm",
+      "role": "publish",
+      "device_model": "GSB-OPT-100",
+      "manufacturer": "YI INSTRUMENTS",
+      "expected_creators": [
+        "YI-DEVICE",
+        "GSB-AUTH-V1",
+        "GSB-AUTH-V2",
+        "TP-WIRE-HOST"
+      ],
+      "mapping_ids": [
+        "m-auth-yi"
+      ],
+      "segment_ids": [
+        "auth-yi-seg"
+      ],
+      "license_sufficient": true,
+      "license_reason": "",
+      "wiring_required": true,
+      "description": "同类型GSB-OPT-100不同创建者原件（乙），含两版授权与碰撞位置"
+    },
+    {
+      "record_id": "metrics-dual",
+      "file_name": "metrics_dual_versions.dcm",
+      "role": "publish",
+      "device_model": "GSB-METRIC-200",
+      "manufacturer": "GSB METRICS",
+      "expected_creators": [
+        "METRIC-A",
+        "METRIC-B",
+        "LEGACY-VND",
+        "METRIC-C"
+      ],
+      "mapping_ids": [],
+      "segment_ids": [],
+      "license_sufficient": true,
+      "license_reason": "",
+      "wiring_required": false,
+      "description": "两条度量序列版本独立读回 + 子序列内各自creator + 另一厂商私有项"
+    },
+    {
+      "record_id": "new-library-ref",
+      "file_name": "new_library_position.dcm",
+      "role": "reference",
+      "device_model": "GSB-NEWLIB-900",
+      "manufacturer": "GSB NEW FIRMWARE LIBRARY",
+      "expected_creators": [
+        "NEWLIB-DEV"
+      ],
+      "mapping_ids": [],
+      "segment_ids": [],
+      "license_sufficient": true,
+      "license_reason": "",
+      "wiring_required": false,
+      "description": "新库中与旧授权同编号的无关设备属性（碰撞证据）"
+    },
+    {
+      "record_id": "unrelated-01",
+      "file_name": "unrelated_device_01.dcm",
+      "role": "untouched",
+      "device_model": "GSB-OTHER-A",
+      "manufacturer": "OTHER VENDOR",
+      "expected_creators": [
+        "OTHER-SYS-A"
+      ],
+      "mapping_ids": [],
+      "segment_ids": [],
+      "license_sufficient": true,
+      "license_reason": "",
+      "wiring_required": false,
+      "description": "未涉及的其他设备记录，归档不得重写"
+    },
+    {
+      "record_id": "unrelated-02",
+      "file_name": "unrelated_device_02.dcm",
+      "role": "untouched",
+      "device_model": "GSB-OTHER-B",
+      "manufacturer": "OTHER VENDOR",
+      "expected_creators": [
+        "OTHER-SYS-B"
+      ],
+      "mapping_ids": [],
+      "segment_ids": [],
+      "license_sufficient": true,
+      "license_reason": "",
+      "wiring_required": false,
+      "description": "未涉及的其他设备记录，归档不得重写"
+    },
+    {
+      "record_id": "license-blocked",
+      "file_name": "unknown_creator_device.dcm",
+      "role": "insufficient_license",
+      "device_model": "GSB-UNKNOWN-500",
+      "manufacturer": "UNREGISTERED VENDOR",
+      "expected_creators": [
+        "UNREGISTERED-X"
+      ],
+      "mapping_ids": [],
+      "segment_ids": [],
+      "license_sufficient": false,
+      "license_reason": "来源 creator UNREGISTERED-X 未在正式设备单登记，也无签收授权；许可不足，原件保留可查，不生成迁移成品",
+      "wiring_required": false,
+      "description": "许可不够的来件，连同原件可查"
+    }
+  ]
+}

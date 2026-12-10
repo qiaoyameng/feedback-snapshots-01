@@ -1,0 +1,1196 @@
+{
+  "batch_id": "GSB1109-PERSONAL-63021",
+  "generated_at": "2026-12-10T17:20:50Z",
+  "receipt_id": "RCP-986c6d8c2d3d113a",
+  "gates": [
+    {
+      "delivery_id": "D-ASSOC",
+      "linkage": "associated_exclusive",
+      "segment_ids": [
+        "batchb-seg4",
+        "batchb-seg7"
+      ],
+      "approved_sets": {
+        "batchb-seg4": [
+          4
+        ],
+        "batchb-seg7": [
+          7
+        ]
+      },
+      "common_codes": [],
+      "publishable_joint": false,
+      "reason": "associated segments have disjoint exclusive approvals batchb-seg4=[4] vs batchb-seg7=[7]; each segment can export alone but the joint delivery cannot publish both",
+      "standalone_allowed": true
+    }
+  ],
+  "records": [
+    {
+      "record_id": "jia-doublewrite",
+      "role": "publish",
+      "status": "MIGRATED",
+      "notes": [
+        "repeated declarations of PHYS-JIA-OPT-1: {4} ∩ {4,7} -> common approved code 4; full-file reopen may only hand back 4",
+        "repeated declarations of PHYS-JIA-OPT-1: {4} ∩ {4,7} -> common approved code 4; full-file reopen may only hand back 4"
+      ],
+      "reconciliation": {
+        "physical_object_id": "PHYS-JIA-OPT-1",
+        "common_codes": [
+          4
+        ],
+        "code": 4,
+        "rationale": "repeated declarations of PHYS-JIA-OPT-1: {4} ∩ {4,7} -> common approved code 4; full-file reopen may only hand back 4"
+      },
+      "decisions": [
+        {
+          "segment_id": "jia-device",
+          "vendor": "JIA",
+          "creator": "JIA-DEVICE",
+          "control_read": "JIA-DEV-FW-3",
+          "approved": [
+            4
+          ],
+          "source_code_read": 4,
+          "chosen_code": 4,
+          "creator_matches_source": true,
+          "basis": "own control JIA-DEV-FW-3 approves [4]; source code 4 is approved",
+          "warnings": []
+        },
+        {
+          "segment_id": "jia-accessory",
+          "vendor": "JIA",
+          "creator": "JIA-DEVICE",
+          "control_read": "JIA-ACC-FW-2",
+          "approved": [
+            4,
+            7
+          ],
+          "source_code_read": 7,
+          "chosen_code": 7,
+          "creator_matches_source": true,
+          "basis": "own control JIA-ACC-FW-2 approves [4, 7]; source code 7 is approved",
+          "warnings": []
+        }
+      ],
+      "legacy_edits": [
+        {
+          "path": [
+            [
+              2166784,
+              0
+            ],
+            2166785
+          ],
+          "vr": "US",
+          "value": 4,
+          "kind": "writeback",
+          "reason": "writeback 4 for jia-device: own control JIA-DEV-FW-3 approves [4]; source code 4 is approved"
+        },
+        {
+          "path": [
+            [
+              2166800,
+              0
+            ],
+            2166801
+          ],
+          "vr": "US",
+          "value": 4,
+          "kind": "writeback",
+          "reason": "writeback 4 for jia-accessory: own control JIA-ACC-FW-2 approves [4, 7]; source code 7 is approved"
+        }
+      ]
+    },
+    {
+      "record_id": "yi-own-control",
+      "role": "publish",
+      "status": "MIGRATED",
+      "notes": [],
+      "reconciliation": null,
+      "decisions": [
+        {
+          "segment_id": "yi-segment",
+          "vendor": "YI",
+          "creator": "YI-DEVICE",
+          "control_read": "YI-CTRL-FW-4",
+          "approved": [
+            7
+          ],
+          "source_code_read": 7,
+          "chosen_code": 7,
+          "creator_matches_source": true,
+          "basis": "own control YI-CTRL-FW-4 approves [7]; source code 7 is approved",
+          "warnings": []
+        }
+      ],
+      "legacy_edits": [
+        {
+          "path": [
+            [
+              2167040,
+              0
+            ],
+            2167041
+          ],
+          "vr": "US",
+          "value": 7,
+          "kind": "writeback",
+          "reason": "writeback 7 for yi-segment: own control YI-CTRL-FW-4 approves [7]; source code 7 is approved"
+        }
+      ]
+    },
+    {
+      "record_id": "batchb-seg4",
+      "role": "blocked_delivery",
+      "status": "BLOCKED_DELIVERY_CONFLICT",
+      "notes": [
+        "associated segments have disjoint exclusive approvals batchb-seg4=[4] vs batchb-seg7=[7]; each segment can export alone but the joint delivery cannot publish both"
+      ],
+      "reconciliation": null,
+      "decisions": [
+        {
+          "segment_id": "batchb-seg4",
+          "vendor": "ASSOC-A",
+          "creator": "ASSOC-VND-A",
+          "control_read": "ASSOC-CTRL-A",
+          "approved": [
+            4
+          ],
+          "source_code_read": 4,
+          "chosen_code": 4,
+          "creator_matches_source": true,
+          "basis": "own control ASSOC-CTRL-A approves [4]; source code 4 is approved",
+          "warnings": []
+        }
+      ],
+      "legacy_edits": [
+        {
+          "path": [
+            [
+              2297856,
+              0
+            ],
+            2297857
+          ],
+          "vr": "US",
+          "value": 4,
+          "kind": "writeback",
+          "reason": "writeback 4 for batchb-seg4: own control ASSOC-CTRL-A approves [4]; source code 4 is approved"
+        }
+      ]
+    },
+    {
+      "record_id": "batchb-seg7",
+      "role": "blocked_delivery",
+      "status": "BLOCKED_DELIVERY_CONFLICT",
+      "notes": [
+        "associated segments have disjoint exclusive approvals batchb-seg4=[4] vs batchb-seg7=[7]; each segment can export alone but the joint delivery cannot publish both"
+      ],
+      "reconciliation": null,
+      "decisions": [
+        {
+          "segment_id": "batchb-seg7",
+          "vendor": "ASSOC-B",
+          "creator": "ASSOC-VND-B",
+          "control_read": "ASSOC-CTRL-B",
+          "approved": [
+            7
+          ],
+          "source_code_read": 7,
+          "chosen_code": 7,
+          "creator_matches_source": true,
+          "basis": "own control ASSOC-CTRL-B approves [7]; source code 7 is approved",
+          "warnings": []
+        }
+      ],
+      "legacy_edits": [
+        {
+          "path": [
+            [
+              2298112,
+              0
+            ],
+            2298113
+          ],
+          "vr": "US",
+          "value": 7,
+          "kind": "writeback",
+          "reason": "writeback 7 for batchb-seg7: own control ASSOC-CTRL-B approves [7]; source code 7 is approved"
+        }
+      ]
+    },
+    {
+      "record_id": "auth-jia",
+      "role": "publish",
+      "status": "MIGRATED",
+      "notes": [
+        "collision confirmed at (0031,20): old auth creator 'GSB-AUTH-V1' shares the slot with new library unrelated attribute 0031,2001"
+      ],
+      "reconciliation": null,
+      "decisions": [
+        {
+          "segment_id": "auth-jia-seg",
+          "vendor": "JIA",
+          "creator": "JIA-DEVICE",
+          "control_read": "JIA-DEV-FW-3",
+          "approved": [
+            4
+          ],
+          "source_code_read": 4,
+          "chosen_code": 4,
+          "creator_matches_source": true,
+          "basis": "own control JIA-DEV-FW-3 approves [4]; source code 4 is approved",
+          "warnings": []
+        }
+      ],
+      "legacy_edits": [
+        {
+          "path": [
+            [
+              2166784,
+              0
+            ],
+            2166785
+          ],
+          "vr": "US",
+          "value": 4,
+          "kind": "writeback",
+          "reason": "writeback 4 for auth-jia-seg: own control JIA-DEV-FW-3 approves [4]; source code 4 is approved"
+        },
+        {
+          "path": [
+            3346448
+          ],
+          "vr": "SH",
+          "value": "GSB-WIRE-OK",
+          "kind": "wiring",
+          "reason": "authorized wiring at designated position (0033,10) tag 0033,1010; colliding position (0031,20) is never written"
+        }
+      ]
+    },
+    {
+      "record_id": "auth-yi",
+      "role": "publish",
+      "status": "MIGRATED",
+      "notes": [
+        "collision confirmed at (0031,20): old auth creator 'GSB-AUTH-V1' shares the slot with new library unrelated attribute 0031,2001"
+      ],
+      "reconciliation": null,
+      "decisions": [
+        {
+          "segment_id": "auth-yi-seg",
+          "vendor": "YI",
+          "creator": "YI-DEVICE",
+          "control_read": "YI-CTRL-FW-4",
+          "approved": [
+            7
+          ],
+          "source_code_read": 7,
+          "chosen_code": 7,
+          "creator_matches_source": true,
+          "basis": "own control YI-CTRL-FW-4 approves [7]; source code 7 is approved",
+          "warnings": []
+        }
+      ],
+      "legacy_edits": [
+        {
+          "path": [
+            [
+              2167040,
+              0
+            ],
+            2167041
+          ],
+          "vr": "US",
+          "value": 7,
+          "kind": "writeback",
+          "reason": "writeback 7 for auth-yi-seg: own control YI-CTRL-FW-4 approves [7]; source code 7 is approved"
+        },
+        {
+          "path": [
+            3346448
+          ],
+          "vr": "SH",
+          "value": "GSB-WIRE-OK",
+          "kind": "wiring",
+          "reason": "authorized wiring at designated position (0033,10) tag 0033,1010; colliding position (0031,20) is never written"
+        }
+      ]
+    },
+    {
+      "record_id": "metrics-dual",
+      "role": "publish",
+      "status": "MIGRATED",
+      "notes": [],
+      "reconciliation": null,
+      "decisions": [],
+      "legacy_edits": []
+    },
+    {
+      "record_id": "new-library-ref",
+      "role": "reference",
+      "status": "UNTOUCHED",
+      "notes": [],
+      "reconciliation": null,
+      "decisions": [],
+      "legacy_edits": []
+    },
+    {
+      "record_id": "unrelated-01",
+      "role": "untouched",
+      "status": "MIGRATED",
+      "notes": [],
+      "reconciliation": null,
+      "decisions": [],
+      "legacy_edits": []
+    },
+    {
+      "record_id": "unrelated-02",
+      "role": "untouched",
+      "status": "MIGRATED",
+      "notes": [],
+      "reconciliation": null,
+      "decisions": [],
+      "legacy_edits": []
+    },
+    {
+      "record_id": "license-blocked",
+      "role": "insufficient_license",
+      "status": "INSUFFICIENT_LICENSE",
+      "notes": [
+        "来源 creator UNREGISTERED-X 未在正式设备单登记，也无签收授权；许可不足，原件保留可查，不生成迁移成品"
+      ],
+      "reconciliation": null,
+      "decisions": [],
+      "legacy_edits": []
+    }
+  ],
+  "verifications": [
+    {
+      "channel": "new",
+      "record_id": "jia-doublewrite",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63021/workspace/artifacts/GSB1109-PERSONAL-63021/exports/new/jia-doublewrite.new.dcm",
+      "sha256": "e0e78f2bcc9f002d21f0a6a7bfc772fdaa721a559317d72b70724be768c40a4c",
+      "ok": true,
+      "checks": [
+        {
+          "name": "new_file_readable",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "new_explicit_vr_le",
+          "passed": true,
+          "detail": "1.2.840.10008.1.2.1"
+        },
+        {
+          "name": "migration_status",
+          "passed": true,
+          "detail": "expected MIGRATED (MIGRATED), read MIGRATED"
+        },
+        {
+          "name": "top_level_new_option",
+          "passed": true,
+          "detail": "expected GSB_HIGH_PERF, read GSB_HIGH_PERF"
+        },
+        {
+          "name": "option_meaning_utf8_roundtrip",
+          "passed": true,
+          "detail": "meaning round-trip length 23"
+        },
+        {
+          "name": "segment_sequence_present",
+          "passed": true,
+          "detail": "2 items for 2 decisions"
+        },
+        {
+          "name": "segment:jia-device:new_value",
+          "passed": true,
+          "detail": "GSB_HIGH_PERF == GSB_HIGH_PERF"
+        },
+        {
+          "name": "segment:jia-device:real_creator",
+          "passed": true,
+          "detail": "JIA-DEVICE == JIA-DEVICE"
+        },
+        {
+          "name": "segment:jia-device:own_control",
+          "passed": true,
+          "detail": "control 'JIA-DEV-FW-3'"
+        },
+        {
+          "name": "segment:jia-device:approval",
+          "passed": true,
+          "detail": "read [4], expected [4]"
+        },
+        {
+          "name": "segment:jia-device:reconciled_common_code",
+          "passed": true,
+          "detail": "read 4, expected 4"
+        },
+        {
+          "name": "segment:jia-accessory:new_value",
+          "passed": true,
+          "detail": "GSB_HIGH_PERF == GSB_HIGH_PERF"
+        },
+        {
+          "name": "segment:jia-accessory:real_creator",
+          "passed": true,
+          "detail": "JIA-DEVICE == JIA-DEVICE"
+        },
+        {
+          "name": "segment:jia-accessory:own_control",
+          "passed": true,
+          "detail": "control 'JIA-ACC-FW-2'"
+        },
+        {
+          "name": "segment:jia-accessory:approval",
+          "passed": true,
+          "detail": "read [4, 7], expected [4, 7]"
+        },
+        {
+          "name": "segment:jia-accessory:reconciled_common_code",
+          "passed": true,
+          "detail": "read 4, expected 4"
+        }
+      ]
+    },
+    {
+      "channel": "new",
+      "record_id": "yi-own-control",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63021/workspace/artifacts/GSB1109-PERSONAL-63021/exports/new/yi-own-control.new.dcm",
+      "sha256": "bdbe64f400451c4b4e8f3665f6ba332f6acbf78bbf99a38960b0797c1e87c1f9",
+      "ok": true,
+      "checks": [
+        {
+          "name": "new_file_readable",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "new_explicit_vr_le",
+          "passed": true,
+          "detail": "1.2.840.10008.1.2.1"
+        },
+        {
+          "name": "migration_status",
+          "passed": true,
+          "detail": "expected MIGRATED (MIGRATED), read MIGRATED"
+        },
+        {
+          "name": "top_level_new_option",
+          "passed": true,
+          "detail": "expected GSB_HIGH_PERF, read GSB_HIGH_PERF"
+        },
+        {
+          "name": "option_meaning_utf8_roundtrip",
+          "passed": true,
+          "detail": "meaning round-trip length 23"
+        },
+        {
+          "name": "segment_sequence_present",
+          "passed": true,
+          "detail": "1 items for 1 decisions"
+        },
+        {
+          "name": "segment:yi-segment:new_value",
+          "passed": true,
+          "detail": "GSB_HIGH_PERF == GSB_HIGH_PERF"
+        },
+        {
+          "name": "segment:yi-segment:real_creator",
+          "passed": true,
+          "detail": "YI-DEVICE == YI-DEVICE"
+        },
+        {
+          "name": "segment:yi-segment:own_control",
+          "passed": true,
+          "detail": "control 'YI-CTRL-FW-4'"
+        },
+        {
+          "name": "segment:yi-segment:approval",
+          "passed": true,
+          "detail": "read [7], expected [7]"
+        }
+      ]
+    },
+    {
+      "channel": "new",
+      "record_id": "batchb-seg4",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63021/workspace/artifacts/GSB1109-PERSONAL-63021/exports/new/batchb-seg4.new.dcm",
+      "sha256": "d4972c2bff82121004971cd6936fd5c874a44a00b2f851bd4e2ff92c5b7f084f",
+      "ok": true,
+      "checks": [
+        {
+          "name": "new_file_readable",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "new_explicit_vr_le",
+          "passed": true,
+          "detail": "1.2.840.10008.1.2.1"
+        },
+        {
+          "name": "migration_status",
+          "passed": true,
+          "detail": "expected BLOCKED_CONFLICT (BLOCKED_DELIVERY_CONFLICT), read BLOCKED_CONFLICT"
+        },
+        {
+          "name": "top_level_new_option",
+          "passed": true,
+          "detail": "expected GSB_OPT_MODE_A, read GSB_OPT_MODE_A"
+        },
+        {
+          "name": "option_meaning_utf8_roundtrip",
+          "passed": true,
+          "detail": "meaning round-trip length 12"
+        },
+        {
+          "name": "segment_sequence_present",
+          "passed": true,
+          "detail": "1 items for 1 decisions"
+        },
+        {
+          "name": "segment:batchb-seg4:new_value",
+          "passed": true,
+          "detail": "GSB_OPT_MODE_A == GSB_OPT_MODE_A"
+        },
+        {
+          "name": "segment:batchb-seg4:real_creator",
+          "passed": true,
+          "detail": "ASSOC-VND-A == ASSOC-VND-A"
+        },
+        {
+          "name": "segment:batchb-seg4:own_control",
+          "passed": true,
+          "detail": "control 'ASSOC-CTRL-A'"
+        },
+        {
+          "name": "segment:batchb-seg4:approval",
+          "passed": true,
+          "detail": "read [4], expected [4]"
+        }
+      ]
+    },
+    {
+      "channel": "new",
+      "record_id": "batchb-seg7",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63021/workspace/artifacts/GSB1109-PERSONAL-63021/exports/new/batchb-seg7.new.dcm",
+      "sha256": "b92262e16e2cf05666a84a7f514b081fe0ff49208617d393a9939420951ffa47",
+      "ok": true,
+      "checks": [
+        {
+          "name": "new_file_readable",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "new_explicit_vr_le",
+          "passed": true,
+          "detail": "1.2.840.10008.1.2.1"
+        },
+        {
+          "name": "migration_status",
+          "passed": true,
+          "detail": "expected BLOCKED_CONFLICT (BLOCKED_DELIVERY_CONFLICT), read BLOCKED_CONFLICT"
+        },
+        {
+          "name": "top_level_new_option",
+          "passed": true,
+          "detail": "expected GSB_OPT_MODE_B, read GSB_OPT_MODE_B"
+        },
+        {
+          "name": "option_meaning_utf8_roundtrip",
+          "passed": true,
+          "detail": "meaning round-trip length 12"
+        },
+        {
+          "name": "segment_sequence_present",
+          "passed": true,
+          "detail": "1 items for 1 decisions"
+        },
+        {
+          "name": "segment:batchb-seg7:new_value",
+          "passed": true,
+          "detail": "GSB_OPT_MODE_B == GSB_OPT_MODE_B"
+        },
+        {
+          "name": "segment:batchb-seg7:real_creator",
+          "passed": true,
+          "detail": "ASSOC-VND-B == ASSOC-VND-B"
+        },
+        {
+          "name": "segment:batchb-seg7:own_control",
+          "passed": true,
+          "detail": "control 'ASSOC-CTRL-B'"
+        },
+        {
+          "name": "segment:batchb-seg7:approval",
+          "passed": true,
+          "detail": "read [7], expected [7]"
+        }
+      ]
+    },
+    {
+      "channel": "new",
+      "record_id": "auth-jia",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63021/workspace/artifacts/GSB1109-PERSONAL-63021/exports/new/auth-jia.new.dcm",
+      "sha256": "34adc14cf13e52caf2e1c01dd538b776d311d4bfab39b9e3446283557c99eddf",
+      "ok": true,
+      "checks": [
+        {
+          "name": "new_file_readable",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "new_explicit_vr_le",
+          "passed": true,
+          "detail": "1.2.840.10008.1.2.1"
+        },
+        {
+          "name": "migration_status",
+          "passed": true,
+          "detail": "expected MIGRATED (MIGRATED), read MIGRATED"
+        },
+        {
+          "name": "top_level_new_option",
+          "passed": true,
+          "detail": "expected GSB_HIGH_PERF, read GSB_HIGH_PERF"
+        },
+        {
+          "name": "option_meaning_utf8_roundtrip",
+          "passed": true,
+          "detail": "meaning round-trip length 23"
+        },
+        {
+          "name": "segment_sequence_present",
+          "passed": true,
+          "detail": "1 items for 1 decisions"
+        },
+        {
+          "name": "segment:auth-jia-seg:new_value",
+          "passed": true,
+          "detail": "GSB_HIGH_PERF == GSB_HIGH_PERF"
+        },
+        {
+          "name": "segment:auth-jia-seg:real_creator",
+          "passed": true,
+          "detail": "JIA-DEVICE == JIA-DEVICE"
+        },
+        {
+          "name": "segment:auth-jia-seg:own_control",
+          "passed": true,
+          "detail": "control 'JIA-DEV-FW-3'"
+        },
+        {
+          "name": "segment:auth-jia-seg:approval",
+          "passed": true,
+          "detail": "read [4], expected [4]"
+        }
+      ]
+    },
+    {
+      "channel": "new",
+      "record_id": "auth-yi",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63021/workspace/artifacts/GSB1109-PERSONAL-63021/exports/new/auth-yi.new.dcm",
+      "sha256": "649e1de473cc144823bbeadb8b348fd9bc7b568c9eb1995a2c5335b3ea96ce12",
+      "ok": true,
+      "checks": [
+        {
+          "name": "new_file_readable",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "new_explicit_vr_le",
+          "passed": true,
+          "detail": "1.2.840.10008.1.2.1"
+        },
+        {
+          "name": "migration_status",
+          "passed": true,
+          "detail": "expected MIGRATED (MIGRATED), read MIGRATED"
+        },
+        {
+          "name": "top_level_new_option",
+          "passed": true,
+          "detail": "expected GSB_HIGH_PERF, read GSB_HIGH_PERF"
+        },
+        {
+          "name": "option_meaning_utf8_roundtrip",
+          "passed": true,
+          "detail": "meaning round-trip length 23"
+        },
+        {
+          "name": "segment_sequence_present",
+          "passed": true,
+          "detail": "1 items for 1 decisions"
+        },
+        {
+          "name": "segment:auth-yi-seg:new_value",
+          "passed": true,
+          "detail": "GSB_HIGH_PERF == GSB_HIGH_PERF"
+        },
+        {
+          "name": "segment:auth-yi-seg:real_creator",
+          "passed": true,
+          "detail": "YI-DEVICE == YI-DEVICE"
+        },
+        {
+          "name": "segment:auth-yi-seg:own_control",
+          "passed": true,
+          "detail": "control 'YI-CTRL-FW-4'"
+        },
+        {
+          "name": "segment:auth-yi-seg:approval",
+          "passed": true,
+          "detail": "read [7], expected [7]"
+        }
+      ]
+    },
+    {
+      "channel": "new",
+      "record_id": "metrics-dual",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63021/workspace/artifacts/GSB1109-PERSONAL-63021/exports/new/metrics-dual.new.dcm",
+      "sha256": "e0513ca1f7a6b575bcacef0a0cac3c0b49f61a52b382b3c13e8d11d87f22c09b",
+      "ok": true,
+      "checks": [
+        {
+          "name": "new_file_readable",
+          "passed": true,
+          "detail": ""
+        },
+        {
+          "name": "new_explicit_vr_le",
+          "passed": true,
+          "detail": "1.2.840.10008.1.2.1"
+        },
+        {
+          "name": "migration_status",
+          "passed": true,
+          "detail": "expected MIGRATED (MIGRATED), read MIGRATED"
+        },
+        {
+          "name": "segment_sequence_present",
+          "passed": true,
+          "detail": "0 items for 0 decisions"
+        }
+      ]
+    },
+    {
+      "channel": "legacy",
+      "record_id": "jia-doublewrite",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63021/workspace/artifacts/GSB1109-PERSONAL-63021/exports/legacy/jia-doublewrite.legacy.dcm",
+      "sha256": "3f5ab58441045a6e7b3b95a90418b89b266f6cbdcc0a125fb1d5251f655e6ef6",
+      "ok": true,
+      "checks": [
+        {
+          "name": "legacy_bytes_parse",
+          "passed": true,
+          "detail": "838 bytes parsed"
+        },
+        {
+          "name": "pydicom_reread",
+          "passed": true,
+          "detail": "TS=1.2.840.10008.1.2"
+        },
+        {
+          "name": "edit:writeback:0021,1001",
+          "passed": true,
+          "detail": "expected 4, read 4"
+        },
+        {
+          "name": "edit:writeback:0021,1011",
+          "passed": true,
+          "detail": "expected 4, read 4"
+        },
+        {
+          "name": "readback:甲设备段全档重开共同批准码4",
+          "passed": true,
+          "detail": "expected 4, read 4"
+        },
+        {
+          "name": "readback:甲配件段虽批准{4,7}，重复实物全档重开只交共同4",
+          "passed": true,
+          "detail": "expected 4, read 4"
+        },
+        {
+          "name": "readback:甲设备段控制值原样可读",
+          "passed": true,
+          "detail": "expected 'JIA-DEV-FW-3', read 'JIA-DEV-FW-3'"
+        },
+        {
+          "name": "readback:甲配件段控制值原样可读",
+          "passed": true,
+          "detail": "expected 'JIA-ACC-FW-2', read 'JIA-ACC-FW-2'"
+        },
+        {
+          "name": "no_source_elements_dropped",
+          "passed": true,
+          "detail": "all source paths present"
+        },
+        {
+          "name": "untouched_leaf_bytes_identical",
+          "passed": true,
+          "detail": "compared 19 leaves; mismatches=[]"
+        },
+        {
+          "name": "creator_declarations_preserved",
+          "passed": true,
+          "detail": "source creators=['JIA-DEVICE']; lost=[]"
+        }
+      ]
+    },
+    {
+      "channel": "legacy",
+      "record_id": "yi-own-control",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63021/workspace/artifacts/GSB1109-PERSONAL-63021/exports/legacy/yi-own-control.legacy.dcm",
+      "sha256": "07b9dba94fe5b9b086bb335595d0df9de8d672308c6d6ea9e40471cecdcecf91",
+      "ok": true,
+      "checks": [
+        {
+          "name": "legacy_bytes_parse",
+          "passed": true,
+          "detail": "722 bytes parsed"
+        },
+        {
+          "name": "pydicom_reread",
+          "passed": true,
+          "detail": "TS=1.2.840.10008.1.2"
+        },
+        {
+          "name": "edit:writeback:0021,1101",
+          "passed": true,
+          "detail": "expected 7, read 7"
+        },
+        {
+          "name": "readback:乙从自己控制值核查后写回7（新值与甲相同）",
+          "passed": true,
+          "detail": "expected 7, read 7"
+        },
+        {
+          "name": "readback:乙自身控制值可读",
+          "passed": true,
+          "detail": "expected 'YI-CTRL-FW-4', read 'YI-CTRL-FW-4'"
+        },
+        {
+          "name": "no_source_elements_dropped",
+          "passed": true,
+          "detail": "all source paths present"
+        },
+        {
+          "name": "untouched_leaf_bytes_identical",
+          "passed": true,
+          "detail": "compared 16 leaves; mismatches=[]"
+        },
+        {
+          "name": "creator_declarations_preserved",
+          "passed": true,
+          "detail": "source creators=['YI-DEVICE']; lost=[]"
+        }
+      ]
+    },
+    {
+      "channel": "standalone",
+      "record_id": "batchb-seg4",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63021/workspace/artifacts/GSB1109-PERSONAL-63021/exports/standalone/batchb-seg4.segment.legacy.dcm",
+      "sha256": "ae67b81a258151289398e6e77145abab990d3898c2e3581c9c2dc066ea1ab2ea",
+      "ok": true,
+      "checks": [
+        {
+          "name": "legacy_bytes_parse",
+          "passed": true,
+          "detail": "706 bytes parsed"
+        },
+        {
+          "name": "pydicom_reread",
+          "passed": true,
+          "detail": "TS=1.2.840.10008.1.2"
+        },
+        {
+          "name": "edit:writeback:0023,1001",
+          "passed": true,
+          "detail": "expected 4, read 4"
+        },
+        {
+          "name": "readback:关联段4单独旧档读回4",
+          "passed": true,
+          "detail": "expected 4, read 4"
+        },
+        {
+          "name": "no_source_elements_dropped",
+          "passed": true,
+          "detail": "all source paths present"
+        },
+        {
+          "name": "untouched_leaf_bytes_identical",
+          "passed": true,
+          "detail": "compared 15 leaves; mismatches=[]"
+        },
+        {
+          "name": "creator_declarations_preserved",
+          "passed": true,
+          "detail": "source creators=['ASSOC-VND-A']; lost=[]"
+        }
+      ]
+    },
+    {
+      "channel": "standalone",
+      "record_id": "batchb-seg7",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63021/workspace/artifacts/GSB1109-PERSONAL-63021/exports/standalone/batchb-seg7.segment.legacy.dcm",
+      "sha256": "583a310ff511bb110bf7f019993e32e28706133e5664d44ffb3874a6f51a362d",
+      "ok": true,
+      "checks": [
+        {
+          "name": "legacy_bytes_parse",
+          "passed": true,
+          "detail": "706 bytes parsed"
+        },
+        {
+          "name": "pydicom_reread",
+          "passed": true,
+          "detail": "TS=1.2.840.10008.1.2"
+        },
+        {
+          "name": "edit:writeback:0023,1101",
+          "passed": true,
+          "detail": "expected 7, read 7"
+        },
+        {
+          "name": "readback:关联段7单独旧档读回7",
+          "passed": true,
+          "detail": "expected 7, read 7"
+        },
+        {
+          "name": "no_source_elements_dropped",
+          "passed": true,
+          "detail": "all source paths present"
+        },
+        {
+          "name": "untouched_leaf_bytes_identical",
+          "passed": true,
+          "detail": "compared 15 leaves; mismatches=[]"
+        },
+        {
+          "name": "creator_declarations_preserved",
+          "passed": true,
+          "detail": "source creators=['ASSOC-VND-B']; lost=[]"
+        }
+      ]
+    },
+    {
+      "channel": "legacy",
+      "record_id": "auth-jia",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63021/workspace/artifacts/GSB1109-PERSONAL-63021/exports/legacy/auth-jia.legacy.dcm",
+      "sha256": "cd1b1a0ea35b5366320e1bf40a2281a6c8d917bd0acf91ceb51969fde610607f",
+      "ok": true,
+      "checks": [
+        {
+          "name": "legacy_bytes_parse",
+          "passed": true,
+          "detail": "944 bytes parsed"
+        },
+        {
+          "name": "pydicom_reread",
+          "passed": true,
+          "detail": "TS=1.2.840.10008.1.2"
+        },
+        {
+          "name": "edit:writeback:0021,1001",
+          "passed": true,
+          "detail": "expected 4, read 4"
+        },
+        {
+          "name": "edit:wiring:0033,1010",
+          "passed": true,
+          "detail": "expected 'GSB-WIRE-OK', read 'GSB-WIRE-OK'"
+        },
+        {
+          "name": "readback:同型号甲创建者原件选项读回4",
+          "passed": true,
+          "detail": "expected 4, read 4"
+        },
+        {
+          "name": "readback:指定位置接线字节可读",
+          "passed": true,
+          "detail": "expected 'GSB-WIRE-OK', read 'GSB-WIRE-OK'"
+        },
+        {
+          "name": "readback:碰撞位置旧授权creator声明未被覆盖",
+          "passed": true,
+          "detail": "expected 'GSB-AUTH-V1', read 'GSB-AUTH-V1'"
+        },
+        {
+          "name": "readback:旧授权版本字节可读",
+          "passed": true,
+          "detail": "expected 'AUTH-V1-2025', read 'AUTH-V1-2025'"
+        },
+        {
+          "name": "readback:新授权版本字节可读",
+          "passed": true,
+          "detail": "expected 'AUTH-V2-2026', read 'AUTH-V2-2026'"
+        },
+        {
+          "name": "readback:指定位置第三方原有内容可读且未覆盖",
+          "passed": true,
+          "detail": "expected 'TP-HOST-KEEP', read 'TP-HOST-KEEP'"
+        },
+        {
+          "name": "no_source_elements_dropped",
+          "passed": true,
+          "detail": "all source paths present"
+        },
+        {
+          "name": "untouched_leaf_bytes_identical",
+          "passed": true,
+          "detail": "compared 24 leaves; mismatches=[]"
+        },
+        {
+          "name": "creator_declarations_preserved",
+          "passed": true,
+          "detail": "source creators=['GSB-AUTH-V1', 'GSB-AUTH-V2', 'JIA-DEVICE', 'TP-WIRE-HOST']; lost=[]"
+        }
+      ]
+    },
+    {
+      "channel": "legacy",
+      "record_id": "auth-yi",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63021/workspace/artifacts/GSB1109-PERSONAL-63021/exports/legacy/auth-yi.legacy.dcm",
+      "sha256": "e37467c2f2373b6f5ce811351b5bfdab6ae339274904bf5b655a9c6c7a3aa737",
+      "ok": true,
+      "checks": [
+        {
+          "name": "legacy_bytes_parse",
+          "passed": true,
+          "detail": "942 bytes parsed"
+        },
+        {
+          "name": "pydicom_reread",
+          "passed": true,
+          "detail": "TS=1.2.840.10008.1.2"
+        },
+        {
+          "name": "edit:writeback:0021,1101",
+          "passed": true,
+          "detail": "expected 7, read 7"
+        },
+        {
+          "name": "edit:wiring:0033,1010",
+          "passed": true,
+          "detail": "expected 'GSB-WIRE-OK', read 'GSB-WIRE-OK'"
+        },
+        {
+          "name": "readback:同型号乙创建者原件选项读回7",
+          "passed": true,
+          "detail": "expected 7, read 7"
+        },
+        {
+          "name": "readback:指定位置接线字节可读",
+          "passed": true,
+          "detail": "expected 'GSB-WIRE-OK', read 'GSB-WIRE-OK'"
+        },
+        {
+          "name": "readback:碰撞位置旧授权creator声明未被覆盖",
+          "passed": true,
+          "detail": "expected 'GSB-AUTH-V1', read 'GSB-AUTH-V1'"
+        },
+        {
+          "name": "readback:旧授权版本字节可读",
+          "passed": true,
+          "detail": "expected 'AUTH-V1-2025', read 'AUTH-V1-2025'"
+        },
+        {
+          "name": "readback:新授权版本字节可读",
+          "passed": true,
+          "detail": "expected 'AUTH-V2-2026', read 'AUTH-V2-2026'"
+        },
+        {
+          "name": "readback:指定位置第三方原有内容可读且未覆盖",
+          "passed": true,
+          "detail": "expected 'TP-HOST-KEEP', read 'TP-HOST-KEEP'"
+        },
+        {
+          "name": "no_source_elements_dropped",
+          "passed": true,
+          "detail": "all source paths present"
+        },
+        {
+          "name": "untouched_leaf_bytes_identical",
+          "passed": true,
+          "detail": "compared 24 leaves; mismatches=[]"
+        },
+        {
+          "name": "creator_declarations_preserved",
+          "passed": true,
+          "detail": "source creators=['GSB-AUTH-V1', 'GSB-AUTH-V2', 'TP-WIRE-HOST', 'YI-DEVICE']; lost=[]"
+        }
+      ]
+    },
+    {
+      "channel": "legacy",
+      "record_id": "metrics-dual",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63021/workspace/artifacts/GSB1109-PERSONAL-63021/exports/legacy/metrics-dual.legacy.dcm",
+      "sha256": "5334cd142e63dbcbf27fd32c5cb02b5ef80c874052c90934c972dc05ded07264",
+      "ok": true,
+      "checks": [
+        {
+          "name": "legacy_bytes_parse",
+          "passed": true,
+          "detail": "952 bytes parsed"
+        },
+        {
+          "name": "pydicom_reread",
+          "passed": true,
+          "detail": "TS=1.2.840.10008.1.2"
+        },
+        {
+          "name": "readback:度量序列A版本独立读回=1",
+          "passed": true,
+          "detail": "expected 1, read 1"
+        },
+        {
+          "name": "readback:度量序列B版本独立读回=2",
+          "passed": true,
+          "detail": "expected 2, read 2"
+        },
+        {
+          "name": "readback:子序列第1项自带creator的版本=11",
+          "passed": true,
+          "detail": "expected 11, read 11"
+        },
+        {
+          "name": "readback:子序列第2项不同creator的版本=22",
+          "passed": true,
+          "detail": "expected 22, read 22"
+        },
+        {
+          "name": "readback:旧台另一厂商私有项继续可读",
+          "passed": true,
+          "detail": "expected 'CAL-2026-KEEP', read 'CAL-2026-KEEP'"
+        },
+        {
+          "name": "readback:非迁移标准属性继续可读",
+          "passed": true,
+          "detail": "expected 'GSB63021 metrics dual versions', read 'GSB63021 metrics dual versions'"
+        },
+        {
+          "name": "no_source_elements_dropped",
+          "passed": true,
+          "detail": "all source paths present"
+        },
+        {
+          "name": "untouched_leaf_bytes_identical",
+          "passed": true,
+          "detail": "compared 30 leaves; mismatches=[]"
+        },
+        {
+          "name": "creator_declarations_preserved",
+          "passed": true,
+          "detail": "source creators=['LEGACY-VND', 'METRIC-A', 'METRIC-B', 'METRIC-C']; lost=[]"
+        }
+      ]
+    }
+  ]
+}
