@@ -1,0 +1,1 @@
+{"kind":"late_delivery","reason":"mailbox_label_changed","recorded_at":"2026-12-10T20:42:15Z","chunk":{"identity":{"mailbox":"INBOX","uidvalidity":1765000000,"uid":101,"sequence":5,"section":[2],"filename":"quote.pdf"},"offset":5,"length":4,"source":"late response from disconnected connection","round":null,"received_at":"2026-12-10T20:42:15Z"}}

@@ -1,0 +1,45 @@
+{
+  "identity": {
+    "mailbox": "INBOX",
+    "uidvalidity": 1765000000,
+    "uid": 101,
+    "sequence": 5,
+    "section": [
+      2
+    ],
+    "filename": "quote.pdf"
+  },
+  "conflict_ranges": [
+    [
+      4,
+      5
+    ]
+  ],
+  "conflicts": [
+    {
+      "range": [
+        4,
+        5
+      ],
+      "begin": 4,
+      "end": 5,
+      "length": 1,
+      "difference_ranges": [
+        [
+          4,
+          5
+        ]
+      ],
+      "differences": [
+        {
+          "offset": 4,
+          "existing_byte": 82,
+          "incoming_byte": 87,
+          "existing_hex": "52",
+          "incoming_hex": "57"
+        }
+      ],
+      "source": "round-2 FETCH 5 (BODY[2]<4>) conflicting overlap"
+    }
+  ]
+}

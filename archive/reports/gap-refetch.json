@@ -1,0 +1,40 @@
+{
+  "identity": {
+    "mailbox": "INBOX",
+    "uidvalidity": 1765000000,
+    "uid": 103,
+    "sequence": 7,
+    "section": [
+      3
+    ],
+    "filename": "gap.pdf"
+  },
+  "transfer": "QUJDRA==",
+  "gaps_before": [
+    [
+      2,
+      6
+    ]
+  ],
+  "refetch_requests": [
+    {
+      "mailbox": "INBOX",
+      "uid": 103,
+      "sequence": 7,
+      "section": [
+        3
+      ],
+      "offset": 2,
+      "length": 4,
+      "attr": "BODY[3]<2>"
+    }
+  ],
+  "gaps_after": [
+
+  ],
+  "refetch_action": "stored",
+  "duplicate_action": "retransmitted",
+  "retransmissions": 1,
+  "storage_bytes": 8,
+  "decoded_content": "ABCD"
+}

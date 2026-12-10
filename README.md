@@ -86,6 +86,41 @@ else
 end
 ```
 
+## Reassembling partial body fetches into an archive
+
+`Net::IMAP::PartialArchive` reassembles `BODY[section]<offset>` partial
+responses for one MIME part, tracks precise coverage and gaps, deduplicates
+identical retransmissions, records overlapping byte conflicts, and writes an
+archive with a JSON manifest of the real mailbox, message (UID/sequence) and
+part (section) identities.
+
+```ruby
+identity = Net::IMAP::PartialArchive::Identity.new(
+  mailbox: "INBOX", uid: 101, sequence: 5, section: [2], filename: "quote.pdf"
+)
+part = Net::IMAP::PartialArchive::PartAssembly.new(identity, expected_size: 8, encoding: "base64")
+part.add(0, "QUJDR")          # head partial response
+part.add(2, "JDR")            # identical retransmission of a covered segment
+part.add(4, "RA==")           # tail response, identical overlap
+part.decoded_data             # => "ABCD"
+part.missing_ranges           # => []
+```
+
+A `Session` scopes chunks to one connected round and mailbox; late packets
+after a disconnect or mailbox-label change go to `Session#history` instead of
+the current round. `PartCatalog` derives identities and confirmed sizes from a
+parsed `BODYSTRUCTURE`, and `Archiver` materializes deliverable files while
+staging conflicted parts for review.
+
+The deterministic two-round quote-attachment scenario (outer `QUJDRA==` →
+`ABCD`, independently empty inner part, conflicting overlap range `[4, 5)`,
+precise gap refetch, and a historical late packet) runs with:
+
+```sh
+ruby -Ilib bin/quote_archive --root archive
+ruby -Ilib test/partial_archive_self_check.rb
+```
+
 ## Development
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run

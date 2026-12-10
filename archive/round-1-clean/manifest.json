@@ -1,0 +1,176 @@
+{
+  "format": "gsb-partial-archive-manifest",
+  "format_version": 1,
+  "run": "round-1-clean",
+  "generated_at": "2026-12-10T20:42:15Z",
+  "round": {
+    "id": 1,
+    "mailbox": "INBOX",
+    "uidvalidity": 1765000000,
+    "started_at": "2026-12-10T20:42:15Z",
+    "closed_at": null,
+    "parts": [
+      {
+        "identity": {
+          "mailbox": "INBOX",
+          "uidvalidity": 1765000000,
+          "uid": 101,
+          "sequence": 5,
+          "section": [
+            2
+          ],
+          "filename": "quote.pdf"
+        },
+        "encoding": "base64",
+        "expected_size": 8,
+        "size_confirmed": true,
+        "status": "complete",
+        "complete": true,
+        "empty": false,
+        "conflicted": false,
+        "storage_bytes": 8,
+        "chunks_received": 3,
+        "retransmissions": 1,
+        "dedup_bytes": 4,
+        "covered_ranges": [
+          [
+            0,
+            8
+          ]
+        ],
+        "missing_ranges": [
+
+        ],
+        "conflict_ranges": [
+
+        ],
+        "conflicts": [
+
+        ],
+        "refetch_requests": [
+
+        ]
+      },
+      {
+        "identity": {
+          "mailbox": "INBOX",
+          "uidvalidity": 1765000000,
+          "uid": 102,
+          "sequence": 6,
+          "section": [
+            1,
+            2
+          ],
+          "filename": "quote.pdf"
+        },
+        "encoding": null,
+        "expected_size": 0,
+        "size_confirmed": true,
+        "status": "empty",
+        "complete": true,
+        "empty": true,
+        "conflicted": false,
+        "storage_bytes": 0,
+        "chunks_received": 1,
+        "retransmissions": 0,
+        "dedup_bytes": 0,
+        "covered_ranges": [
+
+        ],
+        "missing_ranges": [
+
+        ],
+        "conflict_ranges": [
+
+        ],
+        "conflicts": [
+
+        ],
+        "refetch_requests": [
+
+        ]
+      }
+    ]
+  },
+  "parts": [
+    {
+      "identity": {
+        "mailbox": "INBOX",
+        "uidvalidity": 1765000000,
+        "uid": 101,
+        "sequence": 5,
+        "section": [
+          2
+        ],
+        "filename": "quote.pdf"
+      },
+      "status": "complete",
+      "deliverable": true,
+      "encoding": "base64",
+      "storage_bytes": 8,
+      "decoded_bytes": 4,
+      "path": "files/INBOX--uid101--part2/quote.pdf",
+      "review_path": null,
+      "covered_ranges": [
+        [
+          0,
+          8
+        ]
+      ],
+      "missing_ranges": [
+
+      ],
+      "conflict_ranges": [
+
+      ],
+      "retransmissions": 1,
+      "dedup_bytes": 4,
+      "conflicts": [
+
+      ],
+      "refetch_requests": [
+
+      ]
+    },
+    {
+      "identity": {
+        "mailbox": "INBOX",
+        "uidvalidity": 1765000000,
+        "uid": 102,
+        "sequence": 6,
+        "section": [
+          1,
+          2
+        ],
+        "filename": "quote.pdf"
+      },
+      "status": "empty",
+      "deliverable": true,
+      "encoding": null,
+      "storage_bytes": 0,
+      "decoded_bytes": 0,
+      "path": "files/INBOX--uid102--part1_2/quote.pdf",
+      "review_path": null,
+      "covered_ranges": [
+
+      ],
+      "missing_ranges": [
+
+      ],
+      "conflict_ranges": [
+
+      ],
+      "retransmissions": 0,
+      "dedup_bytes": 0,
+      "conflicts": [
+
+      ],
+      "refetch_requests": [
+
+      ]
+    }
+  ],
+  "history": [
+
+  ]
+}

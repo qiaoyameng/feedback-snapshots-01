@@ -1,0 +1,111 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Deterministic end-to-end runner for the GSB1109-PERSONAL-63059 quote
+# attachment archive scenario.  No IMAP server or network access is needed:
+# the partial responses are replayed as offset-addressed chunks.
+#
+# Usage:
+#   bin/quote_archive [--root DIR] [--quiet]
+#
+# Writes the archive tree (files, per-run manifests, conflict review reports
+# and history) under DIR (default: archive/).
+
+require "optparse"
+require "fileutils"
+
+$LOAD_PATH.unshift(File.expand_path("../lib", __dir__)) unless $LOAD_PATH.include?(File.expand_path("../lib", __dir__))
+
+require "net/imap"
+require "net/imap/quote_archive_scenario"
+
+root = File.expand_path("archive", Dir.pwd)
+quiet = false
+OptionParser.new do |parser|
+  parser.banner = "Usage: bin/quote_archive [options]"
+  parser.on("--root DIR", "Archive output directory (default: ./archive)") do |dir|
+    root = File.expand_path(dir, Dir.pwd)
+  end
+  parser.on("-q", "--quiet", "Only print the final summary") { quiet = true }
+  parser.on("-h", "--help") { puts parser; exit 0 }
+end.parse!
+
+results = Net::IMAP::PartialArchive::QuoteArchiveScenario.run(root: root)
+scenario = Net::IMAP::PartialArchive::QuoteArchiveScenario
+
+r1 = results[:round1]
+r2 = results[:round2]
+gap = results[:gap_refetch]
+stale = results[:stale]
+
+def run_path(report, relative)
+  return nil unless relative
+  File.join(report.run_dir, relative)
+end
+
+unless quiet
+  puts "GSB1109-PERSONAL-63059 quote archive scenario"
+  puts "archive root: #{root}"
+  puts
+  puts "[round-1-clean] outer #{scenario::COMMON_FILENAME} #{r1[:outer].identity.display_name}"
+  puts "  transfer reassembled: #{r1[:outer_transfer].inspect} (expected #{scenario::OUTER_TRANSFER.inspect})"
+  puts "  decoded attachment:    #{r1[:outer_content].inspect} (expected #{scenario::OUTER_CONTENT.inspect})"
+  puts "  unique storage bytes: #{r1[:outer].storage_bytes}; retransmissions: #{r1[:outer].retransmissions}; " \
+       "identical overlap dedup bytes: #{r1[:outer].dedup_bytes}"
+  r1[:report].delivered_entries.each do |entry|
+    puts "  delivered #{entry[:identity][:mailbox]} " \
+         "uid=#{entry[:identity][:uid]} seq=#{entry[:identity][:sequence]} " \
+         "section=#{entry[:identity][:section].inspect} -> #{run_path(r1[:report], entry[:path])} (#{entry[:decoded_bytes]} bytes)"
+  end
+  puts
+  puts "[gap-refetch] gaps before: #{gap[:gaps_before].inspect} " \
+       "requests: #{gap[:refetch_requests].map { |request| request[:attr] }.inspect}"
+  puts "  gaps after: #{gap[:gaps_after].inspect}; duplicate replay action: #{gap[:duplicate_action]}; " \
+       "retransmissions: #{gap[:retransmissions]}; storage: #{gap[:storage_bytes]} bytes; " \
+       "decoded: #{gap[:decoded_content].inspect}"
+  puts
+  puts "[round-2-conflict] outer status: #{r2[:outer].status}; conflict ranges: #{r2[:conflict_ranges].inspect}"
+  r2[:report].entries.each do |entry|
+    if entry[:status] == :conflict
+      puts "  outer held for review: #{run_path(r2[:report], entry[:review_path])}"
+      puts "  conflict report:       #{run_path(r2[:report], entry[:conflict_report_path])}"
+      entry[:conflicts].each do |conflict|
+        conflict[:differences].each do |difference|
+          puts "  differing offset #{difference[:offset]}: existing #{difference[:existing_hex]} " \
+               "vs incoming #{difference[:incoming_hex]}"
+        end
+      end
+    else
+      puts "  delivered #{entry[:identity][:mailbox]} uid=#{entry[:identity][:uid]} " \
+           "section=#{entry[:identity][:section].inspect} -> #{run_path(r2[:report], entry[:path])} " \
+           "(#{entry[:decoded_bytes]} bytes, status=#{entry[:status]})"
+    end
+  end
+  puts
+  puts "[stale-late-packet] outcome: #{stale[:outcome].class} reason=#{stale[:outcome].reason}"
+  puts "  history records: #{stale[:history].size}; history: #{File.join(root, "history", "late-deliveries.jsonl")}"
+  puts "  old round storage preserved at #{stale[:accepted_storage_before_disconnect]} bytes " \
+       "(late #{stale[:outcome].chunk.bytesize} bytes not merged)"
+  puts
+end
+
+outer_ok = r1[:outer_content] == scenario::OUTER_CONTENT &&
+           r1[:outer_transfer] == scenario::OUTER_TRANSFER &&
+           r1[:inner].empty? && r1[:inner].data.bytesize.zero?
+conflict_ok = r2[:outer].conflicted? && r2[:conflict_ranges] == [[4, 5]] &&
+              r2[:inner].empty?
+gap_ok = gap[:gaps_before] == [[2, 6]] && gap[:gaps_after] == [] &&
+         gap[:decoded_content] == scenario::OUTER_CONTENT && gap[:storage_bytes] == 8 &&
+         gap[:retransmissions] == 1
+stale_ok = stale[:outcome].is_a?(Net::IMAP::PartialArchive::LateDelivery) &&
+           stale[:outcome].reason == :mailbox_label_changed &&
+           stale[:history].size == 1 &&
+           stale[:session].current_round.parts.empty?
+
+if outer_ok && conflict_ok && gap_ok && stale_ok
+  puts "SCENARIO PASSED: outer ABCD, empty inner, conflict range [[4,5]], precise gap refetch, stale packet historical."
+  exit 0
+else
+  warn "SCENARIO FAILED: outer_ok=#{outer_ok} conflict_ok=#{conflict_ok} gap_ok=#{gap_ok} stale_ok=#{stale_ok}"
+  exit 1
+end

@@ -1,0 +1,116 @@
+{
+  "format": "gsb-quote-archive-index",
+  "format_version": 1,
+  "generated_at": "2026-12-10T20:42:15Z",
+  "scenario": "GSB1109-PERSONAL-63059",
+  "constants": {
+    "outer_transfer_base64": "QUJDRA==",
+    "outer_content": "ABCD",
+    "common_filename": "quote.pdf"
+  },
+  "catalog": {
+    "report": "reports/part-catalog.json",
+    "outer_section": [
+      2
+    ],
+    "outer_size": 8,
+    "inner_section": [
+      1,
+      2
+    ],
+    "inner_size": 0
+  },
+  "rounds": {
+    "round-1-clean": {
+      "manifest": "round-1-clean/manifest.json",
+      "outer": {
+        "identity": {
+          "mailbox": "INBOX",
+          "uidvalidity": 1765000000,
+          "uid": 101,
+          "sequence": 5,
+          "section": [
+            2
+          ],
+          "filename": "quote.pdf"
+        },
+        "status": "complete",
+        "transfer": "QUJDRA==",
+        "decoded_content": "ABCD",
+        "storage_bytes": 8,
+        "retransmissions": 1,
+        "overlap_dedup_bytes": 4,
+        "file": "files/INBOX--uid101--part2/quote.pdf",
+        "decoded_bytes": 4
+      },
+      "inner": {
+        "identity": {
+          "mailbox": "INBOX",
+          "uidvalidity": 1765000000,
+          "uid": 102,
+          "sequence": 6,
+          "section": [
+            1,
+            2
+          ],
+          "filename": "quote.pdf"
+        },
+        "status": "empty",
+        "content_bytes": 0,
+        "confirmed_empty": true,
+        "file": "files/INBOX--uid102--part1_2/quote.pdf"
+      }
+    },
+    "gap-refetch": {
+      "report": "reports/gap-refetch.json"
+    },
+    "round-2-conflict": {
+      "manifest": "round-2-conflict/manifest.json",
+      "outer": {
+        "identity": {
+          "mailbox": "INBOX",
+          "uidvalidity": 1765000000,
+          "uid": 101,
+          "sequence": 5,
+          "section": [
+            2
+          ],
+          "filename": "quote.pdf"
+        },
+        "status": "conflict",
+        "conflict_ranges": [
+          [
+            4,
+            5
+          ]
+        ],
+        "candidate_transfer": "QUJDRA==",
+        "review_path": "review/INBOX--uid101--part2/quote.pdf.candidate",
+        "conflict_report": "review/INBOX--uid101--part2/conflicts.json",
+        "deliverable": false
+      },
+      "inner": {
+        "identity": {
+          "mailbox": "INBOX",
+          "uidvalidity": 1765000000,
+          "uid": 102,
+          "sequence": 6,
+          "section": [
+            1,
+            2
+          ],
+          "filename": "quote.pdf"
+        },
+        "status": "empty",
+        "content_bytes": 0,
+        "confirmed_empty": true,
+        "file": "files/INBOX--uid102--part1_2/quote.pdf"
+      }
+    },
+    "stale-late-packet": {
+      "manifest": "stale-late-packet/manifest.json",
+      "history": "history/late-deliveries.jsonl",
+      "reason": "mailbox_label_changed"
+    }
+  }
+}

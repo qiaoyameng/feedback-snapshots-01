@@ -1,0 +1,75 @@
+{
+  "original_message": {
+    "identity": {
+      "mailbox": "INBOX",
+      "uidvalidity": 1765000000,
+      "uid": 101,
+      "sequence": 5,
+      "section": [
+        2
+      ],
+      "filename": "quote.pdf"
+    },
+    "attachments": [
+      {
+        "identity": {
+          "mailbox": "INBOX",
+          "uidvalidity": 1765000000,
+          "uid": 101,
+          "sequence": 5,
+          "section": [
+            2
+          ],
+          "filename": "quote.pdf"
+        },
+        "section": [
+          2
+        ],
+        "filename": "quote.pdf",
+        "size": 8,
+        "encoding": "base64",
+        "media_type": "APPLICATION",
+        "subtype": "PDF",
+        "attachment": true
+      }
+    ]
+  },
+  "forwarded_message": {
+    "identity": {
+      "mailbox": "INBOX",
+      "uidvalidity": 1765000000,
+      "uid": 102,
+      "sequence": 6,
+      "section": [
+        1,
+        2
+      ],
+      "filename": "quote.pdf"
+    },
+    "attachments": [
+      {
+        "identity": {
+          "mailbox": "INBOX",
+          "uidvalidity": 1765000000,
+          "uid": 102,
+          "sequence": 6,
+          "section": [
+            1,
+            2
+          ],
+          "filename": "quote.pdf"
+        },
+        "section": [
+          1,
+          2
+        ],
+        "filename": "quote.pdf",
+        "size": 0,
+        "encoding": "base64",
+        "media_type": "APPLICATION",
+        "subtype": "PDF",
+        "attachment": true
+      }
+    ]
+  }
+}
