@@ -1,0 +1,13 @@
+{"at":"2026-12-10T19:42:19.017Z","type":"window_started","message":"开始处理窗口 甲·周二"}
+{"at":"2026-12-10T19:42:19.017Z","type":"request_planned","message":"backup / fallback_date_omitted_first_reply 请求 GET http://backup-station.example/reports/jia"}
+{"at":"2026-12-10T19:42:19.017Z","type":"response_received","message":"HTTP 200，实际地址 http://backup-station.example/reports/jia，正文 496 字节"}
+{"at":"2026-12-10T19:42:19.017Z","type":"body_declaration_classified","message":"正文声明 甲·周一（键 jia-monday），内容指纹 sha256:a389f3666e95…"}
+{"at":"2026-12-10T19:42:19.017Z","type":"request_planned","message":"old / late_result_during_migration 请求 GET http://old-station.example/reports/jia/tuesday"}
+{"at":"2026-12-10T19:42:19.017Z","type":"response_received","message":"HTTP 200，实际地址 http://old-station.example/reports/jia/tuesday，正文 409 字节"}
+{"at":"2026-12-10T19:42:19.017Z","type":"body_declaration_classified","message":"正文声明 甲·周二（键 jia-tuesday），内容指纹 sha256:85cdc466060a…"}
+{"at":"2026-12-10T19:42:19.017Z","type":"request_planned","message":"backup / backup_later_official_tuesday 请求 GET http://backup-station.example/reports/jia"}
+{"at":"2026-12-10T19:42:19.017Z","type":"response_received","message":"HTTP 200，实际地址 http://backup-station.example/reports/jia，正文 415 字节"}
+{"at":"2026-12-10T19:42:19.017Z","type":"body_declaration_classified","message":"正文声明 甲·周二（键 jia-tuesday），内容指纹 sha256:d717c42af5eb…"}
+{"at":"2026-12-10T19:42:19.018Z","type":"reconciled","message":"对账状态 conflict（正式内容冲突，并列待裁）；窗口键 jia-tuesday 账本唯一一条"}
+{"at":"2026-12-10T19:42:19.018Z","type":"declaration_mismatch_recorded","message":"请求地址 http://backup-station.example/reports/jia 的正文实际声明 甲·周一，未按请求窗口入账"}
+{"at":"2026-12-10T19:42:19.018Z","type":"conflict_raised","message":"检出 2 种不同正式内容；全部候选并列保留，不按响应先后选取，账本仅一条冲突记录"}

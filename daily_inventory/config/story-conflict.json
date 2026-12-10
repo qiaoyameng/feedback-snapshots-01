@@ -1,0 +1,232 @@
+{
+  "name": "GSB1109-PERSONAL-63050-story",
+  "scenario_id": "GSB1109-PERSONAL-63050",
+  "conflict_mode": true,
+  "windows": [
+    {
+      "key": "jia-monday",
+      "label": "甲·周一",
+      "predelivered": {
+        "window_key": "jia-monday",
+        "station": "old",
+        "role": "old_station_already_delivered",
+        "requested_url": "http://old-station.example/reports/jia/monday",
+        "actual_url": "http://old-station.example/reports/jia/monday",
+        "status": 200,
+        "requested_at": "2026-12-07T18:00:00+08:00",
+        "completed_at": "2026-12-07T18:00:01+08:00",
+        "body": {
+          "schema": "daily-inventory-report/v1",
+          "station": "old",
+          "region": "jia",
+          "region_label": "甲",
+          "date": "monday",
+          "date_label": "周一",
+          "report_id": "JIA-MON-OLD-20261207",
+          "revision": 1,
+          "issued_at": "2026-12-07T18:00:00+08:00",
+          "inventory": [
+            {
+              "sku": "rice",
+              "name": "大米",
+              "quantity": 100,
+              "unit": "袋"
+            },
+            {
+              "sku": "flour",
+              "name": "面粉",
+              "quantity": 50,
+              "unit": "袋"
+            },
+            {
+              "sku": "oil",
+              "name": "食用油",
+              "quantity": 24,
+              "unit": "桶"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "key": "jia-tuesday",
+      "label": "甲·周二",
+      "sources": [
+        {
+          "window_key": "jia-tuesday",
+          "station": "backup",
+          "role": "fallback_date_omitted_first_reply",
+          "url": "http://backup-station.example/reports/jia",
+          "note": "跳到省略日期的备用站；该 URL 不带日期参数"
+        },
+        {
+          "window_key": "jia-tuesday",
+          "station": "old",
+          "role": "late_result_during_migration",
+          "url": "http://old-station.example/reports/jia/tuesday",
+          "note": "迁移途中才回来的甲周二旧站结果"
+        },
+        {
+          "window_key": "jia-tuesday",
+          "station": "backup",
+          "role": "backup_later_official_tuesday",
+          "url": "http://backup-station.example/reports/jia",
+          "note": "备用站后来补发的真正甲周二"
+        }
+      ]
+    },
+    {
+      "key": "yi-tuesday",
+      "label": "乙·周二",
+      "sources": [
+        {
+          "window_key": "yi-tuesday",
+          "station": "old",
+          "role": "old_station_still_serves",
+          "url": "http://old-station.example/reports/yi/tuesday",
+          "note": "乙周二仍能从旧站正常取"
+        }
+      ]
+    }
+  ],
+  "scripts": {
+    "http://backup-station.example/reports/jia": [
+      {
+        "status": 200,
+        "body": {
+          "schema": "daily-inventory-report/v1",
+          "station": "backup",
+          "region": "jia",
+          "region_label": "甲",
+          "date": "monday",
+          "date_label": "周一",
+          "report_id": "JIA-MON-BACKUP-STALE-20261207",
+          "revision": 3,
+          "issued_at": "2026-12-07T20:10:00+08:00",
+          "inventory": [
+            {
+              "sku": "rice",
+              "name": "大米",
+              "quantity": 100,
+              "unit": "袋"
+            },
+            {
+              "sku": "flour",
+              "name": "面粉",
+              "quantity": 50,
+              "unit": "袋"
+            },
+            {
+              "sku": "oil",
+              "name": "食用油",
+              "quantity": 24,
+              "unit": "桶"
+            }
+          ],
+          "note": "备用站省略日期的最新档第一份，正文实际标周一"
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "schema": "daily-inventory-report/v1",
+          "station": "backup",
+          "region": "jia",
+          "region_label": "甲",
+          "date": "tuesday",
+          "date_label": "周二",
+          "report_id": "JIA-TUE-BACKUP-20261208",
+          "revision": 2,
+          "issued_at": "2026-12-08T19:30:00+08:00",
+          "inventory": [
+            {
+              "sku": "rice",
+              "name": "大米",
+              "quantity": 128,
+              "unit": "袋"
+            },
+            {
+              "sku": "flour",
+              "name": "面粉",
+              "quantity": 60,
+              "unit": "袋"
+            },
+            {
+              "sku": "oil",
+              "name": "食用油",
+              "quantity": 30,
+              "unit": "桶"
+            }
+          ]
+        }
+      }
+    ],
+    "http://old-station.example/reports/jia/tuesday": [
+      {
+        "status": 200,
+        "body": {
+          "schema": "daily-inventory-report/v1",
+          "station": "old",
+          "region": "jia",
+          "region_label": "甲",
+          "date": "tuesday",
+          "date_label": "周二",
+          "report_id": "JIA-TUE-OLD-20261208",
+          "revision": 1,
+          "issued_at": "2026-12-08T18:00:00+08:00",
+          "inventory": [
+            {
+              "sku": "rice",
+              "name": "大米",
+              "quantity": 120,
+              "unit": "袋"
+            },
+            {
+              "sku": "flour",
+              "name": "面粉",
+              "quantity": 60,
+              "unit": "袋"
+            },
+            {
+              "sku": "oil",
+              "name": "食用油",
+              "quantity": 30,
+              "unit": "桶"
+            }
+          ]
+        },
+        "delay_ms": 0
+      }
+    ],
+    "http://old-station.example/reports/yi/tuesday": [
+      {
+        "status": 200,
+        "body": {
+          "schema": "daily-inventory-report/v1",
+          "station": "old",
+          "region": "yi",
+          "region_label": "乙",
+          "date": "tuesday",
+          "date_label": "周二",
+          "report_id": "YI-TUE-OLD-20261208",
+          "revision": 1,
+          "issued_at": "2026-12-08T18:05:00+08:00",
+          "inventory": [
+            {
+              "sku": "water",
+              "name": "矿泉水",
+              "quantity": 200,
+              "unit": "瓶"
+            },
+            {
+              "sku": "noodle",
+              "name": "方便面",
+              "quantity": 80,
+              "unit": "箱"
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

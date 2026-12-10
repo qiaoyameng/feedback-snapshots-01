@@ -1,0 +1,64 @@
+{
+  "seq": 4,
+  "tag": "yi-tuesday:old:1",
+  "window_key": "yi-tuesday",
+  "station": "old",
+  "role": "old_station_still_serves",
+  "method": "GET",
+  "requested_url": "http://old-station.example/reports/yi/tuesday",
+  "actual_url": "http://old-station.example/reports/yi/tuesday",
+  "status": 200,
+  "ok": true,
+  "error": null,
+  "requested_at": "2026-12-10T19:42:19.017Z",
+  "completed_at": "2026-12-10T19:42:19.017Z",
+  "duration_ms": 0,
+  "transport": "DailyInventory::ScriptedTransport",
+  "body_sha256": "2bfd65826bda2565cda95d5a2454397c07c0919ac281b1b148bd7b7ad0cebadb",
+  "body_bytes": 355,
+  "body_file": null,
+  "declaration": {
+    "format": "json",
+    "region_raw": "yi",
+    "date_raw": "tuesday",
+    "region": "yi",
+    "date": "tuesday",
+    "region_label": "乙",
+    "date_label": "周二",
+    "report_id": "YI-TUE-OLD-20261208",
+    "revision": 1,
+    "content_rows": [
+      {
+        "key": "noodle",
+        "label": "方便面",
+        "quantity": 80,
+        "unit": "箱"
+      },
+      {
+        "key": "water",
+        "label": "矿泉水",
+        "quantity": 200,
+        "unit": "瓶"
+      }
+    ],
+    "content_fingerprint": "sha256:83c943894e9fd25116ecda7aa9b51059d8f1f796531a82f1db29292dbad0ad37",
+    "canonical_content": {
+      "inventory": [
+        {
+          "key": "noodle",
+          "label": "方便面",
+          "quantity": 80,
+          "unit": "箱"
+        },
+        {
+          "key": "water",
+          "label": "矿泉水",
+          "quantity": 200,
+          "unit": "瓶"
+        }
+      ]
+    },
+    "raw_sha256": "2bfd65826bda2565cda95d5a2454397c07c0919ac281b1b148bd7b7ad0cebadb"
+  },
+  "request_performed": true
+}

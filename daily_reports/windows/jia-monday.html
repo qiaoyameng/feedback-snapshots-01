@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>甲·周一 · 日报库存交付窗口</title>
+<style>
+:root { --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb; --bg:#f8fafc; --ok:#15803d; --ok-bg:#dcfce7; --conf:#b91c1c; --conf-bg:#fee2e2; --prior:#1d4ed8; --prior-bg:#dbeafe; --warn:#b45309; --warn-bg:#fef3c7; }
+* { box-sizing: border-box; }
+body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+.page { max-width:1080px; margin:0 auto; padding:32px 24px 64px; }
+.page-header h1 { font-size:28px; margin:8px 0 4px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.crumbs { font-size:13px; color:var(--muted); }
+.crumbs a { color:var(--prior); text-decoration:none; }
+.meta { color:var(--muted); font-size:13px; margin:4px 0 0; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:12.5px; background:#eef2ff; padding:1px 5px; border-radius:4px; word-break:break-all; }
+.badge { display:inline-block; font-size:13px; font-weight:600; padding:3px 10px; border-radius:999px; white-space:nowrap; }
+.badge-ok { color:var(--ok); background:var(--ok-bg); }
+.badge-conflict { color:var(--conf); background:var(--conf-bg); }
+.badge-prior { color:var(--prior); background:var(--prior-bg); }
+.badge-warn { color:var(--warn); background:var(--warn-bg); }
+.banner { border-radius:12px; padding:16px 20px; margin:20px 0; border:1px solid; }
+.banner h2 { margin:0 0 6px; font-size:18px; }
+.banner p { margin:0; }
+.banner-conflict { background:var(--conf-bg); border-color:#fca5a5; }
+.banner-ok { background:var(--ok-bg); border-color:#86efac; }
+.banner-prior { background:var(--prior-bg); border-color:#93c5fd; }
+.banner-warn { background:var(--warn-bg); border-color:#fcd34d; }
+.panel { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin:18px 0; overflow-x:auto; }
+.panel h2 { font-size:17px; margin:0 0 12px; }
+table { border-collapse:collapse; width:100%; font-size:13.5px; }
+th, td { border:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top; }
+th { background:#f1f5f9; font-weight:600; }
+.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.url code { background:transparent; padding:0; color:#1e3a8a; }
+.url-cell { display:inline-block; max-width:260px; }
+.role { color:var(--muted); font-size:12px; }
+.fp { color:var(--muted); }
+.status.ok { color:var(--ok); font-weight:700; }
+.status.err { color:var(--conf); font-weight:700; }
+tr.diff-row td { background:#fff1f2; }
+tr.diff-row .row-label { font-weight:700; }
+.diff-mark { color:var(--conf); font-weight:700; text-align:center; }
+.mismatch-row { background:#fffbeb; }
+.compare th { min-width:180px; }
+.mini { margin-top:8px; }
+.content-groups { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:16px; }
+.content-group h3 { font-size:14px; margin:0 0 8px; word-break:break-all; }
+.timeline { list-style:none; margin:0; padding:0; }
+.timeline li { padding:6px 0; border-bottom:1px dashed var(--line); font-size:13.5px; }
+.timeline time { color:var(--muted); font-variant-numeric:tabular-nums; margin-right:8px; }
+.event-type { display:inline-block; min-width:132px; font-weight:600; color:#334155; }
+.hint { color:var(--muted); font-size:12.5px; margin:10px 0 0; }
+.cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px,1fr)); gap:18px; margin:24px 0; }
+.card { display:block; background:#fff; border:1px solid var(--line); border-left:6px solid var(--line); border-radius:14px; padding:18px 20px; text-decoration:none; color:inherit; transition:box-shadow .15s, transform .15s; }
+.card:hover { box-shadow:0 8px 24px rgba(15,23,42,.10); transform:translateY(-2px); }
+.card.badge-ok { border-left-color:var(--ok); }
+.card.badge-conflict { border-left-color:var(--conf); }
+.card.badge-prior { border-left-color:var(--prior); }
+.card-head { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.card-title { font-size:20px; font-weight:700; }
+.card-key { margin:8px 0; }
+.card-detail { font-size:13.5px; color:#374151; min-height:42px; }
+.card-link { color:var(--prior); font-size:13.5px; font-weight:600; margin:8px 0 0; }
+.checklist { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:8px; }
+.checklist li { font-size:14px; }
+.checklist .mark { display:inline-block; width:20px; font-weight:800; }
+.checklist li.ok .mark { color:var(--ok); }
+.checklist li.bad .mark { color:var(--conf); }
+.page-footer { margin-top:28px; color:var(--muted); font-size:12.5px; border-top:1px solid var(--line); padding-top:14px; }
+details.raw-body { margin-top:6px; }
+details.raw-body pre { max-height:220px; overflow:auto; background:#0f172a; color:#e2e8f0; padding:10px; border-radius:8px; font-size:12px; }
+
+</style>
+</head>
+<body>
+<main class="page">
+<header class="page-header">
+<div class="crumbs"><a href="../index.html">三窗总览</a> / 窗口交付结果</div>
+<h1>甲·周一
+<span class="badge badge-prior">旧站已交付（本次无额外请求）</span></h1>
+<p class="meta">窗口键 <code>jia-monday</code> · 生成于 2026-12-10T19:42:19.018Z · 实际发起请求 0 次</p>
+</header>
+<section class="banner banner-prior">
+  <h2>旧站已交付 · 无额外请求</h2>
+  <p>本次运行没有为该窗口发起任何额外 HTTP 请求，直接呈现旧站已交的交付结果及其原始请求地址与正文声明。 迁移期间另有 1 次面向其他窗口的请求，其正文自标为本窗口（见下方跨窗到达），仅作佐证，不产生第二次入账。</p>
+</section>
+
+
+<section class="panel">
+  <h2>请求与正文声明证据（本窗发起的请求）</h2>
+  <table class="evidence">
+    <thead><tr><th>#</th><th>来源/角色</th><th>实际请求地址</th><th>状态</th><th>正文声明</th><th>原始证据</th></tr></thead>
+    <tbody><tr>
+  <td>0</td>
+  <td>old<br><span class="role">old_station_already_delivered</span></td>
+  <td class="url"><code>http://old-station.example/reports/jia/monday</code></td>
+  <td><span class="status ok">200</span><br><span class="role">2026-12-07T18:00:01+08:00</span></td>
+  <td>甲 · 周一<br><code class="fp">sha256:a389f3666e95755…</code></td>
+  <td><a href="../evidence/bodies/000-old-jia-monday.json">原始正文文件</a><details class="raw-body"><summary>正文原文（sha256 46cc967296fc）</summary><pre>{&quot;schema&quot;:&quot;daily-inventory-report/v1&quot;,&quot;station&quot;:&quot;old&quot;,&quot;region&quot;:&quot;jia&quot;,&quot;region_label&quot;:&quot;甲&quot;,&quot;date&quot;:&quot;monday&quot;,&quot;date_label&quot;:&quot;周一&quot;,&quot;report_id&quot;:&quot;JIA-MON-OLD-20261207&quot;,&quot;revision&quot;:1,&quot;issued_at&quot;:&quot;2026-12-07T18:00:00+08:00&quot;,&quot;inventory&quot;:[{&quot;sku&quot;:&quot;rice&quot;,&quot;name&quot;:&quot;大米&quot;,&quot;quantity&quot;:100,&quot;unit&quot;:&quot;袋&quot;},{&quot;sku&quot;:&quot;flour&quot;,&quot;name&quot;:&quot;面粉&quot;,&quot;quantity&quot;:50,&quot;unit&quot;:&quot;袋&quot;},{&quot;sku&quot;:&quot;oil&quot;,&quot;name&quot;:&quot;食用油&quot;,&quot;quantity&quot;:24,&quot;unit&quot;:&quot;桶&quot;}]}</pre></details></td>
+</tr>
+</tbody>
+  </table>
+</section>
+<section class="panel">
+  <h2>跨窗到达（其他窗口的请求，正文声明为本窗）</h2>
+  <table class="evidence">
+    <thead><tr><th>#</th><th>来源/角色</th><th>实际请求地址</th><th>状态</th><th>正文声明</th><th>原始证据</th></tr></thead>
+    <tbody><tr>
+  <td>1</td>
+  <td>backup<br><span class="role">fallback_date_omitted_first_reply</span><br><span class="role">请求归属：jia-tuesday</span></td>
+  <td class="url"><code>http://backup-station.example/reports/jia</code></td>
+  <td><span class="status ok">200</span><br><span class="role">2026-12-10T19:42:19.017Z</span></td>
+  <td>甲 · 周一<br><code class="fp">sha256:a389f3666e95755…</code></td>
+  <td><a href="../evidence/bodies/001-backup-jia-tuesday.json">原始正文文件</a><details class="raw-body"><summary>正文原文（sha256 d4cd4282dde9）</summary><pre>{&quot;schema&quot;:&quot;daily-inventory-report/v1&quot;,&quot;station&quot;:&quot;backup&quot;,&quot;region&quot;:&quot;jia&quot;,&quot;region_label&quot;:&quot;甲&quot;,&quot;date&quot;:&quot;monday&quot;,&quot;date_label&quot;:&quot;周一&quot;,&quot;report_id&quot;:&quot;JIA-MON-BACKUP-STALE-20261207&quot;,&quot;revision&quot;:3,&quot;issued_at&quot;:&quot;2026-12-07T20:10:00+08:00&quot;,&quot;inventory&quot;:[{&quot;sku&quot;:&quot;rice&quot;,&quot;name&quot;:&quot;大米&quot;,&quot;quantity&quot;:100,&quot;unit&quot;:&quot;袋&quot;},{&quot;sku&quot;:&quot;flour&quot;,&quot;name&quot;:&quot;面粉&quot;,&quot;quantity&quot;:50,&quot;unit&quot;:&quot;袋&quot;},{&quot;sku&quot;:&quot;oil&quot;,&quot;name&quot;:&quot;食用油&quot;,&quot;quantity&quot;:24,&quot;unit&quot;:&quot;桶&quot;}],&quot;note&quot;:&quot;备用站省略日期的最新档第一份，正文实际标周一&quot;}</pre></details></td>
+</tr>
+</tbody>
+  </table>
+</section>
+
+<section class="panel">
+  <h2>入账的正式内容</h2>
+  <div class="content-groups"><div class="content-group">
+  <h3>内容指纹 <code>sha256:a389f3666e957555912…</code> · 来源序号 [0, 1]</h3>
+  <table class="mini"><thead><tr><th>库存项</th><th>数量</th></tr></thead><tbody><tr><td>面粉</td><td class="num">50 袋</td></tr><tr><td>食用油</td><td class="num">24 桶</td></tr><tr><td>大米</td><td class="num">100 袋</td></tr></tbody></table>
+</div>
+</div>
+</section>
+
+<section class="panel">
+  <h2>本窗历史时间线</h2>
+  <ul class="timeline"><li><time>2026-12-10T19:42:19.015Z</time> <span class="event-type">window_started</span> 开始处理窗口 甲·周一</li>
+<li><time>2026-12-10T19:42:19.017Z</time> <span class="event-type">predelivered_reused</span> 沿用旧站已交付结果，不发起额外请求；保留实际请求地址 http://old-station.example/reports/jia/monday 与正文声明 周一</li>
+<li><time>2026-12-10T19:42:19.018Z</time> <span class="event-type">reconciled</span> 对账状态 predelivered（旧站已交付（本次无额外请求））；窗口键 jia-monday 账本唯一一条</li>
+<li><time>2026-12-10T19:42:19.018Z</time> <span class="event-type">cross_window_arrival_evidence</span> 序号 1 来自 backup 面向 jia-tuesday 的请求，正文声明本窗，仅作佐证</li></ul>
+  <p class="hint">完整逐窗事件流见 <code>history/jia-monday.jsonl</code>，可独立打开。</p>
+</section>
+
+<footer class="page-footer">本页面为自包含交付结果，可独立打开；机器可读结果见同目录 <code>jia-monday.json</code>，逐窗历史见 <code>../history/jia-monday.jsonl</code>。</footer>
+</main>
+</body>
+</html>

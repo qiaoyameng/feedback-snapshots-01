@@ -1,0 +1,1 @@
+{"schema":"daily-inventory-report/v1","station":"old","region":"yi","region_label":"乙","date":"tuesday","date_label":"周二","report_id":"YI-TUE-OLD-20261208","revision":1,"issued_at":"2026-12-08T18:05:00+08:00","inventory":[{"sku":"water","name":"矿泉水","quantity":200,"unit":"瓶"},{"sku":"noodle","name":"方便面","quantity":80,"unit":"箱"}]}

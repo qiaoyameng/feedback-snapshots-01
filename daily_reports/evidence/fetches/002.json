@@ -1,0 +1,76 @@
+{
+  "seq": 2,
+  "tag": "jia-tuesday:old:2",
+  "window_key": "jia-tuesday",
+  "station": "old",
+  "role": "late_result_during_migration",
+  "method": "GET",
+  "requested_url": "http://old-station.example/reports/jia/tuesday",
+  "actual_url": "http://old-station.example/reports/jia/tuesday",
+  "status": 200,
+  "ok": true,
+  "error": null,
+  "requested_at": "2026-12-10T19:42:19.017Z",
+  "completed_at": "2026-12-10T19:42:19.017Z",
+  "duration_ms": 0,
+  "transport": "DailyInventory::ScriptedTransport",
+  "body_sha256": "412bbeed68502f06d72ccb6a3a238151b4ea283ca782e08019db75d6ee1ed619",
+  "body_bytes": 409,
+  "body_file": null,
+  "declaration": {
+    "format": "json",
+    "region_raw": "jia",
+    "date_raw": "tuesday",
+    "region": "jia",
+    "date": "tuesday",
+    "region_label": "甲",
+    "date_label": "周二",
+    "report_id": "JIA-TUE-OLD-20261208",
+    "revision": 1,
+    "content_rows": [
+      {
+        "key": "flour",
+        "label": "面粉",
+        "quantity": 60,
+        "unit": "袋"
+      },
+      {
+        "key": "oil",
+        "label": "食用油",
+        "quantity": 30,
+        "unit": "桶"
+      },
+      {
+        "key": "rice",
+        "label": "大米",
+        "quantity": 120,
+        "unit": "袋"
+      }
+    ],
+    "content_fingerprint": "sha256:85cdc466060a4493eac5ec5fbd7fc52e2411fe3f02d2f676d47aeda7be80e20a",
+    "canonical_content": {
+      "inventory": [
+        {
+          "key": "flour",
+          "label": "面粉",
+          "quantity": 60,
+          "unit": "袋"
+        },
+        {
+          "key": "oil",
+          "label": "食用油",
+          "quantity": 30,
+          "unit": "桶"
+        },
+        {
+          "key": "rice",
+          "label": "大米",
+          "quantity": 120,
+          "unit": "袋"
+        }
+      ]
+    },
+    "raw_sha256": "412bbeed68502f06d72ccb6a3a238151b4ea283ca782e08019db75d6ee1ed619"
+  },
+  "request_performed": true
+}

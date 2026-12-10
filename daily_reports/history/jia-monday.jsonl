@@ -1,0 +1,4 @@
+{"at":"2026-12-10T19:42:19.015Z","type":"window_started","message":"开始处理窗口 甲·周一"}
+{"at":"2026-12-10T19:42:19.017Z","type":"predelivered_reused","message":"沿用旧站已交付结果，不发起额外请求；保留实际请求地址 http://old-station.example/reports/jia/monday 与正文声明 周一"}
+{"at":"2026-12-10T19:42:19.018Z","type":"reconciled","message":"对账状态 predelivered（旧站已交付（本次无额外请求））；窗口键 jia-monday 账本唯一一条"}
+{"at":"2026-12-10T19:42:19.018Z","type":"cross_window_arrival_evidence","message":"序号 1 来自 backup 面向 jia-tuesday 的请求，正文声明本窗，仅作佐证"}

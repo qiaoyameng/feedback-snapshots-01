@@ -77,3 +77,17 @@ httparty "https://api.stackexchange.com/2.2/questions?site=stackoverflow"
 - Run `bundle exec rake` (No, REALLY :))
 - Commit, do not mess with rakefile, version, or history. (if you want to have your own version, that is fine but bump version in a commit by itself in another branch so I can ignore when I pull)
 - Send me a pull request. Bonus points for topic branches.
+
+## Task Deliverable: Daily Inventory Three-Window Reconciliation
+
+This workspace additionally contains the GSB1109-PERSONAL-63050 daily-report
+inventory tracker built on top of httparty. It reconciles the three delivery
+windows `jia-monday`, `jia-tuesday` and `yi-tuesday` across an old station and a
+date-omitting backup station, preserves the actual request URL and the
+body-declared date as evidence, books each window exactly once, and reports
+cross-source content conflicts without order-based masking.
+
+- Contract and usage: [`daily_inventory/README.md`](daily_inventory/README.md)
+- Run the 96-check acceptance probe: `bundle exec ruby daily_inventory/acceptance.rb`
+- Generate the three viewable deliverables: `bundle exec ruby bin/daily-inventory demo`
+- Outputs land in `daily_reports/` (open `daily_reports/index.html`)

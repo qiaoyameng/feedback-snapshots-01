@@ -1,0 +1,6 @@
+{"at":"2026-12-10T19:42:19.017Z","type":"window_started","message":"开始处理窗口 乙·周二"}
+{"at":"2026-12-10T19:42:19.017Z","type":"request_planned","message":"old / old_station_still_serves 请求 GET http://old-station.example/reports/yi/tuesday"}
+{"at":"2026-12-10T19:42:19.017Z","type":"response_received","message":"HTTP 200，实际地址 http://old-station.example/reports/yi/tuesday，正文 355 字节"}
+{"at":"2026-12-10T19:42:19.017Z","type":"body_declaration_classified","message":"正文声明 乙·周二（键 yi-tuesday），内容指纹 sha256:83c943894e9f…"}
+{"at":"2026-12-10T19:42:19.018Z","type":"reconciled","message":"对账状态 settled（正常结清）；窗口键 yi-tuesday 账本唯一一条"}
+{"at":"2026-12-10T19:42:19.018Z","type":"settled","message":"单一来源正常结清"}

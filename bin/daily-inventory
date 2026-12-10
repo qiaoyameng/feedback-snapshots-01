@@ -1,0 +1,6 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require File.expand_path('../lib/daily_inventory', __dir__)
+
+exit DailyInventory::CLI.start(ARGV)
