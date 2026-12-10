@@ -255,3 +255,59 @@ class Client
   default_options[:max_retries] = 0
 end
 ```
+
+## Catalogued Reports
+
+`HTTParty::Reporting` builds catalogs of monthly CSV reports and delivers
+per-region evidence. A conditional request may revalidate a stored body, but a
+`304 Not Modified` carries no rows, so the module keeps the body and its
+validator apart and records which stored body a `304` actually confirmed.
+
+```ruby
+catalog = HTTParty::Reporting.catalog(
+  release: 'v2',
+  entries: [
+    { region: 'A', url: 'https://reports.example.com/a.csv' },
+    { region: 'B', url: 'https://reports.example.com/b.csv' }
+  ]
+)
+
+engine = HTTParty::Reporting::Engine.new(
+  catalog: catalog,
+  fetcher: HTTParty::Reporting::HttpFetcher.new
+)
+engine.poll # only regions not yet confirmed for their catalogued release
+engine.receipt_for('A') #=> #<HTTParty::Reporting::Receipt ...>
+engine.confirmation_states #=> {"A" => true, "B" => false}
+engine.ledger_entries     #=> [{sequence:, url:, conditional:, evidence:, before:, after:, ...}]
+engine.summary            #=> #<HTTParty::Reporting::Summary ...>
+```
+
+The rules are:
+
+- `poll` requests only regions still outstanding for their catalogued release.
+  `fetch` revalidates every catalogued address; an expired validator is sent
+  once, then the next poll goes unconditional so a newer release can arrive.
+- A `304` reuses the evidence whose validator was sent. If that evidence is
+  an older release, the receipt says `:stale`, keeps the old body as the
+  evidence actually relied on, and does not confirm the catalogued release.
+  A validator saved without a body stays `:marker_only`; it never becomes rows.
+- A compliant empty CSV (`id,amount`) is a real `:empty` delivery and confirms
+  the region. It is not a missing body.
+- Each region's receipt names its own evidence. A region only receives a
+  section it declares when several regions share one address.
+- `summary` signs only when every region cites a complete body from the same
+  release. A single region may be delivered while the group is deferred; a
+  compliant empty table from one region is never joined to another region's
+  old body.
+
+The default `HttpFetcher` wraps `HTTParty.get`. Pass a callable
+(`->(url, headers, regions) { ... }`) returning a
+`HTTParty::Reporting::FetchResponse` in tests or when you need custom
+transport.
+
+Run the reporting tests with:
+
+```sh
+ruby -Ilib -Itest -e 'Dir["test/reporting_*_test.rb"].sort.each { |f| require File.expand_path(f) }'
+```
