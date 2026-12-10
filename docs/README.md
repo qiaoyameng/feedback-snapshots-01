@@ -223,6 +223,39 @@ encoding = res.headers['Content-Encoding']
 JSON.parse(your_decompression_handling(res.body, encoding))
 ```
 
+## Inventory Manifest Intake
+
+The legacy receiving endpoint returns compressed CSV inventory lists. `HTTParty::InventoryManifest` classifies a delivery into one of four business outcomes and keeps every row that is still deliverable:
+
+- `:ok` — the manifest was decoded and contains records.
+- `:empty` — the CSV header is compliant but there are no records (a healthy, non-error delivery).
+- `:compression_failed` — the gzip/deflate payload is truncated or corrupt; complete rows from the decompressed prefix are retained.
+- `:encoding_error` — the declared charset conflicts with the actual bytes; the intake reconciles the encoding (BOM, header, or body detection) and records the source actually used plus the original byte length.
+
+```ruby
+receipt = HTTParty::InventoryManifest.call(response.body, response.headers)
+
+receipt.status                 # :ok, :empty, :compression_failed, :encoding_error
+receipt.rows                   # [{ "sku" => "SKU-1", "name" => "...", "quantity" => "12" }]
+receipt.incomplete_rows        # rows missing required business fields, with missing_fields
+receipt.encoding_source        # :header, :bom, :body, :default or :fallback
+receipt.original_byte_length   # byte length of the manifest text interpreted
+receipt.wire_byte_length       # byte length of the raw (possibly compressed) payload
+```
+
+Rows missing a required business field (by default the `sku`/`quantity` columns, including common Chinese header spellings) are moved to `incomplete_rows`; the other rows are delivered normally. Pass `required_fields: %w[sku quantity]` or `expected_headers:` to tune the schema.
+
+The segment-by-segment entry runs the same pipeline on the accumulated bytes, so a segmented delivery is business-equal to the one-shot entry:
+
+```ruby
+stream = HTTParty::InventoryManifest.stream(response.headers)
+chunks.each { |chunk| stream << chunk }   # String or HTTParty::ResponseFragment
+stream.settled?                           # false until the tail has arrived
+receipt = stream.finish                   # same business result as InventoryManifest.call(full_bytes, headers)
+```
+
+A prefix that already contains readable rows is never marked settled before `finish`. For a batch of copies, `HTTParty::InventoryManifest::Batch` registers each manifest and `batch.recover(id)` re-fetches and reprocesses only the affected copy; the other receipts are untouched.
+
 ## Timeouts and Retries
 
 HTTParty doesn't set timeouts of its own, so a request uses Net::HTTP's defaults: 60 seconds each to open the connection, read and write. Set shorter ones for anything a person is waiting on:
