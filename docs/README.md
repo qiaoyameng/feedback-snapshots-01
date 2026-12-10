@@ -255,3 +255,44 @@ class Client
   default_options[:max_retries] = 0
 end
 ```
+
+## Daily reports split into regions
+
+Some feeds used to publish one whole-region daily report and later split it into
+a `south` and a `north` half, each with its own entry-point. `HTTParty::DailyReport`
+records each half as an immutable receipt and only considers the day complete
+once both declared halves are confirmed.
+
+```ruby
+report = HTTParty::DailyReport.new
+
+report.confirm_south('https://example.com/daily/south', batch: '2026-12-11')
+report.confirm_legacy('https://example.com/daily/all', batch: '2026-12-11')
+
+# The north is still being delivered.
+north = report.confirm_north('https://example.com/daily/north', batch: '2026-12-11')
+north.pending_north?     # => true
+report.incomplete?       # => true
+
+# The rest of the north arrives.
+report.confirm_north('https://example.com/daily/north', batch: '2026-12-11')
+report.complete?         # => true
+report.total             # => 13
+
+report.document.was_pending?(:north) # => true, the earlier gap is kept
+```
+
+Rules the ledger enforces:
+
+- Two entry-points may declare the same region and batch. They share one real
+  detail, so the confirmed rows are counted once, but each source keeps its own
+  receipt.
+- A declaration is part of the cache identity. Two entry-points that share one
+  URL but declare different regions or batches never settle each other's work.
+- A `200` that carries the legacy whole-region body is not accepted as a
+  half's confirmation. It stays outstanding evidence, and the legacy report
+  remains readable while the halves fill in.
+- A `304` reuses the stored body and only refreshes the stored metadata, so a
+  re-sent, already-confirmed source does not fetch the body again.
+- A receipt remains `pending` until its declared part is confirmed. Later
+  confirmations are appended; they never erase the record of what was pending.
