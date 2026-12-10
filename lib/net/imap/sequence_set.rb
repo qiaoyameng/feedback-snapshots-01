@@ -2118,6 +2118,76 @@ module Net
         export_runs(runs) unless runs.empty?
       end
 
+      # :call-seq:
+      #   each_part(max_bytes) {|part| ... } -> self
+      #   each_part(max_bytes) -> enumerator
+      #
+      # Yields successive non-empty SequenceSets, together covering every
+      # member of +self+, such that every part's #valid_string is no longer
+      # than +max_bytes+ ASCII bytes--every digit, colon (<tt>":"</tt>), and
+      # comma (<tt>","</tt>) is counted.
+      #
+      # The receiver is not modified.  Ranges are narrowed or split as needed,
+      # and members are yielded in sorted (normalized) order.  When joining the
+      # next member would exceed +max_bytes+, the current part is yielded and a
+      # new part is started.
+      #
+      #    set = Net::IMAP::SequenceSet[3, 4, 5, 8, 9]
+      #    set.each_part(4).map(&:to_s) #=> ["3:5", "8:9"]
+      #    set.each_part(2).map(&:to_s) #=> ["3", "4", "5", "8", "9"]
+      #
+      #    Net::IMAP::SequenceSet["1:100"].each_part(4).map(&:to_s)
+      #    #=> ["1:99", "100"]
+      #
+      # An ArgumentError is raised when +max_bytes+ is not positive, or when a
+      # single member (e.g. a ten digit UID) cannot fit into a part by itself.
+      #
+      # Related: #parts, #valid_string
+      def each_part(max_bytes, &block)
+        return to_enum(__method__, max_bytes) unless block_given?
+        max_bytes = implicit_int(max_bytes)
+        raise ArgumentError, "max_bytes must be greater than zero" unless max_bytes.positive?
+        return self if empty?
+        part_entries = []
+        part_bytes   = 0
+        flush_part = -> do
+          unless part_entries.empty?
+            yield SequenceSet.new(part_entries.join(","))
+            part_entries.clear
+            part_bytes = 0
+          end
+        end
+        each_element do |element|
+          each_element_part(element, max_bytes) do |entry|
+            entry_bytes = entry.bytesize
+            if part_entries.empty?
+              part_entries << entry
+              part_bytes = entry_bytes
+            elsif part_bytes + 1 + entry_bytes <= max_bytes
+              part_entries << entry
+              part_bytes += 1 + entry_bytes
+            else
+              flush_part.call
+              part_entries << entry
+              part_bytes = entry_bytes
+            end
+          end
+        end
+        flush_part.call
+        self
+      end
+
+      # :call-seq: parts(max_bytes) -> array of SequenceSet
+      #
+      # Returns the parts that would be yielded by #each_part, each with a
+      # #valid_string no longer than +max_bytes+ ASCII bytes.
+      #
+      #    Net::IMAP::SequenceSet[3, 4, 8].parts(2).map(&:to_s)
+      #    #=> ["3", "4", "8"]
+      #
+      # Related: #each_part
+      def parts(max_bytes); each_part(max_bytes).to_a end
+
       # Returns an inspection string for the SequenceSet.
       #
       #   Net::IMAP::SequenceSet.new.inspect
@@ -2311,6 +2381,47 @@ module Net
         elsif max != STAR_INT then (min..max).each(&block)
         else
           raise RangeError, "#{SequenceSet} cannot enumerate range with '*'"
+        end
+      end
+
+      # Yields IMAP entry strings covering a single #each_element result (an
+      # integer, range, or +:*.+), each no longer than +max_bytes+ ASCII bytes.
+      def each_element_part(element, max_bytes)
+        min, max =
+          case element
+          when Range  then [element.begin, element.end || STAR_INT]
+          when Symbol then [STAR_INT, STAR_INT]
+          else             [element, element]
+          end
+        while min <= max
+          if min == STAR_INT
+            raise ArgumentError, "max_bytes is too small for '*'" if max_bytes < 1
+            yield "*"
+            break
+          end
+          first = min.to_s
+          if first.bytesize > max_bytes
+            raise ArgumentError, "max_bytes is too small for %p" % [min]
+          end
+          if min == max || max_bytes < first.bytesize + 2
+            yield first
+            min += 1
+            next
+          end
+          budget = max_bytes - first.bytesize - 1
+          if max == STAR_INT && budget >= 1
+            yield "#{first}:*"
+            break
+          end
+          cap  = max == STAR_INT ? UINT32_MAX : max
+          high = budget >= 10 ? cap : [cap, 10**budget - 1].min
+          if high < min
+            yield first
+            min += 1
+          else
+            yield "#{first}:#{high}"
+            min = high + 1
+          end
         end
       end
 

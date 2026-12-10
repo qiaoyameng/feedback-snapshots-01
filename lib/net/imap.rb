@@ -952,6 +952,7 @@ module Net
     autoload :SASL,                   "#{dir}/sasl"
     autoload :SASLAdapter,            "#{dir}/sasl_adapter"
     autoload :SequenceSet,            "#{dir}/sequence_set"
+    autoload :UIDCollector,           "#{dir}/uid_collector"
     autoload :StringPrep,             "#{dir}/stringprep"
 
     include MonitorMixin
