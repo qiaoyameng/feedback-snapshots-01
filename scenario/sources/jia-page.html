@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>甲仓 · 卡片库存引用整页</title>
+</head>
+<body>
+  <header>
+    <h1>甲仓仓库页面（整页）</h1>
+    <p>本页是甲仓的整页来源；页内每张卡都保留 <code>data-stock-ref</code>。</p>
+  </header>
+
+  <section class="card old-card" data-card-id="old-ledger-01" data-card-name="旧账本卡">
+    <h2>旧账本卡</h2>
+    <p class="card-face">旧卡面文字：年度盘点沿用卡面，库存 7 件；这张旧卡没有任何引用。</p>
+    <span class="stock" data-stock="7">库存 7</span>
+  </section>
+
+  <section class="card release-prepared" data-card-id="prep-a"
+           data-card-name="发布预备卡 A" data-release-prepared="true"
+           data-stock-ref="dup-ref">
+    <h2>发布预备卡 A</h2>
+    <p class="card-face">甲仓新品 A，之前已准备发布；卡面只写品名，库存口径来自引用说明。</p>
+  </section>
+
+  <section class="card release-prepared" data-card-id="prep-b"
+           data-card-name="发布预备卡 B" data-release-prepared="true"
+           data-stock-ref="dup-ref">
+    <h2>发布预备卡 B</h2>
+    <p class="card-face">甲仓新品 B，与预备卡 A 共同引用增量片段里的同一标识。</p>
+  </section>
+
+  <section class="card cycle-card" data-card-id="cycle-card"
+           data-card-name="循环引用样例卡" data-stock-ref="cyc-a">
+    <h2>循环引用样例卡</h2>
+    <p class="card-face">这张卡进入一条说明互相引用的环，应当退回待核并给出可见链路。</p>
+  </section>
+
+  <div class="stock-note formal" data-note-id="cyc-a" data-candidate-id="cyc-a-1"
+       data-status="official" data-stock="9" data-stock-ref="cyc-b">
+    正式说明 cyc-a（甲整页）：库存 9；本说明继续引用 cyc-b。
+  </div>
+  <div class="stock-note formal" data-note-id="cyc-b" data-candidate-id="cyc-b-1"
+       data-status="official" data-stock="9" data-stock-ref="cyc-a">
+    正式说明 cyc-b（甲整页）：库存 9；本说明又指回 cyc-a，形成循环。
+  </div>
+
+  <main>
+    <h2>甲的库存表格</h2>
+    <table class="stock-table" data-region="jia-table">
+      <caption>甲仓正式说明表</caption>
+      <thead>
+        <tr><th>标识</th><th>说明</th><th>库存</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>table-row-1</td>
+          <td>表格内的正常登记行</td>
+          <td>1</td>
+        </tr>
+      </tbody>
+      <div class="stock-note formal table-misnested" data-note-id="s4"
+           data-candidate-id="jia-s4-in-table" data-status="official" data-stock="41">
+        正式说明 s4（甲）：这份说明写在甲的表格标记内，html5lib 构树时按表格错位规则把它 foster
+        到 table 元素之外；它在来源归属上仍然属于甲的整页，库存 41。
+      </div>
+    </table>
+    <p class="table-after">表格之后的甲页区域，属于甲的其他区域。</p>
+  </main>
+
+  <section class="card" data-card-id="s4" data-card-name="s4 卡（甲）"
+           data-stock-ref="s4">
+    <h2>s4 卡（甲）</h2>
+    <p class="card-face">甲仓的同名卡 s4，引用甲表格中那份被移到表外、但仍属甲的正式 s4 说明。</p>
+  </section>
+
+  <footer>甲仓整页结束</footer>
+</body>
+</html>

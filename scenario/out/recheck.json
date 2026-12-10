@@ -1,0 +1,5765 @@
+{
+  "schema": "stock-ref-recheck/v1",
+  "question_id": "GSB1109-PERSONAL-63048",
+  "event": {
+    "seq": 1,
+    "id": "e-withdraw-dup-ref-a",
+    "type": "withdraw_candidate",
+    "repo": "jia",
+    "note_id": "dup-ref",
+    "candidate_id": "dup-ref-a",
+    "reason": "甲的独立增量片段中，dup-ref 的两份正式说明之一（dup-ref-a）暂时撤回；两张准备发布的甲卡共同引用该标识，需要仅重核受影响卡片。",
+    "at": "2026-12-11T03:00:00+08:00"
+  },
+  "baseline_as_of": "t0-duplicate",
+  "scope": {
+    "changed_repo": "jia",
+    "changed_note_id": "dup-ref",
+    "changed_candidate_id": "dup-ref-a",
+    "affected_card_keys": [
+      {
+        "repo": "jia",
+        "card_id": "prep-a"
+      },
+      {
+        "repo": "jia",
+        "card_id": "prep-b"
+      }
+    ],
+    "affected_card_ids": [
+      "prep-a",
+      "prep-b"
+    ],
+    "affected_count": 2,
+    "reached_note_keys": [
+      {
+        "repo": "jia",
+        "note_id": "dup-ref"
+      }
+    ],
+    "propagation_trace": [
+      {
+        "from": {
+          "repo": "jia",
+          "note_id": "dup-ref"
+        },
+        "to": {
+          "kind": "card",
+          "repo": "jia",
+          "card_id": "prep-a"
+        }
+      },
+      {
+        "from": {
+          "repo": "jia",
+          "note_id": "dup-ref"
+        },
+        "to": {
+          "kind": "card",
+          "repo": "jia",
+          "card_id": "prep-b"
+        }
+      }
+    ],
+    "recomputed_card_count": 2,
+    "recomputed_only_affected": true
+  },
+  "rechecked_cards": [
+    {
+      "card_id": "prep-a",
+      "repo": "jia",
+      "repo_label": "甲",
+      "name": "发布预备卡 A",
+      "card_text": "发布预备卡 A 甲仓新品 A，之前已准备发布；卡面只写品名，库存口径来自引用说明。",
+      "data_stock_ref": "dup-ref",
+      "release_prepared": true,
+      "source": {
+        "kind": "page",
+        "id": "jia-page",
+        "label": "甲·仓库整页",
+        "origin_label": "整页"
+      },
+      "source_kind": "page",
+      "source_id": "jia-page",
+      "source_label": "甲·仓库整页",
+      "origin_label": "整页",
+      "location": {
+        "dom_path": "/html/body[1]/section[prep-a]",
+        "dom_parent": "body",
+        "dom_in_table": false,
+        "authored_in_table": false,
+        "region": "page-body",
+        "region_label": "页面正文区域",
+        "tag_offset": 455
+      },
+      "chain": [
+        {
+          "step": 1,
+          "kind": "card",
+          "id": "prep-a",
+          "repo": "jia",
+          "role": "card",
+          "ref": "dup-ref",
+          "source_kind": "page",
+          "source_id": "jia-page",
+          "source_label": "甲·仓库整页",
+          "origin_label": "整页",
+          "resolved": true
+        },
+        {
+          "step": 2,
+          "kind": "note_ref",
+          "id": "dup-ref",
+          "role": "description",
+          "note_id": "dup-ref",
+          "ref": null,
+          "selected_candidate": {
+            "candidate_id": "dup-ref-b",
+            "note_id": "dup-ref",
+            "repo": "jia",
+            "status": "official",
+            "formal": true,
+            "stock": 26,
+            "ref": null,
+            "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+            "source_kind": "fragment",
+            "source_id": "jia-frag-release",
+            "source_label": "甲·独立增量片段 F-02",
+            "origin_label": "片段·甲·独立增量片段 F-02",
+            "location": {
+              "dom_path": "/div[dup-ref]",
+              "dom_parent": "DOCUMENT_FRAGMENT",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 494
+            }
+          },
+          "source": {
+            "source_kind": "fragment",
+            "source_id": "jia-frag-release",
+            "source_label": "甲·独立增量片段 F-02",
+            "origin_label": "片段·甲·独立增量片段 F-02"
+          }
+        }
+      ],
+      "pending": null,
+      "stock": 26,
+      "stock_source": {
+        "type": "note",
+        "repo": "jia",
+        "note_id": "dup-ref",
+        "candidate_id": "dup-ref-b",
+        "source_id": "jia-frag-release",
+        "source_kind": "fragment"
+      },
+      "resolved_text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+      "status": "confirmed",
+      "resolution": "reference_chain",
+      "confirmed": true
+    },
+    {
+      "card_id": "prep-b",
+      "repo": "jia",
+      "repo_label": "甲",
+      "name": "发布预备卡 B",
+      "card_text": "发布预备卡 B 甲仓新品 B，与预备卡 A 共同引用增量片段里的同一标识。",
+      "data_stock_ref": "dup-ref",
+      "release_prepared": true,
+      "source": {
+        "kind": "page",
+        "id": "jia-page",
+        "label": "甲·仓库整页",
+        "origin_label": "整页"
+      },
+      "source_kind": "page",
+      "source_id": "jia-page",
+      "source_label": "甲·仓库整页",
+      "origin_label": "整页",
+      "location": {
+        "dom_path": "/html/body[1]/section[prep-b]",
+        "dom_parent": "body",
+        "dom_in_table": false,
+        "authored_in_table": false,
+        "region": "page-body",
+        "region_label": "页面正文区域",
+        "tag_offset": 718
+      },
+      "chain": [
+        {
+          "step": 1,
+          "kind": "card",
+          "id": "prep-b",
+          "repo": "jia",
+          "role": "card",
+          "ref": "dup-ref",
+          "source_kind": "page",
+          "source_id": "jia-page",
+          "source_label": "甲·仓库整页",
+          "origin_label": "整页",
+          "resolved": true
+        },
+        {
+          "step": 2,
+          "kind": "note_ref",
+          "id": "dup-ref",
+          "role": "description",
+          "note_id": "dup-ref",
+          "ref": null,
+          "selected_candidate": {
+            "candidate_id": "dup-ref-b",
+            "note_id": "dup-ref",
+            "repo": "jia",
+            "status": "official",
+            "formal": true,
+            "stock": 26,
+            "ref": null,
+            "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+            "source_kind": "fragment",
+            "source_id": "jia-frag-release",
+            "source_label": "甲·独立增量片段 F-02",
+            "origin_label": "片段·甲·独立增量片段 F-02",
+            "location": {
+              "dom_path": "/div[dup-ref]",
+              "dom_parent": "DOCUMENT_FRAGMENT",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 494
+            }
+          },
+          "source": {
+            "source_kind": "fragment",
+            "source_id": "jia-frag-release",
+            "source_label": "甲·独立增量片段 F-02",
+            "origin_label": "片段·甲·独立增量片段 F-02"
+          }
+        }
+      ],
+      "pending": null,
+      "stock": 26,
+      "stock_source": {
+        "type": "note",
+        "repo": "jia",
+        "note_id": "dup-ref",
+        "candidate_id": "dup-ref-b",
+        "source_id": "jia-frag-release",
+        "source_kind": "fragment"
+      },
+      "resolved_text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+      "status": "confirmed",
+      "resolution": "reference_chain",
+      "confirmed": true
+    }
+  ],
+  "unchanged_cards": [
+    {
+      "card_id": "old-ledger-01",
+      "repo": "jia",
+      "repo_label": "甲",
+      "name": "旧账本卡",
+      "card_text": "旧账本卡 旧卡面文字：年度盘点沿用卡面，库存 7 件；这张旧卡没有任何引用。 库存 7",
+      "data_stock_ref": null,
+      "release_prepared": false,
+      "source": {
+        "kind": "page",
+        "id": "jia-page",
+        "label": "甲·仓库整页",
+        "origin_label": "整页"
+      },
+      "source_kind": "page",
+      "source_id": "jia-page",
+      "source_label": "甲·仓库整页",
+      "origin_label": "整页",
+      "location": {
+        "dom_path": "/html/body[1]/section[old-ledger-01]",
+        "dom_parent": "body",
+        "dom_in_table": false,
+        "authored_in_table": false,
+        "region": "page-body",
+        "region_label": "页面正文区域",
+        "tag_offset": 224
+      },
+      "chain": [
+        {
+          "step": 1,
+          "kind": "card",
+          "id": "old-ledger-01",
+          "repo": "jia",
+          "role": "card",
+          "ref": null,
+          "source_kind": "page",
+          "source_id": "jia-page",
+          "source_label": "甲·仓库整页",
+          "origin_label": "整页",
+          "resolved": true
+        }
+      ],
+      "pending": null,
+      "stock": 7,
+      "stock_source": {
+        "type": "card_face",
+        "card_id": "old-ledger-01",
+        "source_id": "jia-page"
+      },
+      "resolved_text": "旧账本卡 旧卡面文字：年度盘点沿用卡面，库存 7 件；这张旧卡没有任何引用。 库存 7",
+      "status": "confirmed",
+      "resolution": "card_face",
+      "confirmed": true
+    },
+    {
+      "card_id": "cycle-card",
+      "repo": "jia",
+      "repo_label": "甲",
+      "name": "循环引用样例卡",
+      "card_text": "循环引用样例卡 这张卡进入一条说明互相引用的环，应当退回待核并给出可见链路。",
+      "data_stock_ref": "cyc-a",
+      "release_prepared": false,
+      "source": {
+        "kind": "page",
+        "id": "jia-page",
+        "label": "甲·仓库整页",
+        "origin_label": "整页"
+      },
+      "source_kind": "page",
+      "source_id": "jia-page",
+      "source_label": "甲·仓库整页",
+      "origin_label": "整页",
+      "location": {
+        "dom_path": "/html/body[1]/section[cycle-card]",
+        "dom_parent": "body",
+        "dom_in_table": false,
+        "authored_in_table": false,
+        "region": "page-body",
+        "region_label": "页面正文区域",
+        "tag_offset": 977
+      },
+      "chain": [
+        {
+          "step": 1,
+          "kind": "card",
+          "id": "cycle-card",
+          "repo": "jia",
+          "role": "card",
+          "ref": "cyc-a",
+          "source_kind": "page",
+          "source_id": "jia-page",
+          "source_label": "甲·仓库整页",
+          "origin_label": "整页"
+        },
+        {
+          "step": 2,
+          "kind": "note_ref",
+          "id": "cyc-a",
+          "role": "description",
+          "note_id": "cyc-a",
+          "ref": "cyc-b",
+          "selected_candidate": {
+            "candidate_id": "cyc-a-1",
+            "note_id": "cyc-a",
+            "repo": "jia",
+            "status": "official",
+            "formal": true,
+            "stock": 9,
+            "ref": "cyc-b",
+            "text": "正式说明 cyc-a（甲整页）：库存 9；本说明继续引用 cyc-b。",
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/div[cyc-a]",
+              "dom_parent": "body",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 1193
+            }
+          },
+          "source": {
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页"
+          }
+        },
+        {
+          "step": 3,
+          "kind": "note_ref",
+          "id": "cyc-b",
+          "role": "description",
+          "note_id": "cyc-b",
+          "ref": "cyc-a",
+          "selected_candidate": {
+            "candidate_id": "cyc-b-1",
+            "note_id": "cyc-b",
+            "repo": "jia",
+            "status": "official",
+            "formal": true,
+            "stock": 9,
+            "ref": "cyc-a",
+            "text": "正式说明 cyc-b（甲整页）：库存 9；本说明又指回 cyc-a，形成循环。",
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/div[cyc-b]",
+              "dom_parent": "body",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 1393
+            }
+          },
+          "source": {
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页"
+          }
+        },
+        {
+          "step": 4,
+          "kind": "note_ref",
+          "id": "cyc-a",
+          "role": "description",
+          "note_id": "cyc-a",
+          "ref": "cyc-a"
+        }
+      ],
+      "pending": {
+        "code": "cycle",
+        "reason": "引用链形成循环，无法到达唯一的终端正式说明，需人工待核",
+        "visible_chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "cycle-card",
+            "repo": "jia",
+            "role": "card",
+            "ref": "cyc-a",
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页"
+          },
+          {
+            "step": 2,
+            "kind": "note_ref",
+            "id": "cyc-a",
+            "role": "description",
+            "note_id": "cyc-a",
+            "ref": "cyc-b",
+            "selected_candidate": {
+              "candidate_id": "cyc-a-1",
+              "note_id": "cyc-a",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 9,
+              "ref": "cyc-b",
+              "text": "正式说明 cyc-a（甲整页）：库存 9；本说明继续引用 cyc-b。",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页",
+              "location": {
+                "dom_path": "/html/body[1]/div[cyc-a]",
+                "dom_parent": "body",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 1193
+              }
+            },
+            "source": {
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            }
+          },
+          {
+            "step": 3,
+            "kind": "note_ref",
+            "id": "cyc-b",
+            "role": "description",
+            "note_id": "cyc-b",
+            "ref": "cyc-a",
+            "selected_candidate": {
+              "candidate_id": "cyc-b-1",
+              "note_id": "cyc-b",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 9,
+              "ref": "cyc-a",
+              "text": "正式说明 cyc-b（甲整页）：库存 9；本说明又指回 cyc-a，形成循环。",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页",
+              "location": {
+                "dom_path": "/html/body[1]/div[cyc-b]",
+                "dom_parent": "body",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 1393
+              }
+            },
+            "source": {
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            }
+          },
+          {
+            "step": 4,
+            "kind": "note_ref",
+            "id": "cyc-a",
+            "role": "description",
+            "note_id": "cyc-a",
+            "ref": "cyc-a"
+          }
+        ],
+        "cycle_path": [
+          "cyc-a",
+          "cyc-b",
+          "cyc-a"
+        ],
+        "cycle": "cycle-card -> cyc-a -> cyc-b -> cyc-a"
+      },
+      "stock": null,
+      "stock_source": null,
+      "resolved_text": null,
+      "status": "pending_review",
+      "resolution": null,
+      "confirmed": false
+    },
+    {
+      "card_id": "s4",
+      "repo": "jia",
+      "repo_label": "甲",
+      "name": "s4 卡（甲）",
+      "card_text": "s4 卡（甲） 甲仓的同名卡 s4，引用甲表格中那份被移到表外、但仍属甲的正式 s4 说明。",
+      "data_stock_ref": "s4",
+      "release_prepared": false,
+      "source": {
+        "kind": "page",
+        "id": "jia-page",
+        "label": "甲·仓库整页",
+        "origin_label": "整页"
+      },
+      "source_kind": "page",
+      "source_id": "jia-page",
+      "source_label": "甲·仓库整页",
+      "origin_label": "整页",
+      "location": {
+        "dom_path": "/html/body[1]/section[s4]",
+        "dom_parent": "body",
+        "dom_in_table": false,
+        "authored_in_table": false,
+        "region": "page-body",
+        "region_label": "页面正文区域",
+        "tag_offset": 2285
+      },
+      "chain": [
+        {
+          "step": 1,
+          "kind": "card",
+          "id": "s4",
+          "repo": "jia",
+          "role": "card",
+          "ref": "s4",
+          "source_kind": "page",
+          "source_id": "jia-page",
+          "source_label": "甲·仓库整页",
+          "origin_label": "整页",
+          "resolved": true
+        },
+        {
+          "step": 2,
+          "kind": "note_ref",
+          "id": "s4",
+          "role": "description",
+          "note_id": "s4",
+          "ref": null,
+          "selected_candidate": {
+            "candidate_id": "jia-s4-in-table",
+            "note_id": "s4",
+            "repo": "jia",
+            "status": "official",
+            "formal": true,
+            "stock": 41,
+            "ref": null,
+            "text": "正式说明 s4（甲）：这份说明写在甲的表格标记内，html5lib 构树时按表格错位规则把它 foster 到 table 元素之外；它在来源归属上仍然属于甲的整页，库存 41。",
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/main[1]/div[s4]",
+              "dom_parent": "main",
+              "dom_in_table": false,
+              "authored_in_table": true,
+              "region": "table-foster-outside",
+              "region_label": "表内登记，构树后移到表外（来源仍属本仓）",
+              "tag_offset": 1937
+            }
+          },
+          "source": {
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页"
+          }
+        }
+      ],
+      "pending": null,
+      "stock": 41,
+      "stock_source": {
+        "type": "note",
+        "repo": "jia",
+        "note_id": "s4",
+        "candidate_id": "jia-s4-in-table",
+        "source_id": "jia-page",
+        "source_kind": "page"
+      },
+      "resolved_text": "正式说明 s4（甲）：这份说明写在甲的表格标记内，html5lib 构树时按表格错位规则把它 foster 到 table 元素之外；它在来源归属上仍然属于甲的整页，库存 41。",
+      "status": "confirmed",
+      "resolution": "reference_chain",
+      "confirmed": true
+    },
+    {
+      "card_id": "frag-new-card",
+      "repo": "jia",
+      "repo_label": "甲",
+      "name": "片段新卡",
+      "card_text": "片段新卡 这张卡来自增量片段本身；出件出处应标记为该片段，而不是甲的整页。",
+      "data_stock_ref": "frag-note-1",
+      "release_prepared": false,
+      "source": {
+        "kind": "fragment",
+        "id": "jia-frag-release",
+        "label": "甲·独立增量片段 F-02",
+        "origin_label": "片段·甲·独立增量片段 F-02"
+      },
+      "source_kind": "fragment",
+      "source_id": "jia-frag-release",
+      "source_label": "甲·独立增量片段 F-02",
+      "origin_label": "片段·甲·独立增量片段 F-02",
+      "location": {
+        "dom_path": "/section[frag-new-card]",
+        "dom_parent": "DOCUMENT_FRAGMENT",
+        "dom_in_table": false,
+        "authored_in_table": false,
+        "region": "page-body",
+        "region_label": "页面正文区域",
+        "tag_offset": 743
+      },
+      "chain": [
+        {
+          "step": 1,
+          "kind": "card",
+          "id": "frag-new-card",
+          "repo": "jia",
+          "role": "card",
+          "ref": "frag-note-1",
+          "source_kind": "fragment",
+          "source_id": "jia-frag-release",
+          "source_label": "甲·独立增量片段 F-02",
+          "origin_label": "片段·甲·独立增量片段 F-02",
+          "resolved": true
+        },
+        {
+          "step": 2,
+          "kind": "note_ref",
+          "id": "frag-note-1",
+          "role": "description",
+          "note_id": "frag-note-1",
+          "ref": null,
+          "selected_candidate": {
+            "candidate_id": "frag-note-1-1",
+            "note_id": "frag-note-1",
+            "repo": "jia",
+            "status": "official",
+            "formal": true,
+            "stock": 5,
+            "ref": null,
+            "text": "片段内正式说明 frag-note-1：库存 5，仅供片段新卡引用。",
+            "source_kind": "fragment",
+            "source_id": "jia-frag-release",
+            "source_label": "甲·独立增量片段 F-02",
+            "origin_label": "片段·甲·独立增量片段 F-02",
+            "location": {
+              "dom_path": "/div[frag-note-1]",
+              "dom_parent": "DOCUMENT_FRAGMENT",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 957
+            }
+          },
+          "source": {
+            "source_kind": "fragment",
+            "source_id": "jia-frag-release",
+            "source_label": "甲·独立增量片段 F-02",
+            "origin_label": "片段·甲·独立增量片段 F-02"
+          }
+        }
+      ],
+      "pending": null,
+      "stock": 5,
+      "stock_source": {
+        "type": "note",
+        "repo": "jia",
+        "note_id": "frag-note-1",
+        "candidate_id": "frag-note-1-1",
+        "source_id": "jia-frag-release",
+        "source_kind": "fragment"
+      },
+      "resolved_text": "片段内正式说明 frag-note-1：库存 5，仅供片段新卡引用。",
+      "status": "confirmed",
+      "resolution": "reference_chain",
+      "confirmed": true
+    },
+    {
+      "card_id": "s4",
+      "repo": "yi",
+      "repo_label": "乙",
+      "name": "s4 卡（乙）",
+      "card_text": "s4 卡（乙） 乙仓同名卡 s4 的卡面文字，与甲仓 s4 只是标识同名，内容和库存互不相同。",
+      "data_stock_ref": "s4",
+      "release_prepared": false,
+      "source": {
+        "kind": "page",
+        "id": "yi-page",
+        "label": "乙·仓库整页",
+        "origin_label": "整页"
+      },
+      "source_kind": "page",
+      "source_id": "yi-page",
+      "source_label": "乙·仓库整页",
+      "origin_label": "整页",
+      "location": {
+        "dom_path": "/html/body[1]/section[s4]",
+        "dom_parent": "body",
+        "dom_in_table": false,
+        "authored_in_table": false,
+        "region": "page-body",
+        "region_label": "页面正文区域",
+        "tag_offset": 221
+      },
+      "chain": [
+        {
+          "step": 1,
+          "kind": "card",
+          "id": "s4",
+          "repo": "yi",
+          "role": "card",
+          "ref": "s4",
+          "source_kind": "page",
+          "source_id": "yi-page",
+          "source_label": "乙·仓库整页",
+          "origin_label": "整页",
+          "resolved": true
+        },
+        {
+          "step": 2,
+          "kind": "note_ref",
+          "id": "s4",
+          "role": "description",
+          "note_id": "s4",
+          "ref": null,
+          "selected_candidate": {
+            "candidate_id": "yi-s4-own",
+            "note_id": "s4",
+            "repo": "yi",
+            "status": "official",
+            "formal": true,
+            "stock": 77,
+            "ref": null,
+            "text": "正式说明 s4（乙）：乙仓自有口径，库存 77；不是甲表格里那份库存 41 的 s4。",
+            "source_kind": "page",
+            "source_id": "yi-page",
+            "source_label": "乙·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/div[s4]",
+              "dom_parent": "body",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 424
+            }
+          },
+          "source": {
+            "source_kind": "page",
+            "source_id": "yi-page",
+            "source_label": "乙·仓库整页",
+            "origin_label": "整页"
+          }
+        }
+      ],
+      "pending": null,
+      "stock": 77,
+      "stock_source": {
+        "type": "note",
+        "repo": "yi",
+        "note_id": "s4",
+        "candidate_id": "yi-s4-own",
+        "source_id": "yi-page",
+        "source_kind": "page"
+      },
+      "resolved_text": "正式说明 s4（乙）：乙仓自有口径，库存 77；不是甲表格里那份库存 41 的 s4。",
+      "status": "confirmed",
+      "resolution": "reference_chain",
+      "confirmed": true
+    },
+    {
+      "card_id": "yi-plain-01",
+      "repo": "yi",
+      "repo_label": "乙",
+      "name": "乙普通旧卡",
+      "card_text": "乙普通旧卡 乙仓没有引用的旧卡，照常使用卡面文字：库存 3。 库存 3",
+      "data_stock_ref": null,
+      "release_prepared": false,
+      "source": {
+        "kind": "page",
+        "id": "yi-page",
+        "label": "乙·仓库整页",
+        "origin_label": "整页"
+      },
+      "source_kind": "page",
+      "source_id": "yi-page",
+      "source_label": "乙·仓库整页",
+      "origin_label": "整页",
+      "location": {
+        "dom_path": "/html/body[1]/section[yi-plain-01]",
+        "dom_parent": "body",
+        "dom_in_table": false,
+        "authored_in_table": false,
+        "region": "page-body",
+        "region_label": "页面正文区域",
+        "tag_offset": 610
+      },
+      "chain": [
+        {
+          "step": 1,
+          "kind": "card",
+          "id": "yi-plain-01",
+          "repo": "yi",
+          "role": "card",
+          "ref": null,
+          "source_kind": "page",
+          "source_id": "yi-page",
+          "source_label": "乙·仓库整页",
+          "origin_label": "整页",
+          "resolved": true
+        }
+      ],
+      "pending": null,
+      "stock": 3,
+      "stock_source": {
+        "type": "card_face",
+        "card_id": "yi-plain-01",
+        "source_id": "yi-page"
+      },
+      "resolved_text": "乙普通旧卡 乙仓没有引用的旧卡，照常使用卡面文字：库存 3。 库存 3",
+      "status": "confirmed",
+      "resolution": "card_face",
+      "confirmed": true
+    }
+  ],
+  "regions": [
+    {
+      "repo": "jia",
+      "source_id": "jia-page",
+      "source_kind": "page",
+      "source_label": "甲·仓库整页",
+      "origin_label": "整页",
+      "rechecked_card_ids": [
+        "prep-a",
+        "prep-b"
+      ],
+      "unchanged_card_ids": [
+        "old-ledger-01",
+        "cycle-card",
+        "s4"
+      ]
+    },
+    {
+      "repo": "jia",
+      "source_id": "jia-frag-release",
+      "source_kind": "fragment",
+      "source_label": "甲·独立增量片段 F-02",
+      "origin_label": "片段·甲·独立增量片段 F-02",
+      "rechecked_card_ids": [],
+      "unchanged_card_ids": [
+        "frag-new-card"
+      ]
+    },
+    {
+      "repo": "yi",
+      "source_id": "yi-page",
+      "source_kind": "page",
+      "source_label": "乙·仓库整页",
+      "origin_label": "整页",
+      "rechecked_card_ids": [],
+      "unchanged_card_ids": [
+        "s4",
+        "yi-plain-01"
+      ]
+    }
+  ],
+  "preserved_queryable": {
+    "changed_repo": "jia",
+    "other_repos": [
+      "yi"
+    ],
+    "unchanged_regions": [
+      {
+        "repo": "jia",
+        "source_id": "jia-frag-release",
+        "origin_label": "片段·甲·独立增量片段 F-02",
+        "source_label": "甲·独立增量片段 F-02",
+        "card_ids": [
+          "frag-new-card"
+        ]
+      },
+      {
+        "repo": "yi",
+        "source_id": "yi-page",
+        "origin_label": "整页",
+        "source_label": "乙·仓库整页",
+        "card_ids": [
+          "s4",
+          "yi-plain-01"
+        ]
+      }
+    ],
+    "note": "未受该变化影响的仓与区域继续沿用既有核对结果，保持可查。"
+  },
+  "baseline_report": {
+    "schema": "stock-ref-report/v1",
+    "question_id": "GSB1109-PERSONAL-63048",
+    "name": "甲/乙两仓卡片 data-stock-ref 引用核对（题面全场景）",
+    "as_of": "t0-duplicate",
+    "applied_event_ids": [],
+    "repos": [
+      {
+        "repo": "jia",
+        "label": "甲",
+        "name": "甲仓",
+        "card_count": 6,
+        "confirmed": 3,
+        "pending_review": 3,
+        "cards": [
+          {
+            "card_id": "old-ledger-01",
+            "repo": "jia",
+            "repo_label": "甲",
+            "name": "旧账本卡",
+            "card_text": "旧账本卡 旧卡面文字：年度盘点沿用卡面，库存 7 件；这张旧卡没有任何引用。 库存 7",
+            "data_stock_ref": null,
+            "release_prepared": false,
+            "source": {
+              "kind": "page",
+              "id": "jia-page",
+              "label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/section[old-ledger-01]",
+              "dom_parent": "body",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 224
+            },
+            "chain": [
+              {
+                "step": 1,
+                "kind": "card",
+                "id": "old-ledger-01",
+                "repo": "jia",
+                "role": "card",
+                "ref": null,
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页",
+                "resolved": true
+              }
+            ],
+            "pending": null,
+            "stock": 7,
+            "stock_source": {
+              "type": "card_face",
+              "card_id": "old-ledger-01",
+              "source_id": "jia-page"
+            },
+            "resolved_text": "旧账本卡 旧卡面文字：年度盘点沿用卡面，库存 7 件；这张旧卡没有任何引用。 库存 7",
+            "status": "confirmed",
+            "resolution": "card_face",
+            "confirmed": true
+          },
+          {
+            "card_id": "prep-a",
+            "repo": "jia",
+            "repo_label": "甲",
+            "name": "发布预备卡 A",
+            "card_text": "发布预备卡 A 甲仓新品 A，之前已准备发布；卡面只写品名，库存口径来自引用说明。",
+            "data_stock_ref": "dup-ref",
+            "release_prepared": true,
+            "source": {
+              "kind": "page",
+              "id": "jia-page",
+              "label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/section[prep-a]",
+              "dom_parent": "body",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 455
+            },
+            "chain": [
+              {
+                "step": 1,
+                "kind": "card",
+                "id": "prep-a",
+                "repo": "jia",
+                "role": "card",
+                "ref": "dup-ref",
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页"
+              },
+              {
+                "step": 2,
+                "kind": "note_ref",
+                "id": "dup-ref",
+                "role": "description",
+                "note_id": "dup-ref",
+                "ref": null,
+                "visible_candidates": [
+                  {
+                    "candidate_id": "dup-ref-a",
+                    "note_id": "dup-ref",
+                    "repo": "jia",
+                    "status": "official",
+                    "formal": true,
+                    "stock": 20,
+                    "ref": null,
+                    "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+                    "source_kind": "fragment",
+                    "source_id": "jia-frag-release",
+                    "source_label": "甲·独立增量片段 F-02",
+                    "origin_label": "片段·甲·独立增量片段 F-02",
+                    "location": {
+                      "dom_path": "/div[dup-ref]",
+                      "dom_parent": "DOCUMENT_FRAGMENT",
+                      "dom_in_table": false,
+                      "authored_in_table": false,
+                      "region": "page-body",
+                      "region_label": "页面正文区域",
+                      "tag_offset": 249
+                    }
+                  },
+                  {
+                    "candidate_id": "dup-ref-b",
+                    "note_id": "dup-ref",
+                    "repo": "jia",
+                    "status": "official",
+                    "formal": true,
+                    "stock": 26,
+                    "ref": null,
+                    "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+                    "source_kind": "fragment",
+                    "source_id": "jia-frag-release",
+                    "source_label": "甲·独立增量片段 F-02",
+                    "origin_label": "片段·甲·独立增量片段 F-02",
+                    "location": {
+                      "dom_path": "/div[dup-ref]",
+                      "dom_parent": "DOCUMENT_FRAGMENT",
+                      "dom_in_table": false,
+                      "authored_in_table": false,
+                      "region": "page-body",
+                      "region_label": "页面正文区域",
+                      "tag_offset": 494
+                    }
+                  }
+                ]
+              }
+            ],
+            "pending": {
+              "code": "duplicate_official",
+              "reason": "同一标识当前可见两份及以上正式说明，存在并列正式候选，需人工待核",
+              "visible_chain": [
+                {
+                  "step": 1,
+                  "kind": "card",
+                  "id": "prep-a",
+                  "repo": "jia",
+                  "role": "card",
+                  "ref": "dup-ref",
+                  "source_kind": "page",
+                  "source_id": "jia-page",
+                  "source_label": "甲·仓库整页",
+                  "origin_label": "整页"
+                },
+                {
+                  "step": 2,
+                  "kind": "note_ref",
+                  "id": "dup-ref",
+                  "role": "description",
+                  "note_id": "dup-ref",
+                  "ref": null,
+                  "visible_candidates": [
+                    {
+                      "candidate_id": "dup-ref-a",
+                      "note_id": "dup-ref",
+                      "repo": "jia",
+                      "status": "official",
+                      "formal": true,
+                      "stock": 20,
+                      "ref": null,
+                      "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+                      "source_kind": "fragment",
+                      "source_id": "jia-frag-release",
+                      "source_label": "甲·独立增量片段 F-02",
+                      "origin_label": "片段·甲·独立增量片段 F-02",
+                      "location": {
+                        "dom_path": "/div[dup-ref]",
+                        "dom_parent": "DOCUMENT_FRAGMENT",
+                        "dom_in_table": false,
+                        "authored_in_table": false,
+                        "region": "page-body",
+                        "region_label": "页面正文区域",
+                        "tag_offset": 249
+                      }
+                    },
+                    {
+                      "candidate_id": "dup-ref-b",
+                      "note_id": "dup-ref",
+                      "repo": "jia",
+                      "status": "official",
+                      "formal": true,
+                      "stock": 26,
+                      "ref": null,
+                      "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+                      "source_kind": "fragment",
+                      "source_id": "jia-frag-release",
+                      "source_label": "甲·独立增量片段 F-02",
+                      "origin_label": "片段·甲·独立增量片段 F-02",
+                      "location": {
+                        "dom_path": "/div[dup-ref]",
+                        "dom_parent": "DOCUMENT_FRAGMENT",
+                        "dom_in_table": false,
+                        "authored_in_table": false,
+                        "region": "page-body",
+                        "region_label": "页面正文区域",
+                        "tag_offset": 494
+                      }
+                    }
+                  ]
+                }
+              ],
+              "identifier": "dup-ref",
+              "candidates": [
+                {
+                  "candidate_id": "dup-ref-a",
+                  "note_id": "dup-ref",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 20,
+                  "ref": null,
+                  "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02",
+                  "location": {
+                    "dom_path": "/div[dup-ref]",
+                    "dom_parent": "DOCUMENT_FRAGMENT",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 249
+                  }
+                },
+                {
+                  "candidate_id": "dup-ref-b",
+                  "note_id": "dup-ref",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 26,
+                  "ref": null,
+                  "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02",
+                  "location": {
+                    "dom_path": "/div[dup-ref]",
+                    "dom_parent": "DOCUMENT_FRAGMENT",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 494
+                  }
+                }
+              ],
+              "candidate_count": 2
+            },
+            "stock": null,
+            "stock_source": null,
+            "resolved_text": null,
+            "status": "pending_review",
+            "resolution": null,
+            "confirmed": false
+          },
+          {
+            "card_id": "prep-b",
+            "repo": "jia",
+            "repo_label": "甲",
+            "name": "发布预备卡 B",
+            "card_text": "发布预备卡 B 甲仓新品 B，与预备卡 A 共同引用增量片段里的同一标识。",
+            "data_stock_ref": "dup-ref",
+            "release_prepared": true,
+            "source": {
+              "kind": "page",
+              "id": "jia-page",
+              "label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/section[prep-b]",
+              "dom_parent": "body",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 718
+            },
+            "chain": [
+              {
+                "step": 1,
+                "kind": "card",
+                "id": "prep-b",
+                "repo": "jia",
+                "role": "card",
+                "ref": "dup-ref",
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页"
+              },
+              {
+                "step": 2,
+                "kind": "note_ref",
+                "id": "dup-ref",
+                "role": "description",
+                "note_id": "dup-ref",
+                "ref": null,
+                "visible_candidates": [
+                  {
+                    "candidate_id": "dup-ref-a",
+                    "note_id": "dup-ref",
+                    "repo": "jia",
+                    "status": "official",
+                    "formal": true,
+                    "stock": 20,
+                    "ref": null,
+                    "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+                    "source_kind": "fragment",
+                    "source_id": "jia-frag-release",
+                    "source_label": "甲·独立增量片段 F-02",
+                    "origin_label": "片段·甲·独立增量片段 F-02",
+                    "location": {
+                      "dom_path": "/div[dup-ref]",
+                      "dom_parent": "DOCUMENT_FRAGMENT",
+                      "dom_in_table": false,
+                      "authored_in_table": false,
+                      "region": "page-body",
+                      "region_label": "页面正文区域",
+                      "tag_offset": 249
+                    }
+                  },
+                  {
+                    "candidate_id": "dup-ref-b",
+                    "note_id": "dup-ref",
+                    "repo": "jia",
+                    "status": "official",
+                    "formal": true,
+                    "stock": 26,
+                    "ref": null,
+                    "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+                    "source_kind": "fragment",
+                    "source_id": "jia-frag-release",
+                    "source_label": "甲·独立增量片段 F-02",
+                    "origin_label": "片段·甲·独立增量片段 F-02",
+                    "location": {
+                      "dom_path": "/div[dup-ref]",
+                      "dom_parent": "DOCUMENT_FRAGMENT",
+                      "dom_in_table": false,
+                      "authored_in_table": false,
+                      "region": "page-body",
+                      "region_label": "页面正文区域",
+                      "tag_offset": 494
+                    }
+                  }
+                ]
+              }
+            ],
+            "pending": {
+              "code": "duplicate_official",
+              "reason": "同一标识当前可见两份及以上正式说明，存在并列正式候选，需人工待核",
+              "visible_chain": [
+                {
+                  "step": 1,
+                  "kind": "card",
+                  "id": "prep-b",
+                  "repo": "jia",
+                  "role": "card",
+                  "ref": "dup-ref",
+                  "source_kind": "page",
+                  "source_id": "jia-page",
+                  "source_label": "甲·仓库整页",
+                  "origin_label": "整页"
+                },
+                {
+                  "step": 2,
+                  "kind": "note_ref",
+                  "id": "dup-ref",
+                  "role": "description",
+                  "note_id": "dup-ref",
+                  "ref": null,
+                  "visible_candidates": [
+                    {
+                      "candidate_id": "dup-ref-a",
+                      "note_id": "dup-ref",
+                      "repo": "jia",
+                      "status": "official",
+                      "formal": true,
+                      "stock": 20,
+                      "ref": null,
+                      "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+                      "source_kind": "fragment",
+                      "source_id": "jia-frag-release",
+                      "source_label": "甲·独立增量片段 F-02",
+                      "origin_label": "片段·甲·独立增量片段 F-02",
+                      "location": {
+                        "dom_path": "/div[dup-ref]",
+                        "dom_parent": "DOCUMENT_FRAGMENT",
+                        "dom_in_table": false,
+                        "authored_in_table": false,
+                        "region": "page-body",
+                        "region_label": "页面正文区域",
+                        "tag_offset": 249
+                      }
+                    },
+                    {
+                      "candidate_id": "dup-ref-b",
+                      "note_id": "dup-ref",
+                      "repo": "jia",
+                      "status": "official",
+                      "formal": true,
+                      "stock": 26,
+                      "ref": null,
+                      "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+                      "source_kind": "fragment",
+                      "source_id": "jia-frag-release",
+                      "source_label": "甲·独立增量片段 F-02",
+                      "origin_label": "片段·甲·独立增量片段 F-02",
+                      "location": {
+                        "dom_path": "/div[dup-ref]",
+                        "dom_parent": "DOCUMENT_FRAGMENT",
+                        "dom_in_table": false,
+                        "authored_in_table": false,
+                        "region": "page-body",
+                        "region_label": "页面正文区域",
+                        "tag_offset": 494
+                      }
+                    }
+                  ]
+                }
+              ],
+              "identifier": "dup-ref",
+              "candidates": [
+                {
+                  "candidate_id": "dup-ref-a",
+                  "note_id": "dup-ref",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 20,
+                  "ref": null,
+                  "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02",
+                  "location": {
+                    "dom_path": "/div[dup-ref]",
+                    "dom_parent": "DOCUMENT_FRAGMENT",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 249
+                  }
+                },
+                {
+                  "candidate_id": "dup-ref-b",
+                  "note_id": "dup-ref",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 26,
+                  "ref": null,
+                  "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02",
+                  "location": {
+                    "dom_path": "/div[dup-ref]",
+                    "dom_parent": "DOCUMENT_FRAGMENT",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 494
+                  }
+                }
+              ],
+              "candidate_count": 2
+            },
+            "stock": null,
+            "stock_source": null,
+            "resolved_text": null,
+            "status": "pending_review",
+            "resolution": null,
+            "confirmed": false
+          },
+          {
+            "card_id": "cycle-card",
+            "repo": "jia",
+            "repo_label": "甲",
+            "name": "循环引用样例卡",
+            "card_text": "循环引用样例卡 这张卡进入一条说明互相引用的环，应当退回待核并给出可见链路。",
+            "data_stock_ref": "cyc-a",
+            "release_prepared": false,
+            "source": {
+              "kind": "page",
+              "id": "jia-page",
+              "label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/section[cycle-card]",
+              "dom_parent": "body",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 977
+            },
+            "chain": [
+              {
+                "step": 1,
+                "kind": "card",
+                "id": "cycle-card",
+                "repo": "jia",
+                "role": "card",
+                "ref": "cyc-a",
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页"
+              },
+              {
+                "step": 2,
+                "kind": "note_ref",
+                "id": "cyc-a",
+                "role": "description",
+                "note_id": "cyc-a",
+                "ref": "cyc-b",
+                "selected_candidate": {
+                  "candidate_id": "cyc-a-1",
+                  "note_id": "cyc-a",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 9,
+                  "ref": "cyc-b",
+                  "text": "正式说明 cyc-a（甲整页）：库存 9；本说明继续引用 cyc-b。",
+                  "source_kind": "page",
+                  "source_id": "jia-page",
+                  "source_label": "甲·仓库整页",
+                  "origin_label": "整页",
+                  "location": {
+                    "dom_path": "/html/body[1]/div[cyc-a]",
+                    "dom_parent": "body",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 1193
+                  }
+                },
+                "source": {
+                  "source_kind": "page",
+                  "source_id": "jia-page",
+                  "source_label": "甲·仓库整页",
+                  "origin_label": "整页"
+                }
+              },
+              {
+                "step": 3,
+                "kind": "note_ref",
+                "id": "cyc-b",
+                "role": "description",
+                "note_id": "cyc-b",
+                "ref": "cyc-a",
+                "selected_candidate": {
+                  "candidate_id": "cyc-b-1",
+                  "note_id": "cyc-b",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 9,
+                  "ref": "cyc-a",
+                  "text": "正式说明 cyc-b（甲整页）：库存 9；本说明又指回 cyc-a，形成循环。",
+                  "source_kind": "page",
+                  "source_id": "jia-page",
+                  "source_label": "甲·仓库整页",
+                  "origin_label": "整页",
+                  "location": {
+                    "dom_path": "/html/body[1]/div[cyc-b]",
+                    "dom_parent": "body",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 1393
+                  }
+                },
+                "source": {
+                  "source_kind": "page",
+                  "source_id": "jia-page",
+                  "source_label": "甲·仓库整页",
+                  "origin_label": "整页"
+                }
+              },
+              {
+                "step": 4,
+                "kind": "note_ref",
+                "id": "cyc-a",
+                "role": "description",
+                "note_id": "cyc-a",
+                "ref": "cyc-a"
+              }
+            ],
+            "pending": {
+              "code": "cycle",
+              "reason": "引用链形成循环，无法到达唯一的终端正式说明，需人工待核",
+              "visible_chain": [
+                {
+                  "step": 1,
+                  "kind": "card",
+                  "id": "cycle-card",
+                  "repo": "jia",
+                  "role": "card",
+                  "ref": "cyc-a",
+                  "source_kind": "page",
+                  "source_id": "jia-page",
+                  "source_label": "甲·仓库整页",
+                  "origin_label": "整页"
+                },
+                {
+                  "step": 2,
+                  "kind": "note_ref",
+                  "id": "cyc-a",
+                  "role": "description",
+                  "note_id": "cyc-a",
+                  "ref": "cyc-b",
+                  "selected_candidate": {
+                    "candidate_id": "cyc-a-1",
+                    "note_id": "cyc-a",
+                    "repo": "jia",
+                    "status": "official",
+                    "formal": true,
+                    "stock": 9,
+                    "ref": "cyc-b",
+                    "text": "正式说明 cyc-a（甲整页）：库存 9；本说明继续引用 cyc-b。",
+                    "source_kind": "page",
+                    "source_id": "jia-page",
+                    "source_label": "甲·仓库整页",
+                    "origin_label": "整页",
+                    "location": {
+                      "dom_path": "/html/body[1]/div[cyc-a]",
+                      "dom_parent": "body",
+                      "dom_in_table": false,
+                      "authored_in_table": false,
+                      "region": "page-body",
+                      "region_label": "页面正文区域",
+                      "tag_offset": 1193
+                    }
+                  },
+                  "source": {
+                    "source_kind": "page",
+                    "source_id": "jia-page",
+                    "source_label": "甲·仓库整页",
+                    "origin_label": "整页"
+                  }
+                },
+                {
+                  "step": 3,
+                  "kind": "note_ref",
+                  "id": "cyc-b",
+                  "role": "description",
+                  "note_id": "cyc-b",
+                  "ref": "cyc-a",
+                  "selected_candidate": {
+                    "candidate_id": "cyc-b-1",
+                    "note_id": "cyc-b",
+                    "repo": "jia",
+                    "status": "official",
+                    "formal": true,
+                    "stock": 9,
+                    "ref": "cyc-a",
+                    "text": "正式说明 cyc-b（甲整页）：库存 9；本说明又指回 cyc-a，形成循环。",
+                    "source_kind": "page",
+                    "source_id": "jia-page",
+                    "source_label": "甲·仓库整页",
+                    "origin_label": "整页",
+                    "location": {
+                      "dom_path": "/html/body[1]/div[cyc-b]",
+                      "dom_parent": "body",
+                      "dom_in_table": false,
+                      "authored_in_table": false,
+                      "region": "page-body",
+                      "region_label": "页面正文区域",
+                      "tag_offset": 1393
+                    }
+                  },
+                  "source": {
+                    "source_kind": "page",
+                    "source_id": "jia-page",
+                    "source_label": "甲·仓库整页",
+                    "origin_label": "整页"
+                  }
+                },
+                {
+                  "step": 4,
+                  "kind": "note_ref",
+                  "id": "cyc-a",
+                  "role": "description",
+                  "note_id": "cyc-a",
+                  "ref": "cyc-a"
+                }
+              ],
+              "cycle_path": [
+                "cyc-a",
+                "cyc-b",
+                "cyc-a"
+              ],
+              "cycle": "cycle-card -> cyc-a -> cyc-b -> cyc-a"
+            },
+            "stock": null,
+            "stock_source": null,
+            "resolved_text": null,
+            "status": "pending_review",
+            "resolution": null,
+            "confirmed": false
+          },
+          {
+            "card_id": "s4",
+            "repo": "jia",
+            "repo_label": "甲",
+            "name": "s4 卡（甲）",
+            "card_text": "s4 卡（甲） 甲仓的同名卡 s4，引用甲表格中那份被移到表外、但仍属甲的正式 s4 说明。",
+            "data_stock_ref": "s4",
+            "release_prepared": false,
+            "source": {
+              "kind": "page",
+              "id": "jia-page",
+              "label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/section[s4]",
+              "dom_parent": "body",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 2285
+            },
+            "chain": [
+              {
+                "step": 1,
+                "kind": "card",
+                "id": "s4",
+                "repo": "jia",
+                "role": "card",
+                "ref": "s4",
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页",
+                "resolved": true
+              },
+              {
+                "step": 2,
+                "kind": "note_ref",
+                "id": "s4",
+                "role": "description",
+                "note_id": "s4",
+                "ref": null,
+                "selected_candidate": {
+                  "candidate_id": "jia-s4-in-table",
+                  "note_id": "s4",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 41,
+                  "ref": null,
+                  "text": "正式说明 s4（甲）：这份说明写在甲的表格标记内，html5lib 构树时按表格错位规则把它 foster 到 table 元素之外；它在来源归属上仍然属于甲的整页，库存 41。",
+                  "source_kind": "page",
+                  "source_id": "jia-page",
+                  "source_label": "甲·仓库整页",
+                  "origin_label": "整页",
+                  "location": {
+                    "dom_path": "/html/body[1]/main[1]/div[s4]",
+                    "dom_parent": "main",
+                    "dom_in_table": false,
+                    "authored_in_table": true,
+                    "region": "table-foster-outside",
+                    "region_label": "表内登记，构树后移到表外（来源仍属本仓）",
+                    "tag_offset": 1937
+                  }
+                },
+                "source": {
+                  "source_kind": "page",
+                  "source_id": "jia-page",
+                  "source_label": "甲·仓库整页",
+                  "origin_label": "整页"
+                }
+              }
+            ],
+            "pending": null,
+            "stock": 41,
+            "stock_source": {
+              "type": "note",
+              "repo": "jia",
+              "note_id": "s4",
+              "candidate_id": "jia-s4-in-table",
+              "source_id": "jia-page",
+              "source_kind": "page"
+            },
+            "resolved_text": "正式说明 s4（甲）：这份说明写在甲的表格标记内，html5lib 构树时按表格错位规则把它 foster 到 table 元素之外；它在来源归属上仍然属于甲的整页，库存 41。",
+            "status": "confirmed",
+            "resolution": "reference_chain",
+            "confirmed": true
+          },
+          {
+            "card_id": "frag-new-card",
+            "repo": "jia",
+            "repo_label": "甲",
+            "name": "片段新卡",
+            "card_text": "片段新卡 这张卡来自增量片段本身；出件出处应标记为该片段，而不是甲的整页。",
+            "data_stock_ref": "frag-note-1",
+            "release_prepared": false,
+            "source": {
+              "kind": "fragment",
+              "id": "jia-frag-release",
+              "label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02"
+            },
+            "source_kind": "fragment",
+            "source_id": "jia-frag-release",
+            "source_label": "甲·独立增量片段 F-02",
+            "origin_label": "片段·甲·独立增量片段 F-02",
+            "location": {
+              "dom_path": "/section[frag-new-card]",
+              "dom_parent": "DOCUMENT_FRAGMENT",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 743
+            },
+            "chain": [
+              {
+                "step": 1,
+                "kind": "card",
+                "id": "frag-new-card",
+                "repo": "jia",
+                "role": "card",
+                "ref": "frag-note-1",
+                "source_kind": "fragment",
+                "source_id": "jia-frag-release",
+                "source_label": "甲·独立增量片段 F-02",
+                "origin_label": "片段·甲·独立增量片段 F-02",
+                "resolved": true
+              },
+              {
+                "step": 2,
+                "kind": "note_ref",
+                "id": "frag-note-1",
+                "role": "description",
+                "note_id": "frag-note-1",
+                "ref": null,
+                "selected_candidate": {
+                  "candidate_id": "frag-note-1-1",
+                  "note_id": "frag-note-1",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 5,
+                  "ref": null,
+                  "text": "片段内正式说明 frag-note-1：库存 5，仅供片段新卡引用。",
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02",
+                  "location": {
+                    "dom_path": "/div[frag-note-1]",
+                    "dom_parent": "DOCUMENT_FRAGMENT",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 957
+                  }
+                },
+                "source": {
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02"
+                }
+              }
+            ],
+            "pending": null,
+            "stock": 5,
+            "stock_source": {
+              "type": "note",
+              "repo": "jia",
+              "note_id": "frag-note-1",
+              "candidate_id": "frag-note-1-1",
+              "source_id": "jia-frag-release",
+              "source_kind": "fragment"
+            },
+            "resolved_text": "片段内正式说明 frag-note-1：库存 5，仅供片段新卡引用。",
+            "status": "confirmed",
+            "resolution": "reference_chain",
+            "confirmed": true
+          }
+        ]
+      },
+      {
+        "repo": "yi",
+        "label": "乙",
+        "name": "乙仓",
+        "card_count": 2,
+        "confirmed": 2,
+        "pending_review": 0,
+        "cards": [
+          {
+            "card_id": "s4",
+            "repo": "yi",
+            "repo_label": "乙",
+            "name": "s4 卡（乙）",
+            "card_text": "s4 卡（乙） 乙仓同名卡 s4 的卡面文字，与甲仓 s4 只是标识同名，内容和库存互不相同。",
+            "data_stock_ref": "s4",
+            "release_prepared": false,
+            "source": {
+              "kind": "page",
+              "id": "yi-page",
+              "label": "乙·仓库整页",
+              "origin_label": "整页"
+            },
+            "source_kind": "page",
+            "source_id": "yi-page",
+            "source_label": "乙·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/section[s4]",
+              "dom_parent": "body",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 221
+            },
+            "chain": [
+              {
+                "step": 1,
+                "kind": "card",
+                "id": "s4",
+                "repo": "yi",
+                "role": "card",
+                "ref": "s4",
+                "source_kind": "page",
+                "source_id": "yi-page",
+                "source_label": "乙·仓库整页",
+                "origin_label": "整页",
+                "resolved": true
+              },
+              {
+                "step": 2,
+                "kind": "note_ref",
+                "id": "s4",
+                "role": "description",
+                "note_id": "s4",
+                "ref": null,
+                "selected_candidate": {
+                  "candidate_id": "yi-s4-own",
+                  "note_id": "s4",
+                  "repo": "yi",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 77,
+                  "ref": null,
+                  "text": "正式说明 s4（乙）：乙仓自有口径，库存 77；不是甲表格里那份库存 41 的 s4。",
+                  "source_kind": "page",
+                  "source_id": "yi-page",
+                  "source_label": "乙·仓库整页",
+                  "origin_label": "整页",
+                  "location": {
+                    "dom_path": "/html/body[1]/div[s4]",
+                    "dom_parent": "body",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 424
+                  }
+                },
+                "source": {
+                  "source_kind": "page",
+                  "source_id": "yi-page",
+                  "source_label": "乙·仓库整页",
+                  "origin_label": "整页"
+                }
+              }
+            ],
+            "pending": null,
+            "stock": 77,
+            "stock_source": {
+              "type": "note",
+              "repo": "yi",
+              "note_id": "s4",
+              "candidate_id": "yi-s4-own",
+              "source_id": "yi-page",
+              "source_kind": "page"
+            },
+            "resolved_text": "正式说明 s4（乙）：乙仓自有口径，库存 77；不是甲表格里那份库存 41 的 s4。",
+            "status": "confirmed",
+            "resolution": "reference_chain",
+            "confirmed": true
+          },
+          {
+            "card_id": "yi-plain-01",
+            "repo": "yi",
+            "repo_label": "乙",
+            "name": "乙普通旧卡",
+            "card_text": "乙普通旧卡 乙仓没有引用的旧卡，照常使用卡面文字：库存 3。 库存 3",
+            "data_stock_ref": null,
+            "release_prepared": false,
+            "source": {
+              "kind": "page",
+              "id": "yi-page",
+              "label": "乙·仓库整页",
+              "origin_label": "整页"
+            },
+            "source_kind": "page",
+            "source_id": "yi-page",
+            "source_label": "乙·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/section[yi-plain-01]",
+              "dom_parent": "body",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 610
+            },
+            "chain": [
+              {
+                "step": 1,
+                "kind": "card",
+                "id": "yi-plain-01",
+                "repo": "yi",
+                "role": "card",
+                "ref": null,
+                "source_kind": "page",
+                "source_id": "yi-page",
+                "source_label": "乙·仓库整页",
+                "origin_label": "整页",
+                "resolved": true
+              }
+            ],
+            "pending": null,
+            "stock": 3,
+            "stock_source": {
+              "type": "card_face",
+              "card_id": "yi-plain-01",
+              "source_id": "yi-page"
+            },
+            "resolved_text": "乙普通旧卡 乙仓没有引用的旧卡，照常使用卡面文字：库存 3。 库存 3",
+            "status": "confirmed",
+            "resolution": "card_face",
+            "confirmed": true
+          }
+        ]
+      }
+    ],
+    "cards": [
+      {
+        "card_id": "old-ledger-01",
+        "repo": "jia",
+        "repo_label": "甲",
+        "name": "旧账本卡",
+        "card_text": "旧账本卡 旧卡面文字：年度盘点沿用卡面，库存 7 件；这张旧卡没有任何引用。 库存 7",
+        "data_stock_ref": null,
+        "release_prepared": false,
+        "source": {
+          "kind": "page",
+          "id": "jia-page",
+          "label": "甲·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "jia-page",
+        "source_label": "甲·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[old-ledger-01]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 224
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "old-ledger-01",
+            "repo": "jia",
+            "role": "card",
+            "ref": null,
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "resolved": true
+          }
+        ],
+        "pending": null,
+        "stock": 7,
+        "stock_source": {
+          "type": "card_face",
+          "card_id": "old-ledger-01",
+          "source_id": "jia-page"
+        },
+        "resolved_text": "旧账本卡 旧卡面文字：年度盘点沿用卡面，库存 7 件；这张旧卡没有任何引用。 库存 7",
+        "status": "confirmed",
+        "resolution": "card_face",
+        "confirmed": true
+      },
+      {
+        "card_id": "prep-a",
+        "repo": "jia",
+        "repo_label": "甲",
+        "name": "发布预备卡 A",
+        "card_text": "发布预备卡 A 甲仓新品 A，之前已准备发布；卡面只写品名，库存口径来自引用说明。",
+        "data_stock_ref": "dup-ref",
+        "release_prepared": true,
+        "source": {
+          "kind": "page",
+          "id": "jia-page",
+          "label": "甲·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "jia-page",
+        "source_label": "甲·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[prep-a]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 455
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "prep-a",
+            "repo": "jia",
+            "role": "card",
+            "ref": "dup-ref",
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页"
+          },
+          {
+            "step": 2,
+            "kind": "note_ref",
+            "id": "dup-ref",
+            "role": "description",
+            "note_id": "dup-ref",
+            "ref": null,
+            "visible_candidates": [
+              {
+                "candidate_id": "dup-ref-a",
+                "note_id": "dup-ref",
+                "repo": "jia",
+                "status": "official",
+                "formal": true,
+                "stock": 20,
+                "ref": null,
+                "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+                "source_kind": "fragment",
+                "source_id": "jia-frag-release",
+                "source_label": "甲·独立增量片段 F-02",
+                "origin_label": "片段·甲·独立增量片段 F-02",
+                "location": {
+                  "dom_path": "/div[dup-ref]",
+                  "dom_parent": "DOCUMENT_FRAGMENT",
+                  "dom_in_table": false,
+                  "authored_in_table": false,
+                  "region": "page-body",
+                  "region_label": "页面正文区域",
+                  "tag_offset": 249
+                }
+              },
+              {
+                "candidate_id": "dup-ref-b",
+                "note_id": "dup-ref",
+                "repo": "jia",
+                "status": "official",
+                "formal": true,
+                "stock": 26,
+                "ref": null,
+                "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+                "source_kind": "fragment",
+                "source_id": "jia-frag-release",
+                "source_label": "甲·独立增量片段 F-02",
+                "origin_label": "片段·甲·独立增量片段 F-02",
+                "location": {
+                  "dom_path": "/div[dup-ref]",
+                  "dom_parent": "DOCUMENT_FRAGMENT",
+                  "dom_in_table": false,
+                  "authored_in_table": false,
+                  "region": "page-body",
+                  "region_label": "页面正文区域",
+                  "tag_offset": 494
+                }
+              }
+            ]
+          }
+        ],
+        "pending": {
+          "code": "duplicate_official",
+          "reason": "同一标识当前可见两份及以上正式说明，存在并列正式候选，需人工待核",
+          "visible_chain": [
+            {
+              "step": 1,
+              "kind": "card",
+              "id": "prep-a",
+              "repo": "jia",
+              "role": "card",
+              "ref": "dup-ref",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            {
+              "step": 2,
+              "kind": "note_ref",
+              "id": "dup-ref",
+              "role": "description",
+              "note_id": "dup-ref",
+              "ref": null,
+              "visible_candidates": [
+                {
+                  "candidate_id": "dup-ref-a",
+                  "note_id": "dup-ref",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 20,
+                  "ref": null,
+                  "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02",
+                  "location": {
+                    "dom_path": "/div[dup-ref]",
+                    "dom_parent": "DOCUMENT_FRAGMENT",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 249
+                  }
+                },
+                {
+                  "candidate_id": "dup-ref-b",
+                  "note_id": "dup-ref",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 26,
+                  "ref": null,
+                  "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02",
+                  "location": {
+                    "dom_path": "/div[dup-ref]",
+                    "dom_parent": "DOCUMENT_FRAGMENT",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 494
+                  }
+                }
+              ]
+            }
+          ],
+          "identifier": "dup-ref",
+          "candidates": [
+            {
+              "candidate_id": "dup-ref-a",
+              "note_id": "dup-ref",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 20,
+              "ref": null,
+              "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+              "source_kind": "fragment",
+              "source_id": "jia-frag-release",
+              "source_label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02",
+              "location": {
+                "dom_path": "/div[dup-ref]",
+                "dom_parent": "DOCUMENT_FRAGMENT",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 249
+              }
+            },
+            {
+              "candidate_id": "dup-ref-b",
+              "note_id": "dup-ref",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 26,
+              "ref": null,
+              "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+              "source_kind": "fragment",
+              "source_id": "jia-frag-release",
+              "source_label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02",
+              "location": {
+                "dom_path": "/div[dup-ref]",
+                "dom_parent": "DOCUMENT_FRAGMENT",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 494
+              }
+            }
+          ],
+          "candidate_count": 2
+        },
+        "stock": null,
+        "stock_source": null,
+        "resolved_text": null,
+        "status": "pending_review",
+        "resolution": null,
+        "confirmed": false
+      },
+      {
+        "card_id": "prep-b",
+        "repo": "jia",
+        "repo_label": "甲",
+        "name": "发布预备卡 B",
+        "card_text": "发布预备卡 B 甲仓新品 B，与预备卡 A 共同引用增量片段里的同一标识。",
+        "data_stock_ref": "dup-ref",
+        "release_prepared": true,
+        "source": {
+          "kind": "page",
+          "id": "jia-page",
+          "label": "甲·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "jia-page",
+        "source_label": "甲·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[prep-b]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 718
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "prep-b",
+            "repo": "jia",
+            "role": "card",
+            "ref": "dup-ref",
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页"
+          },
+          {
+            "step": 2,
+            "kind": "note_ref",
+            "id": "dup-ref",
+            "role": "description",
+            "note_id": "dup-ref",
+            "ref": null,
+            "visible_candidates": [
+              {
+                "candidate_id": "dup-ref-a",
+                "note_id": "dup-ref",
+                "repo": "jia",
+                "status": "official",
+                "formal": true,
+                "stock": 20,
+                "ref": null,
+                "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+                "source_kind": "fragment",
+                "source_id": "jia-frag-release",
+                "source_label": "甲·独立增量片段 F-02",
+                "origin_label": "片段·甲·独立增量片段 F-02",
+                "location": {
+                  "dom_path": "/div[dup-ref]",
+                  "dom_parent": "DOCUMENT_FRAGMENT",
+                  "dom_in_table": false,
+                  "authored_in_table": false,
+                  "region": "page-body",
+                  "region_label": "页面正文区域",
+                  "tag_offset": 249
+                }
+              },
+              {
+                "candidate_id": "dup-ref-b",
+                "note_id": "dup-ref",
+                "repo": "jia",
+                "status": "official",
+                "formal": true,
+                "stock": 26,
+                "ref": null,
+                "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+                "source_kind": "fragment",
+                "source_id": "jia-frag-release",
+                "source_label": "甲·独立增量片段 F-02",
+                "origin_label": "片段·甲·独立增量片段 F-02",
+                "location": {
+                  "dom_path": "/div[dup-ref]",
+                  "dom_parent": "DOCUMENT_FRAGMENT",
+                  "dom_in_table": false,
+                  "authored_in_table": false,
+                  "region": "page-body",
+                  "region_label": "页面正文区域",
+                  "tag_offset": 494
+                }
+              }
+            ]
+          }
+        ],
+        "pending": {
+          "code": "duplicate_official",
+          "reason": "同一标识当前可见两份及以上正式说明，存在并列正式候选，需人工待核",
+          "visible_chain": [
+            {
+              "step": 1,
+              "kind": "card",
+              "id": "prep-b",
+              "repo": "jia",
+              "role": "card",
+              "ref": "dup-ref",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            {
+              "step": 2,
+              "kind": "note_ref",
+              "id": "dup-ref",
+              "role": "description",
+              "note_id": "dup-ref",
+              "ref": null,
+              "visible_candidates": [
+                {
+                  "candidate_id": "dup-ref-a",
+                  "note_id": "dup-ref",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 20,
+                  "ref": null,
+                  "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02",
+                  "location": {
+                    "dom_path": "/div[dup-ref]",
+                    "dom_parent": "DOCUMENT_FRAGMENT",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 249
+                  }
+                },
+                {
+                  "candidate_id": "dup-ref-b",
+                  "note_id": "dup-ref",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 26,
+                  "ref": null,
+                  "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02",
+                  "location": {
+                    "dom_path": "/div[dup-ref]",
+                    "dom_parent": "DOCUMENT_FRAGMENT",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 494
+                  }
+                }
+              ]
+            }
+          ],
+          "identifier": "dup-ref",
+          "candidates": [
+            {
+              "candidate_id": "dup-ref-a",
+              "note_id": "dup-ref",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 20,
+              "ref": null,
+              "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+              "source_kind": "fragment",
+              "source_id": "jia-frag-release",
+              "source_label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02",
+              "location": {
+                "dom_path": "/div[dup-ref]",
+                "dom_parent": "DOCUMENT_FRAGMENT",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 249
+              }
+            },
+            {
+              "candidate_id": "dup-ref-b",
+              "note_id": "dup-ref",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 26,
+              "ref": null,
+              "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+              "source_kind": "fragment",
+              "source_id": "jia-frag-release",
+              "source_label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02",
+              "location": {
+                "dom_path": "/div[dup-ref]",
+                "dom_parent": "DOCUMENT_FRAGMENT",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 494
+              }
+            }
+          ],
+          "candidate_count": 2
+        },
+        "stock": null,
+        "stock_source": null,
+        "resolved_text": null,
+        "status": "pending_review",
+        "resolution": null,
+        "confirmed": false
+      },
+      {
+        "card_id": "cycle-card",
+        "repo": "jia",
+        "repo_label": "甲",
+        "name": "循环引用样例卡",
+        "card_text": "循环引用样例卡 这张卡进入一条说明互相引用的环，应当退回待核并给出可见链路。",
+        "data_stock_ref": "cyc-a",
+        "release_prepared": false,
+        "source": {
+          "kind": "page",
+          "id": "jia-page",
+          "label": "甲·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "jia-page",
+        "source_label": "甲·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[cycle-card]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 977
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "cycle-card",
+            "repo": "jia",
+            "role": "card",
+            "ref": "cyc-a",
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页"
+          },
+          {
+            "step": 2,
+            "kind": "note_ref",
+            "id": "cyc-a",
+            "role": "description",
+            "note_id": "cyc-a",
+            "ref": "cyc-b",
+            "selected_candidate": {
+              "candidate_id": "cyc-a-1",
+              "note_id": "cyc-a",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 9,
+              "ref": "cyc-b",
+              "text": "正式说明 cyc-a（甲整页）：库存 9；本说明继续引用 cyc-b。",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页",
+              "location": {
+                "dom_path": "/html/body[1]/div[cyc-a]",
+                "dom_parent": "body",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 1193
+              }
+            },
+            "source": {
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            }
+          },
+          {
+            "step": 3,
+            "kind": "note_ref",
+            "id": "cyc-b",
+            "role": "description",
+            "note_id": "cyc-b",
+            "ref": "cyc-a",
+            "selected_candidate": {
+              "candidate_id": "cyc-b-1",
+              "note_id": "cyc-b",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 9,
+              "ref": "cyc-a",
+              "text": "正式说明 cyc-b（甲整页）：库存 9；本说明又指回 cyc-a，形成循环。",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页",
+              "location": {
+                "dom_path": "/html/body[1]/div[cyc-b]",
+                "dom_parent": "body",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 1393
+              }
+            },
+            "source": {
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            }
+          },
+          {
+            "step": 4,
+            "kind": "note_ref",
+            "id": "cyc-a",
+            "role": "description",
+            "note_id": "cyc-a",
+            "ref": "cyc-a"
+          }
+        ],
+        "pending": {
+          "code": "cycle",
+          "reason": "引用链形成循环，无法到达唯一的终端正式说明，需人工待核",
+          "visible_chain": [
+            {
+              "step": 1,
+              "kind": "card",
+              "id": "cycle-card",
+              "repo": "jia",
+              "role": "card",
+              "ref": "cyc-a",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            {
+              "step": 2,
+              "kind": "note_ref",
+              "id": "cyc-a",
+              "role": "description",
+              "note_id": "cyc-a",
+              "ref": "cyc-b",
+              "selected_candidate": {
+                "candidate_id": "cyc-a-1",
+                "note_id": "cyc-a",
+                "repo": "jia",
+                "status": "official",
+                "formal": true,
+                "stock": 9,
+                "ref": "cyc-b",
+                "text": "正式说明 cyc-a（甲整页）：库存 9；本说明继续引用 cyc-b。",
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页",
+                "location": {
+                  "dom_path": "/html/body[1]/div[cyc-a]",
+                  "dom_parent": "body",
+                  "dom_in_table": false,
+                  "authored_in_table": false,
+                  "region": "page-body",
+                  "region_label": "页面正文区域",
+                  "tag_offset": 1193
+                }
+              },
+              "source": {
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页"
+              }
+            },
+            {
+              "step": 3,
+              "kind": "note_ref",
+              "id": "cyc-b",
+              "role": "description",
+              "note_id": "cyc-b",
+              "ref": "cyc-a",
+              "selected_candidate": {
+                "candidate_id": "cyc-b-1",
+                "note_id": "cyc-b",
+                "repo": "jia",
+                "status": "official",
+                "formal": true,
+                "stock": 9,
+                "ref": "cyc-a",
+                "text": "正式说明 cyc-b（甲整页）：库存 9；本说明又指回 cyc-a，形成循环。",
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页",
+                "location": {
+                  "dom_path": "/html/body[1]/div[cyc-b]",
+                  "dom_parent": "body",
+                  "dom_in_table": false,
+                  "authored_in_table": false,
+                  "region": "page-body",
+                  "region_label": "页面正文区域",
+                  "tag_offset": 1393
+                }
+              },
+              "source": {
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页"
+              }
+            },
+            {
+              "step": 4,
+              "kind": "note_ref",
+              "id": "cyc-a",
+              "role": "description",
+              "note_id": "cyc-a",
+              "ref": "cyc-a"
+            }
+          ],
+          "cycle_path": [
+            "cyc-a",
+            "cyc-b",
+            "cyc-a"
+          ],
+          "cycle": "cycle-card -> cyc-a -> cyc-b -> cyc-a"
+        },
+        "stock": null,
+        "stock_source": null,
+        "resolved_text": null,
+        "status": "pending_review",
+        "resolution": null,
+        "confirmed": false
+      },
+      {
+        "card_id": "s4",
+        "repo": "jia",
+        "repo_label": "甲",
+        "name": "s4 卡（甲）",
+        "card_text": "s4 卡（甲） 甲仓的同名卡 s4，引用甲表格中那份被移到表外、但仍属甲的正式 s4 说明。",
+        "data_stock_ref": "s4",
+        "release_prepared": false,
+        "source": {
+          "kind": "page",
+          "id": "jia-page",
+          "label": "甲·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "jia-page",
+        "source_label": "甲·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[s4]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 2285
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "s4",
+            "repo": "jia",
+            "role": "card",
+            "ref": "s4",
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "resolved": true
+          },
+          {
+            "step": 2,
+            "kind": "note_ref",
+            "id": "s4",
+            "role": "description",
+            "note_id": "s4",
+            "ref": null,
+            "selected_candidate": {
+              "candidate_id": "jia-s4-in-table",
+              "note_id": "s4",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 41,
+              "ref": null,
+              "text": "正式说明 s4（甲）：这份说明写在甲的表格标记内，html5lib 构树时按表格错位规则把它 foster 到 table 元素之外；它在来源归属上仍然属于甲的整页，库存 41。",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页",
+              "location": {
+                "dom_path": "/html/body[1]/main[1]/div[s4]",
+                "dom_parent": "main",
+                "dom_in_table": false,
+                "authored_in_table": true,
+                "region": "table-foster-outside",
+                "region_label": "表内登记，构树后移到表外（来源仍属本仓）",
+                "tag_offset": 1937
+              }
+            },
+            "source": {
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            }
+          }
+        ],
+        "pending": null,
+        "stock": 41,
+        "stock_source": {
+          "type": "note",
+          "repo": "jia",
+          "note_id": "s4",
+          "candidate_id": "jia-s4-in-table",
+          "source_id": "jia-page",
+          "source_kind": "page"
+        },
+        "resolved_text": "正式说明 s4（甲）：这份说明写在甲的表格标记内，html5lib 构树时按表格错位规则把它 foster 到 table 元素之外；它在来源归属上仍然属于甲的整页，库存 41。",
+        "status": "confirmed",
+        "resolution": "reference_chain",
+        "confirmed": true
+      },
+      {
+        "card_id": "frag-new-card",
+        "repo": "jia",
+        "repo_label": "甲",
+        "name": "片段新卡",
+        "card_text": "片段新卡 这张卡来自增量片段本身；出件出处应标记为该片段，而不是甲的整页。",
+        "data_stock_ref": "frag-note-1",
+        "release_prepared": false,
+        "source": {
+          "kind": "fragment",
+          "id": "jia-frag-release",
+          "label": "甲·独立增量片段 F-02",
+          "origin_label": "片段·甲·独立增量片段 F-02"
+        },
+        "source_kind": "fragment",
+        "source_id": "jia-frag-release",
+        "source_label": "甲·独立增量片段 F-02",
+        "origin_label": "片段·甲·独立增量片段 F-02",
+        "location": {
+          "dom_path": "/section[frag-new-card]",
+          "dom_parent": "DOCUMENT_FRAGMENT",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 743
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "frag-new-card",
+            "repo": "jia",
+            "role": "card",
+            "ref": "frag-note-1",
+            "source_kind": "fragment",
+            "source_id": "jia-frag-release",
+            "source_label": "甲·独立增量片段 F-02",
+            "origin_label": "片段·甲·独立增量片段 F-02",
+            "resolved": true
+          },
+          {
+            "step": 2,
+            "kind": "note_ref",
+            "id": "frag-note-1",
+            "role": "description",
+            "note_id": "frag-note-1",
+            "ref": null,
+            "selected_candidate": {
+              "candidate_id": "frag-note-1-1",
+              "note_id": "frag-note-1",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 5,
+              "ref": null,
+              "text": "片段内正式说明 frag-note-1：库存 5，仅供片段新卡引用。",
+              "source_kind": "fragment",
+              "source_id": "jia-frag-release",
+              "source_label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02",
+              "location": {
+                "dom_path": "/div[frag-note-1]",
+                "dom_parent": "DOCUMENT_FRAGMENT",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 957
+              }
+            },
+            "source": {
+              "source_kind": "fragment",
+              "source_id": "jia-frag-release",
+              "source_label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02"
+            }
+          }
+        ],
+        "pending": null,
+        "stock": 5,
+        "stock_source": {
+          "type": "note",
+          "repo": "jia",
+          "note_id": "frag-note-1",
+          "candidate_id": "frag-note-1-1",
+          "source_id": "jia-frag-release",
+          "source_kind": "fragment"
+        },
+        "resolved_text": "片段内正式说明 frag-note-1：库存 5，仅供片段新卡引用。",
+        "status": "confirmed",
+        "resolution": "reference_chain",
+        "confirmed": true
+      },
+      {
+        "card_id": "s4",
+        "repo": "yi",
+        "repo_label": "乙",
+        "name": "s4 卡（乙）",
+        "card_text": "s4 卡（乙） 乙仓同名卡 s4 的卡面文字，与甲仓 s4 只是标识同名，内容和库存互不相同。",
+        "data_stock_ref": "s4",
+        "release_prepared": false,
+        "source": {
+          "kind": "page",
+          "id": "yi-page",
+          "label": "乙·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "yi-page",
+        "source_label": "乙·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[s4]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 221
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "s4",
+            "repo": "yi",
+            "role": "card",
+            "ref": "s4",
+            "source_kind": "page",
+            "source_id": "yi-page",
+            "source_label": "乙·仓库整页",
+            "origin_label": "整页",
+            "resolved": true
+          },
+          {
+            "step": 2,
+            "kind": "note_ref",
+            "id": "s4",
+            "role": "description",
+            "note_id": "s4",
+            "ref": null,
+            "selected_candidate": {
+              "candidate_id": "yi-s4-own",
+              "note_id": "s4",
+              "repo": "yi",
+              "status": "official",
+              "formal": true,
+              "stock": 77,
+              "ref": null,
+              "text": "正式说明 s4（乙）：乙仓自有口径，库存 77；不是甲表格里那份库存 41 的 s4。",
+              "source_kind": "page",
+              "source_id": "yi-page",
+              "source_label": "乙·仓库整页",
+              "origin_label": "整页",
+              "location": {
+                "dom_path": "/html/body[1]/div[s4]",
+                "dom_parent": "body",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 424
+              }
+            },
+            "source": {
+              "source_kind": "page",
+              "source_id": "yi-page",
+              "source_label": "乙·仓库整页",
+              "origin_label": "整页"
+            }
+          }
+        ],
+        "pending": null,
+        "stock": 77,
+        "stock_source": {
+          "type": "note",
+          "repo": "yi",
+          "note_id": "s4",
+          "candidate_id": "yi-s4-own",
+          "source_id": "yi-page",
+          "source_kind": "page"
+        },
+        "resolved_text": "正式说明 s4（乙）：乙仓自有口径，库存 77；不是甲表格里那份库存 41 的 s4。",
+        "status": "confirmed",
+        "resolution": "reference_chain",
+        "confirmed": true
+      },
+      {
+        "card_id": "yi-plain-01",
+        "repo": "yi",
+        "repo_label": "乙",
+        "name": "乙普通旧卡",
+        "card_text": "乙普通旧卡 乙仓没有引用的旧卡，照常使用卡面文字：库存 3。 库存 3",
+        "data_stock_ref": null,
+        "release_prepared": false,
+        "source": {
+          "kind": "page",
+          "id": "yi-page",
+          "label": "乙·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "yi-page",
+        "source_label": "乙·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[yi-plain-01]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 610
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "yi-plain-01",
+            "repo": "yi",
+            "role": "card",
+            "ref": null,
+            "source_kind": "page",
+            "source_id": "yi-page",
+            "source_label": "乙·仓库整页",
+            "origin_label": "整页",
+            "resolved": true
+          }
+        ],
+        "pending": null,
+        "stock": 3,
+        "stock_source": {
+          "type": "card_face",
+          "card_id": "yi-plain-01",
+          "source_id": "yi-page"
+        },
+        "resolved_text": "乙普通旧卡 乙仓没有引用的旧卡，照常使用卡面文字：库存 3。 库存 3",
+        "status": "confirmed",
+        "resolution": "card_face",
+        "confirmed": true
+      }
+    ],
+    "pending_cards": [
+      {
+        "card_id": "prep-a",
+        "repo": "jia",
+        "repo_label": "甲",
+        "name": "发布预备卡 A",
+        "card_text": "发布预备卡 A 甲仓新品 A，之前已准备发布；卡面只写品名，库存口径来自引用说明。",
+        "data_stock_ref": "dup-ref",
+        "release_prepared": true,
+        "source": {
+          "kind": "page",
+          "id": "jia-page",
+          "label": "甲·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "jia-page",
+        "source_label": "甲·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[prep-a]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 455
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "prep-a",
+            "repo": "jia",
+            "role": "card",
+            "ref": "dup-ref",
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页"
+          },
+          {
+            "step": 2,
+            "kind": "note_ref",
+            "id": "dup-ref",
+            "role": "description",
+            "note_id": "dup-ref",
+            "ref": null,
+            "visible_candidates": [
+              {
+                "candidate_id": "dup-ref-a",
+                "note_id": "dup-ref",
+                "repo": "jia",
+                "status": "official",
+                "formal": true,
+                "stock": 20,
+                "ref": null,
+                "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+                "source_kind": "fragment",
+                "source_id": "jia-frag-release",
+                "source_label": "甲·独立增量片段 F-02",
+                "origin_label": "片段·甲·独立增量片段 F-02",
+                "location": {
+                  "dom_path": "/div[dup-ref]",
+                  "dom_parent": "DOCUMENT_FRAGMENT",
+                  "dom_in_table": false,
+                  "authored_in_table": false,
+                  "region": "page-body",
+                  "region_label": "页面正文区域",
+                  "tag_offset": 249
+                }
+              },
+              {
+                "candidate_id": "dup-ref-b",
+                "note_id": "dup-ref",
+                "repo": "jia",
+                "status": "official",
+                "formal": true,
+                "stock": 26,
+                "ref": null,
+                "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+                "source_kind": "fragment",
+                "source_id": "jia-frag-release",
+                "source_label": "甲·独立增量片段 F-02",
+                "origin_label": "片段·甲·独立增量片段 F-02",
+                "location": {
+                  "dom_path": "/div[dup-ref]",
+                  "dom_parent": "DOCUMENT_FRAGMENT",
+                  "dom_in_table": false,
+                  "authored_in_table": false,
+                  "region": "page-body",
+                  "region_label": "页面正文区域",
+                  "tag_offset": 494
+                }
+              }
+            ]
+          }
+        ],
+        "pending": {
+          "code": "duplicate_official",
+          "reason": "同一标识当前可见两份及以上正式说明，存在并列正式候选，需人工待核",
+          "visible_chain": [
+            {
+              "step": 1,
+              "kind": "card",
+              "id": "prep-a",
+              "repo": "jia",
+              "role": "card",
+              "ref": "dup-ref",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            {
+              "step": 2,
+              "kind": "note_ref",
+              "id": "dup-ref",
+              "role": "description",
+              "note_id": "dup-ref",
+              "ref": null,
+              "visible_candidates": [
+                {
+                  "candidate_id": "dup-ref-a",
+                  "note_id": "dup-ref",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 20,
+                  "ref": null,
+                  "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02",
+                  "location": {
+                    "dom_path": "/div[dup-ref]",
+                    "dom_parent": "DOCUMENT_FRAGMENT",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 249
+                  }
+                },
+                {
+                  "candidate_id": "dup-ref-b",
+                  "note_id": "dup-ref",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 26,
+                  "ref": null,
+                  "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02",
+                  "location": {
+                    "dom_path": "/div[dup-ref]",
+                    "dom_parent": "DOCUMENT_FRAGMENT",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 494
+                  }
+                }
+              ]
+            }
+          ],
+          "identifier": "dup-ref",
+          "candidates": [
+            {
+              "candidate_id": "dup-ref-a",
+              "note_id": "dup-ref",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 20,
+              "ref": null,
+              "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+              "source_kind": "fragment",
+              "source_id": "jia-frag-release",
+              "source_label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02",
+              "location": {
+                "dom_path": "/div[dup-ref]",
+                "dom_parent": "DOCUMENT_FRAGMENT",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 249
+              }
+            },
+            {
+              "candidate_id": "dup-ref-b",
+              "note_id": "dup-ref",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 26,
+              "ref": null,
+              "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+              "source_kind": "fragment",
+              "source_id": "jia-frag-release",
+              "source_label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02",
+              "location": {
+                "dom_path": "/div[dup-ref]",
+                "dom_parent": "DOCUMENT_FRAGMENT",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 494
+              }
+            }
+          ],
+          "candidate_count": 2
+        },
+        "stock": null,
+        "stock_source": null,
+        "resolved_text": null,
+        "status": "pending_review",
+        "resolution": null,
+        "confirmed": false
+      },
+      {
+        "card_id": "prep-b",
+        "repo": "jia",
+        "repo_label": "甲",
+        "name": "发布预备卡 B",
+        "card_text": "发布预备卡 B 甲仓新品 B，与预备卡 A 共同引用增量片段里的同一标识。",
+        "data_stock_ref": "dup-ref",
+        "release_prepared": true,
+        "source": {
+          "kind": "page",
+          "id": "jia-page",
+          "label": "甲·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "jia-page",
+        "source_label": "甲·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[prep-b]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 718
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "prep-b",
+            "repo": "jia",
+            "role": "card",
+            "ref": "dup-ref",
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页"
+          },
+          {
+            "step": 2,
+            "kind": "note_ref",
+            "id": "dup-ref",
+            "role": "description",
+            "note_id": "dup-ref",
+            "ref": null,
+            "visible_candidates": [
+              {
+                "candidate_id": "dup-ref-a",
+                "note_id": "dup-ref",
+                "repo": "jia",
+                "status": "official",
+                "formal": true,
+                "stock": 20,
+                "ref": null,
+                "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+                "source_kind": "fragment",
+                "source_id": "jia-frag-release",
+                "source_label": "甲·独立增量片段 F-02",
+                "origin_label": "片段·甲·独立增量片段 F-02",
+                "location": {
+                  "dom_path": "/div[dup-ref]",
+                  "dom_parent": "DOCUMENT_FRAGMENT",
+                  "dom_in_table": false,
+                  "authored_in_table": false,
+                  "region": "page-body",
+                  "region_label": "页面正文区域",
+                  "tag_offset": 249
+                }
+              },
+              {
+                "candidate_id": "dup-ref-b",
+                "note_id": "dup-ref",
+                "repo": "jia",
+                "status": "official",
+                "formal": true,
+                "stock": 26,
+                "ref": null,
+                "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+                "source_kind": "fragment",
+                "source_id": "jia-frag-release",
+                "source_label": "甲·独立增量片段 F-02",
+                "origin_label": "片段·甲·独立增量片段 F-02",
+                "location": {
+                  "dom_path": "/div[dup-ref]",
+                  "dom_parent": "DOCUMENT_FRAGMENT",
+                  "dom_in_table": false,
+                  "authored_in_table": false,
+                  "region": "page-body",
+                  "region_label": "页面正文区域",
+                  "tag_offset": 494
+                }
+              }
+            ]
+          }
+        ],
+        "pending": {
+          "code": "duplicate_official",
+          "reason": "同一标识当前可见两份及以上正式说明，存在并列正式候选，需人工待核",
+          "visible_chain": [
+            {
+              "step": 1,
+              "kind": "card",
+              "id": "prep-b",
+              "repo": "jia",
+              "role": "card",
+              "ref": "dup-ref",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            {
+              "step": 2,
+              "kind": "note_ref",
+              "id": "dup-ref",
+              "role": "description",
+              "note_id": "dup-ref",
+              "ref": null,
+              "visible_candidates": [
+                {
+                  "candidate_id": "dup-ref-a",
+                  "note_id": "dup-ref",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 20,
+                  "ref": null,
+                  "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02",
+                  "location": {
+                    "dom_path": "/div[dup-ref]",
+                    "dom_parent": "DOCUMENT_FRAGMENT",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 249
+                  }
+                },
+                {
+                  "candidate_id": "dup-ref-b",
+                  "note_id": "dup-ref",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 26,
+                  "ref": null,
+                  "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02",
+                  "location": {
+                    "dom_path": "/div[dup-ref]",
+                    "dom_parent": "DOCUMENT_FRAGMENT",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 494
+                  }
+                }
+              ]
+            }
+          ],
+          "identifier": "dup-ref",
+          "candidates": [
+            {
+              "candidate_id": "dup-ref-a",
+              "note_id": "dup-ref",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 20,
+              "ref": null,
+              "text": "正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20； 这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。",
+              "source_kind": "fragment",
+              "source_id": "jia-frag-release",
+              "source_label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02",
+              "location": {
+                "dom_path": "/div[dup-ref]",
+                "dom_parent": "DOCUMENT_FRAGMENT",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 249
+              }
+            },
+            {
+              "candidate_id": "dup-ref-b",
+              "note_id": "dup-ref",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 26,
+              "ref": null,
+              "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+              "source_kind": "fragment",
+              "source_id": "jia-frag-release",
+              "source_label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02",
+              "location": {
+                "dom_path": "/div[dup-ref]",
+                "dom_parent": "DOCUMENT_FRAGMENT",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 494
+              }
+            }
+          ],
+          "candidate_count": 2
+        },
+        "stock": null,
+        "stock_source": null,
+        "resolved_text": null,
+        "status": "pending_review",
+        "resolution": null,
+        "confirmed": false
+      },
+      {
+        "card_id": "cycle-card",
+        "repo": "jia",
+        "repo_label": "甲",
+        "name": "循环引用样例卡",
+        "card_text": "循环引用样例卡 这张卡进入一条说明互相引用的环，应当退回待核并给出可见链路。",
+        "data_stock_ref": "cyc-a",
+        "release_prepared": false,
+        "source": {
+          "kind": "page",
+          "id": "jia-page",
+          "label": "甲·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "jia-page",
+        "source_label": "甲·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[cycle-card]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 977
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "cycle-card",
+            "repo": "jia",
+            "role": "card",
+            "ref": "cyc-a",
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页"
+          },
+          {
+            "step": 2,
+            "kind": "note_ref",
+            "id": "cyc-a",
+            "role": "description",
+            "note_id": "cyc-a",
+            "ref": "cyc-b",
+            "selected_candidate": {
+              "candidate_id": "cyc-a-1",
+              "note_id": "cyc-a",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 9,
+              "ref": "cyc-b",
+              "text": "正式说明 cyc-a（甲整页）：库存 9；本说明继续引用 cyc-b。",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页",
+              "location": {
+                "dom_path": "/html/body[1]/div[cyc-a]",
+                "dom_parent": "body",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 1193
+              }
+            },
+            "source": {
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            }
+          },
+          {
+            "step": 3,
+            "kind": "note_ref",
+            "id": "cyc-b",
+            "role": "description",
+            "note_id": "cyc-b",
+            "ref": "cyc-a",
+            "selected_candidate": {
+              "candidate_id": "cyc-b-1",
+              "note_id": "cyc-b",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 9,
+              "ref": "cyc-a",
+              "text": "正式说明 cyc-b（甲整页）：库存 9；本说明又指回 cyc-a，形成循环。",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页",
+              "location": {
+                "dom_path": "/html/body[1]/div[cyc-b]",
+                "dom_parent": "body",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 1393
+              }
+            },
+            "source": {
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            }
+          },
+          {
+            "step": 4,
+            "kind": "note_ref",
+            "id": "cyc-a",
+            "role": "description",
+            "note_id": "cyc-a",
+            "ref": "cyc-a"
+          }
+        ],
+        "pending": {
+          "code": "cycle",
+          "reason": "引用链形成循环，无法到达唯一的终端正式说明，需人工待核",
+          "visible_chain": [
+            {
+              "step": 1,
+              "kind": "card",
+              "id": "cycle-card",
+              "repo": "jia",
+              "role": "card",
+              "ref": "cyc-a",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            {
+              "step": 2,
+              "kind": "note_ref",
+              "id": "cyc-a",
+              "role": "description",
+              "note_id": "cyc-a",
+              "ref": "cyc-b",
+              "selected_candidate": {
+                "candidate_id": "cyc-a-1",
+                "note_id": "cyc-a",
+                "repo": "jia",
+                "status": "official",
+                "formal": true,
+                "stock": 9,
+                "ref": "cyc-b",
+                "text": "正式说明 cyc-a（甲整页）：库存 9；本说明继续引用 cyc-b。",
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页",
+                "location": {
+                  "dom_path": "/html/body[1]/div[cyc-a]",
+                  "dom_parent": "body",
+                  "dom_in_table": false,
+                  "authored_in_table": false,
+                  "region": "page-body",
+                  "region_label": "页面正文区域",
+                  "tag_offset": 1193
+                }
+              },
+              "source": {
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页"
+              }
+            },
+            {
+              "step": 3,
+              "kind": "note_ref",
+              "id": "cyc-b",
+              "role": "description",
+              "note_id": "cyc-b",
+              "ref": "cyc-a",
+              "selected_candidate": {
+                "candidate_id": "cyc-b-1",
+                "note_id": "cyc-b",
+                "repo": "jia",
+                "status": "official",
+                "formal": true,
+                "stock": 9,
+                "ref": "cyc-a",
+                "text": "正式说明 cyc-b（甲整页）：库存 9；本说明又指回 cyc-a，形成循环。",
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页",
+                "location": {
+                  "dom_path": "/html/body[1]/div[cyc-b]",
+                  "dom_parent": "body",
+                  "dom_in_table": false,
+                  "authored_in_table": false,
+                  "region": "page-body",
+                  "region_label": "页面正文区域",
+                  "tag_offset": 1393
+                }
+              },
+              "source": {
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页"
+              }
+            },
+            {
+              "step": 4,
+              "kind": "note_ref",
+              "id": "cyc-a",
+              "role": "description",
+              "note_id": "cyc-a",
+              "ref": "cyc-a"
+            }
+          ],
+          "cycle_path": [
+            "cyc-a",
+            "cyc-b",
+            "cyc-a"
+          ],
+          "cycle": "cycle-card -> cyc-a -> cyc-b -> cyc-a"
+        },
+        "stock": null,
+        "stock_source": null,
+        "resolved_text": null,
+        "status": "pending_review",
+        "resolution": null,
+        "confirmed": false
+      }
+    ],
+    "summary": {
+      "total_cards": 8,
+      "confirmed": 5,
+      "pending_review": 3,
+      "with_stock": 5,
+      "face_only_cards": 2,
+      "reference_resolved_cards": 3,
+      "pending_reasons": {
+        "duplicate_official": 2,
+        "cycle": 1
+      }
+    }
+  },
+  "current_report": {
+    "schema": "stock-ref-report/v1",
+    "question_id": "GSB1109-PERSONAL-63048",
+    "name": "甲/乙两仓卡片 data-stock-ref 引用核对（题面全场景）",
+    "as_of": "after-event:e-withdraw-dup-ref-a",
+    "applied_event_ids": [
+      "e-withdraw-dup-ref-a"
+    ],
+    "repos": [
+      {
+        "repo": "jia",
+        "label": "甲",
+        "name": "甲仓",
+        "card_count": 6,
+        "confirmed": 5,
+        "pending_review": 1,
+        "cards": [
+          {
+            "card_id": "old-ledger-01",
+            "repo": "jia",
+            "repo_label": "甲",
+            "name": "旧账本卡",
+            "card_text": "旧账本卡 旧卡面文字：年度盘点沿用卡面，库存 7 件；这张旧卡没有任何引用。 库存 7",
+            "data_stock_ref": null,
+            "release_prepared": false,
+            "source": {
+              "kind": "page",
+              "id": "jia-page",
+              "label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/section[old-ledger-01]",
+              "dom_parent": "body",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 224
+            },
+            "chain": [
+              {
+                "step": 1,
+                "kind": "card",
+                "id": "old-ledger-01",
+                "repo": "jia",
+                "role": "card",
+                "ref": null,
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页",
+                "resolved": true
+              }
+            ],
+            "pending": null,
+            "stock": 7,
+            "stock_source": {
+              "type": "card_face",
+              "card_id": "old-ledger-01",
+              "source_id": "jia-page"
+            },
+            "resolved_text": "旧账本卡 旧卡面文字：年度盘点沿用卡面，库存 7 件；这张旧卡没有任何引用。 库存 7",
+            "status": "confirmed",
+            "resolution": "card_face",
+            "confirmed": true
+          },
+          {
+            "card_id": "prep-a",
+            "repo": "jia",
+            "repo_label": "甲",
+            "name": "发布预备卡 A",
+            "card_text": "发布预备卡 A 甲仓新品 A，之前已准备发布；卡面只写品名，库存口径来自引用说明。",
+            "data_stock_ref": "dup-ref",
+            "release_prepared": true,
+            "source": {
+              "kind": "page",
+              "id": "jia-page",
+              "label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/section[prep-a]",
+              "dom_parent": "body",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 455
+            },
+            "chain": [
+              {
+                "step": 1,
+                "kind": "card",
+                "id": "prep-a",
+                "repo": "jia",
+                "role": "card",
+                "ref": "dup-ref",
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页",
+                "resolved": true
+              },
+              {
+                "step": 2,
+                "kind": "note_ref",
+                "id": "dup-ref",
+                "role": "description",
+                "note_id": "dup-ref",
+                "ref": null,
+                "selected_candidate": {
+                  "candidate_id": "dup-ref-b",
+                  "note_id": "dup-ref",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 26,
+                  "ref": null,
+                  "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02",
+                  "location": {
+                    "dom_path": "/div[dup-ref]",
+                    "dom_parent": "DOCUMENT_FRAGMENT",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 494
+                  }
+                },
+                "source": {
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02"
+                }
+              }
+            ],
+            "pending": null,
+            "stock": 26,
+            "stock_source": {
+              "type": "note",
+              "repo": "jia",
+              "note_id": "dup-ref",
+              "candidate_id": "dup-ref-b",
+              "source_id": "jia-frag-release",
+              "source_kind": "fragment"
+            },
+            "resolved_text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+            "status": "confirmed",
+            "resolution": "reference_chain",
+            "confirmed": true
+          },
+          {
+            "card_id": "prep-b",
+            "repo": "jia",
+            "repo_label": "甲",
+            "name": "发布预备卡 B",
+            "card_text": "发布预备卡 B 甲仓新品 B，与预备卡 A 共同引用增量片段里的同一标识。",
+            "data_stock_ref": "dup-ref",
+            "release_prepared": true,
+            "source": {
+              "kind": "page",
+              "id": "jia-page",
+              "label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/section[prep-b]",
+              "dom_parent": "body",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 718
+            },
+            "chain": [
+              {
+                "step": 1,
+                "kind": "card",
+                "id": "prep-b",
+                "repo": "jia",
+                "role": "card",
+                "ref": "dup-ref",
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页",
+                "resolved": true
+              },
+              {
+                "step": 2,
+                "kind": "note_ref",
+                "id": "dup-ref",
+                "role": "description",
+                "note_id": "dup-ref",
+                "ref": null,
+                "selected_candidate": {
+                  "candidate_id": "dup-ref-b",
+                  "note_id": "dup-ref",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 26,
+                  "ref": null,
+                  "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02",
+                  "location": {
+                    "dom_path": "/div[dup-ref]",
+                    "dom_parent": "DOCUMENT_FRAGMENT",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 494
+                  }
+                },
+                "source": {
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02"
+                }
+              }
+            ],
+            "pending": null,
+            "stock": 26,
+            "stock_source": {
+              "type": "note",
+              "repo": "jia",
+              "note_id": "dup-ref",
+              "candidate_id": "dup-ref-b",
+              "source_id": "jia-frag-release",
+              "source_kind": "fragment"
+            },
+            "resolved_text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+            "status": "confirmed",
+            "resolution": "reference_chain",
+            "confirmed": true
+          },
+          {
+            "card_id": "cycle-card",
+            "repo": "jia",
+            "repo_label": "甲",
+            "name": "循环引用样例卡",
+            "card_text": "循环引用样例卡 这张卡进入一条说明互相引用的环，应当退回待核并给出可见链路。",
+            "data_stock_ref": "cyc-a",
+            "release_prepared": false,
+            "source": {
+              "kind": "page",
+              "id": "jia-page",
+              "label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/section[cycle-card]",
+              "dom_parent": "body",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 977
+            },
+            "chain": [
+              {
+                "step": 1,
+                "kind": "card",
+                "id": "cycle-card",
+                "repo": "jia",
+                "role": "card",
+                "ref": "cyc-a",
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页"
+              },
+              {
+                "step": 2,
+                "kind": "note_ref",
+                "id": "cyc-a",
+                "role": "description",
+                "note_id": "cyc-a",
+                "ref": "cyc-b",
+                "selected_candidate": {
+                  "candidate_id": "cyc-a-1",
+                  "note_id": "cyc-a",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 9,
+                  "ref": "cyc-b",
+                  "text": "正式说明 cyc-a（甲整页）：库存 9；本说明继续引用 cyc-b。",
+                  "source_kind": "page",
+                  "source_id": "jia-page",
+                  "source_label": "甲·仓库整页",
+                  "origin_label": "整页",
+                  "location": {
+                    "dom_path": "/html/body[1]/div[cyc-a]",
+                    "dom_parent": "body",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 1193
+                  }
+                },
+                "source": {
+                  "source_kind": "page",
+                  "source_id": "jia-page",
+                  "source_label": "甲·仓库整页",
+                  "origin_label": "整页"
+                }
+              },
+              {
+                "step": 3,
+                "kind": "note_ref",
+                "id": "cyc-b",
+                "role": "description",
+                "note_id": "cyc-b",
+                "ref": "cyc-a",
+                "selected_candidate": {
+                  "candidate_id": "cyc-b-1",
+                  "note_id": "cyc-b",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 9,
+                  "ref": "cyc-a",
+                  "text": "正式说明 cyc-b（甲整页）：库存 9；本说明又指回 cyc-a，形成循环。",
+                  "source_kind": "page",
+                  "source_id": "jia-page",
+                  "source_label": "甲·仓库整页",
+                  "origin_label": "整页",
+                  "location": {
+                    "dom_path": "/html/body[1]/div[cyc-b]",
+                    "dom_parent": "body",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 1393
+                  }
+                },
+                "source": {
+                  "source_kind": "page",
+                  "source_id": "jia-page",
+                  "source_label": "甲·仓库整页",
+                  "origin_label": "整页"
+                }
+              },
+              {
+                "step": 4,
+                "kind": "note_ref",
+                "id": "cyc-a",
+                "role": "description",
+                "note_id": "cyc-a",
+                "ref": "cyc-a"
+              }
+            ],
+            "pending": {
+              "code": "cycle",
+              "reason": "引用链形成循环，无法到达唯一的终端正式说明，需人工待核",
+              "visible_chain": [
+                {
+                  "step": 1,
+                  "kind": "card",
+                  "id": "cycle-card",
+                  "repo": "jia",
+                  "role": "card",
+                  "ref": "cyc-a",
+                  "source_kind": "page",
+                  "source_id": "jia-page",
+                  "source_label": "甲·仓库整页",
+                  "origin_label": "整页"
+                },
+                {
+                  "step": 2,
+                  "kind": "note_ref",
+                  "id": "cyc-a",
+                  "role": "description",
+                  "note_id": "cyc-a",
+                  "ref": "cyc-b",
+                  "selected_candidate": {
+                    "candidate_id": "cyc-a-1",
+                    "note_id": "cyc-a",
+                    "repo": "jia",
+                    "status": "official",
+                    "formal": true,
+                    "stock": 9,
+                    "ref": "cyc-b",
+                    "text": "正式说明 cyc-a（甲整页）：库存 9；本说明继续引用 cyc-b。",
+                    "source_kind": "page",
+                    "source_id": "jia-page",
+                    "source_label": "甲·仓库整页",
+                    "origin_label": "整页",
+                    "location": {
+                      "dom_path": "/html/body[1]/div[cyc-a]",
+                      "dom_parent": "body",
+                      "dom_in_table": false,
+                      "authored_in_table": false,
+                      "region": "page-body",
+                      "region_label": "页面正文区域",
+                      "tag_offset": 1193
+                    }
+                  },
+                  "source": {
+                    "source_kind": "page",
+                    "source_id": "jia-page",
+                    "source_label": "甲·仓库整页",
+                    "origin_label": "整页"
+                  }
+                },
+                {
+                  "step": 3,
+                  "kind": "note_ref",
+                  "id": "cyc-b",
+                  "role": "description",
+                  "note_id": "cyc-b",
+                  "ref": "cyc-a",
+                  "selected_candidate": {
+                    "candidate_id": "cyc-b-1",
+                    "note_id": "cyc-b",
+                    "repo": "jia",
+                    "status": "official",
+                    "formal": true,
+                    "stock": 9,
+                    "ref": "cyc-a",
+                    "text": "正式说明 cyc-b（甲整页）：库存 9；本说明又指回 cyc-a，形成循环。",
+                    "source_kind": "page",
+                    "source_id": "jia-page",
+                    "source_label": "甲·仓库整页",
+                    "origin_label": "整页",
+                    "location": {
+                      "dom_path": "/html/body[1]/div[cyc-b]",
+                      "dom_parent": "body",
+                      "dom_in_table": false,
+                      "authored_in_table": false,
+                      "region": "page-body",
+                      "region_label": "页面正文区域",
+                      "tag_offset": 1393
+                    }
+                  },
+                  "source": {
+                    "source_kind": "page",
+                    "source_id": "jia-page",
+                    "source_label": "甲·仓库整页",
+                    "origin_label": "整页"
+                  }
+                },
+                {
+                  "step": 4,
+                  "kind": "note_ref",
+                  "id": "cyc-a",
+                  "role": "description",
+                  "note_id": "cyc-a",
+                  "ref": "cyc-a"
+                }
+              ],
+              "cycle_path": [
+                "cyc-a",
+                "cyc-b",
+                "cyc-a"
+              ],
+              "cycle": "cycle-card -> cyc-a -> cyc-b -> cyc-a"
+            },
+            "stock": null,
+            "stock_source": null,
+            "resolved_text": null,
+            "status": "pending_review",
+            "resolution": null,
+            "confirmed": false
+          },
+          {
+            "card_id": "s4",
+            "repo": "jia",
+            "repo_label": "甲",
+            "name": "s4 卡（甲）",
+            "card_text": "s4 卡（甲） 甲仓的同名卡 s4，引用甲表格中那份被移到表外、但仍属甲的正式 s4 说明。",
+            "data_stock_ref": "s4",
+            "release_prepared": false,
+            "source": {
+              "kind": "page",
+              "id": "jia-page",
+              "label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/section[s4]",
+              "dom_parent": "body",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 2285
+            },
+            "chain": [
+              {
+                "step": 1,
+                "kind": "card",
+                "id": "s4",
+                "repo": "jia",
+                "role": "card",
+                "ref": "s4",
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页",
+                "resolved": true
+              },
+              {
+                "step": 2,
+                "kind": "note_ref",
+                "id": "s4",
+                "role": "description",
+                "note_id": "s4",
+                "ref": null,
+                "selected_candidate": {
+                  "candidate_id": "jia-s4-in-table",
+                  "note_id": "s4",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 41,
+                  "ref": null,
+                  "text": "正式说明 s4（甲）：这份说明写在甲的表格标记内，html5lib 构树时按表格错位规则把它 foster 到 table 元素之外；它在来源归属上仍然属于甲的整页，库存 41。",
+                  "source_kind": "page",
+                  "source_id": "jia-page",
+                  "source_label": "甲·仓库整页",
+                  "origin_label": "整页",
+                  "location": {
+                    "dom_path": "/html/body[1]/main[1]/div[s4]",
+                    "dom_parent": "main",
+                    "dom_in_table": false,
+                    "authored_in_table": true,
+                    "region": "table-foster-outside",
+                    "region_label": "表内登记，构树后移到表外（来源仍属本仓）",
+                    "tag_offset": 1937
+                  }
+                },
+                "source": {
+                  "source_kind": "page",
+                  "source_id": "jia-page",
+                  "source_label": "甲·仓库整页",
+                  "origin_label": "整页"
+                }
+              }
+            ],
+            "pending": null,
+            "stock": 41,
+            "stock_source": {
+              "type": "note",
+              "repo": "jia",
+              "note_id": "s4",
+              "candidate_id": "jia-s4-in-table",
+              "source_id": "jia-page",
+              "source_kind": "page"
+            },
+            "resolved_text": "正式说明 s4（甲）：这份说明写在甲的表格标记内，html5lib 构树时按表格错位规则把它 foster 到 table 元素之外；它在来源归属上仍然属于甲的整页，库存 41。",
+            "status": "confirmed",
+            "resolution": "reference_chain",
+            "confirmed": true
+          },
+          {
+            "card_id": "frag-new-card",
+            "repo": "jia",
+            "repo_label": "甲",
+            "name": "片段新卡",
+            "card_text": "片段新卡 这张卡来自增量片段本身；出件出处应标记为该片段，而不是甲的整页。",
+            "data_stock_ref": "frag-note-1",
+            "release_prepared": false,
+            "source": {
+              "kind": "fragment",
+              "id": "jia-frag-release",
+              "label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02"
+            },
+            "source_kind": "fragment",
+            "source_id": "jia-frag-release",
+            "source_label": "甲·独立增量片段 F-02",
+            "origin_label": "片段·甲·独立增量片段 F-02",
+            "location": {
+              "dom_path": "/section[frag-new-card]",
+              "dom_parent": "DOCUMENT_FRAGMENT",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 743
+            },
+            "chain": [
+              {
+                "step": 1,
+                "kind": "card",
+                "id": "frag-new-card",
+                "repo": "jia",
+                "role": "card",
+                "ref": "frag-note-1",
+                "source_kind": "fragment",
+                "source_id": "jia-frag-release",
+                "source_label": "甲·独立增量片段 F-02",
+                "origin_label": "片段·甲·独立增量片段 F-02",
+                "resolved": true
+              },
+              {
+                "step": 2,
+                "kind": "note_ref",
+                "id": "frag-note-1",
+                "role": "description",
+                "note_id": "frag-note-1",
+                "ref": null,
+                "selected_candidate": {
+                  "candidate_id": "frag-note-1-1",
+                  "note_id": "frag-note-1",
+                  "repo": "jia",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 5,
+                  "ref": null,
+                  "text": "片段内正式说明 frag-note-1：库存 5，仅供片段新卡引用。",
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02",
+                  "location": {
+                    "dom_path": "/div[frag-note-1]",
+                    "dom_parent": "DOCUMENT_FRAGMENT",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 957
+                  }
+                },
+                "source": {
+                  "source_kind": "fragment",
+                  "source_id": "jia-frag-release",
+                  "source_label": "甲·独立增量片段 F-02",
+                  "origin_label": "片段·甲·独立增量片段 F-02"
+                }
+              }
+            ],
+            "pending": null,
+            "stock": 5,
+            "stock_source": {
+              "type": "note",
+              "repo": "jia",
+              "note_id": "frag-note-1",
+              "candidate_id": "frag-note-1-1",
+              "source_id": "jia-frag-release",
+              "source_kind": "fragment"
+            },
+            "resolved_text": "片段内正式说明 frag-note-1：库存 5，仅供片段新卡引用。",
+            "status": "confirmed",
+            "resolution": "reference_chain",
+            "confirmed": true
+          }
+        ]
+      },
+      {
+        "repo": "yi",
+        "label": "乙",
+        "name": "乙仓",
+        "card_count": 2,
+        "confirmed": 2,
+        "pending_review": 0,
+        "cards": [
+          {
+            "card_id": "s4",
+            "repo": "yi",
+            "repo_label": "乙",
+            "name": "s4 卡（乙）",
+            "card_text": "s4 卡（乙） 乙仓同名卡 s4 的卡面文字，与甲仓 s4 只是标识同名，内容和库存互不相同。",
+            "data_stock_ref": "s4",
+            "release_prepared": false,
+            "source": {
+              "kind": "page",
+              "id": "yi-page",
+              "label": "乙·仓库整页",
+              "origin_label": "整页"
+            },
+            "source_kind": "page",
+            "source_id": "yi-page",
+            "source_label": "乙·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/section[s4]",
+              "dom_parent": "body",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 221
+            },
+            "chain": [
+              {
+                "step": 1,
+                "kind": "card",
+                "id": "s4",
+                "repo": "yi",
+                "role": "card",
+                "ref": "s4",
+                "source_kind": "page",
+                "source_id": "yi-page",
+                "source_label": "乙·仓库整页",
+                "origin_label": "整页",
+                "resolved": true
+              },
+              {
+                "step": 2,
+                "kind": "note_ref",
+                "id": "s4",
+                "role": "description",
+                "note_id": "s4",
+                "ref": null,
+                "selected_candidate": {
+                  "candidate_id": "yi-s4-own",
+                  "note_id": "s4",
+                  "repo": "yi",
+                  "status": "official",
+                  "formal": true,
+                  "stock": 77,
+                  "ref": null,
+                  "text": "正式说明 s4（乙）：乙仓自有口径，库存 77；不是甲表格里那份库存 41 的 s4。",
+                  "source_kind": "page",
+                  "source_id": "yi-page",
+                  "source_label": "乙·仓库整页",
+                  "origin_label": "整页",
+                  "location": {
+                    "dom_path": "/html/body[1]/div[s4]",
+                    "dom_parent": "body",
+                    "dom_in_table": false,
+                    "authored_in_table": false,
+                    "region": "page-body",
+                    "region_label": "页面正文区域",
+                    "tag_offset": 424
+                  }
+                },
+                "source": {
+                  "source_kind": "page",
+                  "source_id": "yi-page",
+                  "source_label": "乙·仓库整页",
+                  "origin_label": "整页"
+                }
+              }
+            ],
+            "pending": null,
+            "stock": 77,
+            "stock_source": {
+              "type": "note",
+              "repo": "yi",
+              "note_id": "s4",
+              "candidate_id": "yi-s4-own",
+              "source_id": "yi-page",
+              "source_kind": "page"
+            },
+            "resolved_text": "正式说明 s4（乙）：乙仓自有口径，库存 77；不是甲表格里那份库存 41 的 s4。",
+            "status": "confirmed",
+            "resolution": "reference_chain",
+            "confirmed": true
+          },
+          {
+            "card_id": "yi-plain-01",
+            "repo": "yi",
+            "repo_label": "乙",
+            "name": "乙普通旧卡",
+            "card_text": "乙普通旧卡 乙仓没有引用的旧卡，照常使用卡面文字：库存 3。 库存 3",
+            "data_stock_ref": null,
+            "release_prepared": false,
+            "source": {
+              "kind": "page",
+              "id": "yi-page",
+              "label": "乙·仓库整页",
+              "origin_label": "整页"
+            },
+            "source_kind": "page",
+            "source_id": "yi-page",
+            "source_label": "乙·仓库整页",
+            "origin_label": "整页",
+            "location": {
+              "dom_path": "/html/body[1]/section[yi-plain-01]",
+              "dom_parent": "body",
+              "dom_in_table": false,
+              "authored_in_table": false,
+              "region": "page-body",
+              "region_label": "页面正文区域",
+              "tag_offset": 610
+            },
+            "chain": [
+              {
+                "step": 1,
+                "kind": "card",
+                "id": "yi-plain-01",
+                "repo": "yi",
+                "role": "card",
+                "ref": null,
+                "source_kind": "page",
+                "source_id": "yi-page",
+                "source_label": "乙·仓库整页",
+                "origin_label": "整页",
+                "resolved": true
+              }
+            ],
+            "pending": null,
+            "stock": 3,
+            "stock_source": {
+              "type": "card_face",
+              "card_id": "yi-plain-01",
+              "source_id": "yi-page"
+            },
+            "resolved_text": "乙普通旧卡 乙仓没有引用的旧卡，照常使用卡面文字：库存 3。 库存 3",
+            "status": "confirmed",
+            "resolution": "card_face",
+            "confirmed": true
+          }
+        ]
+      }
+    ],
+    "cards": [
+      {
+        "card_id": "old-ledger-01",
+        "repo": "jia",
+        "repo_label": "甲",
+        "name": "旧账本卡",
+        "card_text": "旧账本卡 旧卡面文字：年度盘点沿用卡面，库存 7 件；这张旧卡没有任何引用。 库存 7",
+        "data_stock_ref": null,
+        "release_prepared": false,
+        "source": {
+          "kind": "page",
+          "id": "jia-page",
+          "label": "甲·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "jia-page",
+        "source_label": "甲·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[old-ledger-01]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 224
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "old-ledger-01",
+            "repo": "jia",
+            "role": "card",
+            "ref": null,
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "resolved": true
+          }
+        ],
+        "pending": null,
+        "stock": 7,
+        "stock_source": {
+          "type": "card_face",
+          "card_id": "old-ledger-01",
+          "source_id": "jia-page"
+        },
+        "resolved_text": "旧账本卡 旧卡面文字：年度盘点沿用卡面，库存 7 件；这张旧卡没有任何引用。 库存 7",
+        "status": "confirmed",
+        "resolution": "card_face",
+        "confirmed": true
+      },
+      {
+        "card_id": "prep-a",
+        "repo": "jia",
+        "repo_label": "甲",
+        "name": "发布预备卡 A",
+        "card_text": "发布预备卡 A 甲仓新品 A，之前已准备发布；卡面只写品名，库存口径来自引用说明。",
+        "data_stock_ref": "dup-ref",
+        "release_prepared": true,
+        "source": {
+          "kind": "page",
+          "id": "jia-page",
+          "label": "甲·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "jia-page",
+        "source_label": "甲·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[prep-a]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 455
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "prep-a",
+            "repo": "jia",
+            "role": "card",
+            "ref": "dup-ref",
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "resolved": true
+          },
+          {
+            "step": 2,
+            "kind": "note_ref",
+            "id": "dup-ref",
+            "role": "description",
+            "note_id": "dup-ref",
+            "ref": null,
+            "selected_candidate": {
+              "candidate_id": "dup-ref-b",
+              "note_id": "dup-ref",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 26,
+              "ref": null,
+              "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+              "source_kind": "fragment",
+              "source_id": "jia-frag-release",
+              "source_label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02",
+              "location": {
+                "dom_path": "/div[dup-ref]",
+                "dom_parent": "DOCUMENT_FRAGMENT",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 494
+              }
+            },
+            "source": {
+              "source_kind": "fragment",
+              "source_id": "jia-frag-release",
+              "source_label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02"
+            }
+          }
+        ],
+        "pending": null,
+        "stock": 26,
+        "stock_source": {
+          "type": "note",
+          "repo": "jia",
+          "note_id": "dup-ref",
+          "candidate_id": "dup-ref-b",
+          "source_id": "jia-frag-release",
+          "source_kind": "fragment"
+        },
+        "resolved_text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+        "status": "confirmed",
+        "resolution": "reference_chain",
+        "confirmed": true
+      },
+      {
+        "card_id": "prep-b",
+        "repo": "jia",
+        "repo_label": "甲",
+        "name": "发布预备卡 B",
+        "card_text": "发布预备卡 B 甲仓新品 B，与预备卡 A 共同引用增量片段里的同一标识。",
+        "data_stock_ref": "dup-ref",
+        "release_prepared": true,
+        "source": {
+          "kind": "page",
+          "id": "jia-page",
+          "label": "甲·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "jia-page",
+        "source_label": "甲·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[prep-b]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 718
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "prep-b",
+            "repo": "jia",
+            "role": "card",
+            "ref": "dup-ref",
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "resolved": true
+          },
+          {
+            "step": 2,
+            "kind": "note_ref",
+            "id": "dup-ref",
+            "role": "description",
+            "note_id": "dup-ref",
+            "ref": null,
+            "selected_candidate": {
+              "candidate_id": "dup-ref-b",
+              "note_id": "dup-ref",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 26,
+              "ref": null,
+              "text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+              "source_kind": "fragment",
+              "source_id": "jia-frag-release",
+              "source_label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02",
+              "location": {
+                "dom_path": "/div[dup-ref]",
+                "dom_parent": "DOCUMENT_FRAGMENT",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 494
+              }
+            },
+            "source": {
+              "source_kind": "fragment",
+              "source_id": "jia-frag-release",
+              "source_label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02"
+            }
+          }
+        ],
+        "pending": null,
+        "stock": 26,
+        "stock_source": {
+          "type": "note",
+          "repo": "jia",
+          "note_id": "dup-ref",
+          "candidate_id": "dup-ref-b",
+          "source_id": "jia-frag-release",
+          "source_kind": "fragment"
+        },
+        "resolved_text": "正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。",
+        "status": "confirmed",
+        "resolution": "reference_chain",
+        "confirmed": true
+      },
+      {
+        "card_id": "cycle-card",
+        "repo": "jia",
+        "repo_label": "甲",
+        "name": "循环引用样例卡",
+        "card_text": "循环引用样例卡 这张卡进入一条说明互相引用的环，应当退回待核并给出可见链路。",
+        "data_stock_ref": "cyc-a",
+        "release_prepared": false,
+        "source": {
+          "kind": "page",
+          "id": "jia-page",
+          "label": "甲·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "jia-page",
+        "source_label": "甲·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[cycle-card]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 977
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "cycle-card",
+            "repo": "jia",
+            "role": "card",
+            "ref": "cyc-a",
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页"
+          },
+          {
+            "step": 2,
+            "kind": "note_ref",
+            "id": "cyc-a",
+            "role": "description",
+            "note_id": "cyc-a",
+            "ref": "cyc-b",
+            "selected_candidate": {
+              "candidate_id": "cyc-a-1",
+              "note_id": "cyc-a",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 9,
+              "ref": "cyc-b",
+              "text": "正式说明 cyc-a（甲整页）：库存 9；本说明继续引用 cyc-b。",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页",
+              "location": {
+                "dom_path": "/html/body[1]/div[cyc-a]",
+                "dom_parent": "body",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 1193
+              }
+            },
+            "source": {
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            }
+          },
+          {
+            "step": 3,
+            "kind": "note_ref",
+            "id": "cyc-b",
+            "role": "description",
+            "note_id": "cyc-b",
+            "ref": "cyc-a",
+            "selected_candidate": {
+              "candidate_id": "cyc-b-1",
+              "note_id": "cyc-b",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 9,
+              "ref": "cyc-a",
+              "text": "正式说明 cyc-b（甲整页）：库存 9；本说明又指回 cyc-a，形成循环。",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页",
+              "location": {
+                "dom_path": "/html/body[1]/div[cyc-b]",
+                "dom_parent": "body",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 1393
+              }
+            },
+            "source": {
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            }
+          },
+          {
+            "step": 4,
+            "kind": "note_ref",
+            "id": "cyc-a",
+            "role": "description",
+            "note_id": "cyc-a",
+            "ref": "cyc-a"
+          }
+        ],
+        "pending": {
+          "code": "cycle",
+          "reason": "引用链形成循环，无法到达唯一的终端正式说明，需人工待核",
+          "visible_chain": [
+            {
+              "step": 1,
+              "kind": "card",
+              "id": "cycle-card",
+              "repo": "jia",
+              "role": "card",
+              "ref": "cyc-a",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            {
+              "step": 2,
+              "kind": "note_ref",
+              "id": "cyc-a",
+              "role": "description",
+              "note_id": "cyc-a",
+              "ref": "cyc-b",
+              "selected_candidate": {
+                "candidate_id": "cyc-a-1",
+                "note_id": "cyc-a",
+                "repo": "jia",
+                "status": "official",
+                "formal": true,
+                "stock": 9,
+                "ref": "cyc-b",
+                "text": "正式说明 cyc-a（甲整页）：库存 9；本说明继续引用 cyc-b。",
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页",
+                "location": {
+                  "dom_path": "/html/body[1]/div[cyc-a]",
+                  "dom_parent": "body",
+                  "dom_in_table": false,
+                  "authored_in_table": false,
+                  "region": "page-body",
+                  "region_label": "页面正文区域",
+                  "tag_offset": 1193
+                }
+              },
+              "source": {
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页"
+              }
+            },
+            {
+              "step": 3,
+              "kind": "note_ref",
+              "id": "cyc-b",
+              "role": "description",
+              "note_id": "cyc-b",
+              "ref": "cyc-a",
+              "selected_candidate": {
+                "candidate_id": "cyc-b-1",
+                "note_id": "cyc-b",
+                "repo": "jia",
+                "status": "official",
+                "formal": true,
+                "stock": 9,
+                "ref": "cyc-a",
+                "text": "正式说明 cyc-b（甲整页）：库存 9；本说明又指回 cyc-a，形成循环。",
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页",
+                "location": {
+                  "dom_path": "/html/body[1]/div[cyc-b]",
+                  "dom_parent": "body",
+                  "dom_in_table": false,
+                  "authored_in_table": false,
+                  "region": "page-body",
+                  "region_label": "页面正文区域",
+                  "tag_offset": 1393
+                }
+              },
+              "source": {
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页"
+              }
+            },
+            {
+              "step": 4,
+              "kind": "note_ref",
+              "id": "cyc-a",
+              "role": "description",
+              "note_id": "cyc-a",
+              "ref": "cyc-a"
+            }
+          ],
+          "cycle_path": [
+            "cyc-a",
+            "cyc-b",
+            "cyc-a"
+          ],
+          "cycle": "cycle-card -> cyc-a -> cyc-b -> cyc-a"
+        },
+        "stock": null,
+        "stock_source": null,
+        "resolved_text": null,
+        "status": "pending_review",
+        "resolution": null,
+        "confirmed": false
+      },
+      {
+        "card_id": "s4",
+        "repo": "jia",
+        "repo_label": "甲",
+        "name": "s4 卡（甲）",
+        "card_text": "s4 卡（甲） 甲仓的同名卡 s4，引用甲表格中那份被移到表外、但仍属甲的正式 s4 说明。",
+        "data_stock_ref": "s4",
+        "release_prepared": false,
+        "source": {
+          "kind": "page",
+          "id": "jia-page",
+          "label": "甲·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "jia-page",
+        "source_label": "甲·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[s4]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 2285
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "s4",
+            "repo": "jia",
+            "role": "card",
+            "ref": "s4",
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页",
+            "resolved": true
+          },
+          {
+            "step": 2,
+            "kind": "note_ref",
+            "id": "s4",
+            "role": "description",
+            "note_id": "s4",
+            "ref": null,
+            "selected_candidate": {
+              "candidate_id": "jia-s4-in-table",
+              "note_id": "s4",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 41,
+              "ref": null,
+              "text": "正式说明 s4（甲）：这份说明写在甲的表格标记内，html5lib 构树时按表格错位规则把它 foster 到 table 元素之外；它在来源归属上仍然属于甲的整页，库存 41。",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页",
+              "location": {
+                "dom_path": "/html/body[1]/main[1]/div[s4]",
+                "dom_parent": "main",
+                "dom_in_table": false,
+                "authored_in_table": true,
+                "region": "table-foster-outside",
+                "region_label": "表内登记，构树后移到表外（来源仍属本仓）",
+                "tag_offset": 1937
+              }
+            },
+            "source": {
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            }
+          }
+        ],
+        "pending": null,
+        "stock": 41,
+        "stock_source": {
+          "type": "note",
+          "repo": "jia",
+          "note_id": "s4",
+          "candidate_id": "jia-s4-in-table",
+          "source_id": "jia-page",
+          "source_kind": "page"
+        },
+        "resolved_text": "正式说明 s4（甲）：这份说明写在甲的表格标记内，html5lib 构树时按表格错位规则把它 foster 到 table 元素之外；它在来源归属上仍然属于甲的整页，库存 41。",
+        "status": "confirmed",
+        "resolution": "reference_chain",
+        "confirmed": true
+      },
+      {
+        "card_id": "frag-new-card",
+        "repo": "jia",
+        "repo_label": "甲",
+        "name": "片段新卡",
+        "card_text": "片段新卡 这张卡来自增量片段本身；出件出处应标记为该片段，而不是甲的整页。",
+        "data_stock_ref": "frag-note-1",
+        "release_prepared": false,
+        "source": {
+          "kind": "fragment",
+          "id": "jia-frag-release",
+          "label": "甲·独立增量片段 F-02",
+          "origin_label": "片段·甲·独立增量片段 F-02"
+        },
+        "source_kind": "fragment",
+        "source_id": "jia-frag-release",
+        "source_label": "甲·独立增量片段 F-02",
+        "origin_label": "片段·甲·独立增量片段 F-02",
+        "location": {
+          "dom_path": "/section[frag-new-card]",
+          "dom_parent": "DOCUMENT_FRAGMENT",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 743
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "frag-new-card",
+            "repo": "jia",
+            "role": "card",
+            "ref": "frag-note-1",
+            "source_kind": "fragment",
+            "source_id": "jia-frag-release",
+            "source_label": "甲·独立增量片段 F-02",
+            "origin_label": "片段·甲·独立增量片段 F-02",
+            "resolved": true
+          },
+          {
+            "step": 2,
+            "kind": "note_ref",
+            "id": "frag-note-1",
+            "role": "description",
+            "note_id": "frag-note-1",
+            "ref": null,
+            "selected_candidate": {
+              "candidate_id": "frag-note-1-1",
+              "note_id": "frag-note-1",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 5,
+              "ref": null,
+              "text": "片段内正式说明 frag-note-1：库存 5，仅供片段新卡引用。",
+              "source_kind": "fragment",
+              "source_id": "jia-frag-release",
+              "source_label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02",
+              "location": {
+                "dom_path": "/div[frag-note-1]",
+                "dom_parent": "DOCUMENT_FRAGMENT",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 957
+              }
+            },
+            "source": {
+              "source_kind": "fragment",
+              "source_id": "jia-frag-release",
+              "source_label": "甲·独立增量片段 F-02",
+              "origin_label": "片段·甲·独立增量片段 F-02"
+            }
+          }
+        ],
+        "pending": null,
+        "stock": 5,
+        "stock_source": {
+          "type": "note",
+          "repo": "jia",
+          "note_id": "frag-note-1",
+          "candidate_id": "frag-note-1-1",
+          "source_id": "jia-frag-release",
+          "source_kind": "fragment"
+        },
+        "resolved_text": "片段内正式说明 frag-note-1：库存 5，仅供片段新卡引用。",
+        "status": "confirmed",
+        "resolution": "reference_chain",
+        "confirmed": true
+      },
+      {
+        "card_id": "s4",
+        "repo": "yi",
+        "repo_label": "乙",
+        "name": "s4 卡（乙）",
+        "card_text": "s4 卡（乙） 乙仓同名卡 s4 的卡面文字，与甲仓 s4 只是标识同名，内容和库存互不相同。",
+        "data_stock_ref": "s4",
+        "release_prepared": false,
+        "source": {
+          "kind": "page",
+          "id": "yi-page",
+          "label": "乙·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "yi-page",
+        "source_label": "乙·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[s4]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 221
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "s4",
+            "repo": "yi",
+            "role": "card",
+            "ref": "s4",
+            "source_kind": "page",
+            "source_id": "yi-page",
+            "source_label": "乙·仓库整页",
+            "origin_label": "整页",
+            "resolved": true
+          },
+          {
+            "step": 2,
+            "kind": "note_ref",
+            "id": "s4",
+            "role": "description",
+            "note_id": "s4",
+            "ref": null,
+            "selected_candidate": {
+              "candidate_id": "yi-s4-own",
+              "note_id": "s4",
+              "repo": "yi",
+              "status": "official",
+              "formal": true,
+              "stock": 77,
+              "ref": null,
+              "text": "正式说明 s4（乙）：乙仓自有口径，库存 77；不是甲表格里那份库存 41 的 s4。",
+              "source_kind": "page",
+              "source_id": "yi-page",
+              "source_label": "乙·仓库整页",
+              "origin_label": "整页",
+              "location": {
+                "dom_path": "/html/body[1]/div[s4]",
+                "dom_parent": "body",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 424
+              }
+            },
+            "source": {
+              "source_kind": "page",
+              "source_id": "yi-page",
+              "source_label": "乙·仓库整页",
+              "origin_label": "整页"
+            }
+          }
+        ],
+        "pending": null,
+        "stock": 77,
+        "stock_source": {
+          "type": "note",
+          "repo": "yi",
+          "note_id": "s4",
+          "candidate_id": "yi-s4-own",
+          "source_id": "yi-page",
+          "source_kind": "page"
+        },
+        "resolved_text": "正式说明 s4（乙）：乙仓自有口径，库存 77；不是甲表格里那份库存 41 的 s4。",
+        "status": "confirmed",
+        "resolution": "reference_chain",
+        "confirmed": true
+      },
+      {
+        "card_id": "yi-plain-01",
+        "repo": "yi",
+        "repo_label": "乙",
+        "name": "乙普通旧卡",
+        "card_text": "乙普通旧卡 乙仓没有引用的旧卡，照常使用卡面文字：库存 3。 库存 3",
+        "data_stock_ref": null,
+        "release_prepared": false,
+        "source": {
+          "kind": "page",
+          "id": "yi-page",
+          "label": "乙·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "yi-page",
+        "source_label": "乙·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[yi-plain-01]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 610
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "yi-plain-01",
+            "repo": "yi",
+            "role": "card",
+            "ref": null,
+            "source_kind": "page",
+            "source_id": "yi-page",
+            "source_label": "乙·仓库整页",
+            "origin_label": "整页",
+            "resolved": true
+          }
+        ],
+        "pending": null,
+        "stock": 3,
+        "stock_source": {
+          "type": "card_face",
+          "card_id": "yi-plain-01",
+          "source_id": "yi-page"
+        },
+        "resolved_text": "乙普通旧卡 乙仓没有引用的旧卡，照常使用卡面文字：库存 3。 库存 3",
+        "status": "confirmed",
+        "resolution": "card_face",
+        "confirmed": true
+      }
+    ],
+    "pending_cards": [
+      {
+        "card_id": "cycle-card",
+        "repo": "jia",
+        "repo_label": "甲",
+        "name": "循环引用样例卡",
+        "card_text": "循环引用样例卡 这张卡进入一条说明互相引用的环，应当退回待核并给出可见链路。",
+        "data_stock_ref": "cyc-a",
+        "release_prepared": false,
+        "source": {
+          "kind": "page",
+          "id": "jia-page",
+          "label": "甲·仓库整页",
+          "origin_label": "整页"
+        },
+        "source_kind": "page",
+        "source_id": "jia-page",
+        "source_label": "甲·仓库整页",
+        "origin_label": "整页",
+        "location": {
+          "dom_path": "/html/body[1]/section[cycle-card]",
+          "dom_parent": "body",
+          "dom_in_table": false,
+          "authored_in_table": false,
+          "region": "page-body",
+          "region_label": "页面正文区域",
+          "tag_offset": 977
+        },
+        "chain": [
+          {
+            "step": 1,
+            "kind": "card",
+            "id": "cycle-card",
+            "repo": "jia",
+            "role": "card",
+            "ref": "cyc-a",
+            "source_kind": "page",
+            "source_id": "jia-page",
+            "source_label": "甲·仓库整页",
+            "origin_label": "整页"
+          },
+          {
+            "step": 2,
+            "kind": "note_ref",
+            "id": "cyc-a",
+            "role": "description",
+            "note_id": "cyc-a",
+            "ref": "cyc-b",
+            "selected_candidate": {
+              "candidate_id": "cyc-a-1",
+              "note_id": "cyc-a",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 9,
+              "ref": "cyc-b",
+              "text": "正式说明 cyc-a（甲整页）：库存 9；本说明继续引用 cyc-b。",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页",
+              "location": {
+                "dom_path": "/html/body[1]/div[cyc-a]",
+                "dom_parent": "body",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 1193
+              }
+            },
+            "source": {
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            }
+          },
+          {
+            "step": 3,
+            "kind": "note_ref",
+            "id": "cyc-b",
+            "role": "description",
+            "note_id": "cyc-b",
+            "ref": "cyc-a",
+            "selected_candidate": {
+              "candidate_id": "cyc-b-1",
+              "note_id": "cyc-b",
+              "repo": "jia",
+              "status": "official",
+              "formal": true,
+              "stock": 9,
+              "ref": "cyc-a",
+              "text": "正式说明 cyc-b（甲整页）：库存 9；本说明又指回 cyc-a，形成循环。",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页",
+              "location": {
+                "dom_path": "/html/body[1]/div[cyc-b]",
+                "dom_parent": "body",
+                "dom_in_table": false,
+                "authored_in_table": false,
+                "region": "page-body",
+                "region_label": "页面正文区域",
+                "tag_offset": 1393
+              }
+            },
+            "source": {
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            }
+          },
+          {
+            "step": 4,
+            "kind": "note_ref",
+            "id": "cyc-a",
+            "role": "description",
+            "note_id": "cyc-a",
+            "ref": "cyc-a"
+          }
+        ],
+        "pending": {
+          "code": "cycle",
+          "reason": "引用链形成循环，无法到达唯一的终端正式说明，需人工待核",
+          "visible_chain": [
+            {
+              "step": 1,
+              "kind": "card",
+              "id": "cycle-card",
+              "repo": "jia",
+              "role": "card",
+              "ref": "cyc-a",
+              "source_kind": "page",
+              "source_id": "jia-page",
+              "source_label": "甲·仓库整页",
+              "origin_label": "整页"
+            },
+            {
+              "step": 2,
+              "kind": "note_ref",
+              "id": "cyc-a",
+              "role": "description",
+              "note_id": "cyc-a",
+              "ref": "cyc-b",
+              "selected_candidate": {
+                "candidate_id": "cyc-a-1",
+                "note_id": "cyc-a",
+                "repo": "jia",
+                "status": "official",
+                "formal": true,
+                "stock": 9,
+                "ref": "cyc-b",
+                "text": "正式说明 cyc-a（甲整页）：库存 9；本说明继续引用 cyc-b。",
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页",
+                "location": {
+                  "dom_path": "/html/body[1]/div[cyc-a]",
+                  "dom_parent": "body",
+                  "dom_in_table": false,
+                  "authored_in_table": false,
+                  "region": "page-body",
+                  "region_label": "页面正文区域",
+                  "tag_offset": 1193
+                }
+              },
+              "source": {
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页"
+              }
+            },
+            {
+              "step": 3,
+              "kind": "note_ref",
+              "id": "cyc-b",
+              "role": "description",
+              "note_id": "cyc-b",
+              "ref": "cyc-a",
+              "selected_candidate": {
+                "candidate_id": "cyc-b-1",
+                "note_id": "cyc-b",
+                "repo": "jia",
+                "status": "official",
+                "formal": true,
+                "stock": 9,
+                "ref": "cyc-a",
+                "text": "正式说明 cyc-b（甲整页）：库存 9；本说明又指回 cyc-a，形成循环。",
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页",
+                "location": {
+                  "dom_path": "/html/body[1]/div[cyc-b]",
+                  "dom_parent": "body",
+                  "dom_in_table": false,
+                  "authored_in_table": false,
+                  "region": "page-body",
+                  "region_label": "页面正文区域",
+                  "tag_offset": 1393
+                }
+              },
+              "source": {
+                "source_kind": "page",
+                "source_id": "jia-page",
+                "source_label": "甲·仓库整页",
+                "origin_label": "整页"
+              }
+            },
+            {
+              "step": 4,
+              "kind": "note_ref",
+              "id": "cyc-a",
+              "role": "description",
+              "note_id": "cyc-a",
+              "ref": "cyc-a"
+            }
+          ],
+          "cycle_path": [
+            "cyc-a",
+            "cyc-b",
+            "cyc-a"
+          ],
+          "cycle": "cycle-card -> cyc-a -> cyc-b -> cyc-a"
+        },
+        "stock": null,
+        "stock_source": null,
+        "resolved_text": null,
+        "status": "pending_review",
+        "resolution": null,
+        "confirmed": false
+      }
+    ],
+    "summary": {
+      "total_cards": 8,
+      "confirmed": 7,
+      "pending_review": 1,
+      "with_stock": 7,
+      "face_only_cards": 2,
+      "reference_resolved_cards": 5,
+      "pending_reasons": {
+        "cycle": 1
+      }
+    }
+  }
+}

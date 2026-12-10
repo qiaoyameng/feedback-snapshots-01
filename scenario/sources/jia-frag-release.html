@@ -1,0 +1,29 @@
+<!-- 甲的独立增量片段：发布增量片段 F-02（片段来源，不是整页） -->
+<section class="fragment-head" data-fragment-title="甲·独立增量片段 F-02">
+  <h2>甲仓增量片段 F-02</h2>
+  <p>本片段独立于甲的整页，有自己的标识与正式说明；片段内同一标识曾出现两份正式候选。</p>
+</section>
+
+<!-- 同一标识 dup-ref 的两份正式说明：在 t0 状态下同时可见、同为 official -->
+<div class="stock-note formal candidate" data-note-id="dup-ref"
+     data-candidate-id="dup-ref-a" data-status="official" data-stock="20">
+  正式说明 dup-ref · 候选一（甲增量片段 F-02）：早期发布库存口径，库存 20；
+  这份候选后来被暂时撤回（见 events/withdraw-dup-ref-a.json）。
+</div>
+
+<div class="stock-note formal candidate" data-note-id="dup-ref"
+     data-candidate-id="dup-ref-b" data-status="official" data-stock="26">
+  正式说明 dup-ref · 候选二（甲增量片段 F-02）：候选一撤回后实际有效的引用口径，库存 26。
+</div>
+
+<!-- 片段自带的新卡：只引用片段内另一条说明，与 dup-ref 这处变化无关 -->
+<section class="card fragment-card" data-card-id="frag-new-card"
+         data-card-name="片段新卡" data-stock-ref="frag-note-1">
+  <h2>片段新卡</h2>
+  <p class="card-face">这张卡来自增量片段本身；出件出处应标记为该片段，而不是甲的整页。</p>
+</section>
+
+<div class="stock-note formal" data-note-id="frag-note-1"
+     data-candidate-id="frag-note-1-1" data-status="official" data-stock="5">
+  片段内正式说明 frag-note-1：库存 5，仅供片段新卡引用。
+</div>

@@ -1,0 +1,51 @@
+{
+  "schema": "stock-ref-bundle/v1",
+  "question_id": "GSB1109-PERSONAL-63048",
+  "name": "甲/乙两仓卡片 data-stock-ref 引用核对（题面全场景）",
+  "repos": {
+    "jia": {"label": "甲", "name": "甲仓"},
+    "yi": {"label": "乙", "name": "乙仓"}
+  },
+  "sources": [
+    {
+      "id": "jia-page",
+      "repo": "jia",
+      "kind": "page",
+      "label": "甲·仓库整页",
+      "path": "sources/jia-page.html",
+      "order": 1
+    },
+    {
+      "id": "jia-frag-release",
+      "repo": "jia",
+      "kind": "fragment",
+      "label": "甲·独立增量片段 F-02",
+      "path": "sources/jia-frag-release.html",
+      "order": 2
+    },
+    {
+      "id": "yi-page",
+      "repo": "yi",
+      "kind": "page",
+      "label": "乙·仓库整页",
+      "path": "sources/yi-page.html",
+      "order": 3
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "id": "e-withdraw-dup-ref-a",
+      "type": "withdraw_candidate",
+      "repo": "jia",
+      "note_id": "dup-ref",
+      "candidate_id": "dup-ref-a",
+      "reason": "同一标识 dup-ref 的两份正式候选之一暂时撤回，实际有效的候选 dup-ref-b 恢复唯一引用",
+      "at": "2026-12-11T03:00:00+08:00"
+    }
+  ],
+  "states": {
+    "t0-duplicate": {"events": []},
+    "t1-withdrawn": {"events": [1]}
+  }
+}

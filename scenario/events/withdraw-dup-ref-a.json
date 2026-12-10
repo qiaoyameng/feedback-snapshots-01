@@ -1,0 +1,10 @@
+{
+  "seq": 1,
+  "id": "e-withdraw-dup-ref-a",
+  "type": "withdraw_candidate",
+  "repo": "jia",
+  "note_id": "dup-ref",
+  "candidate_id": "dup-ref-a",
+  "reason": "甲的独立增量片段中，dup-ref 的两份正式说明之一（dup-ref-a）暂时撤回；两张准备发布的甲卡共同引用该标识，需要仅重核受影响卡片。",
+  "at": "2026-12-11T03:00:00+08:00"
+}

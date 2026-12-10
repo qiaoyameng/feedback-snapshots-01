@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>乙仓 · 卡片库存引用整页</title>
+</head>
+<body>
+  <header>
+    <h1>乙仓仓库页面（整页）</h1>
+    <p>乙仓是另一个仓库命名空间；这里也有一张同名卡 s4，但对应的是乙自己的另一份 s4 说明。</p>
+  </header>
+
+  <section class="card" data-card-id="s4" data-card-name="s4 卡（乙）"
+           data-stock-ref="s4">
+    <h2>s4 卡（乙）</h2>
+    <p class="card-face">乙仓同名卡 s4 的卡面文字，与甲仓 s4 只是标识同名，内容和库存互不相同。</p>
+  </section>
+
+  <div class="stock-note formal" data-note-id="s4" data-candidate-id="yi-s4-own"
+       data-status="official" data-stock="77">
+    正式说明 s4（乙）：乙仓自有口径，库存 77；不是甲表格里那份库存 41 的 s4。
+  </div>
+
+  <section class="card plain-old-card" data-card-id="yi-plain-01"
+           data-card-name="乙普通旧卡">
+    <h2>乙普通旧卡</h2>
+    <p class="card-face">乙仓没有引用的旧卡，照常使用卡面文字：库存 3。</p>
+    <span class="stock" data-stock="3">库存 3</span>
+  </section>
+
+  <footer>乙仓整页结束</footer>
+</body>
+</html>
