@@ -27,6 +27,11 @@ files in the historical ``.xls`` format.
 Cell comments are available through ``Sheet.cell_note_map``. Hyperlinks are
 available through ``Sheet.hyperlink_list`` and ``Sheet.hyperlink_map``.
 
+Cell fills can be resolved through each workbook's own palette with
+``Sheet.cell_fill(rowx, colx)``.  For inspection workbooks which record
+results as fill colours, :mod:`xlrd.inspection` provides a versioned,
+traceable ledger and receipts; see :doc:`inspection`.
+
 The following are also not supported but will safely and reliably be ignored:
 
 *   Charts, Macros, Pictures, any other embedded object, **including** embedded worksheets.

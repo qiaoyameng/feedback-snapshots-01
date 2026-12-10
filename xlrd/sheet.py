@@ -458,6 +458,22 @@ class Sheet(BaseObject):
             self._xf_index_stats[3] += 1
             return 15
 
+    def cell_fill(self, rowx, colx):
+        """
+        Return a :class:`~xlrd.inspection.CellFill` describing the cell's
+        palette index and resolved RGB fill colour.
+
+        Requires ``open_workbook(..., formatting_info=True)``.
+
+        .. versionadded:: 2.1.0
+        """
+        from .inspection import resolve_cell_fill
+        return resolve_cell_fill(self.book, self, rowx, colx)
+
+    def cell_background(self, rowx, colx):
+        "Alias for :meth:`cell_fill`."
+        return self.cell_fill(rowx, colx)
+
     def row_len(self, rowx):
         """
         Returns the effective number of cells in the given row. For use with

@@ -58,6 +58,13 @@ xlrd.sheet
    :members:
    :exclude-members: Sheet
 
+xlrd.inspection
+----------------
+
+.. automodule:: xlrd.inspection
+   :members:
+   :exclude-members: Snapshot, ConclusionCollection, ConflictCollection
+
 xlrd.xldate
 -----------
 

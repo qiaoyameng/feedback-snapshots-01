@@ -1,6 +1,16 @@
 Changes
 =======
 
+2.1.0 (unreleased)
+------------------
+
+- Add :mod:`xlrd.inspection` for ingesting colour-coded inspection
+  conclusions from ``.xls`` workbooks.  Conclusions retain the workbook
+  digest, sheet, cell, palette index and resolved colour, and the rule set
+  revision that applied when the work order was observed.
+- Add ``Sheet.cell_fill(rowx, colx)`` to resolve a cell's fill through the
+  workbook palette.
+
 2.0.2 (14 June 2025)
 --------------------
 

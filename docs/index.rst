@@ -13,6 +13,7 @@ Details:
    dates.rst
    references.rst
    formatting.rst
+   inspection.rst
    on_demand.rst
    api.rst
 
