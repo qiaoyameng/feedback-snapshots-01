@@ -4,6 +4,12 @@
 > [!TIP]
 > **Upgrading?** The [SmarterCSV Upgrade Wizard](https://tilo.github.io/smarter_csv/upgrade_wizard.html) walks you through what (if anything) you need to change for your specific version. Most steps do not require any changes.
 
+## 1.19.1 (Unreleased)
+
+### New Features
+
+  - **Legacy single-line exchange format** (`SmarterCSV::Legacy`) — reads CSV records that must occupy exactly one physical line while their field values may contain newlines, backslashes, quotes, and commas. Fields use the legacy escape protocol (`\\`, `\n`, `\r`), and values are preserved verbatim (no whitespace stripping or numeric conversion). Records carry their original byte and line ranges; invalid escapes, unclosed quotes, and short rows become rejections with the same physical range. Streaming reads support checkpoints and resumption without re-delivering complete records, and `SmarterCSV::Legacy::Writer` emits one physical line per record. See [Legacy Single-Line Exchange](docs/legacy_exchange.md).
+
 ## 1.19.0 (2026-08-10)
 
 RSpec tests: **2,595 → 3,164** (+569 tests)

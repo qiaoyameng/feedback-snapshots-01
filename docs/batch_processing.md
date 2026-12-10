@@ -8,6 +8,7 @@
   * [The Basic Read API](./basic_read_api.md)
   * [The Basic Write API](./basic_write_api.md)
   * [**Batch Processing**](././batch_processing.md)
+  * [Legacy Single-Line Exchange](./legacy_exchange.md)
   * [Configuration Options](./options.md)
   * [Row and Column Separators](./row_col_sep.md)
   * [Header Transformations](./header_transformations.md)

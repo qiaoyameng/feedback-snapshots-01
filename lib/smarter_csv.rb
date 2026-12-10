@@ -18,6 +18,7 @@ require "smarter_csv/hash_transformations"
 require "smarter_csv/parser"
 require "smarter_csv/writer"
 require "smarter_csv/reader"
+require "smarter_csv/legacy"
 
 # load the C-extension:
 case RUBY_ENGINE
@@ -242,5 +243,53 @@ module SmarterCSV
         writer&.finalize
       end
     end
+  end
+
+  # Reads a legacy single-physical-line exchange stream.
+  #
+  # The outer format is CSV. Each field is then decoded with the legacy escape
+  # protocol: "\\\\" is a backslash, "\\n" is a line feed, and "\\r" is a carriage
+  # return. Values are preserved verbatim (no whitespace stripping, no numeric
+  # conversion), and every returned record carries its physical byte and line range.
+  #
+  # Invalid escapes, unclosed quotes, and short rows are rejected with a
+  # Rejection carrying the rejected record's physical range. With
+  # on_reject: :collect (the default for this entry point when a block is not
+  # used), processing continues with the next physical record.
+  #
+  # Examples:
+  #
+  #   rows = SmarterCSV.legacy_process('exchange.csv', columns: 3)
+  #   rows.each { |record| puts record.fields.inspect }
+  #
+  #   File.open('exchange.csv', 'rb') do |io|
+  #     SmarterCSV::Legacy::Reader.new(io, columns: 3, on_reject: :collect).each do |record|
+  #       use(record.fields, record.byte_range)
+  #     end
+  #   end
+  #
+  def self.legacy_process(input, options = {})
+    options = options.merge(on_reject: :collect) if options[:on_reject].nil?
+    Legacy::Reader.new(input, options).read_all
+  end
+
+  def self.legacy_each(input, options = {}, &block)
+    Legacy::Reader.new(input, options).each(&block)
+  end
+
+  def self.legacy_parse(line, options = {})
+    Legacy.parse_line(line, options)
+  end
+
+  def self.legacy_decode(value)
+    Legacy.decode(value)
+  end
+
+  def self.legacy_encode(value)
+    Legacy.encode(value)
+  end
+
+  def self.legacy_write(records, options = {})
+    Legacy.write(records, options)
   end
 end
