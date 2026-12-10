@@ -271,6 +271,7 @@ class DataElement:  # noqa: PLW1641
             | Callable[[str], BulkDataType]
             | None
         ) = None,
+        original_value: list[str] | None = None,
     ) -> "DataElement":
         """Return a :class:`DataElement` from a DICOM JSON Model attribute
         object.
@@ -305,7 +306,8 @@ class DataElement:  # noqa: PLW1641
         """
         # TODO: test wado-rs retrieve wrapper
         converter = JsonDataElementConverter(
-            dataset_class, tag, vr, value, value_key, bulk_data_uri_handler
+            dataset_class, tag, vr, value, value_key, bulk_data_uri_handler,
+            original_value,
         )
         elem_value = converter.get_element_values()
 
@@ -418,7 +420,46 @@ class DataElement:  # noqa: PLW1641
             json_element["Value"] = jsonrep.convert_to_python_number(
                 json_element["Value"], self.VR
             )
+            if self.VR == VR_.DS:
+                originals = self._json_original_ds_strings()
+                if originals is not None:
+                    json_element[jsonrep.ORIGINAL_VALUE_KEY] = originals
         return json_element
+
+    def _json_original_ds_strings(self) -> list[str | None] | None:
+        """Return the original **DS** decimal strings for JSON archiving.
+
+        The standard JSON "Value" is deliberately kept numeric.  This returns
+        the exact decimal text (with non-significant whitespace removed) that
+        created each value so it can be archived alongside the number under
+        :data:`~pydicom.jsonrep.ORIGINAL_VALUE_KEY`.  ``None`` is used for
+        explicitly empty entries so a zero value (``"0"``) and an empty entry
+        remain distinguishable.
+
+        Returns
+        ``None`` if no value was created from decimal text (for instance a
+        ``DS`` element built directly from ``int``/``float`` values), otherwise
+        the list of decimal strings with ``None`` for each explicitly empty
+        entry.
+        """
+        values = self.value if self.VM > 1 else [self.value]
+        originals: list[str | None] = []
+        has_original = False
+        for value in values:
+            original = getattr(value, "original_string", None)
+            if original is not None:
+                has_original = True
+                originals.append(str(original).strip())
+            elif value is None or value == "":
+                originals.append(None)
+            elif isinstance(value, pydicom.valuerep.DSclass):
+                originals.append(str(value))
+            else:
+                # Not created from text, so the numeric JSON value is already
+                # the best available representation.
+                return None
+
+        return originals if has_original else None
 
     def to_json(
         self,

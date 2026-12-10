@@ -15,6 +15,14 @@ if TYPE_CHECKING:  # pragma: no cover
 
 JSON_VALUE_KEYS = ("Value", "BulkDataURI", "InlineBinary")
 
+#: Non-standard JSON key used to preserve the exact DICOM **DS** text used to
+#: create the element.  The standard ``"Value"`` entry remains a JSON number
+#: so that ordinary DICOM JSON readers can still consume the archive, while
+#: the original decimal strings (including leading whitespace, exponent
+#: notation and explicit empty entries) stay recoverable.  The key survives
+#: an ordinary :func:`json.loads` / :func:`json.dumps` round trip.
+ORIGINAL_VALUE_KEY = "OriginalValue"
+
 
 def convert_to_python_number(value: Any, vr: str) -> Any:
     """When possible convert numeric-like values to either ints or floats
@@ -97,6 +105,7 @@ class JsonDataElementConverter:
         bulk_data_uri_handler: (
             BulkDataHandlerType | Callable[[str], BulkDataType] | None
         ) = None,
+        original_value: list[str] | None = None,
     ) -> None:
         """Create a new converter instance.
 
@@ -131,6 +140,7 @@ class JsonDataElementConverter:
         self.vr = vr
         self.value = value
         self.value_key = value_key
+        self.original_value = original_value
         self.bulk_data_element_handler: BulkDataHandlerType
 
         handler = bulk_data_uri_handler
@@ -169,7 +179,30 @@ class JsonDataElementConverter:
                 return empty_value_for_VR(self.vr)
 
             val = cast(list[ValueType], self.value)
-            element_value = [self.get_regular_element_value(v) for v in val]
+            if self.vr == VR.DS and self.original_value is not None:
+                if len(self.original_value) != len(val):
+                    raise ValueError(
+                        f"'{ORIGINAL_VALUE_KEY}' of data element '{self.tag}' "
+                        "must have the same number of entries as 'Value'"
+                    )
+
+                element_value = [
+                    self.get_ds_element_value(v, s)
+                    for v, s in zip(val, self.original_value)
+                ]
+            else:
+                element_value = [self.get_regular_element_value(v) for v in val]
+
+            if self.vr == VR.DS and self.original_value is not None:
+                # The original decimal strings must reach DataElement as text
+                # so that ``original_string`` survives (and empty/zero text
+                # stays distinguishable); converting them to float here would
+                # discard that information.
+                if len(element_value) == 1:
+                    return element_value[0]
+
+                return element_value
+
             if len(element_value) == 1 and self.vr != VR.SQ:
                 element_value = element_value[0]
 
@@ -216,6 +249,29 @@ class JsonDataElementConverter:
         raise ValueError(
             f"Unknown attribute name '{self.value_key}' for tag {self.tag}"
         )
+
+    def get_ds_element_value(self, value: ValueType, original: str) -> Any:
+        """Return a **DS** value using the archived original decimal string.
+
+        Parameters
+        ----------
+        value : None, str, int or float
+            The corresponding entry from the JSON "Value" list.
+        original : str
+            The decimal string archived in "OriginalValue".
+
+        Returns
+        -------
+        str or None
+            The original decimal string (stripped of surrounding whitespace),
+            or the empty value for an explicitly empty entry.
+        """
+        from pydicom.dataelem import empty_value_for_VR
+
+        if original is None or original.strip() == "":
+            return empty_value_for_VR(self.vr)
+
+        return original.strip()
 
     def get_regular_element_value(self, value: ValueType) -> Any:
         """Return a the data element value created from a json "Value" entry.

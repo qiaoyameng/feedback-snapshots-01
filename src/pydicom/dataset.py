@@ -3197,8 +3197,19 @@ class Dataset:  # noqa: PLW1641
             else:
                 value_key = unique_value_keys[0]
                 value = mapping[value_key]
+            original_value = mapping.get(jsonrep.ORIGINAL_VALUE_KEY)
+            if original_value is not None:
+                if vr != "DS" or value_key != "Value":
+                    # It's a pydicom extension that only applies to DS values
+                    original_value = None
+                elif not isinstance(original_value, list):
+                    raise ValueError(
+                        f"'{jsonrep.ORIGINAL_VALUE_KEY}' of data element "
+                        f"'{tag}' must be a list"
+                    )
             data_element = DataElement.from_json(
-                cls, tag, vr, value, value_key, bulk_data_uri_handler
+                cls, tag, vr, value, value_key, bulk_data_uri_handler,
+                original_value,
             )
             dataset.add(data_element)
         return dataset

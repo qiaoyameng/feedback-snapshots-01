@@ -95,3 +95,36 @@ or, if you need to also know the tag and the vr, in addition to the stored
   >>>     "00091002": {"vr": "OB", "BulkDataURI": "https://my.wado.org/123"}
   >>> }
   >>> ds = Dataset.from_json(json_data, bulk_data_uri_handler=bulk_data_reader)
+
+Preserving **DS** precision
+===========================
+
+The DICOM JSON Model represents **DS** values as JSON numbers.  That is fine
+for ordinary interchange, but a calibration archive may need the *exact*
+decimal text that was read from the source header: leading whitespace,
+exponent notation (``1.2300e2``), a long decimal (``1.2300000000000000001``),
+an explicit empty entry and a valid zero are all different source values.
+
+When a **DS** element was created from decimal strings, *pydicom* keeps the
+standard numeric ``"Value"`` and additionally writes an ``"OriginalValue"``
+list with the exact decimal strings (``None`` for an explicitly empty entry)::
+
+  >>> ds = Dataset()
+  >>> ds.add_new(0x00191001, "DS", ["  1.2300e2", "", "0"])
+  >>> ds.to_json_dict()
+  {'00191001': {'vr': 'DS', 'Value': [123.0, None, 0.0],
+                'OriginalValue': ['1.2300e2', None, '0']}}
+
+``"OriginalValue"`` is a *pydicom* extension; readers that don't understand it
+can ignore it.  On :meth:`Dataset.from_json` the original text is restored, so
+:class:`~pydicom.valuerep.DSfloat` / :class:`~pydicom.valuerep.DSdecimal`
+objects carry their ``original_string`` again and the element can be written
+back to native DICOM with the same DS text.  The extra key survives an
+ordinary :func:`json.loads` / :func:`json.dumps` round trip.  It is only added
+when at least one value was created from decimal text; elements built from
+numeric values are archived with the standard ``"Value"`` only.
+
+The :mod:`pydicom.calibration` module builds on this to archive a device
+header, evaluate multi-valued coefficients against per-coefficient tolerances
+and approved pairwise intervals, and deliver the same pair to two legacy
+terminals.

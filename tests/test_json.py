@@ -332,6 +332,62 @@ class TestDataSetToJson:
         ) in caplog.text
 
 
+class TestDSOriginalValueArchive:
+    """The archived original DS text must survive a JSON round trip."""
+
+    def test_original_ds_text_round_trip(self):
+        ds = Dataset()
+        ds.add_new(
+            0x00091001, "DS", ["  1.2300e2", "0.00", "", "1.2300000000000000001"]
+        )
+
+        json_model = json.loads(ds.to_json())
+        assert json_model["00091001"]["Value"] == [123.0, 0.0, None, 1.23]
+        assert json_model["00091001"]["OriginalValue"] == [
+            "1.2300e2",
+            "0.00",
+            None,
+            "1.2300000000000000001",
+        ]
+
+        restored = Dataset.from_json(json.dumps(json_model))
+        assert [str(v) for v in restored[0x00091001].value] == [
+            "1.2300e2",
+            "0.00",
+            "None",
+            "1.2300000000000000001",
+        ]
+        assert restored[0x00091001].value[2] is None
+        assert restored[0x00091001].VM == 4
+        assert restored[0x00091001].value[0] == 123
+
+    def test_zero_and_empty_are_distinguishable(self):
+        ds = Dataset()
+        ds.add_new(0x00091002, "DS", ["0", "", "0.0000"])
+
+        json_model = json.loads(ds.to_json())
+        assert json_model["00091002"]["Value"] == [0.0, None, 0.0]
+        assert json_model["00091002"]["OriginalValue"] == ["0", None, "0.0000"]
+
+        restored = Dataset.from_json(json_model)
+        assert [str(v) for v in restored[0x00091002].value] == [
+            "0",
+            "None",
+            "0.0000",
+        ]
+
+    def test_original_value_must_match_value_length(self):
+        json_model = {
+            "00091003": {
+                "vr": "DS",
+                "Value": [1.0, 2.0],
+                "OriginalValue": ["1"],
+            }
+        }
+        with pytest.raises(ValueError, match="same number of entries"):
+            Dataset.from_json(json_model)
+
+
 class TestEmptyJsonValues:
     @pytest.mark.parametrize("vr", ["DS", "IS"])
     @pytest.mark.parametrize("empty_value", ["", None])
