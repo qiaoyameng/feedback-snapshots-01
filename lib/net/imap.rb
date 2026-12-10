@@ -3792,6 +3792,9 @@ module Net
 
     # store name => [..., data]
     def record_untagged_response(resp)
+      if resp.data.is_a?(FetchStruct)
+        resp.data.instance_variable_set(:@source_response, resp)
+      end
       @responses[resp.name] << resp.data
       record_untagged_response_code resp
     end
@@ -4086,7 +4089,7 @@ module Net
         send_command(...)
         fetches    = clear_responses("FETCH")
         uidfetches = clear_responses("UIDFETCH")
-        uidfetches.any? ? uidfetches : fetches
+        FetchCollection.coalesce(uidfetches.any? ? uidfetches : fetches)
       end
     end
 

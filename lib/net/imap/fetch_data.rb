@@ -167,9 +167,18 @@ module Net
       # <tt>"BODY[#{part_nums.join(".")}]"</tt> or
       # <tt>"BODY[#{part_nums.join(".")}]<#{offset}>"</tt> from #attr.
       #
+      # When the part was fetched as several partial <tt>BODY[...]<offset></tt>
+      # responses, those fragments are assembled in offset order.
+      #
       # See also: #message, #header, #text, and #mime.
       def part(index, *subparts, offset: nil)
-        attr[body_section_attr([index, *subparts], offset: offset)]
+        part_numbers = [index, *subparts]
+        if offset
+          attr[body_section_attr(part_numbers, offset: offset)]
+        else
+          attr[body_section_attr(part_numbers)] ||
+            body_part(*part_numbers)&.content
+        end
       end
 
       # :call-seq:
@@ -497,6 +506,147 @@ module Net
       # The server must support the +OBJECTID+ extension
       # {[RFC8474]}[https://www.rfc-editor.org/rfc/rfc8474.html].
       def threadid; attr["THREADID"] end
+
+      # :call-seq: body_parts -> array of BodyPart
+      #
+      # Returns every MIME part in #bodystructure, annotated with its actual
+      # MIME part number.  Multiparts are not included; each leaf part is.
+      #
+      # MESSAGE/RFC822 and MESSAGE/GLOBAL parts are included, and their
+      # encapsulated parts are included after them using their nested part
+      # numbers.
+      #
+      # Returns an empty array when #bodystructure is not available.
+      #
+      # Related: #parts, #attachments, #body_part, BodyPart
+      def body_parts
+        body = bodystructure or return []
+        parts = []
+        BodyPart.each(body, fetch_data: self) { |part| parts << part }
+        parts
+      end
+      alias parts body_parts
+      alias mime_parts body_parts
+      alias all_parts body_parts
+
+      # :call-seq: each_part {|part| } -> self
+      #
+      # Yields each BodyPart in #bodystructure.  Returns an Enumerator when no
+      # block is given.
+      def each_part(&block)
+        return enum_for(__method__) unless block
+        body_parts.each(&block)
+        self
+      end
+
+      # :call-seq: body_part(*part_numbers) -> BodyPart or nil
+      #
+      # Returns the BodyPart with the given MIME part number path.
+      #
+      #   fetch_data.body_part(1, 2)       #=> BodyPart for part "1.2"
+      #   fetch_data.body_part("1.2")      #=> BodyPart for part "1.2"
+      #
+      # Returns nil when the part is not present in #bodystructure.
+      def body_part(*part_numbers)
+        part_numbers = part_numbers.flat_map { |part|
+          part.is_a?(String) ? part.split(".") : Array(part)
+        }.map { Integer(_1) }
+        return if part_numbers.empty?
+        body_parts.find { |part| part.part_numbers == part_numbers }
+      end
+      alias find_part body_part
+      alias get_part body_part
+
+      # :call-seq: attachments -> array of BodyPart
+      #
+      # Returns all of the body parts which have a Content-Disposition, a
+      # filename, or a Content-Type name parameter.
+      def attachments
+        body_parts.select(&:attachment?)
+      end
+      alias attachment_parts attachments
+
+      # :call-seq: merge(other) -> FetchStruct
+      #
+      # Returns a new FetchStruct with the attributes from +self+ and +other+
+      # combined.  Both structs must identify the same message: the same #uid
+      # for UIDFetchData, or the same #seqno for FetchData.
+      #
+      # Later attributes replace earlier values, but all of the original
+      # responses remain available from #sources.
+      def merge(other)
+        unless other.is_a?(FetchStruct)
+          raise TypeError, "expected a FetchStruct, got #{other.class}"
+        end
+        key_name = self.class.members.first
+        other_key_name = other.class.members.first
+        key = self[key_name]
+        other_key = other[other_key_name]
+        unless key_name == other_key_name && key == other_key
+          raise ArgumentError, "can't merge different messages: %p and %p" % [
+            key, other_key
+          ]
+        end
+        merged = (attr || {}).merge(other.attr || {})
+        result = self.class.new(key, merged)
+        combined_sources = sources + other.sources
+        result.instance_variable_set(:@sources, combined_sources.freeze)
+        result.instance_variable_set(:@source_response, response || other.response)
+        result
+      end
+      alias + merge
+      alias | merge
+
+      # :call-seq: sources -> array of FetchStruct
+      #
+      # Returns the original FETCH responses which contributed to this result.
+      # When the result has not been merged, this returns an array containing
+      # only +self+.
+      #
+      # See #merge, #merged?, #source_for, #sources_for.
+      def sources
+        @sources&.dup || [self]
+      end
+      alias receipts sources
+      alias evidence sources
+      alias provenance sources
+      alias origins sources
+      alias fetch_responses sources
+
+      # Returns the raw, parsed +UntaggedResponse+ for this FETCH result, when
+      # it was received from a server.  Returns nil for results that weren't
+      # parsed from a server response (for example, in unit tests).
+      def response
+        @source_response
+      end
+      alias source_response response
+      alias untagged_response response
+
+      # Returns the raw response text for this FETCH result, when available.
+      def raw_data
+        response&.raw_data
+      end
+
+      # Returns true when this result combines more than one FETCH response.
+      def merged?; sources.length > 1 end
+
+      # Returns the number of FETCH responses which contributed to this result.
+      def source_count; sources.length end
+
+      # Returns all source responses which contain +attr_name+ along with their
+      # values.  This preserves per-part evidence even when #attr has been
+      # coalesced.
+      def sources_for(attr_name)
+        sources.filter_map { |source|
+          next unless source.attr&.key?(attr_name)
+          [source, source.attr[attr_name]]
+        }
+      end
+
+      # Returns the first source response which contains +attr_name+.
+      def source_for(attr_name)
+        sources.find { |source| source.attr&.key?(attr_name) }
+      end
 
       private
 

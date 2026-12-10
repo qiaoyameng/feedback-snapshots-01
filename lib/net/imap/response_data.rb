@@ -4,11 +4,16 @@ module Net
   class IMAP < Protocol
     autoload :ESearchResult,    "#{__dir__}/esearch_result"
     autoload :FetchData,        "#{__dir__}/fetch_data"
+    autoload :FetchStruct,      "#{__dir__}/fetch_data"
     autoload :UIDFetchData,     "#{__dir__}/fetch_data"
     autoload :SearchResult,     "#{__dir__}/search_result"
     autoload :AppendUIDData,    "#{__dir__}/uidplus_data"
     autoload :CopyUIDData,      "#{__dir__}/uidplus_data"
     autoload :VanishedData,     "#{__dir__}/vanished_data"
+    autoload :FetchCollection,  "#{__dir__}/fetch_collection"
+    autoload :BodyPart,         "#{__dir__}/body_part"
+    autoload :AttachmentReceipt, "#{__dir__}/attachment"
+    autoload :AttachmentArchive, "#{__dir__}/attachment"
 
     # Net::IMAP::ContinuationRequest represents command continuation requests.
     #
@@ -880,6 +885,54 @@ module Net
     # BodyTypeMultipart:: for <tt>multipart/*</tt> parts
     #
     module BodyStructure
+
+      # Returns the content type as <tt>type/subtype</tt>.
+      def content_type
+        [media_type, subtype].compact.join("/")
+      end
+
+      # Returns the part's Content-Disposition parameters, or an empty hash.
+      def disposition_parameters
+        disposition&.param || {}
+      end
+
+      # Returns the part's Content-Type parameters, or an empty hash.
+      def content_type_parameters
+        respond_to?(:param) ? (param || {}) : {}
+      end
+      alias parameters content_type_parameters
+
+      # Returns the filename from Content-Disposition, or the Content-Type
+      # +name+ parameter.
+      def filename
+        disposition_parameters["FILENAME"] || content_type_parameters["NAME"]
+      end
+      alias name filename
+
+      # Returns true when this part has an attachment disposition or filename.
+      def attachment?
+        dsp = respond_to?(:disposition) ? disposition : nil
+        return false if dsp.nil? && filename.nil?
+        return true if dsp.nil?
+        dsp.dsp_type.nil? || dsp.dsp_type.casecmp?("attachment")
+      end
+      alias attachment attachment?
+
+      # Returns this part's Content-Language tags as an array.  Language tags
+      # are not inherited from an enclosing part.
+      def language_tags
+        case respond_to?(:language) ? language : nil
+        in nil       then []
+        in Array     then language.map(&:to_s)
+        in String    then [language.to_s]
+        end
+      end
+
+      # Returns true when this part's declared size is zero.
+      def empty?
+        respond_to?(:size) && size == 0
+      end
+      alias empty_body? empty?
     end
 
     # Net::IMAP::BodyTypeBasic represents basic body structures of messages and
