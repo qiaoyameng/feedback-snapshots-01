@@ -27,6 +27,34 @@ RSpec.describe HTTParty::Response do
     end
   end
 
+  describe "provenance" do
+    it "reports the address recorded on the Net::HTTP response" do
+      @response_object.instance_variable_set(:@uri, URI('http://example.com/final.csv'))
+
+      expect(@response.uri.to_s).to eq('http://example.com/final.csv')
+      expect(@response.url).to eq(@response.uri)
+    end
+
+    it "falls back to the request's last address" do
+      @request_object.last_uri = URI('http://example.com/fallback.csv')
+      @response_object.instance_variable_set(:@uri, nil)
+
+      expect(@response.uri.to_s).to eq('http://example.com/fallback.csv')
+    end
+
+    it "strips parameters from the media type actually served" do
+      @response_object['content-type'] = 'text/csv; charset=utf-8'
+
+      expect(@response.media_type).to eq('text/csv')
+    end
+
+    it "falls back to the requested format when no Content-Type was sent" do
+      @request_object.options[:format] = :csv
+
+      expect(@response.media_type).to eq('text/csv')
+    end
+  end
+
   describe "initialization" do
     it "should set the Net::HTTP Response" do
       expect(@response.response).to eq(@response_object)

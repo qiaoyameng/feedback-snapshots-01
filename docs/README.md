@@ -7,6 +7,8 @@ Makes http fun again!
 - [File Uploads (Multipart)](#file-uploads-multipart)
 - [Working with SSL](#working-with-ssl)
 - [Timeouts and Retries](#timeouts-and-retries)
+- [Response Provenance](#response-provenance)
+- [Daily Report CSV](#daily-report-csv)
 
 ## Parsing JSON
 If the response Content Type is `application/json`, HTTParty will parse the response and return Ruby objects such as a hash or array. The default behavior for parsing JSON will return keys as strings. This can be suppressed with the `format` option. To get hash keys as symbols:
@@ -255,3 +257,49 @@ class Client
   default_options[:max_retries] = 0
 end
 ```
+
+## Response Provenance
+
+After following redirects, the response exposes the address and media type that actually produced the body:
+
+```ruby
+response = HTTParty.get('https://example.com/start.csv')
+response.uri         # => #<URI::HTTP https://example.com/final.csv>
+response.url         # alias for #uri
+response.media_type  # => "text/csv" (parameters like charset are dropped)
+```
+
+The same `uri` and `media_type` are available on the fragments passed to a streaming block, and a redirect fragment reports the address of the redirect itself, not the target:
+
+```ruby
+HTTParty.get('https://example.com/start.csv', stream_body: true) do |fragment|
+  puts fragment.code, fragment.uri, fragment.media_type
+end
+```
+
+## Daily Report CSV
+
+`HTTParty::DailyReport` reads a report that must carry `store,qty,note`, with `qty` a non-negative integer. It accepts either entry point — one downloaded body or a sequence of streamed fragments — and separates rows that are safe to preview from the final ledger:
+
+```ruby
+report = HTTParty::DailyReport.get('https://example.com/report.csv')
+report.state      # => :published, :waiting, :pending or :quarantined
+report.rows       # final account, only populated when :published
+report.preview_rows  # rows already verified, even while waiting
+report.header     # header the server sent, e.g. ["store", "qty"] when short
+
+streamed = HTTParty::DailyReport.new
+HTTParty.get('https://example.com/report.csv', stream_body: true) do |fragment|
+  streamed << fragment
+end
+streamed.finish
+```
+
+Rows are previewable once their record boundary is complete. They only enter `rows` after `finish` confirms the full body and its trailing record. States are:
+
+- `:waiting` — more bytes are expected; `preview_rows` may already hold complete rows.
+- `:published` — the body ended cleanly; `rows` is final. A header-only body publishes zero rows.
+- `:pending` — no report body arrived, for example an HTML `200` notification or a non-success status; it is listed in `pending` for a later fetch.
+- `:quarantined` — the body is malformed (for example an unterminated quoted field or a header without all required columns). The whole item needs reconciliation; `preview_rows` from before the error remain available, and `header` shows what arrived.
+
+A redirect body is never read as report data, so replaying a delivery through a redirect cannot double-count rows. After an aborted stream, feed the resent bytes to the same report: matching rows keep their original `origin` and are not added again, while a conflicting row quarantines the item.

@@ -46,6 +46,26 @@ module HTTParty
       response.http_version
     end
 
+    # Address that actually produced the body, after any redirects.
+    # @return [URI::Generic, Addressable::URI, nil]
+    def uri
+      value = response.respond_to?(:uri) ? response.uri : nil
+      value || (request.last_uri if request.respond_to?(:last_uri))
+    end
+    alias_method :url, :uri
+
+    # Media type that was in effect for the body, without parameters.
+    # Falls back to the request's :format when the server sent no usable
+    # Content-Type, so callers can tell what the body was parsed as.
+    # @return [String, nil]
+    def media_type
+      Mimetype.extract(response['content-type']) || Mimetype.for_format(format)
+    end
+
+    def format
+      request.format
+    end
+
     def tap
       yield self
       self

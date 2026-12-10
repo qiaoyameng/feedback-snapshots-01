@@ -11,10 +11,12 @@ require 'httparty/version'
 require 'httparty/connection_adapter'
 require 'httparty/logger/logger'
 require 'httparty/request/body'
+require 'httparty/mimetype'
 require 'httparty/response_fragment'
 require 'httparty/decompressor'
 require 'httparty/text_encoder'
 require 'httparty/headers_processor'
+require 'httparty/daily_report'
 
 # @see HTTParty::ClassMethods
 module HTTParty

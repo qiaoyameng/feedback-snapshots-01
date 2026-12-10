@@ -169,6 +169,7 @@ module HTTParty
 
       begin
         self.last_response = current_http.request(@raw_request) do |http_response|
+          attach_response_uri(http_response)
           if block
             chunks = []
 
@@ -181,6 +182,8 @@ module HTTParty
             chunked_body = chunks.join
           end
         end
+
+        attach_response_uri
 
         handle_host_redirection if response_redirects?
         result = handle_unauthorized(&block)
@@ -489,6 +492,21 @@ module HTTParty
 
     def decompress(body, encoding)
       Decompressor.new(body, encoding).decompress
+    end
+
+    # Record the URL that actually produced this response. Net::HTTP leaves
+    # Response#uri unset, and #uri resolves redirects lazily, so the address
+    # is captured once the request for this hop has been set up.
+    def attach_response_uri(http_response = last_response)
+      uri = resolved_response_uri
+      http_response.uri = uri if uri && http_response.respond_to?(:uri=)
+      http_response
+    end
+
+    def resolved_response_uri
+      uri
+    rescue StandardError
+      @last_uri
     end
 
     def encode_text(text, content_type)
