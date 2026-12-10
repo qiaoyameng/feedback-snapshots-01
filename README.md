@@ -53,3 +53,41 @@ Please do not submit issues and PRs that aim to introduce RuboCop in this reposi
 The gem is available as open source under the terms of [Ruby's license](COPYING) or the [2-Clause BSD License](LICENSE.txt).
 
 See [COPYING](COPYING) and [LICENSE.txt](LICENSE.txt) for details.
+
+## Archive
+
+`CSV::Archive` is an opt-in layer for device archive scrolls. It leaves
+regular CSV parsing and generation unchanged.
+
+```ruby
+records = CSV::Archive.read(
+  scroll,
+  headers: ["id", "note", "count"],
+  types: ["identifier", "text", "integer"],
+  identity: "id",
+)
+record = records.first
+record.identity          #=> "007" (leading zeros preserved)
+record["count"]          #=> 7
+record.quoted            #=> [true, true, false]
+record.byte_range        #=> 0...scroll.bytesize
+record.fields[1].raw     #=> "\"note\""
+```
+
+A record whose quoted note is still open at the end of the available bytes
+stays pending. Complete it with a page that starts at the confirmed boundary:
+
+```ruby
+reader = CSV::Archive.reader(headers: ["id", "note", "count"],
+                             types: ["identifier", "text", "integer"],
+                             identity: "id")
+reader.feed(scroll)
+record = reader.next_record
+reader.continue(CSV::Archive.page(body, offset: reader.pending.offset,
+                                  prefix: "tail", receipt: record.receipt))
+```
+
+A page with the wrong position or a non-matching prefix raises
+`CSV::Archive::MismatchError`, which reports the original scroll offset and
+line number. `CSV::Archive::Emitter` emits each confirmed record once, so a
+reorder or a recovery never sends a confirmed record again.
