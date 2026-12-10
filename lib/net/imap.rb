@@ -402,6 +402,7 @@ module Net
   #
   # - #greeting: The server's initial untagged response.
   # - #connection_state: Returns the connection state.
+  # - #selected_uidvalidity: The UIDVALIDITY of the selected mailbox.
   # - #disconnected?: True if the connection has been closed.
   # - #tls_verified?: Returns whether TLS is used and #host has been verified.
   # - #tls_connected?: Returns +true+ after TLS negotiation has completed.
@@ -687,7 +688,17 @@ module Net
   # - Updates #fetch and #uid_fetch with the +changedsince+ modifier and
   #   +MODSEQ+ FetchData attribute.
   # - Updates #store and #uid_store with the +unchangedsince+ modifier and adds
-  #   the +MODIFIED+ ResponseCode to the tagged response.
+  #   StoreResult#modified, from the +MODIFIED+ ResponseCode in the tagged
+  #   response.
+  #
+  # ==== RFC7162: +QRESYNC+
+  # - Updates #select and #examine with the +qresync+ parameter, which requests
+  #   <tt>VANISHED (EARLIER)</tt> responses for cached messages that were
+  #   removed, and verifies UIDVALIDITY when it is given.
+  # - Updates #uid_fetch with the +vanished+ parameter, which requests
+  #   <tt>VANISHED (EARLIER)</tt> responses while resynchronizing a range of
+  #   messages, and adds FetchResult#vanished.
+  # - Updates #enable with the +QRESYNC+ parameter.
   #
   # ==== RFC7888: <tt>LITERAL+</tt>
   # - Literal strings smaller than Config#max_non_synchronizing_literal bytes
@@ -952,6 +963,8 @@ module Net
     autoload :SASL,                   "#{dir}/sasl"
     autoload :SASLAdapter,            "#{dir}/sasl_adapter"
     autoload :SequenceSet,            "#{dir}/sequence_set"
+    autoload :StoreResult,            "#{dir}/store_result"
+    autoload :FetchResult,            "#{dir}/fetch_result"
     autoload :StringPrep,             "#{dir}/stringprep"
 
     include MonitorMixin
@@ -1250,6 +1263,7 @@ module Net
       @enabled = Set.new
       @tls_connected = @tls_verified = false
       @connection_state = ConnectionState::NotAuthenticated.new
+      @selected_uidvalidity = nil
 
       # Client Protocol Receiver
       @parser = ResponseParser.new(config: @config)
@@ -1821,15 +1835,31 @@ module Net
     # the +condstore+ keyword parameter may be used.
     #   imap.select("mbox", condstore: true)
     #   modseq = imap.responses("HIGHESTMODSEQ", &:last)
-    def select(mailbox, condstore: false)
-      args = ["SELECT", mailbox]
-      args << ["CONDSTORE"] if condstore
-      synchronize do
-        state_unselected! # implicitly closes current mailbox
-        @responses.clear
-        send_command(*args)
-          .tap do state_selected! end
-      end
+    #
+    # When +QRESYNC+ has been enabled, the +qresync+ keyword parameter
+    # requests a quick resynchronization:
+    #   imap.select("mbox", qresync: {uidvalidity: uidvalidity, modseq: modseq,
+    #                                 known_uids: known_uids})
+    # The server then returns <tt>VANISHED (EARLIER)</tt>
+    # {VanishedData}[rdoc-ref:VanishedData] for those +known_uids+ that were
+    # permanently removed since +modseq+, and changed flags (and other changed
+    # data) for the messages that remain.  Only the affected messages need to
+    # be reconciled with the client's cache.
+    #
+    # The +uidvalidity+ is the UIDVALIDITY of the mailbox that the client
+    # remembers.  Before +select+ returns, it is compared with the
+    # +UIDVALIDITY+ which the server reports.  When they differ,
+    # UIDValidityMismatchError is raised: numeric UIDs from a mailbox with a
+    # different UIDVALIDITY may refer to different messages (or nothing at
+    # all), so the client's cached state is invalid for the newly selected
+    # mailbox and must be discarded.
+    #
+    # +qresync+ may also be +true+, which requests QRESYNC without any
+    # remembered UIDs.
+    #
+    # Related: #examine, #uid_fetch, #enable
+    def select(mailbox, condstore: false, qresync: nil)
+      select_or_examine("SELECT", mailbox, condstore:, qresync:)
     end
 
     # Sends a {EXAMINE command [IMAP4rev1 §6.3.2]}[https://www.rfc-editor.org/rfc/rfc3501#section-6.3.2]
@@ -1841,14 +1871,44 @@ module Net
     # exist or is for some reason non-examinable.
     #
     # Related: #select
-    def examine(mailbox, condstore: false)
-      args = ["EXAMINE", mailbox]
-      args << ["CONDSTORE"] if condstore
+    def examine(mailbox, condstore: false, qresync: nil)
+      select_or_examine("EXAMINE", mailbox, condstore:, qresync:)
+    end
+
+    def select_or_examine(cmd, mailbox, condstore:, qresync:)
+      args = [cmd, mailbox]
+      args << select_modifiers(condstore:, qresync:)
       synchronize do
         state_unselected! # implicitly closes current mailbox
         @responses.clear
-        send_command(*args)
-          .tap do state_selected! end
+        send_command(*args).tap do
+          # Record the newly selected mailbox first: the server _did_ select it,
+          # even when the UIDVALIDITY check fails below.
+          remember_uidvalidity!
+          state_selected!
+          check_uidvalidity!(qresync)
+        end
+      end
+    end
+
+    def remember_uidvalidity!
+      uidvalidity = @responses["UIDVALIDITY"]&.last
+      @selected_uidvalidity = uidvalidity if uidvalidity
+    end
+
+    # The UIDVALIDITY of the currently selected mailbox, as reported by the
+    # server's SELECT or EXAMINE response.
+    #
+    # Returns +nil+ when no mailbox is selected, or when the server did not
+    # report a UIDVALIDITY (e.g. a UIDNOTSTICKY mailbox).
+    #
+    # This value must be preserved across sessions so it can be passed to
+    # #select or #examine as <tt>qresync: {uidvalidity: ...}</tt>.  When it
+    # differs from the UIDVALIDITY reported for a newly selected mailbox, any
+    # cached message state must be discarded.
+    def selected_uidvalidity
+      synchronize do
+        @selected_uidvalidity if connection_state.to_sym == :selected
       end
     end
 
@@ -2962,12 +3022,21 @@ module Net
     # returned instead of FetchData.
     #
     # Otherwise, #uid_fetch is updated by extensions in the same way as #fetch.
+    #
+    # +vanished+ may be used with +changedsince+ to request +VANISHED+
+    # (EARLIER) responses for messages that were removed since +changedsince+.
+    # This is the QRESYNC resynchronization _fetch_: it reports the messages
+    # that no longer exist, so cached state can be discarded for only the
+    # affected messages.  See
+    # {[RFC7162 §3.2.4]}[https://www.rfc-editor.org/rfc/rfc7162.html#section-3.2.4].
+    #
+    # Requires the +QRESYNC+ capability to have been enabled.
     def uid_fetch(...)
       fetch_internal("UID FETCH", ...)
     end
 
     # :call-seq:
-    #   store(set, attr, value, unchangedsince: nil) -> array of FetchData
+    #   store(set, attr, value, unchangedsince: nil) -> StoreResult
     #
     # Sends a {STORE command [IMAP4rev1 §6.4.6]}[https://www.rfc-editor.org/rfc/rfc3501#section-6.4.6]
     # to alter data associated with messages in the mailbox, in particular their
@@ -2987,19 +3056,24 @@ module Net
     #
     # +unchangedsince+ is an optional integer mod-sequence.  It prohibits any
     # changes to messages with +mod-sequence+ greater than the specified
-    # +unchangedsince+ value.  A SequenceSet of any messages that fail this
-    # check will be returned in a +MODIFIED+ ResponseCode.
+    # +unchangedsince+ value.  Any messages that fail this check will be
+    # returned in a +MODIFIED+ ResponseCode.  See StoreResult#modified.
     #
-    # The return value is an array of FetchData.
+    # The return value is a StoreResult: an Array of FetchData for the messages
+    # that the server changed, with StoreResult#modified containing the
+    # messages that it refused to change because of +unchangedsince+.
     #
     # Related: #uid_store
     #
     # ==== For example:
     #
-    #   p imap.store(6..8, "+FLAGS", [:Deleted])
-    #   #=> [#<Net::IMAP::FetchData seqno=6, attr={"FLAGS"=>[:Seen, :Deleted]}>,
-    #        #<Net::IMAP::FetchData seqno=7, attr={"FLAGS"=>[:Seen, :Deleted]}>,
-    #        #<Net::IMAP::FetchData seqno=8, attr={"FLAGS"=>[:Seen, :Deleted]}>]
+    #   result = imap.store(6..8, "+FLAGS", [:Deleted])
+    #   result.each {|data| ... } # FetchData for messages 6, 7, and 8
+    #   result.modified          #=> SequenceSet.empty, when all were changed
+    #
+    #   result = imap.store(6..8, "+FLAGS", [:Deleted], unchangedsince: 8)
+    #   result.modified          #=> Net::IMAP::SequenceSet["7,8"], when only
+    #                            #   message 6 was changed
     #
     # ==== Capabilities
     #
@@ -3017,7 +3091,7 @@ module Net
     end
 
     # :call-seq:
-    #   uid_store(set, attr, value, unchangedsince: nil) -> array of FetchData (or UIDFetchData)
+    #   uid_store(set, attr, value, unchangedsince: nil) -> StoreResult
     #
     # Sends a {UID STORE command [IMAP4rev1 §6.4.8]}[https://www.rfc-editor.org/rfc/rfc3501#section-6.4.8]
     # to alter data associated with messages in the mailbox, in particular their
@@ -3241,16 +3315,14 @@ module Net
     #   See {[RFC7162 §3.1]}[https://www.rfc-editor.org/rfc/rfc7162.html#section-3.1].
     #
     # [+QRESYNC+ {[RFC7162]}[https://www.rfc-editor.org/rfc/rfc7162.html]]
-    #   *NOTE:* Enabling QRESYNC will replace +EXPUNGE+ with +VANISHED+, but
-    #   the extension arguments to #select, #examine, and #uid_fetch are not
-    #   supported yet.
-    #
     #   Adds quick resynchronization options to #select, #examine, and
     #   #uid_fetch.  +QRESYNC+ _must_ be explicitly enabled before using any of
     #   the extension's command parameters.  All +EXPUNGE+ responses will be
     #   replaced with +VANISHED+ responses.  Enabling +QRESYNC+ implicitly
     #   enables +CONDSTORE+ as well.
     #   See {[RFC7162 §3.2]}[https://www.rfc-editor.org/rfc/rfc7162.html#section-3.2].
+    #
+    #   <em>*NOTE:* Enabling QRESYNC will replace +EXPUNGE+ with +VANISHED+.</em>
     #
     # [+:utf8+ --- an alias for <tt>"UTF8=ACCEPT"</tt>]
     #
@@ -4041,9 +4113,77 @@ module Net
       end
     end
 
-    def fetch_internal(cmd, set, attr, mod = nil, partial: nil, changedsince: nil)
+    # Builds the parenthesized list of SELECT/EXAMINE modifiers, or +nil+.
+    #
+    # +qresync+ may be:
+    # * +true+ --- request QRESYNC without any remembered UIDs.
+    # * A Hash of QRESYNC parameters:
+    #   [+uidvalidity+] The expected UIDVALIDITY.  When given (together with
+    #     +modseq+), it is checked against the untagged UIDVALIDITY response,
+    #     and UIDValidityMismatchError is raised on a mismatch.
+    #   [+modseq+] The highest mod-sequence the client has seen.
+    #   [+known_uids+] (optional) A sequence-set containing the UIDs that the
+    #     client already knows about.
+    def select_modifiers(condstore:, qresync:)
+      modifiers = []
+      modifiers << "CONDSTORE" if condstore
+      return nil if (qresync.nil? || qresync == false) && modifiers.empty?
+      modifiers << "CONDSTORE" unless modifiers.any?
+      modifiers << qresync_parameter(qresync) unless qresync == false
+      modifiers
+    end
+
+    def qresync_parameter(qresync)
+      case qresync
+      when nil, false, true
+        "QRESYNC"
+      when Hash
+        if qresync.key?(:known_uids) && !qresync.key?(:uidvalidity)
+          raise ArgumentError, "qresync known_uids requires uidvalidity"
+        end
+        if qresync.key?(:uidvalidity) != qresync.key?(:modseq)
+          raise ArgumentError, "qresync uidvalidity and modseq must be given together"
+        end
+        return "QRESYNC" unless qresync.key?(:uidvalidity)
+        params = ["QRESYNC"]
+        params << Integer(qresync[:uidvalidity]) << Integer(qresync[:modseq])
+        if qresync.key?(:known_uids)
+          params << SequenceSet[qresync[:known_uids]]
+        end
+        params
+      else
+        raise TypeError, "qresync must be true, false, nil, or a Hash"
+      end
+    end
+
+    # Verifies the UIDVALIDITY of the newly selected mailbox, before any cached
+    # state may be applied to it.
+    #
+    # When the mailbox has a different UIDVALIDITY than the QRESYNC parameter
+    # expects, UIDValidityMismatchError is raised.  The caller must discard any
+    # cached message state for the old mailbox: numeric UIDs from the old
+    # mailbox may refer to different messages (or nothing at all) in the new
+    # one.
+    #
+    # When the QRESYNC parameter is <tt>true</tt>, or when no +uidvalidity+ is
+    # given, the UIDVALIDITY is not checked by the client.
+    def check_uidvalidity!(qresync)
+      return unless qresync.is_a?(Hash)
+      expected = qresync[:uidvalidity]
+      return unless expected
+      actual = @responses["UIDVALIDITY"]&.last
+      unless actual && Integer(actual) == Integer(expected)
+        raise UIDValidityMismatchError.new(expected, actual)
+      end
+    end
+
+    def fetch_internal(cmd, set, attr, mod = nil, partial: nil,
+                       changedsince: nil, vanished: nil)
       if partial && !cmd.start_with?("UID ")
         raise ArgumentError, "partial can only be used with uid_fetch"
+      end
+      if vanished && cmd != "UID FETCH"
+        raise ArgumentError, "vanished can only be used with uid_fetch"
       end
       set = SequenceSet[set]
       mod in nil | Array or
@@ -4057,6 +4197,10 @@ module Net
         mod ||= []
         mod << "CHANGEDSINCE" << Integer(changedsince)
       end
+      if vanished
+        mod ||= []
+        mod << "VANISHED"
+      end
       case attr
       when String then
         attr = RawData.new(attr)
@@ -4068,7 +4212,11 @@ module Net
 
       args = [cmd, set, attr]
       args << mod if mod
-      send_command_returning_fetch_results(*args)
+      if vanished
+        send_command_returning_fetch_results_and_vanished(*args)
+      else
+        send_command_returning_fetch_results(*args)
+      end
     end
 
     def store_internal(cmd, set, attr, flags, unchangedsince: nil)
@@ -4076,7 +4224,35 @@ module Net
       args = [SequenceSet.new(set)]
       args << ["UNCHANGEDSINCE", Integer(unchangedsince)] if unchangedsince
       args << attr << flags
-      send_command_returning_fetch_results(cmd, *args)
+      fetch_results, modified = send_command_returning_store_results(cmd, *args)
+      StoreResult.new(fetch_results, modified: modified)
+    end
+
+    def send_command_returning_store_results(cmd, *args)
+      synchronize do
+        clear_responses("FETCH")
+        clear_responses("UIDFETCH")
+        clear_responses("MODIFIED")
+        tagged = send_command(cmd, *args)
+        fetches    = clear_responses("FETCH")
+        uidfetches = clear_responses("UIDFETCH")
+        modified   = extract_modified(tagged)
+        [uidfetches.any? ? uidfetches : fetches, modified]
+      end
+    end
+
+    # The +MODIFIED+ response code is normally sent on the tagged response, so
+    # it is not recorded with the untagged responses.  It may also be sent
+    # untagged, which is recorded and must be cleared by the command that
+    # produced it.
+    #
+    # Returns SequenceSet.empty when the server sent no +MODIFIED+ code.
+    def extract_modified(tagged)
+      modified = Array(clear_responses("MODIFIED")).reject(&:nil?)
+      if (code = tagged&.data&.code) && code.name.casecmp?("MODIFIED")
+        modified << code.data
+      end
+      modified.reduce(SequenceSet.empty) {|set, uids| set | uids }
     end
 
     def send_command_returning_fetch_results(...)
@@ -4087,6 +4263,24 @@ module Net
         fetches    = clear_responses("FETCH")
         uidfetches = clear_responses("UIDFETCH")
         uidfetches.any? ? uidfetches : fetches
+      end
+    end
+
+    # Like #send_command_returning_fetch_results, but also returns the
+    # +VANISHED (EARLIER)+ responses caused by the command.
+    def send_command_returning_fetch_results_and_vanished(...)
+      synchronize do
+        clear_responses("FETCH")
+        clear_responses("UIDFETCH")
+        clear_responses("VANISHED")
+        send_command(...)
+        fetches    = clear_responses("FETCH")
+        uidfetches = clear_responses("UIDFETCH")
+        vanished   = clear_responses("VANISHED")
+        FetchResult.new(
+          uidfetches.any? ? uidfetches : fetches,
+          vanished: vanished,
+        )
       end
     end
 
@@ -4182,6 +4376,7 @@ module Net
 
     def state_unselected!
       synchronize do
+        @selected_uidvalidity = nil
         state_authenticated! if connection_state.to_sym == :selected
       end
     end

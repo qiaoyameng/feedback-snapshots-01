@@ -17,6 +17,26 @@ module Net
     class DataFormatError < Error
     end
 
+    # Error raised when a mailbox's +UIDVALIDITY+ does not match the value
+    # expected by a QRESYNC resynchronization.
+    #
+    # {[RFC7162 §3.2.5.2]}[https://www.rfc-editor.org/rfc/rfc7162.html#section-3.2.5.2]
+    # requires the client to discard all cached UID state when the mailbox's
+    # +UIDVALIDITY+ has changed.  UIDs from the old mailbox may refer to
+    # different messages (or even the same numeric UID may refer to a different
+    # message) in the new mailbox, so the old state must never be applied to
+    # the new mailbox.
+    class UIDValidityMismatchError < Error
+      attr_reader :expected, :actual
+
+      def initialize(expected, actual, msg = nil, ...)
+        @expected = expected
+        @actual   = actual
+        msg ||= "UIDVALIDITY mismatch: expected %p, got %p" % [expected, actual]
+        super(msg, ...)
+      end
+    end
+
     # Error raised when the socket cannot be read, due to a Config limit.
     class ResponseReadError < Error
     end

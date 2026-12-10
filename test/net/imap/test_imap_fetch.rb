@@ -107,4 +107,58 @@ class IMAPFetchTest < Net::IMAP::TestCase
     end
   end
 
+  test "#uid_fetch with vanished" do
+    with_fake_server select: "inbox",
+                     extensions: %i[QRESYNC] do |server, imap|
+      server.on("UID FETCH") do |resp|
+        resp.untagged("VANISHED (EARLIER) 102,104")
+        resp.untagged("101 UIDFETCH (FLAGS (\\Seen) MODSEQ (9))")
+        resp.done_ok
+      end
+      fetched = imap.uid_fetch 101..105, %w[FLAGS MODSEQ],
+                               changedsince: 8, vanished: true
+      assert_instance_of Net::IMAP::FetchResult, fetched
+      assert_equal [101], fetched.map(&:uid)
+      assert_equal [Net::IMAP::VanishedData["102,104", true]],
+                   fetched.vanished
+      assert_equal Net::IMAP::SequenceSet["102,104"], fetched.vanished_uids
+      assert_equal("RUBY0002 UID FETCH 101:105 (FLAGS MODSEQ) " \
+                   "(CHANGEDSINCE 8 VANISHED)",
+                   server.commands.pop.raw.strip)
+    end
+  end
+
+  test "#uid_fetch with vanished and no removals" do
+    with_fake_server select: "inbox",
+                     extensions: %i[QRESYNC] do |server, imap|
+      server.on("UID FETCH", &:done_ok)
+      fetched = imap.uid_fetch 101..105, %w[FLAGS],
+                               changedsince: 8, vanished: true
+      assert_instance_of Net::IMAP::FetchResult, fetched
+      assert_empty fetched
+      assert_equal [], fetched.vanished
+      assert_equal Net::IMAP::SequenceSet.empty, fetched.vanished_uids
+    end
+  end
+
+  test "#vanished is only allowed with uid_fetch" do
+    with_fake_server select: "inbox" do |_, imap|
+      assert_raise(ArgumentError) do
+        imap.fetch 1.., %w[FLAGS], changedsince: 8, vanished: true
+      end
+    end
+  end
+
+  test "#vanished_uid_fetch uses UIDFETCH responses, not FETCH" do
+    with_fake_server select: "inbox",
+                     extensions: %i[QRESYNC] do |server, imap|
+      server.on("UID FETCH") do |resp|
+        resp.untagged("101 UIDFETCH (FLAGS (\\Seen))")
+        resp.done_ok
+      end
+      fetched = imap.uid_fetch 101, %w[FLAGS], changedsince: 8, vanished: true
+      assert_instance_of Net::IMAP::UIDFetchData, fetched.first
+    end
+  end
+
 end

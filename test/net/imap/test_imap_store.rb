@@ -80,4 +80,61 @@ class IMAPStoreTest < Net::IMAP::TestCase
     end
   end
 
+  test "#store returns StoreResult with an empty modified set" do
+    with_fake_server select: "inbox" do |server, imap|
+      server.on("STORE") do |resp|
+        resp.untagged("123 FETCH (UID 1111 FLAGS (\\Seen))")
+        resp.done_ok
+      end
+      result = imap.store 123, "+FLAGS", %i[Seen]
+      assert_instance_of Net::IMAP::StoreResult, result
+      assert_equal Net::IMAP::SequenceSet.empty, result.modified
+      refute result.rejected?
+      assert result.complete?
+      assert_equal [123], result.map(&:seqno)
+    end
+  end
+
+  test "#store reports the MODIFIED response code" do
+    with_fake_server select: "inbox" do |server, imap|
+      server.on("STORE") do |resp|
+        resp.untagged("123 FETCH (UID 1111 FLAGS (\\Seen))")
+        resp.done_ok code: "MODIFIED 456"
+      end
+      result = imap.store [123, 456], "+FLAGS", %i[Seen], unchangedsince: 8
+      assert_instance_of Net::IMAP::StoreResult, result
+      assert_equal Net::IMAP::SequenceSet["456"], result.modified
+      assert result.rejected?
+      refute result.complete?
+      assert_equal [123], result.map(&:seqno)
+    end
+  end
+
+  test "#uid_store reports the MODIFIED response code" do
+    with_fake_server select: "inbox" do |server, imap|
+      server.on("UID STORE") do |resp|
+        resp.untagged("1111 UIDFETCH (FLAGS (\\Seen))")
+        resp.done_ok code: "MODIFIED 2222"
+      end
+      result = imap.uid_store [1111, 2222], "+FLAGS", %i[Seen],
+                               unchangedsince: 8
+      assert_instance_of Net::IMAP::StoreResult, result
+      assert_equal Net::IMAP::SequenceSet["2222"], result.modified
+      assert_equal [1111], result.map(&:uid)
+    end
+  end
+
+  test "#store clears stale MODIFIED responses" do
+    with_fake_server select: "inbox" do |server, imap|
+      server.on("STORE", &:done_ok)
+      imap.store 123, "+FLAGS", %i[Seen], unchangedsince: 8
+      server.on("STORE") do |resp|
+        resp.untagged("123 FETCH (UID 1111 FLAGS (\\Seen))")
+        resp.done_ok
+      end
+      result = imap.store 123, "+FLAGS", %i[Seen]
+      assert_equal Net::IMAP::SequenceSet.empty, result.modified
+    end
+  end
+
 end
