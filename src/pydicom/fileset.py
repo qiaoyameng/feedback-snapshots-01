@@ -1,6 +1,7 @@
 # Copyright 2008-2020 pydicom authors. See LICENSE file for details.
 """DICOM File-set handling."""
 
+from collections import Counter
 from collections.abc import Iterator, Iterable, Callable
 import copy
 import os
@@ -71,6 +72,53 @@ _FIRST_OFFSET = "OffsetOfTheFirstDirectoryRecordOfTheRootDirectoryEntity"
 _NEXT_OFFSET = "OffsetOfTheNextDirectoryRecord"
 _LOWER_OFFSET = "OffsetOfReferencedLowerLevelDirectoryEntity"
 _LAST_OFFSET = "OffsetOfTheLastDirectoryRecordOfTheRootDirectoryEntity"
+
+
+def _unlink(path: str | os.PathLike) -> None:
+    """Delete `path` if it exists."""
+    try:
+        Path(path).unlink()
+    except FileNotFoundError:
+        pass
+
+
+class _StageDict(dict):
+    """A staging dictionary keyed by the unique identity of each record.
+
+    More than one directory record may reference the same SOP Instance, so
+    the *SOP Instance UID* cannot be used to identify a staged record.
+    ``__contains__`` and item access still accept a *SOP Instance UID* so
+    that callers can query the staging by instance UID.
+    """
+
+    def __contains__(self, key: object) -> bool:
+        if super().__contains__(key):
+            return True
+
+        return any(
+            getattr(ii, "SOPInstanceUID", None) == key for ii in self.values()
+        )
+
+    def __getitem__(self, key: Any) -> Any:
+        try:
+            return super().__getitem__(key)
+        except KeyError:
+            for item_key, instance in self.items():
+                if getattr(instance, "SOPInstanceUID", None) == key:
+                    return super().__getitem__(item_key)
+
+            raise
+
+    def __delitem__(self, key: Any) -> None:
+        try:
+            super().__delitem__(key)
+        except KeyError:
+            for item_key, instance in self.items():
+                if getattr(instance, "SOPInstanceUID", None) == key:
+                    super().__delitem__(item_key)
+                    return
+
+            raise
 
 
 def generate_filename(
@@ -750,7 +798,13 @@ class FileInstance:
         self._flags = Flags()
         self._apply_stage("x")
         self._stage_path: Path | None = None
+        self._shared_source: Path | None = None
         self.node = node
+
+    @property
+    def _stage_key(self) -> str:
+        """Return a unique key for the instance's directory record."""
+        return f"{self.node._offset}:{self._uuid}"
 
     def _apply_stage(self, flag: str) -> None:
         """Apply staging to the instance.
@@ -994,8 +1048,8 @@ class FileSet:
         # For tracking changes to the File-set
         self._stage: dict[str, Any] = {
             "t": TemporaryDirectory(),
-            "+": {},  # instances staged for addition
-            "-": {},  # instances staged for removal
+            "+": _StageDict(),  # instances staged for addition
+            "-": _StageDict(),  # instances staged for removal
             "~": False,  # instances staged for moving
             "^": False,  # a File-set Identification module element has changed
         }
@@ -1088,7 +1142,7 @@ class FileSet:
         self._tree.add(node)
 
         # Save the dataset to the stage
-        self._stage["+"][instance.SOPInstanceUID] = instance
+        self._stage["+"][instance._stage_key] = instance
         self._instances.append(instance)
         instance._apply_stage("+")
         ds.save_as(instance.path, enforce_file_format=True)
@@ -1215,7 +1269,7 @@ class FileSet:
         self._tree.add(leaf)
 
         # Save the dataset to the stage
-        self._stage["+"][instance.SOPInstanceUID] = instance
+        self._stage["+"][instance._stage_key] = instance
         self._instances.append(instance)
         instance._apply_stage("+")
         ds.save_as(instance.path, enforce_file_format=True)
@@ -1234,8 +1288,8 @@ class FileSet:
         self._charset = None
 
         # Clean and reset the stage
-        self._stage["+"] = {}
-        self._stage["-"] = {}
+        self._stage["+"] = _StageDict()
+        self._stage["-"] = _StageDict()
         self._stage["~"] = False
         self._stage["^"] = False
         self._stage["t"].cleanup()
@@ -1967,10 +2021,10 @@ class FileSet:
             raise ValueError("No such instance in the File-set")
 
         # If staged for addition, no longer add
-        if instance.SOPInstanceUID in self._stage["+"]:
+        if dict.__contains__(self._stage["+"], instance._stage_key):
             leaf = instance.node
             del leaf.parent[leaf]
-            del self._stage["+"][instance.SOPInstanceUID]
+            del self._stage["+"][instance._stage_key]
             # Delete file from stage
             try:
                 Path(instance.path).unlink()
@@ -1980,9 +2034,9 @@ class FileSet:
             self._instances.remove(instance)
 
         # Stage for removal if not already done
-        elif instance.SOPInstanceUID not in self._stage["-"]:
+        elif not dict.__contains__(self._stage["-"], instance._stage_key):
             instance._apply_stage("-")
-            self._stage["-"][instance.SOPInstanceUID] = instance
+            self._stage["-"][instance._stage_key] = instance
             self._instances.remove(instance)
 
     def __str__(self) -> str:
@@ -2158,12 +2212,19 @@ class FileSet:
 
         # Remove the removals - must be first because the File IDs will be
         #   incorrect with the removals still in the tree
+        removed_paths = []
         for instance in self._stage["-"].values():
-            try:
-                Path(instance.path).unlink()
-            except FileNotFoundError:
-                pass
+            removed_paths.append(self._file_id_path(instance.node))
             self._tree.remove(instance.node)
+
+        # Only delete source files that are no longer referenced by any of
+        #   the remaining records (a file may be shared by several records)
+        remaining_paths = {
+            self._file_id_path(ii.node) for ii in self if not ii.for_addition
+        }
+        for file_id in removed_paths:
+            if file_id and file_id not in remaining_paths:
+                _unlink(self.root_path / file_id)
 
         if use_existing and not major_change:
             with open(p, "wb") as fp:
@@ -2182,33 +2243,80 @@ class FileSet:
         fin = {
             self._file_id_path(ii.node)
             for ii in self
-            if ii.SOPInstanceUID not in self._stage["+"]
+            if not dict.__contains__(self._stage["+"], ii._stage_key)
         }
         collisions = fout & fin
         for instance in [
             ii for ii in self if self._file_id_path(ii.node) in collisions
         ]:
-            self._stage["+"][instance.SOPInstanceUID] = instance
+            self._stage["+"][instance._stage_key] = instance
             instance._apply_stage("+")
             shutil.copyfile(
                 root / cast(Path, self._file_id_path(instance.node)),
                 instance.path,
             )
 
-        for instance in self:
-            dst = root / instance.FileID
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            fn: Callable
-            src: Path | str
-            if instance.SOPInstanceUID in self._stage["+"]:
-                src = instance.path
-                fn = shutil.copyfile
-            else:
-                src = root / cast(Path, self._file_id_path(instance.node))
-                fn = shutil.move
+        # Track the source path for each record so a source file shared by
+        #   multiple records is handled correctly
+        source_paths = {ii._stage_key: self._file_id_path(ii.node) for ii in self}
+        shared_paths = {
+            file_id
+            for file_id, count in Counter(source_paths.values()).items()
+            if file_id is not None and count > 1
+        }
 
-            fn(os.fspath(src), os.fspath(dst))
-            instance.node._record.ReferencedFileID = instance.FileID.split(os.path.sep)
+        # Copy shared sources to the stage first so a destination can't
+        #   overwrite the source before the other records use it
+        shared_stage: dict[Path, Path] = {}
+        for instance in self:
+            key = instance._stage_key
+            if dict.__contains__(self._stage["+"], key):
+                continue
+
+            source = source_paths[key]
+            if source not in shared_paths:
+                continue
+
+            if source not in shared_stage:
+                staged = self._stage["path"] / f"shared-{uuid.uuid4()}"
+                shutil.copyfile(root / cast(Path, source), staged)
+                shared_stage[cast(Path, source)] = staged
+
+            instance._shared_source = shared_stage[cast(Path, source)]
+
+        try:
+            for instance in self:
+                dst = root / instance.FileID
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                key = instance._stage_key
+                fn: Callable
+                src: Path | str
+                if dict.__contains__(self._stage["+"], key):
+                    src = instance.path
+                    fn = shutil.copyfile
+                elif instance._shared_source is not None:
+                    src = instance._shared_source
+                    fn = shutil.copyfile
+                else:
+                    src = root / cast(Path, source_paths[key])
+                    fn = shutil.move
+
+                fn(os.fspath(src), os.fspath(dst))
+                instance.node._record.ReferencedFileID = instance.FileID.split(
+                    os.path.sep
+                )
+        finally:
+            for instance in self:
+                if instance._shared_source is not None:
+                    _unlink(instance._shared_source)
+                    instance._shared_source = None
+
+        # The original shared sources are no longer referenced after the
+        #   move - remove them unless they've become a new destination
+        destinations = {Path(ii.FileID) for ii in self}
+        for source in shared_paths:
+            if source not in destinations:
+                _unlink(root / source)
 
         # Create the DICOMDIR file
         with open(p, "wb") as fp:

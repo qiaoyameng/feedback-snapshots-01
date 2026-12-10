@@ -70,6 +70,11 @@ Fixes
 * Make float data elements with `NaN` value compare as equal - this is semantically better suited
   then the mathematical comparison, where `NaN != NaN` (:issue:`2273`)
 * Fixed fileset-uid-property-annotation with Python 3.14 (:issue:`2358`)
+* Fixed :class:`~pydicom.fileset.FileSet` losing track of records when more than one
+  directory record references the same *SOP Instance UID*, and fixed
+  :meth:`~pydicom.fileset.FileSet.write` failing when several records reference the
+  same file. Each record is now staged independently and shared files are only
+  moved or removed once.
 * Fixed :meth:`~pydicom.dataset.Dataset.compress` silently producing byte swapped pixel
   data when the source dataset uses *Explicit VR Big Endian* (:issue:`2340`).
 * Fixed :func:`~pydicom.pixels.apply_voi` and :func:`~pydicom.pixels.apply_modality_lut`

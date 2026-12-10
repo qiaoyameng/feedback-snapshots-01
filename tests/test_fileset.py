@@ -1612,6 +1612,82 @@ class TestFileSet:
         ids = set([ii.FileID for ii in fs])
         assert len(fs._instances) == len(ids)
 
+    def test_shared_reference(self, dicomdir_copy, tdir):
+        """Test records sharing a SOP Instance UID are staged separately."""
+        tdir, ds = dicomdir_copy
+        fs = FileSet(ds)
+        first = fs.find(
+            SOPInstanceUID="1.3.6.1.4.1.5962.1.1.0.0.0.1196527414.5534.0.11"
+        )[0]
+        second = [
+            ii for ii in fs if ii.ReferencedFileID == ["77654033", "CR2", "6247"]
+        ][0]
+        # Different file, same *SOP Instance UID*
+        second.node._record.ReferencedSOPInstanceUIDInFile = first.SOPInstanceUID
+        second.node._record.ReferencedSOPClassUIDInFile = first.SOPClassUID
+        second.node._record.ReferencedTransferSyntaxUIDInFile = first.TransferSyntaxUID
+        assert 2 == len(fs.find(SOPInstanceUID=first.SOPInstanceUID))
+
+        # Removing one record must not remove the other
+        fs.remove(second)
+        assert 1 == len(fs.find(SOPInstanceUID=first.SOPInstanceUID))
+        assert first in fs
+
+        fs.write(use_existing=True)
+        fs = FileSet(Path(tdir.name) / "DICOMDIR")
+        assert 1 == len(fs.find(SOPInstanceUID=first.SOPInstanceUID))
+        assert ["77654033", "CR1", "6154"] == (
+            fs.find(SOPInstanceUID=first.SOPInstanceUID)[0].ReferencedFileID
+        )
+        assert not (Path(tdir.name) / "77654033" / "CR2" / "6247").exists()
+
+    def test_shared_reference_remove_all(self, dicomdir_copy, tdir):
+        """Test removing every record that references the same instance."""
+        tdir, ds = dicomdir_copy
+        fs = FileSet(ds)
+        first = fs.find(
+            SOPInstanceUID="1.3.6.1.4.1.5962.1.1.0.0.0.1196527414.5534.0.11"
+        )[0]
+        second = [
+            ii for ii in fs if ii.ReferencedFileID == ["77654033", "CR2", "6247"]
+        ][0]
+        second.node._record.ReferencedSOPInstanceUIDInFile = first.SOPInstanceUID
+        second.node._record.ReferencedSOPClassUIDInFile = first.SOPClassUID
+        second.node._record.ReferencedTransferSyntaxUIDInFile = first.TransferSyntaxUID
+
+        fs.remove(fs.find(SOPInstanceUID=first.SOPInstanceUID))
+        assert [] == fs.find(SOPInstanceUID=first.SOPInstanceUID)
+        fs.write(use_existing=True)
+
+        fs = FileSet(Path(tdir.name) / "DICOMDIR")
+        assert [] == fs.find(SOPInstanceUID=first.SOPInstanceUID)
+        assert not (Path(tdir.name) / "77654033" / "CR1" / "6154").exists()
+        assert not (Path(tdir.name) / "77654033" / "CR2" / "6247").exists()
+
+    def test_shared_file(self, dicomdir_copy, tdir):
+        """Test two records referencing the same file can be written."""
+        tdir, ds = dicomdir_copy
+        fs = FileSet(ds)
+        first = [
+            ii for ii in fs if ii.ReferencedFileID == ["77654033", "CR1", "6154"]
+        ][0]
+        second = [
+            ii for ii in fs if ii.ReferencedFileID == ["77654033", "CR2", "6247"]
+        ][0]
+        # Same file, same UID - both records reference the one instance
+        second.node._record.ReferencedFileID = first.ReferencedFileID
+        second.node._record.ReferencedSOPInstanceUIDInFile = first.SOPInstanceUID
+        second.node._record.ReferencedSOPClassUIDInFile = first.SOPClassUID
+        second.node._record.ReferencedTransferSyntaxUIDInFile = first.TransferSyntaxUID
+        fs.ID = "SHARED"
+
+        # Structural change forces the file to be written to a new File ID
+        fs.write()
+        written = FileSet(Path(tdir.name) / "DICOMDIR")
+        assert 2 == len(written.find(SOPInstanceUID=first.SOPInstanceUID))
+        for instance in written.find(SOPInstanceUID=first.SOPInstanceUID):
+            assert (Path(tdir.name) / instance.FileID).exists()
+
     def test_add_custom(self, ct, tdir, custom_leaf):
         """Test FileSet.add_custom() with a standard IOD."""
         fs = FileSet()
