@@ -77,3 +77,8 @@
 
 * [Accessing IDNs](idn.rb)
   * Uses a `get` request with an International domain names, which are Urls with emojis and non-ASCII characters such as accented letters.
+
+* [Inventory reconciliation](inventory_reconciliation.rb)
+  * Reads the legacy CSV increment and the JSON snapshot through their real media types
+  * Keeps receipts that reopen the source, parser format and confirmed seq or version
+  * Reopens business state at each arrival checkpoint

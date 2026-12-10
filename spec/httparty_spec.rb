@@ -978,6 +978,41 @@ RSpec.describe HTTParty do
     end
   end
 
+  describe "parsing a response whose content type has a profile parameter" do
+    it "parses a csv body served as text/csv with a json profile" do
+      stub_request(:get, "http://example.com/inventory.csv")
+        .to_return(
+          body: "region,seq,slot,state\nA,12,W,cancelled\n",
+          headers: { "Content-Type" => 'text/csv; profile="urn:warehouse:application/json"' }
+        )
+
+      expect(HTTParty.get("http://example.com/inventory.csv").parsed_response).to eq([
+        %w(region seq slot state),
+        %w(A 12 W cancelled)
+      ])
+    end
+
+    it "parses a json body served as application/json with a csv profile" do
+      stub_request(:get, "http://example.com/inventory.json")
+        .to_return(
+          body: '{"region":"A","version":3}',
+          headers: { "Content-Type" => 'application/json; profile="urn:warehouse:text/csv"' }
+        )
+
+      expect(HTTParty.get("http://example.com/inventory.json").parsed_response).to eq("region" => "A", "version" => 3)
+    end
+
+    it "parses responses without the parameter as before" do
+      stub_request(:get, "http://example.com/plain.csv")
+        .to_return(body: "region,seq,slot,state\nA,12,W,cancelled\n", headers: { "Content-Type" => "text/csv" })
+
+      expect(HTTParty.get("http://example.com/plain.csv").parsed_response).to eq([
+        %w(region seq slot state),
+        %w(A 12 W cancelled)
+      ])
+    end
+  end
+
   describe "#get" do
     it "should be able to get html" do
       stub_http_response_with('example.html')

@@ -57,6 +57,24 @@ RSpec.describe HTTParty::Parser do
       expect(parser.format_from_mimetype("application/x-custom")).to eq(:custom)
       expect(parser.format_from_mimetype("application/X-Custom")).to eq(:custom)
     end
+
+    it "matches only the media type of parameters" do
+      expect(HTTParty::Parser.format_from_mimetype('text/csv; profile="urn:warehouse:application/json"')).to eq(:csv)
+      expect(HTTParty::Parser.format_from_mimetype('application/json; profile="urn:warehouse:text/csv"')).to eq(:json)
+    end
+
+    it "ignores a supported mimetype inside an unsupported one" do
+      expect(HTTParty::Parser.format_from_mimetype('text/plain; note="text/csv"')).to eq(:plain)
+      expect(HTTParty::Parser.format_from_mimetype("application/atom+xml; note='application/json'")).to be_nil
+    end
+
+    it "treats spaces around the media type as separators" do
+      expect(HTTParty::Parser.format_from_mimetype(' text/csv ; charset=utf-8')).to eq(:csv)
+    end
+
+    it "still matches a suffix inside the media type" do
+      expect(HTTParty::Parser.format_from_mimetype('application/json-patch+json')).to eq(:json)
+    end
   end
 
   describe ".supported_formats" do

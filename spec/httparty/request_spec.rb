@@ -784,6 +784,12 @@ RSpec.describe HTTParty::Request do
       end
     end
 
+    it 'should ignore parameters when matching the media type' do
+      expect(@request.send(:format_from_mimetype, 'text/csv; profile="urn:warehouse:application/json"')).to eq(:csv)
+      expect(@request.send(:format_from_mimetype, 'application/json; profile="urn:warehouse:text/csv"')).to eq(:json)
+      expect(@request.send(:format_from_mimetype, 'text/csv; charset=utf-8; profile="urn:warehouse:application/json"')).to eq(:csv)
+    end
+
     it "returns nil for an unrecognized mimetype" do
       expect(@request.send(:format_from_mimetype, "application/atom+xml")).to be_nil
     end

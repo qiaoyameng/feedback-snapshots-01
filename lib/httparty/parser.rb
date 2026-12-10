@@ -80,8 +80,8 @@ module HTTParty
     # @return [Symbol]
     # @return [nil] mime type not supported
     def self.format_from_mimetype(mimetype)
-      mimetype = mimetype.downcase
-      formats[formats.keys.detect {|k| mimetype.include?(k.downcase)}]
+      media_type = mimetype.split(';', 2).first.to_s.strip.downcase
+      formats[formats.keys.detect {|k| media_type.include?(k.downcase)}]
     end
 
     # @return [Array<Symbol>] list of supported formats

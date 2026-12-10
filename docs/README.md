@@ -16,6 +16,14 @@ response = HTTParty.get('http://example.com', format: :plain)
 JSON.parse response, symbolize_names: true
 ```
 
+Only the media type before the first `;` selects the parser. Parameters such as `charset` or `profile` do not, so a `text/csv` response whose profile mentions JSON is still parsed as CSV:
+
+```ruby
+# Content-Type: text/csv; profile="urn:example:application/json"
+response = HTTParty.get('http://example.com/inventory.csv')
+response.parsed_response # => [["region", "seq", "slot", "state"], ...]
+```
+
 ## Posting JSON
 When using Content Type `application/json` with `POST`, `PUT` or `PATCH` requests, the body should be a string of valid JSON:
 
