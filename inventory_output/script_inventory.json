@@ -1,0 +1,669 @@
+{
+  "ok": true,
+  "receipt_id": "rcpt-b3ab0986d52f",
+  "mode": "script",
+  "scripting": true,
+  "title": "当前库存",
+  "count": 7,
+  "reported_count": 7,
+  "item_count": 7,
+  "items": [
+    {
+      "index": 1,
+      "id": "regular-01",
+      "tag": "li",
+      "text": "常规库存条目 01在册",
+      "href": null,
+      "path": "li"
+    },
+    {
+      "index": 2,
+      "id": "regular-02",
+      "tag": "li",
+      "text": "常规库存条目 02在册",
+      "href": null,
+      "path": "li"
+    },
+    {
+      "index": 3,
+      "id": "regular-03",
+      "tag": "li",
+      "text": "常规库存条目 03在册",
+      "href": null,
+      "path": "li"
+    },
+    {
+      "index": 4,
+      "id": "regular-04",
+      "tag": "li",
+      "text": "常规库存条目 04在册",
+      "href": null,
+      "path": "li"
+    },
+    {
+      "index": 5,
+      "id": "regular-05",
+      "tag": "li",
+      "text": "常规库存条目 05在册",
+      "href": null,
+      "path": "li"
+    },
+    {
+      "index": 6,
+      "id": "regular-06",
+      "tag": "li",
+      "text": "常规库存条目 06在册",
+      "href": null,
+      "path": "li"
+    },
+    {
+      "index": 7,
+      "id": "regular-07",
+      "tag": "li",
+      "text": "常规库存条目 07在册",
+      "href": null,
+      "path": "li"
+    }
+  ],
+  "column_selection": "regular",
+  "column_path": "html/body/main/section",
+  "home_url": "https://coop-inventory.example/index.html",
+  "detail_url": "https://coop-inventory.example/B.html",
+  "product_id": "s1",
+  "version": 1,
+  "version_raw": "1",
+  "versions": {
+    "s1": 1
+  },
+  "products": {
+    "s1": {
+      "id": "s1",
+      "found": true,
+      "version": 1,
+      "version_raw": "1",
+      "version_path": "td",
+      "node_path": "tr",
+      "node": {
+        "tag": "tr",
+        "attrs": {
+          "class": "product-row",
+          "data-product-id": "s1",
+          "id": "s1"
+        },
+        "text": "s1 合作件 s1（常规发布线） 发布版本 1",
+        "tree": {
+          "tag": "tr",
+          "attrs": {
+            "class": "product-row",
+            "data-product-id": "s1",
+            "id": "s1"
+          },
+          "children": [
+            {
+              "tag": "td",
+              "attrs": {
+                "class": "product-id"
+              },
+              "text": "s1"
+            },
+            {
+              "tag": "td",
+              "attrs": {
+                "class": "product-name"
+              },
+              "text": "合作件 s1（常规发布线）"
+            },
+            {
+              "tag": "td",
+              "attrs": {
+                "class": "version",
+                "data-version": "1"
+              },
+              "text": "发布版本 1"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "receipt": {
+    "receipt_id": "rcpt-b3ab0986d52f",
+    "kind": "inventory-receipt",
+    "generated_at": "2026-12-10T18:40:30+00:00",
+    "mode": "script",
+    "scripting": true,
+    "title": "当前库存",
+    "requests": [
+      {
+        "order": 1,
+        "url": "https://coop-inventory.example/index.html",
+        "role": "home",
+        "status": 200,
+        "from_cache": false
+      },
+      {
+        "order": 2,
+        "url": "https://coop-inventory.example/B.html",
+        "role": "detail",
+        "status": 200,
+        "from_cache": false
+      }
+    ],
+    "pages": [
+      {
+        "url": "https://coop-inventory.example/index.html",
+        "role": "home",
+        "status": 200,
+        "from_cache": false,
+        "parse_mode": "script",
+        "scripting": true,
+        "selected_column_path": "html/body/main/section",
+        "selected_column_selection": "regular",
+        "link_count": 1,
+        "links": [
+          {
+            "url": "https://coop-inventory.example/B.html",
+            "raw_href": "/B.html",
+            "text": "进入 B 分册（常规栏目详情）",
+            "path": "a",
+            "attrs": {
+              "class": "column-detail-link button",
+              "data-detail": "B",
+              "data-detail-target": "B",
+              "data-volume": "B",
+              "href": "/B.html"
+            },
+            "score": 365,
+            "document_index": 0
+          }
+        ],
+        "parse_errors": []
+      },
+      {
+        "url": "https://coop-inventory.example/B.html",
+        "role": "detail",
+        "status": 200,
+        "from_cache": false,
+        "parse_mode": "script",
+        "scripting": true,
+        "detail_link": {
+          "url": "https://coop-inventory.example/B.html",
+          "raw_href": "/B.html",
+          "text": "进入 B 分册（常规栏目详情）",
+          "path": "a",
+          "attrs": {
+            "class": "column-detail-link button",
+            "data-detail": "B",
+            "data-detail-target": "B",
+            "data-volume": "B",
+            "href": "/B.html"
+          },
+          "score": 365,
+          "document_index": 0
+        },
+        "products": {
+          "s1": {
+            "id": "s1",
+            "found": true,
+            "version": 1,
+            "version_raw": "1",
+            "version_path": "td",
+            "node_path": "tr",
+            "node": {
+              "tag": "tr",
+              "attrs": {
+                "class": "product-row",
+                "data-product-id": "s1",
+                "id": "s1"
+              },
+              "text": "s1 合作件 s1（常规发布线） 发布版本 1",
+              "tree": {
+                "tag": "tr",
+                "attrs": {
+                  "class": "product-row",
+                  "data-product-id": "s1",
+                  "id": "s1"
+                },
+                "children": [
+                  {
+                    "tag": "td",
+                    "attrs": {
+                      "class": "product-id"
+                    },
+                    "text": "s1"
+                  },
+                  {
+                    "tag": "td",
+                    "attrs": {
+                      "class": "product-name"
+                    },
+                    "text": "合作件 s1（常规发布线）"
+                  },
+                  {
+                    "tag": "td",
+                    "attrs": {
+                      "class": "version",
+                      "data-version": "1"
+                    },
+                    "text": "发布版本 1"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "all_versions": {
+          "B-stock-table": {
+            "version": 1,
+            "raw": "1",
+            "path": "td"
+          },
+          "s1": {
+            "version": 1,
+            "raw": "1",
+            "path": "td"
+          },
+          "B-02": {
+            "version": 1,
+            "raw": "1",
+            "path": "td"
+          },
+          "B-03": {
+            "version": 1,
+            "raw": "1",
+            "path": "td"
+          },
+          "B-04": {
+            "version": 2,
+            "raw": "2",
+            "path": "td"
+          },
+          "B-05": {
+            "version": 1,
+            "raw": "1",
+            "path": "td"
+          },
+          "B-06": {
+            "version": 3,
+            "raw": "3",
+            "path": "td"
+          },
+          "B-07": {
+            "version": 1,
+            "raw": "1",
+            "path": "td"
+          }
+        },
+        "structure": {
+          "noscript_blocks": [
+            {
+              "path": "html/body/main/noscript",
+              "mode_effect": "rawtext",
+              "in_tree_link_count": 0,
+              "in_tree_links": [],
+              "raw_markup_contains_href": true,
+              "raw_excerpt": "\n      <div class=\"noscript-fallback\">\n        <p class=\"noscript-edge\" data-edge-owner=\"B\">\n          B 的备用内容：当脚本被禁用时，这里保留一条回到首页的边\n          <a href=\"/index.html\" data-edge=\"back-home\" data-role=\"back-home\">回到首页</a>。\n        </p>\n      </d"
+            }
+          ],
+          "tail_hints": [],
+          "all_edges": [],
+          "home_edges": [],
+          "fascicle_edges": []
+        },
+        "parse_errors": []
+      }
+    ],
+    "warnings": [],
+    "column": {
+      "title": "当前库存",
+      "mode": "script",
+      "selection": "regular",
+      "heading_text": "当前库存",
+      "heading_path": "html/body/main/section/h2",
+      "node": {
+        "tag": "section",
+        "path": "html/body/main/section",
+        "attrs": {
+          "class": "catalog-column regular-column",
+          "id": "regular-current-stock",
+          "data-column": "regular",
+          "data-mode": "script",
+          "data-channel": "main"
+        },
+        "text": "当前库存 常规主体栏目：共 7 件在册，入口指向 B 分册。 常规库存条目 01在册 常规库存条目 02在册 常规库存条目 03在册 常规库存条目 04在册 常规库存条目 05在册 常规库存条目 06在册 常规库存条目 07在册 进入 B 分册（常规栏目详情）",
+        "tree": {
+          "tag": "section",
+          "attrs": {
+            "class": "catalog-column regular-column",
+            "id": "regular-current-stock",
+            "data-column": "regular",
+            "data-mode": "script",
+            "data-channel": "main"
+          },
+          "children": [
+            {
+              "tag": "h2",
+              "attrs": {
+                "class": "column-title"
+              },
+              "text": "当前库存"
+            },
+            {
+              "tag": "p",
+              "attrs": {
+                "class": "column-summary"
+              },
+              "text": "常规主体栏目：共",
+              "children": [
+                {
+                  "tag": "span",
+                  "attrs": {
+                    "class": "count",
+                    "data-count": "7"
+                  },
+                  "text": "7"
+                }
+              ]
+            },
+            {
+              "tag": "ol",
+              "attrs": {
+                "class": "item-list",
+                "data-item-count": "7"
+              },
+              "children": [
+                {
+                  "tag": "li",
+                  "attrs": {
+                    "class": "inventory-item",
+                    "data-item-id": "regular-01"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-name"
+                      },
+                      "text": "常规库存条目 01"
+                    },
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-tag"
+                      },
+                      "text": "在册"
+                    }
+                  ]
+                },
+                {
+                  "tag": "li",
+                  "attrs": {
+                    "class": "inventory-item",
+                    "data-item-id": "regular-02"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-name"
+                      },
+                      "text": "常规库存条目 02"
+                    },
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-tag"
+                      },
+                      "text": "在册"
+                    }
+                  ]
+                },
+                {
+                  "tag": "li",
+                  "attrs": {
+                    "class": "inventory-item",
+                    "data-item-id": "regular-03"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-name"
+                      },
+                      "text": "常规库存条目 03"
+                    },
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-tag"
+                      },
+                      "text": "在册"
+                    }
+                  ]
+                },
+                {
+                  "tag": "li",
+                  "attrs": {
+                    "class": "inventory-item",
+                    "data-item-id": "regular-04"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-name"
+                      },
+                      "text": "常规库存条目 04"
+                    },
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-tag"
+                      },
+                      "text": "在册"
+                    }
+                  ]
+                },
+                {
+                  "tag": "li",
+                  "attrs": {
+                    "class": "inventory-item",
+                    "data-item-id": "regular-05"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-name"
+                      },
+                      "text": "常规库存条目 05"
+                    },
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-tag"
+                      },
+                      "text": "在册"
+                    }
+                  ]
+                },
+                {
+                  "tag": "li",
+                  "attrs": {
+                    "class": "inventory-item",
+                    "data-item-id": "regular-06"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-name"
+                      },
+                      "text": "常规库存条目 06"
+                    },
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-tag"
+                      },
+                      "text": "在册"
+                    }
+                  ]
+                },
+                {
+                  "tag": "li",
+                  "attrs": {
+                    "class": "inventory-item",
+                    "data-item-id": "regular-07"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-name"
+                      },
+                      "text": "常规库存条目 07"
+                    },
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-tag"
+                      },
+                      "text": "在册"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "p",
+              "attrs": {
+                "class": "column-entry"
+              },
+              "children": [
+                {
+                  "tag": "a",
+                  "attrs": {
+                    "class": "column-detail-link button",
+                    "data-detail": "B",
+                    "data-detail-target": "B",
+                    "data-volume": "B",
+                    "href": "/B.html"
+                  },
+                  "text": "进入 B 分册（常规栏目详情）"
+                }
+              ]
+            }
+          ]
+        },
+        "html": "<section class=\"catalog-column regular-column\" id=regular-current-stock data-column=regular data-mode=script data-channel=main>\n      <h2 class=column-title>当前库存</h2>\n      <p class=column-summary>常规主体栏目：共 <span class=count data-count=7>7</span> 件在册，入口指向 B 分册。</p>\n      <ol class=item-list data-item-count=7>\n        <li class=inventory-item data-item-id=regular-01><span class=item-name>常规库存条目 01</span><span class=item-tag>在册</span></li>\n        <li class=inventory-item data-item-id=regular-02><span class=item-name>常规库存条目 02</span><span class=item-tag>在册</span></li>\n        <li class=inventory-item data-item-id=regular-03><span class=item-name>常规库存条目 03</span><span class=item-tag>在册</span></li>\n        <li class=inventory-item data-item-id=regular-04><span class=item-name>常规库存条目 04</span><span class=item-tag>在册</span></li>\n        <li class=inventory-item data-item-id=regular-05><span class=item-name>常规库存条目 05</span><span class=item-tag>在册</span></li>\n        <li class=inventory-item data-item-id=regular-06><span class=item-name>常规库存条目 06</span><span class=item-tag>在册</span></li>\n        <li class=inventory-item data-item-id=regular-07><span class=item-name>常规库存条目 07</span><span class=item-tag>在册</span></li>\n      </ol>\n      <p class=column-entry>\n        <a class=\"column-detail-link button\" data-detail=B data-detail-target=B data-volume=B href=\"/B.html\">进入 B 分册（常规栏目详情）</a>\n      </p>\n    </section>"
+      },
+      "reported_count": 7,
+      "count_source": "attr:data-count",
+      "item_count": 7,
+      "items": [
+        {
+          "index": 1,
+          "id": "regular-01",
+          "tag": "li",
+          "text": "常规库存条目 01在册",
+          "href": null,
+          "path": "li"
+        },
+        {
+          "index": 2,
+          "id": "regular-02",
+          "tag": "li",
+          "text": "常规库存条目 02在册",
+          "href": null,
+          "path": "li"
+        },
+        {
+          "index": 3,
+          "id": "regular-03",
+          "tag": "li",
+          "text": "常规库存条目 03在册",
+          "href": null,
+          "path": "li"
+        },
+        {
+          "index": 4,
+          "id": "regular-04",
+          "tag": "li",
+          "text": "常规库存条目 04在册",
+          "href": null,
+          "path": "li"
+        },
+        {
+          "index": 5,
+          "id": "regular-05",
+          "tag": "li",
+          "text": "常规库存条目 05在册",
+          "href": null,
+          "path": "li"
+        },
+        {
+          "index": 6,
+          "id": "regular-06",
+          "tag": "li",
+          "text": "常规库存条目 06在册",
+          "href": null,
+          "path": "li"
+        },
+        {
+          "index": 7,
+          "id": "regular-07",
+          "tag": "li",
+          "text": "常规库存条目 07在册",
+          "href": null,
+          "path": "li"
+        }
+      ],
+      "links": [
+        {
+          "url": "https://coop-inventory.example/B.html",
+          "raw_href": "/B.html",
+          "text": "进入 B 分册（常规栏目详情）",
+          "path": "a",
+          "attrs": {
+            "class": "column-detail-link button",
+            "data-detail": "B",
+            "data-detail-target": "B",
+            "data-volume": "B",
+            "href": "/B.html"
+          },
+          "score": 365,
+          "document_index": 0
+        }
+      ],
+      "detail_link": {
+        "url": "https://coop-inventory.example/B.html",
+        "raw_href": "/B.html",
+        "text": "进入 B 分册（常规栏目详情）",
+        "path": "a",
+        "attrs": {
+          "class": "column-detail-link button",
+          "data-detail": "B",
+          "data-detail-target": "B",
+          "data-volume": "B",
+          "href": "/B.html"
+        },
+        "score": 365,
+        "document_index": 0
+      },
+      "container_id": "regular-current-stock"
+    },
+    "versions": {
+      "s1": 1
+    },
+    "request_count": 2,
+    "unique_request_urls": [
+      "https://coop-inventory.example/B.html",
+      "https://coop-inventory.example/index.html"
+    ],
+    "transport_calls": [
+      "https://coop-inventory.example/index.html",
+      "https://coop-inventory.example/B.html"
+    ]
+  }
+}

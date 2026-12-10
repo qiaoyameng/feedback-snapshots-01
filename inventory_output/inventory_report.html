@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>当前库存 · 合作站库存核查输出</title>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", Segoe UI, sans-serif;
+         margin: 0; background: #f4f6f9; color: #1f2937; line-height: 1.6; }
+  header { background: #10243e; color: #fff; padding: 28px 32px; }
+  header h1 { margin: 0 0 6px; font-size: 24px; }
+  header p { margin: 0; color: #b8c7dc; font-size: 14px; }
+  main { max-width: 1180px; margin: 24px auto; padding: 0 20px 60px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 20px; }
+  .card { background: #fff; border-radius: 12px; padding: 22px 24px; box-shadow: 0 2px 10px rgba(16,36,62,.08);
+          border-top: 5px solid #2563eb; }
+  .card.noscript { border-top-color: #d97706; }
+  .card h2 { margin: 0 0 14px; font-size: 19px; }
+  .badge { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px;
+           background: #e0efff; color: #1d4ed8; vertical-align: middle; }
+  .noscript .badge { background: #fef3c7; color: #b45309; }
+  .kpis { display: flex; gap: 14px; margin: 10px 0 16px; flex-wrap: wrap; }
+  .kpi { flex: 1; min-width: 120px; background: #f8fafc; border: 1px solid #e5e7eb; border-radius: 10px;
+         padding: 12px; text-align: center; }
+  .kpi .num { display: block; font-size: 30px; font-weight: 700; color: #10243e; }
+  .kpi .lbl { font-size: 12px; color: #6b7280; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 13px; }
+  th, td { border: 1px solid #e5e7eb; padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: #f1f5f9; }
+  code, pre.tree { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  pre.tree { background: #0f172a; color: #d1e7ff; padding: 12px; border-radius: 8px; max-height: 320px;
+             overflow: auto; white-space: pre-wrap; word-break: break-all; }
+  h3 { font-size: 15px; margin: 16px 0 6px; color: #334155; }
+  .edge { font-size: 13px; word-break: break-all; }
+  ul { margin: 4px 0 12px; padding-left: 20px; font-size: 13px; }
+  .panel { background: #fff; border-radius: 12px; padding: 20px 24px; margin-top: 20px;
+           box-shadow: 0 2px 10px rgba(16,36,62,.08); }
+  .ok { color: #047857; font-weight: 700; }
+  .muted { color: #6b7280; font-size: 13px; }
+  a { color: #1d4ed8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>合作站「当前库存」目录 · 双模式核查输出</h1>
+  <p>生成时间 2026-12-10T18:40:30+00:00 ｜ 解析引擎 html5lib ｜ 脚本模式=常规主体 7 件 / 商品 s1 版本 1 / B ｜ 禁用脚本=备用主体 9 件 / 商品 s1 版本 2 / C</p>
+</header>
+<main>
+  <div class="grid">
+    
+        <section class="card script">
+          <h2>当前库存 · 允许脚本模式 <span class="badge">regular</span></h2>
+          <div class="kpis">
+            <div class="kpi"><span class="num">7</span><span class="lbl">栏目报件数</span></div>
+            <div class="kpi"><span class="num">1</span><span class="lbl">商品 s1 版本</span></div>
+            <div class="kpi"><span class="num">2</span><span class="lbl">作业请求页数</span></div>
+          </div>
+          <p class="edge">栏目节点：<code>html/body/main/section</code>（section）→ 详情 <a href="https://coop-inventory.example/B.html">https://coop-inventory.example/B.html</a></p>
+          <h3>发布值</h3>
+          <table><thead><tr><th>商品</th><th>版本</th><th>原始值</th><th>树中位置</th></tr></thead>
+          <tbody><tr><td><code>s1</code></td><td><strong>版本 1</strong></td><td><code>1</code></td><td>td</td></tr></tbody></table>
+          <h3>实际请求（回执）</h3>
+          <table><thead><tr><th>#</th><th>URL</th><th>角色</th><th>状态</th><th>来源</th></tr></thead>
+          <tbody><tr><td>1</td><td><code>https://coop-inventory.example/index.html</code></td><td>home</td><td>200</td><td>实际请求</td></tr><tr><td>2</td><td><code>https://coop-inventory.example/B.html</code></td><td>detail</td><td>200</td><td>实际请求</td></tr></tbody></table>
+          <h3>目录节点快照</h3>
+          <pre class="tree">{
+  &quot;tag&quot;: &quot;section&quot;,
+  &quot;attrs&quot;: {
+    &quot;class&quot;: &quot;catalog-column regular-column&quot;,
+    &quot;id&quot;: &quot;regular-current-stock&quot;,
+    &quot;data-column&quot;: &quot;regular&quot;,
+    &quot;data-mode&quot;: &quot;script&quot;,
+    &quot;data-channel&quot;: &quot;main&quot;
+  },
+  &quot;children&quot;: [
+    {
+      &quot;tag&quot;: &quot;h2&quot;,
+      &quot;attrs&quot;: {
+        &quot;class&quot;: &quot;column-title&quot;
+      },
+      &quot;text&quot;: &quot;当前库存&quot;
+    },
+    {
+      &quot;tag&quot;: &quot;p&quot;,
+      &quot;attrs&quot;: {
+        &quot;class&quot;: &quot;column-summary&quot;
+      },
+      &quot;text&quot;: &quot;常规主体栏目：共&quot;,
+      &quot;children&quot;: [
+        {
+          &quot;tag&quot;: &quot;span&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;count&quot;,
+            &quot;data-count&quot;: &quot;7&quot;
+          },
+          &quot;text&quot;: &quot;7&quot;
+        }
+      ]
+    },
+    {
+      &quot;tag&quot;: &quot;ol&quot;,
+      &quot;attrs&quot;: {
+        &quot;class&quot;: &quot;item-list&quot;,
+        &quot;data-item-count&quot;: &quot;7&quot;
+      },
+      &quot;children&quot;: [
+        {
+          &quot;tag&quot;: &quot;li&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;inventory-item&quot;,
+            &quot;data-item-id&quot;: &quot;regular-01&quot;
+          },
+          &quot;children&quot;: [
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-name&quot;
+              },
+              &quot;text&quot;: &quot;常规库存条目 01&quot;
+            },
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-tag&quot;
+              },
+              &quot;text&quot;: &quot;在册&quot;
+            }
+          ]
+        },
+        {
+          &quot;tag&quot;: &quot;li&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;inventory-item&quot;,
+            &quot;data-item-id&quot;: &quot;regular-02&quot;
+          },
+          &quot;children&quot;: [
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-name&quot;
+              },
+              &quot;text&quot;: &quot;常规库存条目 02&quot;
+            },
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-tag&quot;
+              },
+              &quot;text&quot;: &quot;在册&quot;
+            }
+          ]
+        },
+        {
+          &quot;tag&quot;: &quot;li&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;inventory-item&quot;,
+            &quot;data-item-id&quot;: &quot;regular-03&quot;
+          },
+          &quot;children&quot;: [
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-name&quot;
+              },
+              &quot;text&quot;: &quot;常规库存条目 03&quot;
+            },
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-tag&quot;
+              },
+              &quot;text&quot;: &quot;在册&quot;
+            }
+          ]
+        },
+        {
+          &quot;tag&quot;: &quot;li&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;inventory-item&quot;,
+            &quot;data-item-id&quot;: &quot;regular-04&quot;
+          },
+          &quot;children&quot;: [
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-name&quot;
+              },
+              &quot;text&quot;: &quot;常规库存条目 04&quot;
+            },
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-tag&quot;
+              },
+              &quot;text&quot;: &quot;在册&quot;
+            }
+          ]
+        },
+        {
+          &quot;tag&quot;: &quot;li&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;inventory-item&quot;,
+            &quot;data-item-id&quot;: &quot;regular-05&quot;
+          },
+          &quot;children&quot;: [
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-name&quot;
+              },
+              &quot;text&quot;: &quot;常规库存条目 05&quot;
+            },
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-tag&quot;
+              },
+              &quot;text&quot;: &quot;在册&quot;
+            }
+          ]
+        },
+        {
+          &quot;tag&quot;: &quot;li&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;inventory-item&quot;,
+            &quot;data-item-id&quot;: &quot;regular-06&quot;
+          },
+          &quot;children&quot;: [
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-name&quot;
+              },
+              &quot;text&quot;: &quot;常规库存条目 06&quot;
+            },
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-tag&quot;
+              },
+              &quot;text&quot;: &quot;在册&quot;
+            }
+          ]
+        },
+        {
+          &quot;tag&quot;: &quot;li&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;inventory-item&quot;,
+            &quot;data-item-id&quot;: &quot;regular-07&quot;
+          },
+          &quot;children&quot;: [
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-name&quot;
+              },
+              &quot;text&quot;: &quot;常规库存条目 07&quot;
+            },
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-tag&quot;
+              },
+              &quot;text&quot;: &quot;在册&quot;
+            }
+          ]
+        }
+      ]
+    },
+    {
+      &quot;tag&quot;: &quot;p&quot;,
+      &quot;attrs&quot;: {
+        &quot;class&quot;: &quot;column-entry&quot;
+      },
+      &quot;children&quot;: [
+        {
+          &quot;tag&quot;: &quot;a&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;column-detail-link button&quot;,
+            &quot;data-detail&quot;: &quot;B&quot;,
+            &quot;data-detail-target&quot;: &quot;B&quot;,
+            &quot;data-volume&quot;: &quot;B&quot;,
+            &quot;href&quot;: &quot;/B.html&quot;
+          },
+          &quot;text&quot;: &quot;进入 B 分册（常规栏目详情）&quot;
+        }
+      ]
+    }
+  ]
+}</pre>
+          <h3>构树结构核查</h3>
+          <ul><li>无尾页提示</li><li><code>html/body/main/noscript</code> ｜ 构树效果=rawtext ｜ 树内链接=0 ｜ 原始标记含 href=True</li></ul>
+        </section>
+        
+    
+        <section class="card noscript">
+          <h2>当前库存 · 禁用脚本（备用主体）模式 <span class="badge">noscript-fallback</span></h2>
+          <div class="kpis">
+            <div class="kpi"><span class="num">9</span><span class="lbl">栏目报件数</span></div>
+            <div class="kpi"><span class="num">2</span><span class="lbl">商品 s1 版本</span></div>
+            <div class="kpi"><span class="num">2</span><span class="lbl">作业请求页数</span></div>
+          </div>
+          <p class="edge">栏目节点：<code>html/body/main/noscript/section</code>（section）→ 详情 <a href="https://coop-inventory.example/C.html">https://coop-inventory.example/C.html</a></p>
+          <h3>发布值</h3>
+          <table><thead><tr><th>商品</th><th>版本</th><th>原始值</th><th>树中位置</th></tr></thead>
+          <tbody><tr><td><code>s1</code></td><td><strong>版本 2</strong></td><td><code>2</code></td><td>td</td></tr></tbody></table>
+          <h3>实际请求（回执）</h3>
+          <table><thead><tr><th>#</th><th>URL</th><th>角色</th><th>状态</th><th>来源</th></tr></thead>
+          <tbody><tr><td>1</td><td><code>https://coop-inventory.example/index.html</code></td><td>home</td><td>200</td><td>缓存命中</td></tr><tr><td>2</td><td><code>https://coop-inventory.example/C.html</code></td><td>detail</td><td>200</td><td>实际请求</td></tr></tbody></table>
+          <h3>目录节点快照</h3>
+          <pre class="tree">{
+  &quot;tag&quot;: &quot;section&quot;,
+  &quot;attrs&quot;: {
+    &quot;class&quot;: &quot;catalog-column noscript-column&quot;,
+    &quot;id&quot;: &quot;noscript-current-stock&quot;,
+    &quot;data-column&quot;: &quot;noscript&quot;,
+    &quot;data-mode&quot;: &quot;noscript&quot;,
+    &quot;data-channel&quot;: &quot;fallback&quot;
+  },
+  &quot;children&quot;: [
+    {
+      &quot;tag&quot;: &quot;h2&quot;,
+      &quot;attrs&quot;: {
+        &quot;class&quot;: &quot;column-title&quot;
+      },
+      &quot;text&quot;: &quot;当前库存&quot;
+    },
+    {
+      &quot;tag&quot;: &quot;p&quot;,
+      &quot;attrs&quot;: {
+        &quot;class&quot;: &quot;column-summary&quot;
+      },
+      &quot;text&quot;: &quot;noscript 备用主体栏目：共&quot;,
+      &quot;children&quot;: [
+        {
+          &quot;tag&quot;: &quot;span&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;count&quot;,
+            &quot;data-count&quot;: &quot;9&quot;
+          },
+          &quot;text&quot;: &quot;9&quot;
+        }
+      ]
+    },
+    {
+      &quot;tag&quot;: &quot;ol&quot;,
+      &quot;attrs&quot;: {
+        &quot;class&quot;: &quot;item-list&quot;,
+        &quot;data-item-count&quot;: &quot;9&quot;
+      },
+      &quot;children&quot;: [
+        {
+          &quot;tag&quot;: &quot;li&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;inventory-item&quot;,
+            &quot;data-item-id&quot;: &quot;fallback-01&quot;
+          },
+          &quot;children&quot;: [
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-name&quot;
+              },
+              &quot;text&quot;: &quot;备用库存条目 01&quot;
+            },
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-tag&quot;
+              },
+              &quot;text&quot;: &quot;在册&quot;
+            }
+          ]
+        },
+        {
+          &quot;tag&quot;: &quot;li&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;inventory-item&quot;,
+            &quot;data-item-id&quot;: &quot;fallback-02&quot;
+          },
+          &quot;children&quot;: [
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-name&quot;
+              },
+              &quot;text&quot;: &quot;备用库存条目 02&quot;
+            },
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-tag&quot;
+              },
+              &quot;text&quot;: &quot;在册&quot;
+            }
+          ]
+        },
+        {
+          &quot;tag&quot;: &quot;li&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;inventory-item&quot;,
+            &quot;data-item-id&quot;: &quot;fallback-03&quot;
+          },
+          &quot;children&quot;: [
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-name&quot;
+              },
+              &quot;text&quot;: &quot;备用库存条目 03&quot;
+            },
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-tag&quot;
+              },
+              &quot;text&quot;: &quot;在册&quot;
+            }
+          ]
+        },
+        {
+          &quot;tag&quot;: &quot;li&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;inventory-item&quot;,
+            &quot;data-item-id&quot;: &quot;fallback-04&quot;
+          },
+          &quot;children&quot;: [
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-name&quot;
+              },
+              &quot;text&quot;: &quot;备用库存条目 04&quot;
+            },
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-tag&quot;
+              },
+              &quot;text&quot;: &quot;在册&quot;
+            }
+          ]
+        },
+        {
+          &quot;tag&quot;: &quot;li&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;inventory-item&quot;,
+            &quot;data-item-id&quot;: &quot;fallback-05&quot;
+          },
+          &quot;children&quot;: [
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-name&quot;
+              },
+              &quot;text&quot;: &quot;备用库存条目 05&quot;
+            },
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-tag&quot;
+              },
+              &quot;text&quot;: &quot;在册&quot;
+            }
+          ]
+        },
+        {
+          &quot;tag&quot;: &quot;li&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;inventory-item&quot;,
+            &quot;data-item-id&quot;: &quot;fallback-06&quot;
+          },
+          &quot;children&quot;: [
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-name&quot;
+              },
+              &quot;text&quot;: &quot;备用库存条目 06&quot;
+            },
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-tag&quot;
+              },
+              &quot;text&quot;: &quot;在册&quot;
+            }
+          ]
+        },
+        {
+          &quot;tag&quot;: &quot;li&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;inventory-item&quot;,
+            &quot;data-item-id&quot;: &quot;fallback-07&quot;
+          },
+          &quot;children&quot;: [
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-name&quot;
+              },
+              &quot;text&quot;: &quot;备用库存条目 07&quot;
+            },
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-tag&quot;
+              },
+              &quot;text&quot;: &quot;在册&quot;
+            }
+          ]
+        },
+        {
+          &quot;tag&quot;: &quot;li&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;inventory-item&quot;,
+            &quot;data-item-id&quot;: &quot;fallback-08&quot;
+          },
+          &quot;children&quot;: [
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-name&quot;
+              },
+              &quot;text&quot;: &quot;备用库存条目 08&quot;
+            },
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-tag&quot;
+              },
+              &quot;text&quot;: &quot;在册&quot;
+            }
+          ]
+        },
+        {
+          &quot;tag&quot;: &quot;li&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;inventory-item&quot;,
+            &quot;data-item-id&quot;: &quot;fallback-09&quot;
+          },
+          &quot;children&quot;: [
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-name&quot;
+              },
+              &quot;text&quot;: &quot;备用库存条目 09&quot;
+            },
+            {
+              &quot;tag&quot;: &quot;span&quot;,
+              &quot;attrs&quot;: {
+                &quot;class&quot;: &quot;item-tag&quot;
+              },
+              &quot;text&quot;: &quot;在册&quot;
+            }
+          ]
+        }
+      ]
+    },
+    {
+      &quot;tag&quot;: &quot;p&quot;,
+      &quot;attrs&quot;: {
+        &quot;class&quot;: &quot;column-entry&quot;
+      },
+      &quot;children&quot;: [
+        {
+          &quot;tag&quot;: &quot;a&quot;,
+          &quot;attrs&quot;: {
+            &quot;class&quot;: &quot;column-detail-link button&quot;,
+            &quot;data-detail&quot;: &quot;C&quot;,
+            &quot;data-detail-target&quot;: &quot;C&quot;,
+            &quot;data-volume&quot;: &quot;C&quot;,
+            &quot;href&quot;: &quot;/C.html&quot;
+          },
+          &quot;text&quot;: &quot;进入 C 分册（备用栏目详情）&quot;
+        }
+      ]
+    }
+  ]
+}</pre>
+          <h3>构树结构核查</h3>
+          <ul><li><code>html/body/main/p[2]</code> ｜ inside_table=False ｜ 链接: https://coop-inventory.example/D.html</li><li><code>html/body/footer/p</code> ｜ inside_table=False ｜ 链接: —</li><li><code>html/body/main/p[3]</code> ｜ inside_table=False ｜ 链接: —</li><li>无 noscript 块</li></ul>
+        </section>
+        
+  </div>
+  <section class="panel">
+    <h2>交替作业与缓存隔离（同一进程，顺序 script→noscript→script→noscript）</h2>
+    <table>
+      <thead><tr><th>#</th><th>模式</th><th>件数</th><th>s1 版本</th><th>详情册</th><th>首页/详情来源</th></tr></thead>
+      <tbody><tr><td>1</td><td>script</td><td>7</td><td>1</td><td><code>B.html</code></td><td>请求 → 请求</td></tr><tr><td>2</td><td>noscript</td><td>9</td><td>2</td><td><code>C.html</code></td><td>缓存 → 请求</td></tr><tr><td>3</td><td>script</td><td>7</td><td>1</td><td><code>B.html</code></td><td>缓存 → 缓存</td></tr><tr><td>4</td><td>noscript</td><td>9</td><td>2</td><td><code>C.html</code></td><td>缓存 → 缓存</td></tr></tbody>
+    </table>
+    <p class="muted">共享 URL 响应缓存：命中 6 次、未命中 4 次；后端实际请求 4 个 URL：<code>B.html, C.html, D.html, index.html</code>；
+       重复后端调用 <span class="ok">0</span> 次。对照独立各拿两页的基线重复调用为 1 次。</p>
+  </section>
+  <section class="panel">
+    <h2>另一页面 D 与分册结清</h2>
+    <p>D 在脚本模式树内边指向：index.html；在 noscript 模式树内边指向：index.html / 另一分册：E.html。
+       D 的地址在两种模式下各评估一次但只发起 1 次后端获取（第二次走缓存、按新模式重建树）。</p>
+    <table>
+      <thead><tr><th>栏目键</th><th>模式</th><th>真实结清分册</th><th>被排除的既有地址评估</th></tr></thead>
+      <tbody><tr><td><code>当前库存@noscript</code></td><td>noscript</td><td><code>C.html</code></td><td>3 条</td></tr><tr><td><code>当前库存@script</code></td><td>script</td><td><code>B.html</code></td><td>3 条</td></tr></tbody>
+    </table>
+    <p class="muted">夹具页面可直接打开核对：
+      <a href="../fixtures/site/index.html">首页 index.html</a> ·
+      <a href="../fixtures/site/B.html">B.html</a> ·
+      <a href="../fixtures/site/C.html">C.html</a> ·
+      <a href="../fixtures/site/D.html">D.html</a> ·
+      <a href="../fixtures/site/E.html">E.html</a>
+    </p>
+  </section>
+</main>
+</body>
+</html>

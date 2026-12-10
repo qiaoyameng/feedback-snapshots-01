@@ -1,0 +1,849 @@
+{
+  "ok": true,
+  "receipt_id": "rcpt-cd62fa1ed404",
+  "mode": "noscript",
+  "scripting": false,
+  "title": "当前库存",
+  "count": 9,
+  "reported_count": 9,
+  "item_count": 9,
+  "items": [
+    {
+      "index": 1,
+      "id": "fallback-01",
+      "tag": "li",
+      "text": "备用库存条目 01在册",
+      "href": null,
+      "path": "li"
+    },
+    {
+      "index": 2,
+      "id": "fallback-02",
+      "tag": "li",
+      "text": "备用库存条目 02在册",
+      "href": null,
+      "path": "li"
+    },
+    {
+      "index": 3,
+      "id": "fallback-03",
+      "tag": "li",
+      "text": "备用库存条目 03在册",
+      "href": null,
+      "path": "li"
+    },
+    {
+      "index": 4,
+      "id": "fallback-04",
+      "tag": "li",
+      "text": "备用库存条目 04在册",
+      "href": null,
+      "path": "li"
+    },
+    {
+      "index": 5,
+      "id": "fallback-05",
+      "tag": "li",
+      "text": "备用库存条目 05在册",
+      "href": null,
+      "path": "li"
+    },
+    {
+      "index": 6,
+      "id": "fallback-06",
+      "tag": "li",
+      "text": "备用库存条目 06在册",
+      "href": null,
+      "path": "li"
+    },
+    {
+      "index": 7,
+      "id": "fallback-07",
+      "tag": "li",
+      "text": "备用库存条目 07在册",
+      "href": null,
+      "path": "li"
+    },
+    {
+      "index": 8,
+      "id": "fallback-08",
+      "tag": "li",
+      "text": "备用库存条目 08在册",
+      "href": null,
+      "path": "li"
+    },
+    {
+      "index": 9,
+      "id": "fallback-09",
+      "tag": "li",
+      "text": "备用库存条目 09在册",
+      "href": null,
+      "path": "li"
+    }
+  ],
+  "column_selection": "noscript-fallback",
+  "column_path": "html/body/main/noscript/section",
+  "home_url": "https://coop-inventory.example/index.html",
+  "detail_url": "https://coop-inventory.example/C.html",
+  "product_id": "s1",
+  "version": 2,
+  "version_raw": "2",
+  "versions": {
+    "s1": 2
+  },
+  "products": {
+    "s1": {
+      "id": "s1",
+      "found": true,
+      "version": 2,
+      "version_raw": "2",
+      "version_path": "td",
+      "node_path": "tr",
+      "node": {
+        "tag": "tr",
+        "attrs": {
+          "class": "product-row",
+          "data-product-id": "s1",
+          "id": "s1"
+        },
+        "text": "s1 合作件 s1（备用发布线） 发布版本 2",
+        "tree": {
+          "tag": "tr",
+          "attrs": {
+            "class": "product-row",
+            "data-product-id": "s1",
+            "id": "s1"
+          },
+          "children": [
+            {
+              "tag": "td",
+              "attrs": {
+                "class": "product-id"
+              },
+              "text": "s1"
+            },
+            {
+              "tag": "td",
+              "attrs": {
+                "class": "product-name"
+              },
+              "text": "合作件 s1（备用发布线）"
+            },
+            {
+              "tag": "td",
+              "attrs": {
+                "class": "version",
+                "data-version": "2"
+              },
+              "text": "发布版本 2"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "receipt": {
+    "receipt_id": "rcpt-cd62fa1ed404",
+    "kind": "inventory-receipt",
+    "generated_at": "2026-12-10T18:40:30+00:00",
+    "mode": "noscript",
+    "scripting": false,
+    "title": "当前库存",
+    "requests": [
+      {
+        "order": 1,
+        "url": "https://coop-inventory.example/index.html",
+        "role": "home",
+        "status": 200,
+        "from_cache": true
+      },
+      {
+        "order": 2,
+        "url": "https://coop-inventory.example/C.html",
+        "role": "detail",
+        "status": 200,
+        "from_cache": false
+      }
+    ],
+    "pages": [
+      {
+        "url": "https://coop-inventory.example/index.html",
+        "role": "home",
+        "status": 200,
+        "from_cache": true,
+        "parse_mode": "noscript",
+        "scripting": false,
+        "selected_column_path": "html/body/main/noscript/section",
+        "selected_column_selection": "noscript-fallback",
+        "link_count": 1,
+        "links": [
+          {
+            "url": "https://coop-inventory.example/C.html",
+            "raw_href": "/C.html",
+            "text": "进入 C 分册（备用栏目详情）",
+            "path": "a",
+            "attrs": {
+              "class": "column-detail-link button",
+              "data-detail": "C",
+              "data-detail-target": "C",
+              "data-volume": "C",
+              "href": "/C.html"
+            },
+            "score": 340,
+            "document_index": 0
+          }
+        ],
+        "parse_errors": []
+      },
+      {
+        "url": "https://coop-inventory.example/C.html",
+        "role": "detail",
+        "status": 200,
+        "from_cache": false,
+        "parse_mode": "noscript",
+        "scripting": false,
+        "detail_link": {
+          "url": "https://coop-inventory.example/C.html",
+          "raw_href": "/C.html",
+          "text": "进入 C 分册（备用栏目详情）",
+          "path": "a",
+          "attrs": {
+            "class": "column-detail-link button",
+            "data-detail": "C",
+            "data-detail-target": "C",
+            "data-volume": "C",
+            "href": "/C.html"
+          },
+          "score": 340,
+          "document_index": 0
+        },
+        "products": {
+          "s1": {
+            "id": "s1",
+            "found": true,
+            "version": 2,
+            "version_raw": "2",
+            "version_path": "td",
+            "node_path": "tr",
+            "node": {
+              "tag": "tr",
+              "attrs": {
+                "class": "product-row",
+                "data-product-id": "s1",
+                "id": "s1"
+              },
+              "text": "s1 合作件 s1（备用发布线） 发布版本 2",
+              "tree": {
+                "tag": "tr",
+                "attrs": {
+                  "class": "product-row",
+                  "data-product-id": "s1",
+                  "id": "s1"
+                },
+                "children": [
+                  {
+                    "tag": "td",
+                    "attrs": {
+                      "class": "product-id"
+                    },
+                    "text": "s1"
+                  },
+                  {
+                    "tag": "td",
+                    "attrs": {
+                      "class": "product-name"
+                    },
+                    "text": "合作件 s1（备用发布线）"
+                  },
+                  {
+                    "tag": "td",
+                    "attrs": {
+                      "class": "version",
+                      "data-version": "2"
+                    },
+                    "text": "发布版本 2"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "all_versions": {
+          "C-stock-table": {
+            "version": 2,
+            "raw": "2",
+            "path": "td"
+          },
+          "s1": {
+            "version": 2,
+            "raw": "2",
+            "path": "td"
+          },
+          "C-02": {
+            "version": 2,
+            "raw": "2",
+            "path": "td"
+          },
+          "C-03": {
+            "version": 2,
+            "raw": "2",
+            "path": "td"
+          },
+          "C-04": {
+            "version": 4,
+            "raw": "4",
+            "path": "td"
+          },
+          "C-05": {
+            "version": 2,
+            "raw": "2",
+            "path": "td"
+          },
+          "C-06": {
+            "version": 5,
+            "raw": "5",
+            "path": "td"
+          },
+          "C-07": {
+            "version": 2,
+            "raw": "2",
+            "path": "td"
+          },
+          "C-08": {
+            "version": 6,
+            "raw": "6",
+            "path": "td"
+          },
+          "C-09": {
+            "version": 2,
+            "raw": "2",
+            "path": "td"
+          }
+        },
+        "structure": {
+          "noscript_blocks": [],
+          "tail_hints": [
+            {
+              "text": "尾页提示：C 表格在此结束，本卷之后另有一个分册，见 分册 D。",
+              "tag": "p",
+              "path": "html/body/main/p[2]",
+              "inside_table": false,
+              "moved_outside_table": true,
+              "primary": true,
+              "links": [
+                {
+                  "url": "https://coop-inventory.example/D.html",
+                  "raw_href": "/D.html",
+                  "text": "分册 D",
+                  "path": "a",
+                  "attrs": {
+                    "href": "/D.html",
+                    "data-fascicle": "D",
+                    "data-volume": "D",
+                    "data-edge": "fascicle-link"
+                  }
+                }
+              ],
+              "attrs": {
+                "class": "tail-hint",
+                "id": "c-tail-hint",
+                "data-tail-hint": "last-page",
+                "data-owner-table": "C-stock-table"
+              }
+            },
+            {
+              "text": "夹具 C · 尾页提示节点构树后位于 body > p.tail-hint，与 table 同级且在其之前。",
+              "tag": "p",
+              "path": "html/body/footer/p",
+              "inside_table": false,
+              "moved_outside_table": true,
+              "primary": false,
+              "links": [],
+              "attrs": {}
+            },
+            {
+              "text": "表外正常说明：上面的尾页提示在 HTML 源码中位于表格内部，经 html5lib 按表格构树规则 foster parenting 后会移到表格之外。",
+              "tag": "p",
+              "path": "html/body/main/p[3]",
+              "inside_table": false,
+              "moved_outside_table": true,
+              "primary": false,
+              "links": [],
+              "attrs": {
+                "class": "after-table-note"
+              }
+            }
+          ],
+          "all_edges": [
+            {
+              "url": "https://coop-inventory.example/D.html",
+              "raw_href": "/D.html",
+              "text": "分册 D",
+              "path": "a",
+              "attrs": {
+                "href": "/D.html",
+                "data-fascicle": "D",
+                "data-volume": "D",
+                "data-edge": "fascicle-link"
+              }
+            },
+            {
+              "url": "https://coop-inventory.example/index.html",
+              "raw_href": "/index.html",
+              "text": "返回首页",
+              "path": "a",
+              "attrs": {
+                "href": "/index.html"
+              }
+            }
+          ],
+          "home_edges": [
+            {
+              "url": "https://coop-inventory.example/index.html",
+              "raw_href": "/index.html",
+              "text": "返回首页",
+              "path": "a",
+              "attrs": {
+                "href": "/index.html"
+              }
+            }
+          ],
+          "fascicle_edges": [
+            {
+              "url": "https://coop-inventory.example/D.html",
+              "raw_href": "/D.html",
+              "text": "分册 D",
+              "path": "a",
+              "attrs": {
+                "href": "/D.html",
+                "data-fascicle": "D",
+                "data-volume": "D",
+                "data-edge": "fascicle-link"
+              }
+            }
+          ]
+        },
+        "parse_errors": [
+          "((72, 104), 'unexpected-start-tag-implies-table-voodoo', {'name': 'p'})",
+          "((74, 86), 'unexpected-start-tag-implies-table-voodoo', {'name': 'a'})",
+          "((74, 94), 'unexpected-end-tag-implies-table-voodoo', {'name': 'a'})",
+          "((75, 10), 'unexpected-end-tag-implies-table-voodoo', {'name': 'p'})"
+        ]
+      }
+    ],
+    "warnings": [],
+    "column": {
+      "title": "当前库存",
+      "mode": "noscript",
+      "selection": "noscript-fallback",
+      "heading_text": "当前库存",
+      "heading_path": "html/body/main/noscript/section/h2",
+      "node": {
+        "tag": "section",
+        "path": "html/body/main/noscript/section",
+        "attrs": {
+          "class": "catalog-column noscript-column",
+          "id": "noscript-current-stock",
+          "data-column": "noscript",
+          "data-mode": "noscript",
+          "data-channel": "fallback"
+        },
+        "text": "当前库存 noscript 备用主体栏目：共 9 件在册，入口指向 C 分册。 备用库存条目 01在册 备用库存条目 02在册 备用库存条目 03在册 备用库存条目 04在册 备用库存条目 05在册 备用库存条目 06在册 备用库存条目 07在册 备用库存条目 08在册 备用库存条目 09在册 进入 C 分册（备用栏目详情）",
+        "tree": {
+          "tag": "section",
+          "attrs": {
+            "class": "catalog-column noscript-column",
+            "id": "noscript-current-stock",
+            "data-column": "noscript",
+            "data-mode": "noscript",
+            "data-channel": "fallback"
+          },
+          "children": [
+            {
+              "tag": "h2",
+              "attrs": {
+                "class": "column-title"
+              },
+              "text": "当前库存"
+            },
+            {
+              "tag": "p",
+              "attrs": {
+                "class": "column-summary"
+              },
+              "text": "noscript 备用主体栏目：共",
+              "children": [
+                {
+                  "tag": "span",
+                  "attrs": {
+                    "class": "count",
+                    "data-count": "9"
+                  },
+                  "text": "9"
+                }
+              ]
+            },
+            {
+              "tag": "ol",
+              "attrs": {
+                "class": "item-list",
+                "data-item-count": "9"
+              },
+              "children": [
+                {
+                  "tag": "li",
+                  "attrs": {
+                    "class": "inventory-item",
+                    "data-item-id": "fallback-01"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-name"
+                      },
+                      "text": "备用库存条目 01"
+                    },
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-tag"
+                      },
+                      "text": "在册"
+                    }
+                  ]
+                },
+                {
+                  "tag": "li",
+                  "attrs": {
+                    "class": "inventory-item",
+                    "data-item-id": "fallback-02"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-name"
+                      },
+                      "text": "备用库存条目 02"
+                    },
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-tag"
+                      },
+                      "text": "在册"
+                    }
+                  ]
+                },
+                {
+                  "tag": "li",
+                  "attrs": {
+                    "class": "inventory-item",
+                    "data-item-id": "fallback-03"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-name"
+                      },
+                      "text": "备用库存条目 03"
+                    },
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-tag"
+                      },
+                      "text": "在册"
+                    }
+                  ]
+                },
+                {
+                  "tag": "li",
+                  "attrs": {
+                    "class": "inventory-item",
+                    "data-item-id": "fallback-04"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-name"
+                      },
+                      "text": "备用库存条目 04"
+                    },
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-tag"
+                      },
+                      "text": "在册"
+                    }
+                  ]
+                },
+                {
+                  "tag": "li",
+                  "attrs": {
+                    "class": "inventory-item",
+                    "data-item-id": "fallback-05"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-name"
+                      },
+                      "text": "备用库存条目 05"
+                    },
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-tag"
+                      },
+                      "text": "在册"
+                    }
+                  ]
+                },
+                {
+                  "tag": "li",
+                  "attrs": {
+                    "class": "inventory-item",
+                    "data-item-id": "fallback-06"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-name"
+                      },
+                      "text": "备用库存条目 06"
+                    },
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-tag"
+                      },
+                      "text": "在册"
+                    }
+                  ]
+                },
+                {
+                  "tag": "li",
+                  "attrs": {
+                    "class": "inventory-item",
+                    "data-item-id": "fallback-07"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-name"
+                      },
+                      "text": "备用库存条目 07"
+                    },
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-tag"
+                      },
+                      "text": "在册"
+                    }
+                  ]
+                },
+                {
+                  "tag": "li",
+                  "attrs": {
+                    "class": "inventory-item",
+                    "data-item-id": "fallback-08"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-name"
+                      },
+                      "text": "备用库存条目 08"
+                    },
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-tag"
+                      },
+                      "text": "在册"
+                    }
+                  ]
+                },
+                {
+                  "tag": "li",
+                  "attrs": {
+                    "class": "inventory-item",
+                    "data-item-id": "fallback-09"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-name"
+                      },
+                      "text": "备用库存条目 09"
+                    },
+                    {
+                      "tag": "span",
+                      "attrs": {
+                        "class": "item-tag"
+                      },
+                      "text": "在册"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "p",
+              "attrs": {
+                "class": "column-entry"
+              },
+              "children": [
+                {
+                  "tag": "a",
+                  "attrs": {
+                    "class": "column-detail-link button",
+                    "data-detail": "C",
+                    "data-detail-target": "C",
+                    "data-volume": "C",
+                    "href": "/C.html"
+                  },
+                  "text": "进入 C 分册（备用栏目详情）"
+                }
+              ]
+            }
+          ]
+        },
+        "html": "<section class=\"catalog-column noscript-column\" id=noscript-current-stock data-column=noscript data-mode=noscript data-channel=fallback>\n        <h2 class=column-title>当前库存</h2>\n        <p class=column-summary>noscript 备用主体栏目：共 <span class=count data-count=9>9</span> 件在册，入口指向 C 分册。</p>\n        <ol class=item-list data-item-count=9>\n          <li class=inventory-item data-item-id=fallback-01><span class=item-name>备用库存条目 01</span><span class=item-tag>在册</span></li>\n          <li class=inventory-item data-item-id=fallback-02><span class=item-name>备用库存条目 02</span><span class=item-tag>在册</span></li>\n          <li class=inventory-item data-item-id=fallback-03><span class=item-name>备用库存条目 03</span><span class=item-tag>在册</span></li>\n          <li class=inventory-item data-item-id=fallback-04><span class=item-name>备用库存条目 04</span><span class=item-tag>在册</span></li>\n          <li class=inventory-item data-item-id=fallback-05><span class=item-name>备用库存条目 05</span><span class=item-tag>在册</span></li>\n          <li class=inventory-item data-item-id=fallback-06><span class=item-name>备用库存条目 06</span><span class=item-tag>在册</span></li>\n          <li class=inventory-item data-item-id=fallback-07><span class=item-name>备用库存条目 07</span><span class=item-tag>在册</span></li>\n          <li class=inventory-item data-item-id=fallback-08><span class=item-name>备用库存条目 08</span><span class=item-tag>在册</span></li>\n          <li class=inventory-item data-item-id=fallback-09><span class=item-name>备用库存条目 09</span><span class=item-tag>在册</span></li>\n        </ol>\n        <p class=column-entry>\n          <a class=\"column-detail-link button\" data-detail=C data-detail-target=C data-volume=C href=\"/C.html\">进入 C 分册（备用栏目详情）</a>\n        </p>\n      </section>"
+      },
+      "reported_count": 9,
+      "count_source": "attr:data-count",
+      "item_count": 9,
+      "items": [
+        {
+          "index": 1,
+          "id": "fallback-01",
+          "tag": "li",
+          "text": "备用库存条目 01在册",
+          "href": null,
+          "path": "li"
+        },
+        {
+          "index": 2,
+          "id": "fallback-02",
+          "tag": "li",
+          "text": "备用库存条目 02在册",
+          "href": null,
+          "path": "li"
+        },
+        {
+          "index": 3,
+          "id": "fallback-03",
+          "tag": "li",
+          "text": "备用库存条目 03在册",
+          "href": null,
+          "path": "li"
+        },
+        {
+          "index": 4,
+          "id": "fallback-04",
+          "tag": "li",
+          "text": "备用库存条目 04在册",
+          "href": null,
+          "path": "li"
+        },
+        {
+          "index": 5,
+          "id": "fallback-05",
+          "tag": "li",
+          "text": "备用库存条目 05在册",
+          "href": null,
+          "path": "li"
+        },
+        {
+          "index": 6,
+          "id": "fallback-06",
+          "tag": "li",
+          "text": "备用库存条目 06在册",
+          "href": null,
+          "path": "li"
+        },
+        {
+          "index": 7,
+          "id": "fallback-07",
+          "tag": "li",
+          "text": "备用库存条目 07在册",
+          "href": null,
+          "path": "li"
+        },
+        {
+          "index": 8,
+          "id": "fallback-08",
+          "tag": "li",
+          "text": "备用库存条目 08在册",
+          "href": null,
+          "path": "li"
+        },
+        {
+          "index": 9,
+          "id": "fallback-09",
+          "tag": "li",
+          "text": "备用库存条目 09在册",
+          "href": null,
+          "path": "li"
+        }
+      ],
+      "links": [
+        {
+          "url": "https://coop-inventory.example/C.html",
+          "raw_href": "/C.html",
+          "text": "进入 C 分册（备用栏目详情）",
+          "path": "a",
+          "attrs": {
+            "class": "column-detail-link button",
+            "data-detail": "C",
+            "data-detail-target": "C",
+            "data-volume": "C",
+            "href": "/C.html"
+          },
+          "score": 340,
+          "document_index": 0
+        }
+      ],
+      "detail_link": {
+        "url": "https://coop-inventory.example/C.html",
+        "raw_href": "/C.html",
+        "text": "进入 C 分册（备用栏目详情）",
+        "path": "a",
+        "attrs": {
+          "class": "column-detail-link button",
+          "data-detail": "C",
+          "data-detail-target": "C",
+          "data-volume": "C",
+          "href": "/C.html"
+        },
+        "score": 340,
+        "document_index": 0
+      },
+      "container_id": "noscript-current-stock"
+    },
+    "versions": {
+      "s1": 2
+    },
+    "request_count": 2,
+    "unique_request_urls": [
+      "https://coop-inventory.example/C.html",
+      "https://coop-inventory.example/index.html"
+    ],
+    "transport_calls": [
+      "https://coop-inventory.example/index.html",
+      "https://coop-inventory.example/C.html"
+    ]
+  }
+}

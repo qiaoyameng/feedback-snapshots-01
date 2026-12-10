@@ -1,0 +1,16 @@
+{
+  "generated_at": "2026-12-10T18:40:30+00:00",
+  "script": {
+    "count": 7,
+    "version": 1,
+    "detail_url": "https://coop-inventory.example/B.html",
+    "receipt_id": "rcpt-b3ab0986d52f"
+  },
+  "noscript": {
+    "count": 9,
+    "version": 2,
+    "detail_url": "https://coop-inventory.example/C.html",
+    "receipt_id": "rcpt-cd62fa1ed404"
+  },
+  "sequence_report": "sequence_report.json"
+}

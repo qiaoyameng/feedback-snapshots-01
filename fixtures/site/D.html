@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>另一页面 D · 跨册跳转</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>收到的另一页面 D（跨册跳转页）</h1>
+    <p class="subtitle">同一地址在两种解析模式下呈现不同的树内边：脚本模式只看到常规边（回首页）；noscript 模式还会构出备用边（进入另一个分册 E）。</p>
+  </header>
+
+  <main>
+    <section class="crossroads" id="D-crossroads" data-page-role="other-page" data-address="D">
+      <h2>页面 D 的导航</h2>
+      <p class="regular-edge">
+        常规主体边：<a href="/index.html" data-edge="back-home" data-role="home">指回首页</a>
+      </p>
+
+      <noscript>
+        <p class="fallback-edge">
+          备用主体边：<a href="/E.html" data-edge="enter-fascicle" data-volume="E" data-role="fascicle">进入另一个分册 E</a>
+        </p>
+      </noscript>
+
+      <p class="rule-note">
+        结清规则：即使 D 的地址已有前一模式的评估结果，本次栏目也只能由真实覆盖它的分册
+        （script 栏目对应 B，noscript 栏目对应 C）结清；D/E 是交叉边，不能替代栏目分册，
+        且共享缓存下重复访问数不增加。
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer"><p>夹具 D · 由 C 表格尾页提示链接引用，也是生产入口同站登记的后续页面之一。</p></footer>
+</body>
+</html>

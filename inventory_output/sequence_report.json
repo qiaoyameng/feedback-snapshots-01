@@ -1,0 +1,234 @@
+{
+  "kind": "alternating-sequence",
+  "generated_at": "2026-12-10T18:40:30+00:00",
+  "modes": [
+    "script",
+    "noscript",
+    "script",
+    "noscript"
+  ],
+  "jobs": [
+    {
+      "sequence_index": 1,
+      "receipt_id": "rcpt-b3ab0986d52f",
+      "mode": "script",
+      "count": 7,
+      "version": 1,
+      "detail_url": "https://coop-inventory.example/B.html",
+      "column_path": "html/body/main/section",
+      "request_urls": [
+        "https://coop-inventory.example/index.html",
+        "https://coop-inventory.example/B.html"
+      ],
+      "request_from_cache": [
+        false,
+        false
+      ]
+    },
+    {
+      "sequence_index": 2,
+      "receipt_id": "rcpt-cd62fa1ed404",
+      "mode": "noscript",
+      "count": 9,
+      "version": 2,
+      "detail_url": "https://coop-inventory.example/C.html",
+      "column_path": "html/body/main/noscript/section",
+      "request_urls": [
+        "https://coop-inventory.example/index.html",
+        "https://coop-inventory.example/C.html"
+      ],
+      "request_from_cache": [
+        true,
+        false
+      ]
+    },
+    {
+      "sequence_index": 3,
+      "receipt_id": "rcpt-cd7fc4d04cec",
+      "mode": "script",
+      "count": 7,
+      "version": 1,
+      "detail_url": "https://coop-inventory.example/B.html",
+      "column_path": "html/body/main/section",
+      "request_urls": [
+        "https://coop-inventory.example/index.html",
+        "https://coop-inventory.example/B.html"
+      ],
+      "request_from_cache": [
+        true,
+        true
+      ]
+    },
+    {
+      "sequence_index": 4,
+      "receipt_id": "rcpt-de29d0fdc449",
+      "mode": "noscript",
+      "count": 9,
+      "version": 2,
+      "detail_url": "https://coop-inventory.example/C.html",
+      "column_path": "html/body/main/noscript/section",
+      "request_urls": [
+        "https://coop-inventory.example/index.html",
+        "https://coop-inventory.example/C.html"
+      ],
+      "request_from_cache": [
+        true,
+        true
+      ]
+    }
+  ],
+  "cache": {
+    "hits": 6,
+    "misses": 4,
+    "store_urls": [
+      "https://coop-inventory.example/B.html",
+      "https://coop-inventory.example/C.html",
+      "https://coop-inventory.example/D.html",
+      "https://coop-inventory.example/index.html"
+    ]
+  },
+  "backend_calls": [
+    "https://coop-inventory.example/index.html",
+    "https://coop-inventory.example/B.html",
+    "https://coop-inventory.example/C.html",
+    "https://coop-inventory.example/D.html"
+  ],
+  "unique_backend_urls": [
+    "https://coop-inventory.example/B.html",
+    "https://coop-inventory.example/C.html",
+    "https://coop-inventory.example/D.html",
+    "https://coop-inventory.example/index.html"
+  ],
+  "duplicate_backend_calls": 0,
+  "other_page": {
+    "url": "https://coop-inventory.example/D.html",
+    "script_evaluation": {
+      "mode": "script",
+      "from_cache": false,
+      "home_edges": [
+        "https://coop-inventory.example/index.html"
+      ],
+      "fascicle_edges": [],
+      "noscript_effect": "rawtext"
+    },
+    "noscript_evaluation": {
+      "mode": "noscript",
+      "from_cache": true,
+      "home_edges": [
+        "https://coop-inventory.example/index.html"
+      ],
+      "fascicle_edges": [
+        "https://coop-inventory.example/E.html"
+      ],
+      "noscript_effect": "parsed-subtree"
+    },
+    "backend_fetch_count": 1
+  },
+  "settlements": [
+    {
+      "column_key": "当前库存@noscript",
+      "mode": "noscript",
+      "settled_url": "https://coop-inventory.example/C.html",
+      "settled": true,
+      "product_id": "s1",
+      "product_version": 2,
+      "rejected_evaluations": [
+        {
+          "url": "https://coop-inventory.example/B.html",
+          "mode": "script",
+          "reason": "does-not-cover-column:该页是跨册/回首页边页，不是本栏目真实分册",
+          "coverage": [],
+          "from_cache": true,
+          "home_edges": [],
+          "fascicle_edges": []
+        },
+        {
+          "url": "https://coop-inventory.example/D.html",
+          "mode": "noscript",
+          "reason": "does-not-cover-column:该页是跨册/回首页边页，不是本栏目真实分册",
+          "coverage": [],
+          "from_cache": true,
+          "home_edges": [
+            "https://coop-inventory.example/index.html"
+          ],
+          "fascicle_edges": [
+            "https://coop-inventory.example/E.html"
+          ]
+        },
+        {
+          "url": "https://coop-inventory.example/D.html",
+          "mode": "script",
+          "reason": "does-not-cover-column:该页是跨册/回首页边页，不是本栏目真实分册",
+          "coverage": [],
+          "from_cache": false,
+          "home_edges": [
+            "https://coop-inventory.example/index.html"
+          ],
+          "fascicle_edges": []
+        }
+      ],
+      "rule": "only-the-volume-that-truly-covers-the-column-is-settled"
+    },
+    {
+      "column_key": "当前库存@script",
+      "mode": "script",
+      "settled_url": "https://coop-inventory.example/B.html",
+      "settled": true,
+      "product_id": "s1",
+      "product_version": 1,
+      "rejected_evaluations": [
+        {
+          "url": "https://coop-inventory.example/C.html",
+          "mode": "noscript",
+          "reason": "does-not-cover-column:该页是跨册/回首页边页，不是本栏目真实分册",
+          "coverage": [],
+          "from_cache": true,
+          "home_edges": [
+            "https://coop-inventory.example/index.html"
+          ],
+          "fascicle_edges": [
+            "https://coop-inventory.example/D.html"
+          ]
+        },
+        {
+          "url": "https://coop-inventory.example/D.html",
+          "mode": "noscript",
+          "reason": "does-not-cover-column:该页是跨册/回首页边页，不是本栏目真实分册",
+          "coverage": [],
+          "from_cache": true,
+          "home_edges": [
+            "https://coop-inventory.example/index.html"
+          ],
+          "fascicle_edges": [
+            "https://coop-inventory.example/E.html"
+          ]
+        },
+        {
+          "url": "https://coop-inventory.example/D.html",
+          "mode": "script",
+          "reason": "does-not-cover-column:该页是跨册/回首页边页，不是本栏目真实分册",
+          "coverage": [],
+          "from_cache": false,
+          "home_edges": [
+            "https://coop-inventory.example/index.html"
+          ],
+          "fascicle_edges": []
+        }
+      ],
+      "rule": "only-the-volume-that-truly-covers-the-column-is-settled"
+    }
+  ],
+  "standalone_baseline": {
+    "script_requests": [
+      "https://coop-inventory.example/index.html",
+      "https://coop-inventory.example/B.html"
+    ],
+    "noscript_requests": [
+      "https://coop-inventory.example/index.html",
+      "https://coop-inventory.example/C.html"
+    ],
+    "total_calls": 4,
+    "duplicate_calls": 1,
+    "duplicate_url": "https://coop-inventory.example/index.html"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "mode": "noscript",
+  "home_url": "https://coop-inventory.example/index.html",
+  "site_root": "fixtures/site",
+  "product_id": "s1",
+  "output_dir": "inventory_output/intake_noscript"
+}

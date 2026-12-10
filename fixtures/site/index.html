@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>合作站库存目录 · 首页</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>合作站库存目录</h1>
+    <p class="subtitle">同一页面包含常规主体与 <code>noscript</code> 备用主体，两者栏名均为「当前库存」</p>
+  </header>
+
+  <main>
+    <section class="catalog-column regular-column" id="regular-current-stock"
+             data-column="regular" data-mode="script" data-channel="main">
+      <h2 class="column-title">当前库存</h2>
+      <p class="column-summary">常规主体栏目：共 <span class="count" data-count="7">7</span> 件在册，入口指向 B 分册。</p>
+      <ol class="item-list" data-item-count="7">
+        <li class="inventory-item" data-item-id="regular-01"><span class="item-name">常规库存条目 01</span><span class="item-tag">在册</span></li>
+        <li class="inventory-item" data-item-id="regular-02"><span class="item-name">常规库存条目 02</span><span class="item-tag">在册</span></li>
+        <li class="inventory-item" data-item-id="regular-03"><span class="item-name">常规库存条目 03</span><span class="item-tag">在册</span></li>
+        <li class="inventory-item" data-item-id="regular-04"><span class="item-name">常规库存条目 04</span><span class="item-tag">在册</span></li>
+        <li class="inventory-item" data-item-id="regular-05"><span class="item-name">常规库存条目 05</span><span class="item-tag">在册</span></li>
+        <li class="inventory-item" data-item-id="regular-06"><span class="item-name">常规库存条目 06</span><span class="item-tag">在册</span></li>
+        <li class="inventory-item" data-item-id="regular-07"><span class="item-name">常规库存条目 07</span><span class="item-tag">在册</span></li>
+      </ol>
+      <p class="column-entry">
+        <a class="column-detail-link button" data-detail="B" data-detail-target="B"
+           data-volume="B" href="/B.html">进入 B 分册（常规栏目详情）</a>
+      </p>
+    </section>
+
+    <noscript>
+      <section class="catalog-column noscript-column" id="noscript-current-stock"
+               data-column="noscript" data-mode="noscript" data-channel="fallback">
+        <h2 class="column-title">当前库存</h2>
+        <p class="column-summary">noscript 备用主体栏目：共 <span class="count" data-count="9">9</span> 件在册，入口指向 C 分册。</p>
+        <ol class="item-list" data-item-count="9">
+          <li class="inventory-item" data-item-id="fallback-01"><span class="item-name">备用库存条目 01</span><span class="item-tag">在册</span></li>
+          <li class="inventory-item" data-item-id="fallback-02"><span class="item-name">备用库存条目 02</span><span class="item-tag">在册</span></li>
+          <li class="inventory-item" data-item-id="fallback-03"><span class="item-name">备用库存条目 03</span><span class="item-tag">在册</span></li>
+          <li class="inventory-item" data-item-id="fallback-04"><span class="item-name">备用库存条目 04</span><span class="item-tag">在册</span></li>
+          <li class="inventory-item" data-item-id="fallback-05"><span class="item-name">备用库存条目 05</span><span class="item-tag">在册</span></li>
+          <li class="inventory-item" data-item-id="fallback-06"><span class="item-name">备用库存条目 06</span><span class="item-tag">在册</span></li>
+          <li class="inventory-item" data-item-id="fallback-07"><span class="item-name">备用库存条目 07</span><span class="item-tag">在册</span></li>
+          <li class="inventory-item" data-item-id="fallback-08"><span class="item-name">备用库存条目 08</span><span class="item-tag">在册</span></li>
+          <li class="inventory-item" data-item-id="fallback-09"><span class="item-name">备用库存条目 09</span><span class="item-tag">在册</span></li>
+        </ol>
+        <p class="column-entry">
+          <a class="column-detail-link button" data-detail="C" data-detail-target="C"
+             data-volume="C" href="/C.html">进入 C 分册（备用栏目详情）</a>
+        </p>
+      </section>
+    </noscript>
+  </main>
+
+  <footer class="site-footer">
+    <p>合作站库存目录夹具 · 常规栏目报 7 件指向 B；备用栏目报 9 件指向 C。</p>
+  </footer>
+</body>
+</html>

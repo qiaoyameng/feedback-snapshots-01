@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>库存分册 C · 备用栏目详情</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <h1>库存分册 C（noscript 备用栏目）</h1>
+    <p class="subtitle">由首页 <code>noscript</code> 备用「当前库存」栏目（9 件）进入；商品 <code>s1</code> 的发布版本为 <strong>2</strong>。</p>
+  </header>
+
+  <main>
+    <p class="coverage-note" data-volume="C" data-covers-column="当前库存@noscript">
+      本分册真实覆盖：首页 noscript 备用主体的「当前库存」栏目（noscript 模式）。
+    </p>
+
+    <table class="stock-table" id="C-stock-table" data-volume="C">
+      <caption>C 分册商品发布表（共 9 件）</caption>
+      <thead>
+        <tr><th scope="col">商品编号</th><th scope="col">商品名称</th><th scope="col">发布版本</th></tr>
+      </thead>
+      <tbody>
+        <tr class="product-row" data-product-id="s1" id="s1">
+          <td class="product-id">s1</td>
+          <td class="product-name">合作件 s1（备用发布线）</td>
+          <td class="version" data-version="2">发布版本 2</td>
+        </tr>
+        <tr class="product-row" data-product-id="C-02" id="C-02">
+          <td class="product-id">C-02</td>
+          <td class="product-name">备用条目 C-02</td>
+          <td class="version" data-version="2">发布版本 2</td>
+        </tr>
+        <tr class="product-row" data-product-id="C-03" id="C-03">
+          <td class="product-id">C-03</td>
+          <td class="product-name">备用条目 C-03</td>
+          <td class="version" data-version="2">发布版本 2</td>
+        </tr>
+        <tr class="product-row" data-product-id="C-04" id="C-04">
+          <td class="product-id">C-04</td>
+          <td class="product-name">备用条目 C-04</td>
+          <td class="version" data-version="4">发布版本 4</td>
+        </tr>
+        <tr class="product-row" data-product-id="C-05" id="C-05">
+          <td class="product-id">C-05</td>
+          <td class="product-name">备用条目 C-05</td>
+          <td class="version" data-version="2">发布版本 2</td>
+        </tr>
+        <tr class="product-row" data-product-id="C-06" id="C-06">
+          <td class="product-id">C-06</td>
+          <td class="product-name">备用条目 C-06</td>
+          <td class="version" data-version="5">发布版本 5</td>
+        </tr>
+        <tr class="product-row" data-product-id="C-07" id="C-07">
+          <td class="product-id">C-07</td>
+          <td class="product-name">备用条目 C-07</td>
+          <td class="version" data-version="2">发布版本 2</td>
+        </tr>
+        <tr class="product-row" data-product-id="C-08" id="C-08">
+          <td class="product-id">C-08</td>
+          <td class="product-name">备用条目 C-08</td>
+          <td class="version" data-version="6">发布版本 6</td>
+        </tr>
+        <tr class="product-row" data-product-id="C-09" id="C-09">
+          <td class="product-id">C-09</td>
+          <td class="product-name">备用条目 C-09</td>
+          <td class="version" data-version="2">发布版本 2</td>
+        </tr>
+      </tbody>
+      <p class="tail-hint" id="c-tail-hint" data-tail-hint="last-page" data-owner-table="C-stock-table">
+        尾页提示：C 表格在此结束，本卷之后另有一个分册，见
+        <a href="/D.html" data-fascicle="D" data-volume="D" data-edge="fascicle-link">分册 D</a>。
+      </p>
+    </table>
+
+    <p class="after-table-note">表外正常说明：上面的尾页提示在 HTML 源码中位于表格内部，经 html5lib 按表格构树规则 foster parenting 后会移到表格之外。</p>
+
+    <p class="back-link"><a href="/index.html">返回首页</a></p>
+  </main>
+
+  <footer class="site-footer"><p>夹具 C · 尾页提示节点构树后位于 <code>body &gt; p.tail-hint</code>，与 table 同级且在其之前。</p></footer>
+</body>
+</html>

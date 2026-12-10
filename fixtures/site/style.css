@@ -1,0 +1,61 @@
+:root {
+  color-scheme: light;
+  --ink: #1f2937;
+  --navy: #10243e;
+  --blue: #2563eb;
+  --amber: #b45309;
+  --line: #e5e7eb;
+  --bg: #f4f6f9;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", Segoe UI, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.7;
+}
+.site-header { background: var(--navy); color: #fff; padding: 26px 32px; }
+.site-header h1 { margin: 0 0 6px; font-size: 24px; }
+.subtitle { margin: 0; color: #b8c7dc; font-size: 14px; }
+main { max-width: 1080px; margin: 24px auto; padding: 0 20px 48px; }
+section, table, .rule-note, .coverage-note {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px 22px;
+  margin: 0 0 20px;
+  box-shadow: 0 2px 10px rgba(16, 36, 62, .06);
+}
+.regular-column { border-top: 5px solid var(--blue); }
+.noscript-column { border-top: 5px solid #d97706; }
+h2.column-title { margin-top: 0; font-size: 21px; }
+.count { font-size: 22px; font-weight: 700; color: var(--blue); }
+.noscript-column .count { color: var(--amber); }
+ol.item-list { margin: 10px 0 16px; padding-left: 22px; }
+.inventory-item { padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.item-tag {
+  float: right; font-size: 12px; color: #047857; background: #d1fae5;
+  border-radius: 999px; padding: 1px 10px;
+}
+.button {
+  display: inline-block; background: var(--blue); color: #fff !important;
+  padding: 9px 18px; border-radius: 8px; text-decoration: none; font-weight: 600;
+}
+.noscript-column .button { background: #d97706; }
+.stock-table { width: 100%; border-collapse: collapse; }
+.stock-table caption { text-align: left; font-weight: 700; padding-bottom: 8px; }
+.stock-table th, .stock-table td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; }
+.stock-table th { background: #f1f5f9; }
+.version { font-variant-numeric: tabular-nums; font-weight: 600; }
+.tail-hint {
+  margin: 12px 0 4px; padding: 10px 14px; background: #fff7ed;
+  border: 1px dashed #fdba74; border-radius: 8px;
+}
+.after-table-note, .rule-note, .coverage-note { font-size: 13px; color: #475569; }
+.back-link { font-size: 14px; }
+.site-footer { color: #6b7280; font-size: 12px; text-align: center; padding: 18px; }
+code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: #eef2f7; padding: 1px 5px; border-radius: 4px; font-size: 12px;
+}
