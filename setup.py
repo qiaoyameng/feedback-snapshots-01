@@ -8,9 +8,11 @@ setup(
     author='Chris Withers',
     author_email='chris@withers.org',
     url='http://www.python-excel.org/',
-    packages=['xlrd'],
+    packages=['xlrd', 'xlrd.batchflow'],
     scripts=[
         'scripts/runxlrd.py',
+        'scripts/batchflow',
+        'scripts/batchflow.py',
     ],
     description=(
         'Library for developers to extract data from '
