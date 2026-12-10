@@ -1,0 +1,15 @@
+{
+  "approval_id": "APPR-202612-007",
+  "title": "关于理赔分组 G3（住院费用组甲）分摊权重调整为全零的正式签批",
+  "received_at": "2026-12-10T15:20:00",
+  "signed_at": "2026-12-10T15:20:00",
+  "period": "2026-11",
+  "group_id": "G3",
+  "source_sheet": "理赔明细",
+  "detail_line_nos": ["301", "302"],
+  "previous_weights": [2, 1],
+  "new_weights": [0, 0],
+  "signer": "财务负责人（正式签批）",
+  "approval_status": "已签批",
+  "reason": "该组原分摊依据撤销，两条明细权重全部置零；最新账中该组挂起待核，已发布的历史账本仍保持原分摊。"
+}

@@ -1,0 +1,230 @@
+{
+  "task_id": "GSB1109-PERSONAL-63014",
+  "claims_period": "2026-11",
+  "headline_10_yuan_three_equal_details": {
+    "description": "10.00 元跨三条等权明细，一分尾差归源表最靠前明细",
+    "group_id": "G1",
+    "source_file": "claims_202611_first.xls",
+    "source_sheet": "理赔明细",
+    "original_amount_cell": "E2",
+    "original_amount_ref": "claims_202611_first.xls!理赔明细!E2",
+    "total_yuan": "10.00",
+    "weights": [
+      1,
+      1,
+      1
+    ],
+    "allocated_yuan": [
+      "3.34",
+      "3.33",
+      "3.33"
+    ],
+    "allocated_cents": [
+      334,
+      333,
+      333
+    ],
+    "sum_yuan": "10.00",
+    "balanced": true,
+    "tail_cent_line_no": "101",
+    "tail_cent_excel_row": 2,
+    "tail_cent_detail_cell": "C2",
+    "tail_cent_detail_position": "理赔明细!C2",
+    "tail_cent_still_attributed_after_amount_sort": true,
+    "sorted_export_rank_of_tail_line": 2
+  },
+  "mirror_sheet_pending": [
+    {
+      "source_file": "claims_202611_first.xls",
+      "source_sheet": "同名对照",
+      "original_amount_cell": "E9",
+      "excel_row": 9,
+      "line_no": "401",
+      "item": "门诊药品组乙",
+      "original_amount_yuan": null,
+      "status": "待确认",
+      "reason": "原金额格为空，保留为待确认，不参与分摊落账",
+      "source_reference": "claims_202611_first.xls!同名对照!E9"
+    }
+  ],
+  "duplicate_inbox": {
+    "period": "2026-11",
+    "receipt_count": 3,
+    "unique_files_counted_once": 1,
+    "duplicate_receipt_count": 2,
+    "receipts": [
+      {
+        "receipt_id": "RCV-20261204-01",
+        "file_name": "claims_202611_first.xls",
+        "received_at": "2026-12-04T09:30:00",
+        "duplicate_of": null
+      },
+      {
+        "receipt_id": "RCV-20261211-01",
+        "file_name": "claims_202611_recollect.xls",
+        "received_at": "2026-12-11T09:05:00",
+        "duplicate_of": "RCV-20261204-01"
+      },
+      {
+        "receipt_id": "RCV-20261211-02",
+        "file_name": "claims_202611_recollect.xls",
+        "received_at": "2026-12-11T09:40:00",
+        "duplicate_of": "RCV-20261204-01"
+      }
+    ]
+  },
+  "recollection_reconciles": true,
+  "sorted_export": {
+    "row_count": 10,
+    "order_is_amount_desc": true,
+    "top_rows": [
+      {
+        "group_id": "G3",
+        "line_no": "301",
+        "amount_yuan": "4.00",
+        "tail_cent_owner": false,
+        "source_sheet": "理赔明细",
+        "original_amount_cell": "E7",
+        "detail_position": "理赔明细!C7"
+      },
+      {
+        "group_id": "G1",
+        "line_no": "101",
+        "amount_yuan": "3.34",
+        "tail_cent_owner": true,
+        "source_sheet": "理赔明细",
+        "original_amount_cell": "E2",
+        "detail_position": "理赔明细!C2"
+      },
+      {
+        "group_id": "G1",
+        "line_no": "102",
+        "amount_yuan": "3.33",
+        "tail_cent_owner": false,
+        "source_sheet": "理赔明细",
+        "original_amount_cell": "E2",
+        "detail_position": "理赔明细!C3"
+      },
+      {
+        "group_id": "G1",
+        "line_no": "103",
+        "amount_yuan": "3.33",
+        "tail_cent_owner": false,
+        "source_sheet": "理赔明细",
+        "original_amount_cell": "E2",
+        "detail_position": "理赔明细!C4"
+      },
+      {
+        "group_id": "G2",
+        "line_no": "201",
+        "amount_yuan": "2.00",
+        "tail_cent_owner": false,
+        "source_sheet": "理赔明细",
+        "original_amount_cell": "E5",
+        "detail_position": "理赔明细!C5"
+      },
+      {
+        "group_id": "G2",
+        "line_no": "202",
+        "amount_yuan": "2.00",
+        "tail_cent_owner": false,
+        "source_sheet": "理赔明细",
+        "original_amount_cell": "E5",
+        "detail_position": "理赔明细!C6"
+      }
+    ]
+  },
+  "publish_lifecycle": {
+    "v1_published_at": "2026-12-04T11:00:00",
+    "v1_group_ids": [
+      "G1",
+      "G2",
+      "G3",
+      "G4"
+    ],
+    "v1_total_yuan": "25.00",
+    "approval_id": "APPR-202612-007",
+    "approval_received_at": "2026-12-10T15:20:00",
+    "zero_weight_group": "G3",
+    "latest_group_statuses": {
+      "G1": "published",
+      "G2": "published",
+      "G3": "suspended",
+      "G4": "published"
+    },
+    "suspension_reason_G3": "正式签批 APPR-202612-007 将权重改为全零：该组原分摊依据撤销，两条明细权重全部置零；最新账中该组挂起待核，已发布的历史账本仍保持原分摊。",
+    "publishable_groups_after_approval": [
+      "G1",
+      "G2",
+      "G4"
+    ],
+    "v2_published_group_ids": [
+      "G1",
+      "G2",
+      "G4"
+    ],
+    "v2_blocked_group_ids": [],
+    "explicit_G3_publish_blocked": true,
+    "v2_total_yuan": "19.00"
+  },
+  "historical_ledger_immutable": {
+    "snapshot_version": 1,
+    "G1_allocation_yuan": [
+      "3.34",
+      "3.33",
+      "3.33"
+    ],
+    "G2_allocation_yuan": [
+      "2.00",
+      "2.00"
+    ],
+    "G3_original_allocation_yuan": [
+      "4.00",
+      "2.00"
+    ],
+    "G4_original_allocation_yuan": [
+      "1.67",
+      "1.67",
+      "1.66"
+    ],
+    "v1_total_yuan": "25.00",
+    "G3_still_original_after_suspension": true,
+    "G1_still_original_after_events": true
+  },
+  "cross_month_correction": {
+    "correction_id": "CORR-202612-01",
+    "received_month": "2026-12",
+    "designated_original_period": "2026-11",
+    "correction_yuan": "1.00",
+    "historical_original_total_yuan": "25.00",
+    "corrections_total_yuan": "1.00",
+    "adjusted_original_period_total_yuan": "26.00",
+    "historical_snapshot_unchanged": true
+  },
+  "artifacts": [
+    "summary.json",
+    "历史账_v1原分摊.csv",
+    "尾差归属.csv",
+    "按金额排序导出.csv",
+    "按金额排序导出.xlsx",
+    "最新账_有效明细.csv",
+    "最新账_组状态.csv",
+    "来件登记.csv",
+    "核对页.xlsx",
+    "核对页_已确认小计.csv",
+    "核对页_待核原金额.csv",
+    "跨月更正.csv"
+  ],
+  "checks": {
+    "headline_balanced": true,
+    "headline_tail_to_earliest": true,
+    "exactly_one_pending": true,
+    "dedup_counts_once": true,
+    "recollect_matches": true,
+    "g3_suspended": true,
+    "others_publishable": true,
+    "v1_immutable": true,
+    "correction_attributed": true,
+    "sorted_export_desc": true
+  }
+}
