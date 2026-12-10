@@ -1,0 +1,241 @@
+{
+  "generated_at_utc": "2026-12-10T18:27:27Z",
+  "job_dir": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63032/workspace/examples/scenario/data",
+  "source_volumes_read_once": [
+    {
+      "rel_path": "00_在制工单清单.csv",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63032/workspace/examples/scenario/data/00_在制工单清单.csv",
+      "role": "expected",
+      "sha256": "2c46b33bd5dd197404a76326a5c5a6aa525797dd9c84f055c84730a87787fc2c",
+      "size_bytes": 2336,
+      "data_rows": 25,
+      "header_count": 8,
+      "read_at_utc": "2026-12-10T18:27:27Z",
+      "work_orders": [
+        "WO-2001",
+        "WO-2002",
+        "WO-2003",
+        "WO-2004",
+        "WO-2005",
+        "WO-5001",
+        "WO-4001",
+        "WO-4002",
+        "WO-3001",
+        "WO-3101",
+        "WO-3102",
+        "WO-3103",
+        "WO-3201",
+        "WO-3002",
+        "WO-3003"
+      ]
+    },
+    {
+      "rel_path": "10_甲厂_宽表_在制进度.csv",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63032/workspace/examples/scenario/data/10_甲厂_宽表_在制进度.csv",
+      "role": "operations",
+      "sha256": "de1d6950d327743d405ac1ebe4952c22e0b06732a114798649186e2edbbace66",
+      "size_bytes": 2232,
+      "data_rows": 15,
+      "header_count": 13,
+      "read_at_utc": "2026-12-10T18:27:27Z",
+      "work_orders": [
+        "WO-2001",
+        "WO-2002",
+        "WO-2004",
+        "WO-2005",
+        "WO-4001",
+        "WO-4002",
+        "WO-3001",
+        "WO-3201"
+      ]
+    },
+    {
+      "rel_path": "20_乙厂_操作明细.csv",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63032/workspace/examples/scenario/data/20_乙厂_操作明细.csv",
+      "role": "operations",
+      "sha256": "29656fc3f83373a3b7407a5517e08d14858095a61fa1352d789287cb40adb8bc",
+      "size_bytes": 4187,
+      "data_rows": 25,
+      "header_count": 15,
+      "read_at_utc": "2026-12-10T18:27:27Z",
+      "work_orders": [
+        "WO-2001",
+        "WO-2002",
+        "WO-2003",
+        "WO-2004",
+        "WO-2005",
+        "WO-4001",
+        "WO-4002",
+        "WO-3001",
+        "WO-3002",
+        "WO-3003",
+        "WO-3101",
+        "WO-3102",
+        "WO-3103",
+        "WO-3201"
+      ]
+    },
+    {
+      "rel_path": "30_乙厂_晚到凭据_旧班次.csv",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63032/workspace/examples/scenario/data/30_乙厂_晚到凭据_旧班次.csv",
+      "role": "operations",
+      "sha256": "80742419ae5de4b85067198c3d01ec5310f0894cf1cb696b21cab6b72420d5a3",
+      "size_bytes": 612,
+      "data_rows": 2,
+      "header_count": 15,
+      "read_at_utc": "2026-12-10T18:27:27Z",
+      "work_orders": [
+        "WO-4001",
+        "WO-4002"
+      ]
+    },
+    {
+      "rel_path": "40_分段交接_甲厂.csv",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63032/workspace/examples/scenario/data/40_分段交接_甲厂.csv",
+      "role": "operations",
+      "sha256": "0d675d260828c6d3d80b9cfb31c96ea9326faa5be2f5e8dac1fd8d2931626436",
+      "size_bytes": 1923,
+      "data_rows": 9,
+      "header_count": 15,
+      "read_at_utc": "2026-12-10T18:27:27Z",
+      "work_orders": [
+        "WO-3001",
+        "WO-3101",
+        "WO-3102",
+        "WO-3103",
+        "WO-3003"
+      ]
+    },
+    {
+      "rel_path": "50_分段交接_乙厂.csv",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63032/workspace/examples/scenario/data/50_分段交接_乙厂.csv",
+      "role": "operations",
+      "sha256": "89bbb4f320fe15f0e9c0ef44839de6a0d9d85016e77c4d37a469f5b9f9c79982",
+      "size_bytes": 1923,
+      "data_rows": 9,
+      "header_count": 15,
+      "read_at_utc": "2026-12-10T18:27:27Z",
+      "work_orders": [
+        "WO-3001",
+        "WO-3101",
+        "WO-3102",
+        "WO-3103",
+        "WO-3003"
+      ]
+    },
+    {
+      "rel_path": "60_跨班签单.csv",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63032/workspace/examples/scenario/data/60_跨班签单.csv",
+      "role": "signoffs",
+      "sha256": "326d6279635c650de3e0b71a19b9e2431dc16623a7c0ebd4d031f31509120fca",
+      "size_bytes": 1050,
+      "data_rows": 5,
+      "header_count": 11,
+      "read_at_utc": "2026-12-10T18:27:27Z",
+      "work_orders": [
+        "WO-3001",
+        "WO-3003",
+        "WO-3101",
+        "WO-3102",
+        "WO-3103"
+      ]
+    },
+    {
+      "rel_path": "70_订正批准.csv",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63032/workspace/examples/scenario/data/70_订正批准.csv",
+      "role": "corrections",
+      "sha256": "412fe461aecd1c8b7b9e62720eb93efe728e2d8d47686368560c0daa5ea4092d",
+      "size_bytes": 409,
+      "data_rows": 1,
+      "header_count": 12,
+      "read_at_utc": "2026-12-10T18:27:27Z",
+      "work_orders": [
+        "WO-3201"
+      ]
+    },
+    {
+      "rel_path": "80_乙厂_新表_重关联宣告.csv",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63032/workspace/examples/scenario/data/80_乙厂_新表_重关联宣告.csv",
+      "role": "relinks",
+      "sha256": "bc33a4664dddf7d778ea93a68cc734a8e4cebaac11cee0acacace4f80bf37599",
+      "size_bytes": 1323,
+      "data_rows": 6,
+      "header_count": 11,
+      "read_at_utc": "2026-12-10T18:27:27Z",
+      "work_orders": [
+        "WO-3001",
+        "WO-3003",
+        "WO-3101",
+        "WO-3102",
+        "WO-3103",
+        "WO-3201"
+      ]
+    },
+    {
+      "rel_path": "90_宽表列归属.csv",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63032/workspace/examples/scenario/data/90_宽表列归属.csv",
+      "role": "attributions",
+      "sha256": "3991bc1b300a72da5b718f946ddfc5b06d141e4e205872884e7d578efc319550",
+      "size_bytes": 442,
+      "data_rows": 2,
+      "header_count": 7,
+      "read_at_utc": "2026-12-10T18:27:27Z",
+      "work_orders": [
+
+      ]
+    },
+    {
+      "rel_path": "published/pub_20261210T2000Z_shift_report.csv",
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63032/workspace/examples/scenario/data/published/pub_20261210T2000Z_shift_report.csv",
+      "role": "published",
+      "sha256": "5607794448ccd0d56f193c1facff432e4fc555d9290f7dc1a939aedbb95da803",
+      "size_bytes": 3072,
+      "data_rows": 25,
+      "header_count": 10,
+      "read_at_utc": "2026-12-10T18:27:27Z",
+      "work_orders": [
+        "WO-2001",
+        "WO-2002",
+        "WO-2003",
+        "WO-2004",
+        "WO-2005",
+        "WO-4001",
+        "WO-4002",
+        "WO-5001",
+        "WO-3001",
+        "WO-3101",
+        "WO-3102",
+        "WO-3103",
+        "WO-3201",
+        "WO-3002",
+        "WO-3003"
+      ]
+    }
+  ],
+  "skipped_files": [
+
+  ],
+  "relink_candidate_work_orders": [
+    "WO-3001",
+    "WO-3003",
+    "WO-3101",
+    "WO-3102",
+    "WO-3103",
+    "WO-3201"
+  ],
+  "merged_work_orders": [
+    "WO-3001",
+    "WO-3003"
+  ],
+  "independently_kept_work_orders": [
+    "WO-3101",
+    "WO-3102",
+    "WO-3103",
+    "WO-3201"
+  ],
+  "scope_rule": "每个源卷在一次运行中只读一遍并留下回执；未参与重关联的工单不触发源卷重读，接收人可凭文件位置与读取回执核对范围。",
+  "supplement_work_orders": [
+    "WO-4001"
+  ],
+  "latest_published_reference": "PUB-20261210T2000Z"
+}

@@ -1,0 +1,18 @@
+{
+  "publications": [
+    {
+      "id": "PUB-20261210T182700Z",
+      "file": "PUB-20261210T182700Z_shift_report.csv",
+      "published_at_utc": "2026-12-10T18:27:00Z",
+      "rows": 25,
+      "sha256": "c8574e942b035e4505b42a5503504303a8cd1dbf68a669efc0bdda4854838bf2"
+    },
+    {
+      "id": "PUB-20261210T182727Z",
+      "file": "PUB-20261210T182727Z_shift_report.csv",
+      "published_at_utc": "2026-12-10T18:27:27Z",
+      "rows": 25,
+      "sha256": "3c832217c26b783bf3f5e59bd7285e379966c5465441da0b83874e460477eb84"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+work_order,station,step,shift,business_date,prior_status,current_status,changed,late_trace,reason
+WO-4001,ST-RI-01,复检,夜班,2026-12-09,no_report,completed,true,30_乙厂_晚到凭据_旧班次.csv:1 / 原单号=A-ORD-4001 / 发生号=B-4001-L,晚到凭据属于旧班次，来件确认 2026-12-11T01:40:00Z 晚于发布 2026-12-10T20:00:00Z；状态 无报告→已完成

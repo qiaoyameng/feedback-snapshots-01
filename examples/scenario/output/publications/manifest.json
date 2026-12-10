@@ -1,0 +1,11 @@
+{
+  "publications": [
+    {
+      "id": "PUB-20261210T182700Z",
+      "file": "PUB-20261210T182700Z_shift_report.csv",
+      "published_at_utc": "2026-12-10T18:27:00Z",
+      "rows": 25,
+      "sha256": "c8574e942b035e4505b42a5503504303a8cd1dbf68a669efc0bdda4854838bf2"
+    }
+  ]
+}

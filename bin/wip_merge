@@ -1,0 +1,8 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Convenience wrapper: bin/wip_merge [JOB_DIR] [OUTPUT_DIR] [...]
+root = File.expand_path("..", __dir__)
+$LOAD_PATH.unshift(File.join(root, "lib"))
+require_relative File.join(root, "lib", "wip_merge", "cli")
+exit WipMerge::CLI.start(ARGV)

@@ -1,0 +1,2 @@
+correction_id,work_order,station,step,process_code,occurrence_id,before_shift,after_shift,approved_shift,approved,source_ref,target_traces,confirmed_at_utc,note
+CORR-3201,WO-3201,ST-RI-01,复检,GX-904,OLD-8402-N,白班,夜班,夜班,true,70_订正批准.csv:1,10_甲厂_宽表_在制进度.csv:13!跨班复检_GX-904 / 20_乙厂_操作明细.csv:25,2026-12-10T19:30:00Z,原工序号改版后一条宽表列允许归两个不同班；本订正只批准OLD-8402-N这一个已签发生改归夜班不产生跨班双签

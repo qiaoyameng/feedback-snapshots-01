@@ -1,0 +1,3 @@
+source_file,column,process_code,allowed_shifts,approved_shift,correction_id,source_row
+90_宽表列归属.csv,跨班复检_GX-900,GX-900,白班;夜班,"","",1
+90_宽表列归属.csv,跨班复检_GX-904,GX-904,白班;夜班,夜班,CORR-3201,2

@@ -1,0 +1,3 @@
+work_order,station,step,shift,business_date,a_status,b_status,a_receipt_utc,b_receipt_utc,a_business_date,b_business_date,a_trace,b_trace
+WO-2001,ST-RI-01,复检,白班,2026-12-09,completed,reworked,2026-12-09T10:05:00Z,2026-12-10T02:20:00Z,2026-12-09,2026-12-09,10_甲厂_宽表_在制进度.csv:1!白班_复检 / 原单号=A-ORD-2001 / 发生号=A-2001-D,20_乙厂_操作明细.csv:2 / 原单号=A-ORD-2001 / 发生号=B-2001-R
+WO-2004,ST-RI-01,复检,夜班,2026-12-09,completed,reworked,2026-12-09T22:10:00Z,2026-12-09T23:40:00Z,2026-12-09,2026-12-09,10_甲厂_宽表_在制进度.csv:4!夜班_复检 / 原单号=A-ORD-2004 / 发生号=A-2004-N,20_乙厂_操作明细.csv:8 / 原单号=A-ORD-2004 / 发生号=B-2004-R
