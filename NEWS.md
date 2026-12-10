@@ -1,5 +1,34 @@
 # News
 
+## 3.3.8 - unreleased
+
+### Improvements
+
+  * `CSV::Row`: Added `#source`, `#source_index`, `#source_line`,
+    `#source_coordinates`, `#occurrence_index`, and support for
+    `[header, occurrence]` lookups.  Parsed rows keep the original
+    row index, line, and optional source table.
+
+  * `CSV::Table`: Added `#source_columns`, `#source_column`,
+    `#header_index`, `#source_row`, `#source_rows`,
+    `#source_coordinates`, `#reorder_source_columns`, `#rows`,
+    `#select_rows`, `#reorder`, and `#merge_corrections`.  Duplicate
+    and blank headers can be selected by occurrence, and filtered or
+    reordered tables keep the source coordinates of their rows and
+    columns.
+
+  * `CSV.parse` and `CSV.new`: Added the `source_table:` keyword
+    argument to identify the original source of parsed rows.
+
+  * `CSV::Table#[]`, `#[]=`, `#delete`, `#delete_if`, and `#dig`:
+    Added support for `[header, occurrence]` selectors.
+
+### Fixes
+
+  * `CSV::Table#delete`: Fixed deleting a duplicated header, which
+    removed every matching header but only one field per row, and
+    left the table with inconsistent headers and values.
+
 ## 3.3.7 - 2026-10-28
 
 ### Improvements

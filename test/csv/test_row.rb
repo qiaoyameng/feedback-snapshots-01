@@ -455,4 +455,67 @@ class TestCSVRow < Test::Unit::TestCase
     assert_equal(["foo", nil],
                  [row["A"], dupped_row["A"]])
   end
+
+  def test_occurrence_index
+    row = CSV::Row.new(%w[A A A], [1, 2, 3])
+
+    assert_equal(0, row.occurrence_index("A", 0))
+    assert_equal(1, row.occurrence_index("A", 1))
+    assert_equal(2, row.occurrence_index("A", 2))
+    assert_nil(row.occurrence_index("A", 3))
+    assert_nil(row.occurrence_index("A", -1))
+    assert_nil(row.occurrence_index("Z", 0))
+
+    blank = CSV::Row.new(["A", nil, nil, "B"], [1, 2, 3, 4])
+    assert_equal(1, blank.occurrence_index(nil, 0))
+    assert_equal(2, blank.occurrence_index(nil, 1))
+
+    # The existing [header, offset] form keeps offset semantics
+    # in fields/values_at.
+    assert_equal([2, 3, 4],
+                 CSV::Row.new(%w[A B C A A], [1, 2, 3, 4, 5]).
+                   fields("B", "C", ["A", 3]))
+  end
+
+  def test_pair_assignment
+    row = CSV::Row.new(%w[A A], [1, 2])
+
+    # [header, offset] assignment keeps offset semantics.
+    row["A", 1] = 9
+    assert_equal([["A", 1], ["A", 9]], row.to_a)
+  end
+
+  def test_source_is_copied_by_dup
+    source = CSV::Row::Source.from(1, 2, :north)
+    row = CSV::Row.new(%w[A B], [1, 2], source: source)
+    copied = row.dup
+
+    assert_equal(source, row.source)
+    assert_equal(source, copied.source)
+    assert_equal(1, copied.source_index)
+    assert_equal(2, copied.source_line)
+  end
+
+  def test_source_from_parse
+    table = CSV.parse("A,B\n1,2\n3,4\n", headers: true, source_table: :north)
+    first, second = table.first(2)
+
+    assert_equal(0, first.source_index)
+    assert_equal(2, first.source_line)
+    assert_equal(:north, first.source.table)
+    assert_equal(1, second.source_index)
+    assert_equal(3, second.source_line)
+    assert_nil(CSV::Row.new(%w[A B], [1, 2]).source)
+  end
+
+  def test_row_source_coordinates
+    table = CSV.parse("A,A,B\n1,2,3\n", headers: true, source_table: :north)
+    row = table.first
+
+    assert_equal([0, 0], row.source_coordinates("A"))
+    assert_equal([0, 1], row.source_coordinates(["A", 1]))
+    assert_equal([0, 2], row.source_coordinates(2))
+    assert_nil(row.source_coordinates(3))
+    assert_nil(CSV::Row.new(%w[A B], [1, 2]).source_coordinates(0))
+  end
 end

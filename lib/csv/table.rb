@@ -196,9 +196,10 @@ class CSV
     # Raises an exception if an element of +array_of_rows+ is not a \CSV::Table object:
     #   # Raises NoMethodError (undefined method `headers' for :foo:Symbol):
     #   CSV::Table.new([:foo])
-    def initialize(array_of_rows, headers: nil)
+    def initialize(array_of_rows, headers: nil, source_columns: nil)
       @table = array_of_rows
       @headers = headers
+      @source_columns = source_columns
       unless @headers
         if @table.empty?
           @headers = []
@@ -240,7 +241,7 @@ class CSV
     #
     # Also note that changes to the duplicate table will not affect the original.
     def by_col
-      self.class.new(@table.dup).by_col!
+      self.class.new(@table.dup, source_columns: source_columns).by_col!
     end
 
     # :call-seq:
@@ -278,7 +279,7 @@ class CSV
     #
     # Also note that changes to the duplicate table will not affect the original.
     def by_col_or_row
-      self.class.new(@table.dup).by_col_or_row!
+      self.class.new(@table.dup, source_columns: source_columns).by_col_or_row!
     end
 
     # :call-seq:
@@ -316,7 +317,7 @@ class CSV
     #
     # Also note that changes to the duplicate table will not affect the original.
     def by_row
-      self.class.new(@table.dup).by_row!
+      self.class.new(@table.dup, source_columns: source_columns).by_row!
     end
 
     # :call-seq:
@@ -364,6 +365,188 @@ class CSV
         @table.first.headers
       end
     end
+
+    # :call-seq:
+    #   table.rows -> array_of_rows
+    #
+    # Returns the \CSV::Row objects in the table, including a header row
+    # when one is present.  The returned array is a copy; the rows are the
+    # same objects, so their source coordinates are preserved.
+    def rows
+      @table.dup
+    end
+
+    # :call-seq:
+    #   table.source_columns -> array_of_integers
+    #
+    # Returns the zero-based source column position for each current
+    # column, in order.  When a table is created directly from rows, or
+    # when it has never been narrowed, these are <tt>0...headers.size</tt>.
+    #
+    # Derived tables remember the original position of each column they
+    # keep.  This means duplicate or blank headers can still be identified
+    # after rows or columns have been selected and reordered.
+    #
+    #   table = CSV.parse("A,,B\n1,2,3\n", headers: true)
+    #   table.source_columns # => [0, 1, 2]
+    #   table.by_col![1]
+    #   table.source_columns # => [1]
+    def source_columns
+      if @source_columns
+        @source_columns.dup
+      else
+        (0...headers.size).to_a
+      end
+    end
+
+    # :call-seq:
+    #   table.source_row(index) -> row or nil
+    #   table.source_row(index, table:) -> row or nil
+    #
+    # Returns a row by its original source index (and, optionally, source
+    # table).  The lookup uses the source coordinates retained by each
+    # row, so it works after rows have been filtered, reordered, or
+    # duplicated, and it never requires re-reading the source.
+    #
+    #   original = CSV.parse(source, headers: true, source_table: :north)
+    #   output = original.select_rows {|row| ...}
+    #   output.source_row(1) # => row for original source index 1
+    #
+    # If more than one row has the same source coordinates, the first is
+    # returned.  Returns +nil+ if there is no such row.
+    def source_row(index, table: :__any__)
+      @table.find do |row|
+        next false if row.header_row?
+        next false unless row.source and row.source.index == index
+        table == :__any__ or row.source.table == table
+      end
+    end
+    alias_method :find_source_row, :source_row
+
+    # :call-seq:
+    #   table.source_rows(*indexes, table: nil) -> array_of_rows
+    #
+    # Returns the rows for the given source indexes, in the requested
+    # order.  Missing indexes are returned as +nil+.
+    #
+    # This is the multi-result form of #source_row: many results can be
+    # resolved from a single output table without reopening the source
+    # volumes that are not involved.
+    def source_rows(*indexes, table: :__any__)
+      indexes.map { |index| source_row(index, table: table) }
+    end
+    alias_method :find_source_rows, :source_rows
+
+    # :call-seq:
+    #   table.source_coordinates(row_header, row_value, column) -> array or nil
+    #   table.source_coordinates(row_key, column) -> array or nil
+    #
+    # Returns the original <tt>[row_source_index, column_source_index]</tt>
+    # for the cell identified by +row_header+/+row_value+ and +column+;
+    # +nil+ if no such cell was found.
+    #
+    # The row may also be identified by a \Hash of header-value pairs,
+    # which is convenient for a composite key such as station and test run:
+    #   table.source_coordinates({"台号" => "北-1", "测次" => "2"},
+    #                            ["读值", 1])
+    #
+    # +column+ may be a current index, a header, or a
+    # <tt>[header, occurrence]</tt> pair.  Duplicate row keys can be
+    # disambiguated with the +table+ keyword, which matches the source
+    # table recorded when the data was parsed.  Without +table+, the
+    # first matching row is used.
+    #
+    #   table = CSV.parse(source, headers: true, source_table: :north)
+    #   table.source_coordinates("台号", "北-1", ["读值", 1])
+    #   # => [0, 2]
+    def source_coordinates(row_header, row_value_or_column = nil,
+                           column = nil, table: :__any__)
+      if row_header.is_a?(Hash)
+        row_key = row_header
+        column = row_value_or_column
+        row_selector = lambda do |candidate|
+          row_key.all? do |header, value|
+            index = candidate.occurrence_index(header, 0)
+            !index.nil? and candidate[index] == value
+          end
+        end
+      else
+        row_value = row_value_or_column
+        row_selector = lambda do |candidate|
+          candidate[row_header, 0] == row_value
+        end
+      end
+
+      row = @table.find do |candidate|
+        next false if candidate.header_row?
+        next false unless row_selector.call(candidate)
+        table == :__any__ or
+          (candidate.source and candidate.source.table == table)
+      end
+      return nil if row.nil?
+
+      column_index = current_column_index(column)
+      return nil if column_index.nil?
+      [row.source ? row.source.index : nil,
+       source_columns[column_index]]
+    end
+    alias_method :cell_source_coordinates, :source_coordinates
+
+    # :call-seq:
+    #   table.reorder_source_columns -> table
+    #
+    # Returns a new \CSV::Table with the current columns put back in their
+    # original source order, using the positions recorded in
+    # #source_columns.  Columns appended after parsing have no original
+    # position and stay after the original columns.
+    def reorder_source_columns
+      indexes = headers.each_index.to_a
+      indexes.sort_by! { |index| [source_columns[index], index] }
+      subset_columns(indexes)
+    end
+    alias_method :restore_source_columns, :reorder_source_columns
+
+    # :call-seq:
+    #   table.source_column(header) -> integer or nil
+    #   table.source_column(header, occurrence) -> integer or nil
+    #
+    # Returns the original zero-based column position for +header+.
+    #
+    # With +occurrence+ (zero-based), selects the n-th column with that
+    # header.  This resolves duplicate and +nil+ headers by position rather
+    # than by name:
+    #   table = CSV.parse("A,A,,B\n1,2,3,4\n", headers: true)
+    #   table.source_column("A", 1) # => 1
+    #   table.source_column(nil, 0) # => 2
+    #
+    # Returns +nil+ if there is no such column.
+    def source_column(header, occurrence = 0)
+      positions = source_columns
+      current_index = header_index(header, occurrence)
+      return nil if current_index.nil?
+      positions[current_index]
+    end
+
+    # :call-seq:
+    #   table.header_index(header) -> integer or nil
+    #   table.header_index(header, occurrence) -> integer or nil
+    #
+    # Returns the current zero-based column index for +header+, using
+    # +occurrence+ to choose among duplicate (or +nil+) headers; returns
+    # +nil+ if there is no such column.
+    def header_index(header, occurrence = 0)
+      return nil if occurrence.nil? or occurrence < 0
+      found = 0
+      headers.each_with_index do |candidate, index|
+        next unless candidate == header
+        if found == occurrence
+          return index
+        end
+        found += 1
+      end
+      nil
+    end
+    alias_method :column_index, :header_index
 
     # :call-seq:
     #   table[n] -> row or column_data
@@ -515,6 +698,10 @@ class CSV
       if @mode == :row or  # by index
          (@mode == :col_or_row and (index_or_header.is_a?(Integer) or index_or_header.is_a?(Range)))
         @table[index_or_header]
+      elsif index_or_header.is_a?(Array) and index_or_header.size == 2
+        # by header and occurrence: disambiguates duplicate and nil headers
+        index = current_column_index(index_or_header)
+        @table.map { |row| index.nil? ? nil : row[index] }
       else                 # by header
         @table.map { |row| row[index_or_header] }
       end
@@ -655,29 +842,61 @@ class CSV
           @table[index_or_header] = value
         end
       else                 # set column
-        unless index_or_header.is_a? Integer
+        if index_or_header.is_a?(Array) and index_or_header.size == 2
+          header, occurrence = index_or_header
+          index = header_index(header, occurrence || 0)
+          index ||= @headers.size
+          @headers[index] = header
+          assign_column(index, value)
+        elsif index_or_header.is_a? Integer
+          assign_column(index_or_header, value)
+        else
           index = @headers.index(index_or_header) || @headers.size
           @headers[index] = index_or_header
-        end
-        if value.is_a? Array  # multiple values
-          @table.each_with_index do |row, i|
-            if row.header_row?
-              row[index_or_header] = index_or_header
-            else
-              row[index_or_header] = value[i]
-            end
-          end
-        else                  # repeated value
-          @table.each do |row|
-            if row.header_row?
-              row[index_or_header] = index_or_header
-            else
-              row[index_or_header] = value
-            end
-          end
+          assign_column(index, value)
         end
       end
     end
+
+    private
+
+    # Ensures the source-column list covers +size+ current columns.
+    # Newly appended columns have no original position, so they are
+    # recorded after the known source positions.
+    def grow_source_columns(size)
+      @source_columns = source_columns
+      next_source = (@source_columns.empty? ? 0 : @source_columns.max + 1)
+      while @source_columns.size < size
+        @source_columns << next_source
+        next_source += 1
+      end
+    end
+
+    # Assign +value+ to the column at +index+, extending the row with
+    # +index_or_header+ if the column does not exist yet.
+    def assign_column(index, value)
+      array_value = value.is_a?(Array)
+      @table.each_with_index do |row, i|
+        if row.header_row?
+          if index >= row.size
+            row << [@headers[index], @headers[index]]
+          else
+            row[index] = @headers[index]
+          end
+          next
+        end
+
+        field = array_value ? value[i] : value
+        if index >= row.size
+          # Appending a new column: keep the header and the field paired.
+          row << [@headers[index], field]
+        else
+          row[index] = field
+        end
+      end
+    end
+
+    public
 
     # :call-seq:
     #   table.values_at(*indexes) -> array_of_rows
@@ -741,9 +960,116 @@ class CSV
                                     end )
         @table.values_at(*indices_or_headers)
       else                 # by headers
-        @table.map { |row| row.values_at(*indices_or_headers) }
+        @table.map do |row|
+          values = []
+          indices_or_headers.each do |index_or_header|
+            if index_or_header.is_a?(Array) and index_or_header.size == 2
+              index = current_column_index(index_or_header)
+              values << (index.nil? ? nil : row[index])
+            elsif index_or_header.is_a?(Range)
+              values.concat(row.values_at(index_or_header))
+            else
+              values << row.field(index_or_header)
+            end
+          end
+          values
+        end
       end
     end
+
+    # :call-seq:
+    #   table.merge_corrections(corrections, key: nil) -> table
+    #
+    # Returns a new \CSV::Table that applies +corrections+ to +self+.
+    #
+    # Corrections are matched to original rows by source coordinate (the
+    # pair of source index and source table recorded by the parser), not
+    # by the current position of a row or by header name.  Rows without a
+    # matching correction are left unchanged, so rows from another source
+    # table that happen to share a name or header are never overwritten.
+    #
+    #   original = CSV.parse(source, headers: true)
+    #   corrected = CSV.parse(other_source, headers: true)
+    #   merged = original.merge_corrections(corrected)
+    #
+    # By default only rows whose source index and source table match are
+    # merged.  If a correction row has no source metadata, +key+ may name
+    # a header, or an \Array of key specifiers (forming a composite
+    # key) present in both tables; to use a single
+    # <tt>[header, occurrence]</tt> pair as a key, wrap it:
+    # <tt>key: [[header, occurrence]]</tt>.  Only the first matching
+    # original row is updated.
+    #
+    #   merged = original.merge_corrections(corrections,
+    #                                       key: ["台号", "测次"])
+    #
+    # The receiver is not modified.
+    def merge_corrections(corrections, key: nil)
+      correction_rows = if corrections.is_a?(CSV::Table)
+        corrections.rows
+      else
+        corrections.to_a
+      end
+      correction_rows = correction_rows.reject(&:header_row?) if
+        correction_rows.all? { |row| row.is_a?(CSV::Row) }
+
+      key_specs = key.is_a?(Array) ? key : [key]
+      keying = !key.nil?
+
+      lookup = {}
+      if keying
+        correction_rows.each do |row|
+          lookup[key_values(row, key_specs)] = row
+        end
+      else
+        correction_rows.each do |row|
+          next unless row.source
+          lookup[[row.source.table, row.source.index]] = row
+        end
+      end
+
+      rows = @table.map do |row|
+        next row if row.header_row?
+        correction = if keying
+          lookup[key_values(row, key_specs)]
+        elsif row.source
+          lookup[[row.source.table, row.source.index]]
+        end
+        next row unless correction
+
+        fields = row.fields.dup
+        seen = {}
+        headers.each_with_index do |header, index|
+          occurrence = (seen[header] ||= 0)
+          seen[header] += 1
+          correction_index = correction.occurrence_index(header, occurrence)
+          next if correction_index.nil?
+          fields[index] = correction[correction_index]
+        end
+        merged = Row.new(headers, fields)
+        merged.source = row.source
+        merged
+      end
+
+      self.class.new(rows, headers: headers, source_columns: source_columns)
+    end
+
+    private
+
+    # Returns the normalized key values for +row+ given +key_specs+.
+    def key_values(row, key_specs)
+      key_specs.map do |spec|
+        if spec.is_a?(Array)
+          header, occurrence = spec
+          index = row.occurrence_index(header, occurrence || 0)
+          index.nil? ? nil : row[index]
+        else
+          row.field(spec)
+        end
+      end
+    end
+
+    public
 
     # :call-seq:
     #   table << row_or_array -> self
@@ -761,9 +1087,12 @@ class CSV
     #   table[4] # => #<CSV::Row "Name":"bam" "Value":4>
     def <<(row_or_array)
       if row_or_array.is_a? Array  # append Array
-        @table << Row.new(headers, row_or_array)
+        new_row = Row.new(headers, row_or_array)
+        @table << new_row
+        grow_source_columns(new_row.size)
       else                         # append Row
         @table << row_or_array
+        grow_source_columns(row_or_array.size)
       end
 
       self # for chaining
@@ -840,12 +1169,7 @@ class CSV
             (@mode == :col_or_row and index_or_header.is_a? Integer)
           @table.delete_at(index_or_header)
         else                 # by header
-          if index_or_header.is_a? Integer
-            @headers.delete_at(index_or_header)
-          else
-            @headers.delete(index_or_header)
-          end
-          @table.map { |row| row.delete(index_or_header).last }
+          delete_column(index_or_header)
         end
       end
       if indexes_or_headers.size == 1
@@ -854,6 +1178,32 @@ class CSV
         deleted_values
       end
     end
+
+    private
+
+    # Removes one column selected by header (and optional occurrence) or by
+    # current index, keeping headers, rows, and source columns in sync.
+    def delete_column(index_or_header)
+      if index_or_header.is_a? Integer
+        index = index_or_header
+        index += headers.size if index < 0
+        return [] unless index >= 0 and index < headers.size
+      elsif index_or_header.is_a?(Array) and index_or_header.size == 2
+        header, occurrence = index_or_header
+        index = header_index(header, occurrence || 0)
+        return [] if index.nil?
+      else
+        index = headers.index(index_or_header)
+        return [] if index.nil?
+      end
+
+      @headers.delete_at(index)
+      @source_columns = source_columns
+      @source_columns.delete_at(index)
+      @table.map { |row| row.delete(index).last }
+    end
+
+    public
 
     # :call-seq:
     #   table.delete_if {|row_or_column| ... } -> self
@@ -889,9 +1239,15 @@ class CSV
 
       if @mode == :row or @mode == :col_or_row  # by index
         @table.delete_if(&block)
-      else                                      # by header
-        headers.each do |header|
-          delete(header) if yield([header, self[header]])
+      else                                      # by column
+        column_indexes = []
+        headers.each_with_index do |header, index|
+          column = @table.map { |row| row[header, index] }
+          column_indexes << index if yield([header, column])
+        end
+        # Delete from the end so earlier indexes stay valid.
+        column_indexes.reverse_each do |index|
+          delete(index)
         end
       end
 
@@ -940,6 +1296,111 @@ class CSV
 
       self # for chaining
     end
+
+    # :call-seq:
+    #   table.select_rows {|row| ... } -> table
+    #
+    # Returns a new \CSV::Table containing only the rows for which the
+    # block returns a truthy value.  Unlike Enumerable#select, the result
+    # is a table, and the selected rows keep their original source
+    # coordinates (see CSV::Row#source).
+    #
+    # In column mode, also accepts a block that receives each
+    # <tt>[header, values]</tt> pair and selects columns:
+    #   table.by_col.select_rows {|header, values| header == "Name"}
+    def select_rows(&block)
+      return enum_for(__method__) { size } unless block_given?
+
+      if @mode == :col
+        columns = []
+        headers.each_with_index do |header, index|
+          column = @table.map { |row| row[header, index] }
+          next unless yield([header, column])
+          columns << index
+        end
+        return subset_columns(columns)
+      end
+
+      self.class.new(@table.select(&block), headers: headers,
+                     source_columns: source_columns)
+    end
+    alias_method :filter_rows, :select_rows
+
+    # :call-seq:
+    #   table.reorder(*indexes_or_headers) -> table
+    #   table.reorder {|row| ... } -> table
+    #
+    # Returns a new \CSV::Table with rows or columns reordered.
+    #
+    # With arguments, selects and reorders columns by current index or
+    # header.  As with #[] and #values_at, a
+    # <tt>[header, occurrence]</tt> pair selects a duplicate or +nil+
+    # header by position:
+    #   table.reorder(["A", 1], ["A", 0])
+    #
+    # With a block, sorts rows (row mode) or columns (column mode):
+    #   table.reorder {|row| row["台号"]}
+    def reorder(*indexes_or_headers, &block)
+      if block_given?
+        if @mode == :col
+          columns = headers.each_index.to_a
+          columns.sort_by! { |index| yield([headers[index],
+                                            @table.map { |row| row[headers[index], index] }]) }
+          return subset_columns(columns)
+        end
+        rows = @table.sort_by(&block)
+        return self.class.new(rows, headers: headers,
+                              source_columns: source_columns)
+      end
+
+      if indexes_or_headers.empty?
+        raise ArgumentError, "wrong number of arguments (given 0, expected 1+)"
+      end
+      columns = indexes_or_headers.map do |index_or_header|
+        current_column_index(index_or_header)
+      end
+      return nil if columns.any?(&:nil?)
+      subset_columns(columns)
+    end
+
+    private
+
+    # Returns the current column index for an Integer index, a header, or
+    # a <tt>[header, occurrence]</tt> pair; +nil+ if not found.
+    def current_column_index(index_or_header)
+      case index_or_header
+      when Integer
+        index = index_or_header
+        index += headers.size if index < 0
+        (0 <= index and index < headers.size) ? index : nil
+      when Array
+        return nil unless index_or_header.size == 2
+        header, occurrence = index_or_header
+        header_index(header, occurrence || 0)
+      else
+        headers.index(index_or_header)
+      end
+    end
+
+    # Builds a table from the given current column indexes, retaining
+    # each kept column's original source position.
+    def subset_columns(column_indexes)
+      new_headers = column_indexes.map { |index| headers[index] }
+      rows = @table.map do |row|
+        if row.header_row?
+          new_row = Row.new(new_headers, new_headers, true)
+        else
+          new_row = Row.new(new_headers, column_indexes.map { |index| row[index] })
+        end
+        new_row.source = row.source if row.source
+        new_row
+      end
+      self.class.new(rows,
+                     headers: new_headers,
+                     source_columns: column_indexes.map { |index| source_columns[index] })
+    end
+
+    public
 
     # :call-seq:
     #   table == other_table -> true or false

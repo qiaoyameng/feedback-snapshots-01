@@ -756,6 +756,8 @@ class CSV
 
     def prepare_line
       @lineno = 0
+      @data_row_index = 0
+      @source_table = @options[:source_table]
       @last_line = nil
       @scanner = nil
     end
@@ -1279,10 +1281,13 @@ class CSV
         if @headers.nil?
           @headers = adjust_headers(row, quoted_fields)
           return unless @return_headers
-          row = Row.new(@headers, row, true)
+          row = Row.new(@headers, row, true,
+                        source: Row::Source.from(nil, @lineno, @source_table))
         else
           row = Row.new(@headers,
-                        @fields_converter.convert(raw_row, @headers, @lineno, quoted_fields))
+                        @fields_converter.convert(raw_row, @headers, @lineno, quoted_fields),
+                        source: Row::Source.from(@data_row_index, @lineno, @source_table))
+          @data_row_index += 1
         end
       else
         # convert fields, if needed...

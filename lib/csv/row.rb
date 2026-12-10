@@ -78,6 +78,23 @@ class CSV
   #   row # => #<CSV::Row "Name":"bar" "Value":1>
   #
   class Row
+    # A \CSV::Row::Source records where a row was read from.
+    #
+    # +index+ is the zero-based data row index (the header row is not
+    # counted), +line+ is the one-based line number in the source, and
+    # +table+ is an optional identifier for the source table.  A source
+    # is immutable; operations that derive a new table keep referring to
+    # the original source.
+    Source = Struct.new(:index, :line, :table) do
+      def self.from(index, line, table = nil)
+        new(index, line, table).freeze
+      end
+
+      def to_h
+        {index: index, line: line, table: table}
+      end
+    end
+
     # :call-seq:
     #   CSV::Row.new(headers, fields, header_row = false) -> csv_row
     #
@@ -102,8 +119,9 @@ class CSV
     #   row # => #<CSV::Row "Name":"foo" "Value":0>
     #   row.field_row? # => false
     #   row.header_row? # => true
-    def initialize(headers, fields, header_row = false)
+    def initialize(headers, fields, header_row = false, source: nil)
       @header_row = header_row
+      @source = source
       headers.each { |h| h.freeze if h.is_a? String }
 
       # handle extra headers or fields
@@ -130,8 +148,80 @@ class CSV
     def initialize_copy(other)
       super_return_value = super
       @row = @row.collect(&:dup)
+      @source = @source.dup if @source
       super_return_value
     end
+
+    # :call-seq:
+    #   row.source -> source or nil
+    #
+    # Returns the CSV::Row::Source for this row if it was parsed from CSV
+    # data, or +nil+ otherwise.
+    #
+    # The source describes where the row came from, not where it currently
+    # is in a table.  This makes it possible to keep identifying rows after
+    # they have been filtered, reordered, duplicated, or merged into another
+    # table.
+    def source
+      @source
+    end
+
+    # :call-seq:
+    #   row.source=(source) -> source
+    #
+    # Sets the source for this row; returns +source+.
+    #
+    # +source+ should be a CSV::Row::Source, or +nil+ to clear it.
+    def source=(source)
+      unless source.nil? or source.is_a?(Source)
+        raise TypeError, "source must be a CSV::Row::Source or nil"
+      end
+      @source = source
+    end
+
+    # :call-seq:
+    #   row.source_index -> integer or nil
+    #
+    # Returns the zero-based index of this row in the source, if known;
+    # +nil+ otherwise.
+    def source_index
+      @source&.index
+    end
+
+    # :call-seq:
+    #   row.source_line -> integer or nil
+    #
+    # Returns the one-based line number of this row in the source, if
+    # known; +nil+ otherwise.
+    def source_line
+      @source&.line
+    end
+
+    # :call-seq:
+    #   row.source_coordinates(column) -> array or nil
+    #
+    # Returns <tt>[row_source_index, column_index]</tt> for the field
+    # selected by +column+, where +column+ may be a field index, a header,
+    # or a <tt>[header, occurrence]</tt> pair.  The column index is the
+    # field's current position in this row; use CSV::Table's source
+    # coordinates to map it back to an original position after reordering.
+    #
+    # Returns +nil+ if the row has no source or the column does not exist.
+    def source_coordinates(column)
+      return nil if @source.nil?
+      index = case column
+              when Integer
+                (0 <= column and column < size) ? column : nil
+              when Array
+                return nil unless column.size == 2
+                occurrence_index(column[0], column[1] || 0)
+              else
+                occurrence_index(column, 0)
+              end
+      return nil if index.nil?
+      [@source.index, index]
+    end
+    alias_method :cell_source_coordinates, :source_coordinates
 
     # :call-seq:
     #   row.header_row? -> true or false
@@ -575,6 +665,29 @@ class CSV
       index = headers[minimum_index..-1].index(header)
       # return the index at the right offset, if we found one
       index.nil? ? nil : index + minimum_index
+    end
+
+    # :call-seq:
+    #   row.occurrence_index(header, occurrence = 0) -> index or nil
+    #
+    # Returns the index of the n-th field with +header+; +nil+ if there
+    # are fewer than <tt>occurrence + 1</tt> such fields.  +occurrence+
+    # is zero-based.
+    #
+    # The pair form used by #field, #values_at, and CSV::Table's lookup
+    # methods is <tt>[header, occurrence]</tt>:
+    #   row = CSV::Row.new(["A", "A", "B"], [1, 2, 3])
+    #   row.occurrence_index("A", 0) # => 0
+    #   row.occurrence_index("A", 1) # => 1
+    def occurrence_index(header, occurrence = 0)
+      return nil if occurrence.nil? or occurrence < 0
+      minimum_index = 0
+      occurrence.times do
+        found = index(header, minimum_index)
+        return nil if found.nil?
+        minimum_index = found + 1
+      end
+      index(header, minimum_index)
     end
 
     # :call-seq:

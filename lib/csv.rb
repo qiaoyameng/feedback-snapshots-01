@@ -2058,8 +2058,10 @@ class CSV
                  quote_empty: true,
                  write_converters: nil,
                  write_nil_value: nil,
-                 write_empty_value: "")
+                 write_empty_value: "",
+                 source_table: nil)
     raise ArgumentError.new("Cannot parse nil as CSV") if data.nil?
+    @source_table = source_table
 
     if data.is_a?(String)
       if encoding
@@ -2110,6 +2112,7 @@ class CSV
       nil_value: nil_value,
       empty_value: empty_value,
       strip: strip,
+      source_table: @source_table,
     }
     @parser = nil
 

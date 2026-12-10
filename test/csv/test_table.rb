@@ -688,4 +688,182 @@ A,B,C
       table.dig("A", 0, 0)
     end
   end
+
+  def test_source_coordinates_with_duplicated_and_blank_headers
+    source = <<-CSV
+台号,读值,读值,读值
+北-1,,0,7
+北-2,,0,8
+南-1,,0,9
+    CSV
+    table = CSV.parse(source, headers: true, source_table: :acceptance)
+
+    assert_equal([0, 1, 2, 3], table.source_columns)
+    assert_equal(["0", "0", "0"], table[["读值", 1]])
+    assert_equal(2, table.source_column("读值", 1))
+
+    blank_table = CSV.parse("台号,读值,,读值\n北-1,1,2,3\n", headers: true)
+    assert_equal(2, blank_table.source_column(nil, 0))
+    assert_equal(["2"], blank_table[[nil, 0]])
+
+    north = table.select_rows {|row| row["台号"].start_with?("北")}
+    north = north.reorder {|row| row["台号"]}
+    assert_equal(%w[北-1 北-2], north.map {|row| row["台号"]})
+    assert_equal([0, 1], north.map(&:source_index))
+    assert_equal([0, 1, 2, 3], north.source_columns)
+    assert_equal(["0", "0"], north[["读值", 1]])
+    assert_equal(2, north.source_column("读值", 1))
+
+    swapped = north.reorder(["读值", 1], ["读值", 0], "台号")
+    assert_equal(["读值", "读值", "台号"], swapped.headers)
+    assert_equal(["0", nil, "北-1"], swapped.first.fields)
+    assert_equal([2, 1, 0], swapped.source_columns)
+
+    restored = swapped.reorder_source_columns
+    assert_equal(["台号", "读值", "读值"], restored.headers)
+    assert_equal([0, 1, 2], restored.source_columns)
+    assert_equal(["北-1", nil, "0"], restored.first.fields)
+  end
+
+  def test_source_coordinates_lookup_by_key
+    table = CSV.parse(<<-CSV, headers: true, source_table: :north)
+台号,读值,读值,读值
+北-1,,0,7
+北-2,,0,8
+    CSV
+
+    assert_equal([0, 1], table.source_coordinates("台号", "北-1", "读值"))
+    assert_equal([0, 2], table.source_coordinates("台号", "北-1", ["读值", 1]))
+    assert_equal([1, 2], table.source_coordinates("台号", "北-2", 2))
+    assert_nil(table.source_coordinates("台号", "南-1", 2))
+
+    south = CSV.parse(<<-CSV, headers: true, source_table: :south)
+台号,读值,读值,读值
+北-1,,0,7
+    CSV
+    assert_nil(table.source_coordinates("台号", "北-1", ["读值", 1],
+                                       table: :south))
+  end
+
+  def test_source_coordinates_with_composite_key
+    table = CSV.parse(<<-CSV, headers: true, source_table: :north)
+台号,测次,读值,读值
+北-1,1,0,7
+北-1,2,0,8
+    CSV
+
+    assert_equal([1, 2],
+                 table.source_coordinates({"台号" => "北-1", "测次" => "2"},
+                                          "读值"))
+    assert_equal([1, 3],
+                 table.source_coordinates({"台号" => "北-1", "测次" => "2"},
+                                          ["读值", 1]))
+    assert_nil(table.source_coordinates({"台号" => "北-1", "测次" => "9"},
+                                        "读值"))
+  end
+
+  def test_source_identity_survives_filtering_and_merge
+    north = CSV.parse(<<-CSV, headers: true, source_table: :north)
+台号,读值,读值
+北-1,1,0
+北-2,2,0
+    CSV
+    north_output = north.select_rows {|row| row["台号"] == "北-1"}
+    correction = CSV.parse(<<-CSV, headers: true, source_table: :north)
+台号,读值,读值
+北-1,9,8
+    CSV
+    merged = north.merge_corrections(correction)
+
+    assert_equal(["北-1", "9", "8"], merged.first.fields)
+    assert_equal(0, merged.first.source_index)
+    assert_equal(:north, merged.first.source.table)
+    assert_equal(["北-1", "9", "8"], north_output.merge_corrections(correction).first.fields)
+
+    south = CSV.parse(<<-CSV, headers: true, source_table: :south)
+台号,读值,读值
+北-1,1,0
+    CSV
+    assert_equal(["北-1", "1", "0"], south.merge_corrections(correction).first.fields)
+  end
+
+  def test_merge_corrections_uses_source_columns
+    original = CSV.parse(<<-CSV, headers: true, source_table: :north)
+台号,读值,读值
+北-1,1,0
+北-2,2,0
+    CSV
+    correction = CSV.parse(<<-CSV, headers: true, source_table: :north)
+台号,读值,读值
+北-1,9,8
+    CSV
+    # Reordered view: correction values still land in their original
+    # columns, and restoring source order puts them back correctly.
+    view = original.reorder(["读值", 1], "台号", ["读值", 0])
+    merged = view.merge_corrections(correction)
+
+    assert_equal(["读值", "台号", "读值"], merged.headers)
+    assert_equal([2, 0, 1], merged.source_columns)
+    assert_equal(["9", "北-1", "8"], merged.first.fields)
+    assert_equal(["台号", "读值", "读值"], merged.reorder_source_columns.headers)
+    assert_equal(["北-1", "8", "9"],
+                 merged.reorder_source_columns.first.fields)
+  end
+
+  def test_merge_corrections_with_composite_key
+    original = CSV.parse(<<-CSV, headers: true, source_table: :north)
+台号,测次,读值
+北-1,1,0
+北-1,2,5
+北-2,1,7
+    CSV
+    corrections = CSV.parse(<<-CSV, headers: true)
+台号,测次,读值
+北-1,2,9
+    CSV
+
+    merged = original.merge_corrections(corrections, key: ["台号", "测次"])
+    assert_equal(["北-1", "1", "0"], merged.rows[0].fields)
+    assert_equal(["北-1", "2", "9"], merged.rows[1].fields)
+    assert_equal(["北-2", "1", "7"], merged.rows[2].fields)
+    assert_equal(1, merged.rows[1].source_index)
+  end
+
+  def test_source_row_lookup_without_reopening_source
+    table = CSV.parse(<<-CSV, headers: true, source_table: :north)
+台号,读值
+北-1,1
+北-2,2
+北-3,3
+    CSV
+    output = table.select_rows {|row| row["台号"] != "北-2"}
+    output = output.reorder {|row| row["台号"]}.reorder("读值", "台号")
+
+    assert_equal("北-3", output.source_row(2)["台号"])
+    assert_equal(["北-3", "北-1", nil],
+                 output.source_rows(2, 0, 99).map {|row| row && row["台号"]})
+    assert_equal("北-1", output.source_rows(0, table: :north).first["台号"])
+  end
+
+  def test_delete_duplicated_and_blank_headers_keeps_columns_aligned
+    table = CSV.parse(<<-CSV, headers: true)
+a,a,,,b
+1,2,3,4,5
+    CSV
+    table.by_col!
+
+    assert_equal([["a", ["1"]], ["a", ["2"]], [nil, ["3"]],
+                  [nil, ["4"]], ["b", ["5"]]],
+                 table.each.to_a)
+    table.delete(["a", 1])
+    assert_equal(["a", nil, nil, "b"], table.headers)
+    assert_equal([0, 2, 3, 4], table.source_columns)
+    assert_equal([["a", ["1"]], [nil, ["3"]], [nil, ["4"]], ["b", ["5"]]],
+                 table.each.to_a)
+
+    table.delete_if {|header, _values| header.nil?}
+    assert_equal(["a", "b"], table.headers)
+    assert_equal([0, 4], table.source_columns)
+    assert_equal([["a", ["1"]], ["b", ["5"]]], table.each.to_a)
+  end
 end
