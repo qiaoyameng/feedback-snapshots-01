@@ -1,0 +1,11 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "pathname"
+
+root = Pathname.new(__dir__).join("..").expand_path
+$LOAD_PATH.unshift(root.join("lib").to_s)
+
+require "meter_reconciliation"
+
+MeterReconciliation::CLI.run(ARGV)

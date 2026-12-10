@@ -1,0 +1,2 @@
+correction_id,device_id,cycle_id,target_event_no,old_reading,corrected_reading,approved,approved_at,reason
+CR-D04-01,D04,CYC-D04-20261211,H04,1040,1046,true,2026-12-12 09:30:00,迟到正式勘误：H04 点名实际旧读数 1040，获准修订为 1046

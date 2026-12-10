@@ -1,0 +1,2 @@
+version_id,line_key,device_id,cycle_id,event_no,shift_date,shift,occurred_at,segment_index,baseline_kind,baseline_reading,previous_reading,original_reading,reading,increment,status,change,correction_id,restart_id,source_file,source_row,pending_reasons
+B0002,D03|CYC-D03-20261211|G02,D03,CYC-D03-20261211,G02,2026-12-11,B,2026-12-11 17:30:00,0,previous_reading,300,300,150,150,-150,pending,unchanged,,,examples/meter_ledger/case/terminal_events.csv,15,unexplained_reading_drop;unconfirmed_restart

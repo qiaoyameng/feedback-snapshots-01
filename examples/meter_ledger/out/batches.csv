@@ -1,0 +1,3 @@
+version_id,sequence,kind,trigger,created_at,parent_id,confirmed_total,confirmed_groups,pending_groups,replacements,applied_corrections,reread_total
+B0001,1,daily_report,终端事件清单、交班补票与两份重开结果导入后的首期日报,2026-12-11T01:20:44+08:00,,220,D01|CYC-D01-20261210;D02|CYC-D02-20261211;D04|CYC-D04-20261211,D03|CYC-D03-20261211,0,"",22
+B0002,2,correction,迟到获准勘误 CR-D04-01，仅重算受影响周期 D04|CYC-D04-20261211,2026-12-11T01:20:44+08:00,B0001,220,D01|CYC-D01-20261210;D02|CYC-D02-20261211;D04|CYC-D04-20261211,D03|CYC-D03-20261211,1,CR-D04-01,8

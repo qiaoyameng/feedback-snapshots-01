@@ -1,0 +1,4 @@
+version_id,group_key,device_id,cycle_id,status,issue_code,issue_ref,message
+B0002,D03|CYC-D03-20261211,D03,CYC-D03-20261211,pending,unconfirmed_restart,RR-D03-01,重启记录 RR-D03-01 尚未单独确认
+B0002,D03|CYC-D03-20261211,D03,CYC-D03-20261211,pending,unexplained_reading_drop,G02,事件 G02 读数由 300 降至 150，无已确认重启或获准勘误解释
+B0002,D03|CYC-D03-20261211,D03,CYC-D03-20261211,pending,unconfirmed_restart,RR-D03-01,读数下降附近存在未确认重启记录 RR-D03-01

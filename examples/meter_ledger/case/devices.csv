@@ -1,0 +1,5 @@
+device_id,device_name,confirmed
+D01,一号计量机,true
+D02,二号计量机,true
+D03,三号计量机,true
+D04,四号计量机,true

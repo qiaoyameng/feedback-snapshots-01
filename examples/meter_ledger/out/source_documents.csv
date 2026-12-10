@@ -1,0 +1,23 @@
+source_file,source_row,source_label,device_id,cycle_id,event_no,occurred_at,reported_reading,receipt_id
+examples/meter_ledger/case/terminal_events.csv,2,terminal_events.csv:2,D01,CYC-D01-20261210,E01,2026-12-10 08:10:00,1010,RCPT-000001
+examples/meter_ledger/case/terminal_events.csv,3,terminal_events.csv:3,D01,CYC-D01-20261210,E02,2026-12-10 11:20:00,1025,RCPT-000002
+examples/meter_ledger/case/terminal_events.csv,4,terminal_events.csv:4,D01,CYC-D01-20261210,E03,2026-12-10 15:50:00,1025,RCPT-000003
+examples/meter_ledger/case/terminal_events.csv,5,terminal_events.csv:5,D01,CYC-D01-20261210,E04,2026-12-10 16:40:00,1040,RCPT-000004
+examples/meter_ledger/case/terminal_events.csv,6,terminal_events.csv:6,D01,CYC-D01-20261210,E05,2026-12-10 20:10:00,12,RCPT-000005
+examples/meter_ledger/case/terminal_events.csv,7,terminal_events.csv:7,D01,CYC-D01-20261210,E06,2026-12-10 22:40:00,30,RCPT-000006
+examples/meter_ledger/case/terminal_events.csv,8,terminal_events.csv:8,D01,CYC-D01-20261210,E07,2026-12-11 00:10:00,45,RCPT-000007
+examples/meter_ledger/case/terminal_events.csv,9,terminal_events.csv:9,D01,CYC-D01-20261210,E08,2026-12-11 07:50:00,8,RCPT-000008
+examples/meter_ledger/case/terminal_events.csv,10,terminal_events.csv:10,D01,CYC-D01-20261210,E09,2026-12-11 09:10:00,20,RCPT-000009
+examples/meter_ledger/case/terminal_events.csv,11,terminal_events.csv:11,D02,CYC-D02-20261211,F01,2026-12-11 08:20:00,506,RCPT-000010
+examples/meter_ledger/case/terminal_events.csv,12,terminal_events.csv:12,D02,CYC-D02-20261211,F02,2026-12-11 15:30:00,520,RCPT-000011
+examples/meter_ledger/case/terminal_events.csv,13,terminal_events.csv:13,D02,CYC-D02-20261211,F03,2026-12-11 17:10:00,535,RCPT-000012
+examples/meter_ledger/case/terminal_events.csv,14,terminal_events.csv:14,D03,CYC-D03-20261211,G01,2026-12-11 09:00:00,300,RCPT-000013
+examples/meter_ledger/case/terminal_events.csv,15,terminal_events.csv:15,D03,CYC-D03-20261211,G02,2026-12-11 17:30:00,150,RCPT-000014
+examples/meter_ledger/case/terminal_events.csv,16,terminal_events.csv:16,D04,CYC-D04-20261211,H01,2026-12-11 08:05:00,1010,RCPT-000015
+examples/meter_ledger/case/terminal_events.csv,17,terminal_events.csv:17,D04,CYC-D04-20261211,H02,2026-12-11 11:30:00,1020,RCPT-000016
+examples/meter_ledger/case/terminal_events.csv,18,terminal_events.csv:18,D04,CYC-D04-20261211,H03,2026-12-11 16:10:00,1030,RCPT-000017
+examples/meter_ledger/case/terminal_events.csv,19,terminal_events.csv:19,D04,CYC-D04-20261211,H04,2026-12-11 19:40:00,1040,RCPT-000018
+examples/meter_ledger/case/terminal_events.csv,20,terminal_events.csv:20,D04,CYC-D04-20261211,H05,2026-12-12 00:20:00,1050,RCPT-000019
+examples/meter_ledger/case/terminal_events.csv,21,terminal_events.csv:21,D04,CYC-D04-20261211,H06,2026-12-12 03:10:00,1060,RCPT-000020
+examples/meter_ledger/case/terminal_events.csv,22,terminal_events.csv:22,D04,CYC-D04-20261211,H07,2026-12-12 06:40:00,1070,RCPT-000021
+examples/meter_ledger/case/terminal_events.csv,23,terminal_events.csv:23,D04,CYC-D04-20261211,H08,2026-12-12 07:55:00,1080,RCPT-000022

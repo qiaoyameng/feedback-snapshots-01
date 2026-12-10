@@ -1,0 +1,2263 @@
+{
+  "format": "meter-reconciliation-ledger",
+  "version": "1.0.0",
+  "inbox": {
+    "receipt_sequence": 22,
+    "events": [
+      {
+        "event_no": "E01",
+        "device_id": "D01",
+        "cycle_id": "CYC-D01-20261210",
+        "shift": "A",
+        "shift_date": "2026-12-10",
+        "occurred_at": "2026-12-10 08:10:00",
+        "reading": 1010,
+        "sequence": 1,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 2,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "E02",
+        "device_id": "D01",
+        "cycle_id": "CYC-D01-20261210",
+        "shift": "A",
+        "shift_date": "2026-12-10",
+        "occurred_at": "2026-12-10 11:20:00",
+        "reading": 1025,
+        "sequence": 2,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 3,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "E03",
+        "device_id": "D01",
+        "cycle_id": "CYC-D01-20261210",
+        "shift": "A",
+        "shift_date": "2026-12-10",
+        "occurred_at": "2026-12-10 15:50:00",
+        "reading": 1025,
+        "sequence": 3,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 4,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "E04",
+        "device_id": "D01",
+        "cycle_id": "CYC-D01-20261210",
+        "shift": "B",
+        "shift_date": "2026-12-10",
+        "occurred_at": "2026-12-10 16:40:00",
+        "reading": 1040,
+        "sequence": 4,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 5,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "E05",
+        "device_id": "D01",
+        "cycle_id": "CYC-D01-20261210",
+        "shift": "B",
+        "shift_date": "2026-12-10",
+        "occurred_at": "2026-12-10 20:10:00",
+        "reading": 12,
+        "sequence": 5,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 6,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "E06",
+        "device_id": "D01",
+        "cycle_id": "CYC-D01-20261210",
+        "shift": "B",
+        "shift_date": "2026-12-10",
+        "occurred_at": "2026-12-10 22:40:00",
+        "reading": 30,
+        "sequence": 6,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 7,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "E07",
+        "device_id": "D01",
+        "cycle_id": "CYC-D01-20261210",
+        "shift": "C",
+        "shift_date": "2026-12-11",
+        "occurred_at": "2026-12-11 00:10:00",
+        "reading": 45,
+        "sequence": 7,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 8,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "E08",
+        "device_id": "D01",
+        "cycle_id": "CYC-D01-20261210",
+        "shift": "C",
+        "shift_date": "2026-12-11",
+        "occurred_at": "2026-12-11 07:50:00",
+        "reading": 8,
+        "sequence": 8,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 9,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "E09",
+        "device_id": "D01",
+        "cycle_id": "CYC-D01-20261210",
+        "shift": "A",
+        "shift_date": "2026-12-11",
+        "occurred_at": "2026-12-11 09:10:00",
+        "reading": 20,
+        "sequence": 9,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 10,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "F01",
+        "device_id": "D02",
+        "cycle_id": "CYC-D02-20261211",
+        "shift": "A",
+        "shift_date": "2026-12-11",
+        "occurred_at": "2026-12-11 08:20:00",
+        "reading": 506,
+        "sequence": 1,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 11,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "F02",
+        "device_id": "D02",
+        "cycle_id": "CYC-D02-20261211",
+        "shift": "A",
+        "shift_date": "2026-12-11",
+        "occurred_at": "2026-12-11 15:30:00",
+        "reading": 520,
+        "sequence": 2,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 12,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "F03",
+        "device_id": "D02",
+        "cycle_id": "CYC-D02-20261211",
+        "shift": "B",
+        "shift_date": "2026-12-11",
+        "occurred_at": "2026-12-11 17:10:00",
+        "reading": 535,
+        "sequence": 3,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 13,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "G01",
+        "device_id": "D03",
+        "cycle_id": "CYC-D03-20261211",
+        "shift": "A",
+        "shift_date": "2026-12-11",
+        "occurred_at": "2026-12-11 09:00:00",
+        "reading": 300,
+        "sequence": 1,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 14,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "G02",
+        "device_id": "D03",
+        "cycle_id": "CYC-D03-20261211",
+        "shift": "B",
+        "shift_date": "2026-12-11",
+        "occurred_at": "2026-12-11 17:30:00",
+        "reading": 150,
+        "sequence": 2,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 15,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "H01",
+        "device_id": "D04",
+        "cycle_id": "CYC-D04-20261211",
+        "shift": "A",
+        "shift_date": "2026-12-11",
+        "occurred_at": "2026-12-11 08:05:00",
+        "reading": 1010,
+        "sequence": 1,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 16,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "H02",
+        "device_id": "D04",
+        "cycle_id": "CYC-D04-20261211",
+        "shift": "A",
+        "shift_date": "2026-12-11",
+        "occurred_at": "2026-12-11 11:30:00",
+        "reading": 1020,
+        "sequence": 2,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 17,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "H03",
+        "device_id": "D04",
+        "cycle_id": "CYC-D04-20261211",
+        "shift": "B",
+        "shift_date": "2026-12-11",
+        "occurred_at": "2026-12-11 16:10:00",
+        "reading": 1030,
+        "sequence": 3,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 18,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "H04",
+        "device_id": "D04",
+        "cycle_id": "CYC-D04-20261211",
+        "shift": "B",
+        "shift_date": "2026-12-11",
+        "occurred_at": "2026-12-11 19:40:00",
+        "reading": 1040,
+        "sequence": 4,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 19,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "H05",
+        "device_id": "D04",
+        "cycle_id": "CYC-D04-20261211",
+        "shift": "C",
+        "shift_date": "2026-12-12",
+        "occurred_at": "2026-12-12 00:20:00",
+        "reading": 1050,
+        "sequence": 5,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 20,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "H06",
+        "device_id": "D04",
+        "cycle_id": "CYC-D04-20261211",
+        "shift": "C",
+        "shift_date": "2026-12-12",
+        "occurred_at": "2026-12-12 03:10:00",
+        "reading": 1060,
+        "sequence": 6,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 21,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "H07",
+        "device_id": "D04",
+        "cycle_id": "CYC-D04-20261211",
+        "shift": "C",
+        "shift_date": "2026-12-12",
+        "occurred_at": "2026-12-12 06:40:00",
+        "reading": 1070,
+        "sequence": 7,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 22,
+          "detail": null
+        }
+      },
+      {
+        "event_no": "H08",
+        "device_id": "D04",
+        "cycle_id": "CYC-D04-20261211",
+        "shift": "C",
+        "shift_date": "2026-12-12",
+        "occurred_at": "2026-12-12 07:55:00",
+        "reading": 1080,
+        "sequence": 8,
+        "source": {
+          "file": "examples/meter_ledger/case/terminal_events.csv",
+          "row": 23,
+          "detail": null
+        }
+      }
+    ],
+    "receipts": [
+      {
+        "key": "D01|CYC-D01-20261210|E01",
+        "receipt_id": "RCPT-000001",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 2,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D01|CYC-D01-20261210|E02",
+        "receipt_id": "RCPT-000002",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 3,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D01|CYC-D01-20261210|E03",
+        "receipt_id": "RCPT-000003",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 4,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D01|CYC-D01-20261210|E04",
+        "receipt_id": "RCPT-000004",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 5,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D01|CYC-D01-20261210|E05",
+        "receipt_id": "RCPT-000005",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 6,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D01|CYC-D01-20261210|E06",
+        "receipt_id": "RCPT-000006",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 7,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D01|CYC-D01-20261210|E07",
+        "receipt_id": "RCPT-000007",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 8,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D01|CYC-D01-20261210|E08",
+        "receipt_id": "RCPT-000008",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 9,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D01|CYC-D01-20261210|E09",
+        "receipt_id": "RCPT-000009",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 10,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D02|CYC-D02-20261211|F01",
+        "receipt_id": "RCPT-000010",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 11,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D02|CYC-D02-20261211|F02",
+        "receipt_id": "RCPT-000011",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 12,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D02|CYC-D02-20261211|F03",
+        "receipt_id": "RCPT-000012",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 13,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D03|CYC-D03-20261211|G01",
+        "receipt_id": "RCPT-000013",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 14,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D03|CYC-D03-20261211|G02",
+        "receipt_id": "RCPT-000014",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 15,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D04|CYC-D04-20261211|H01",
+        "receipt_id": "RCPT-000015",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 16,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D04|CYC-D04-20261211|H02",
+        "receipt_id": "RCPT-000016",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 17,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D04|CYC-D04-20261211|H03",
+        "receipt_id": "RCPT-000017",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 18,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D04|CYC-D04-20261211|H04",
+        "receipt_id": "RCPT-000018",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 19,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D04|CYC-D04-20261211|H05",
+        "receipt_id": "RCPT-000019",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 20,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D04|CYC-D04-20261211|H06",
+        "receipt_id": "RCPT-000020",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 21,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D04|CYC-D04-20261211|H07",
+        "receipt_id": "RCPT-000021",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 22,
+        "delivery_attempts": 1
+      },
+      {
+        "key": "D04|CYC-D04-20261211|H08",
+        "receipt_id": "RCPT-000022",
+        "received_at": "2026-12-11T01:20:44+08:00",
+        "source_file": "examples/meter_ledger/case/terminal_events.csv",
+        "source_row": 23,
+        "delivery_attempts": 1
+      }
+    ],
+    "import_log": [
+      {
+        "file": "examples/meter_ledger/case/terminal_events.csv",
+        "imported_at": "2026-12-11T01:20:44+08:00",
+        "rows": 22,
+        "accepted": 22,
+        "duplicates": 0
+      },
+      {
+        "file": "examples/meter_ledger/case/handover_supplement.csv",
+        "imported_at": "2026-12-11T01:20:44+08:00",
+        "rows": 2,
+        "accepted": 0,
+        "duplicates": 2
+      }
+    ]
+  },
+  "devices": [
+    {
+      "device_id": "D01",
+      "name": "一号计量机",
+      "confirmed": true
+    },
+    {
+      "device_id": "D02",
+      "name": "二号计量机",
+      "confirmed": true
+    },
+    {
+      "device_id": "D03",
+      "name": "三号计量机",
+      "confirmed": true
+    },
+    {
+      "device_id": "D04",
+      "name": "四号计量机",
+      "confirmed": true
+    }
+  ],
+  "work_orders": [
+    {
+      "work_order_id": "WO-D01-01",
+      "device_id": "D01",
+      "cycle_id": "CYC-D01-20261210",
+      "opening_total": 1000,
+      "issued_at": "2026-12-10 07:30:00",
+      "confirmed": true,
+      "cycle_signature": "SIGN-D01-CYC1",
+      "source": {
+        "file": "examples/meter_ledger/case/work_orders.csv",
+        "row": 2,
+        "detail": null
+      }
+    },
+    {
+      "work_order_id": "WO-D02-01",
+      "device_id": "D02",
+      "cycle_id": "CYC-D02-20261211",
+      "opening_total": 500,
+      "issued_at": "2026-12-11 07:30:00",
+      "confirmed": true,
+      "cycle_signature": "SIGN-D02-CYC1",
+      "source": {
+        "file": "examples/meter_ledger/case/work_orders.csv",
+        "row": 3,
+        "detail": null
+      }
+    },
+    {
+      "work_order_id": "WO-D03-01",
+      "device_id": "D03",
+      "cycle_id": "CYC-D03-20261211",
+      "opening_total": 280,
+      "issued_at": "2026-12-11 08:30:00",
+      "confirmed": true,
+      "cycle_signature": "SIGN-D03-CYC1",
+      "source": {
+        "file": "examples/meter_ledger/case/work_orders.csv",
+        "row": 4,
+        "detail": null
+      }
+    },
+    {
+      "work_order_id": "WO-D04-01",
+      "device_id": "D04",
+      "cycle_id": "CYC-D04-20261211",
+      "opening_total": 1000,
+      "issued_at": "2026-12-11 07:30:00",
+      "confirmed": true,
+      "cycle_signature": "SIGN-D04-CYC1",
+      "source": {
+        "file": "examples/meter_ledger/case/work_orders.csv",
+        "row": 5,
+        "detail": null
+      }
+    }
+  ],
+  "restarts": [
+    {
+      "restart_id": "RR-D01-01",
+      "device_id": "D01",
+      "cycle_id": "CYC-D01-20261210",
+      "occurred_at": "2026-12-10 18:30:00",
+      "shift": "B",
+      "baseline_reading": 0,
+      "confirmed": true,
+      "result_ref": "RESTART-RESULT-D01-01",
+      "source": {
+        "file": "examples/meter_ledger/case/restart_results.csv",
+        "row": 2,
+        "detail": null
+      }
+    },
+    {
+      "restart_id": "RR-D01-02",
+      "device_id": "D01",
+      "cycle_id": "CYC-D01-20261210",
+      "occurred_at": "2026-12-11 02:00:00",
+      "shift": "C",
+      "baseline_reading": 0,
+      "confirmed": true,
+      "result_ref": "RESTART-RESULT-D01-02",
+      "source": {
+        "file": "examples/meter_ledger/case/restart_results.csv",
+        "row": 3,
+        "detail": null
+      }
+    },
+    {
+      "restart_id": "RR-D03-01",
+      "device_id": "D03",
+      "cycle_id": "CYC-D03-20261211",
+      "occurred_at": "2026-12-11 17:20:00",
+      "shift": "B",
+      "baseline_reading": 0,
+      "confirmed": false,
+      "result_ref": "RESTART-RESULT-D03-01",
+      "source": {
+        "file": "examples/meter_ledger/case/restart_results.csv",
+        "row": 4,
+        "detail": null
+      }
+    }
+  ],
+  "corrections": [
+    {
+      "correction_id": "CR-D04-01",
+      "device_id": "D04",
+      "cycle_id": "CYC-D04-20261211",
+      "target_event_no": "H04",
+      "old_reading": 1040,
+      "corrected_reading": 1046,
+      "approved": true,
+      "approved_at": "2026-12-12 09:30:00",
+      "reason": "迟到正式勘误：H04 点名实际旧读数 1040，获准修订为 1046",
+      "source": {
+        "file": "examples/meter_ledger/case/corrections/late_correction_d04.csv",
+        "row": 2,
+        "detail": null
+      }
+    }
+  ],
+  "cycles": {
+  },
+  "acks": {
+    "B0001": [
+      {
+        "party": "总账（下游已确认）",
+        "at": "2026-12-11T01:20:44+08:00",
+        "version_id": "B0001"
+      }
+    ]
+  },
+  "store": {
+    "current_id": "B0002",
+    "sequence": 2,
+    "versions": [
+      {
+        "id": "B0001",
+        "sequence": 1,
+        "kind": "daily_report",
+        "trigger": "终端事件清单、交班补票与两份重开结果导入后的首期日报",
+        "created_at": "2026-12-11T01:20:44+08:00",
+        "parent_id": null,
+        "groups": [
+          {
+            "group_key": "D01|CYC-D01-20261210",
+            "device_id": "D01",
+            "cycle_id": "CYC-D01-20261210",
+            "status": "confirmed",
+            "issues": [
+
+            ],
+            "credentials": {
+              "device_confirmed": true,
+              "work_order_opening": true,
+              "cycle_signed": true
+            },
+            "reread_rows": 9,
+            "applied_correction_ids": [
+
+            ],
+            "lines": [
+              {
+                "version_id": "B0001",
+                "line_key": "D01|CYC-D01-20261210|E01",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E01",
+                "shift": "A",
+                "shift_date": "2026-12-10",
+                "occurred_at": "2026-12-10 08:10:00",
+                "segment_index": 0,
+                "baseline_kind": "work_order_opening",
+                "baseline_reading": 1000,
+                "previous_reading": 1000,
+                "reading": 1010,
+                "original_reading": 1010,
+                "increment": 10,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 2,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D01|CYC-D01-20261210|E02",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E02",
+                "shift": "A",
+                "shift_date": "2026-12-10",
+                "occurred_at": "2026-12-10 11:20:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1010,
+                "previous_reading": 1010,
+                "reading": 1025,
+                "original_reading": 1025,
+                "increment": 15,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 3,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D01|CYC-D01-20261210|E03",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E03",
+                "shift": "A",
+                "shift_date": "2026-12-10",
+                "occurred_at": "2026-12-10 15:50:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1025,
+                "previous_reading": 1025,
+                "reading": 1025,
+                "original_reading": 1025,
+                "increment": 0,
+                "status": "zero",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 4,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D01|CYC-D01-20261210|E04",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E04",
+                "shift": "B",
+                "shift_date": "2026-12-10",
+                "occurred_at": "2026-12-10 16:40:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1025,
+                "previous_reading": 1025,
+                "reading": 1040,
+                "original_reading": 1040,
+                "increment": 15,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 5,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D01|CYC-D01-20261210|E05",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E05",
+                "shift": "B",
+                "shift_date": "2026-12-10",
+                "occurred_at": "2026-12-10 20:10:00",
+                "segment_index": 1,
+                "baseline_kind": "restart_reset",
+                "baseline_reading": 0,
+                "previous_reading": 0,
+                "reading": 12,
+                "original_reading": 12,
+                "increment": 12,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": "RR-D01-01",
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 6,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D01|CYC-D01-20261210|E06",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E06",
+                "shift": "B",
+                "shift_date": "2026-12-10",
+                "occurred_at": "2026-12-10 22:40:00",
+                "segment_index": 1,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 12,
+                "previous_reading": 12,
+                "reading": 30,
+                "original_reading": 30,
+                "increment": 18,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 7,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D01|CYC-D01-20261210|E07",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E07",
+                "shift": "C",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 00:10:00",
+                "segment_index": 1,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 30,
+                "previous_reading": 30,
+                "reading": 45,
+                "original_reading": 45,
+                "increment": 15,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 8,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D01|CYC-D01-20261210|E08",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E08",
+                "shift": "C",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 07:50:00",
+                "segment_index": 2,
+                "baseline_kind": "restart_reset",
+                "baseline_reading": 0,
+                "previous_reading": 0,
+                "reading": 8,
+                "original_reading": 8,
+                "increment": 8,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": "RR-D01-02",
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 9,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D01|CYC-D01-20261210|E09",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E09",
+                "shift": "A",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 09:10:00",
+                "segment_index": 2,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 8,
+                "previous_reading": 8,
+                "reading": 20,
+                "original_reading": 20,
+                "increment": 12,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 10,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              }
+            ]
+          },
+          {
+            "group_key": "D02|CYC-D02-20261211",
+            "device_id": "D02",
+            "cycle_id": "CYC-D02-20261211",
+            "status": "confirmed",
+            "issues": [
+
+            ],
+            "credentials": {
+              "device_confirmed": true,
+              "work_order_opening": true,
+              "cycle_signed": true
+            },
+            "reread_rows": 3,
+            "applied_correction_ids": [
+
+            ],
+            "lines": [
+              {
+                "version_id": "B0001",
+                "line_key": "D02|CYC-D02-20261211|F01",
+                "device_id": "D02",
+                "cycle_id": "CYC-D02-20261211",
+                "event_no": "F01",
+                "shift": "A",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 08:20:00",
+                "segment_index": 0,
+                "baseline_kind": "work_order_opening",
+                "baseline_reading": 500,
+                "previous_reading": 500,
+                "reading": 506,
+                "original_reading": 506,
+                "increment": 6,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 11,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D02|CYC-D02-20261211|F02",
+                "device_id": "D02",
+                "cycle_id": "CYC-D02-20261211",
+                "event_no": "F02",
+                "shift": "A",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 15:30:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 506,
+                "previous_reading": 506,
+                "reading": 520,
+                "original_reading": 520,
+                "increment": 14,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 12,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D02|CYC-D02-20261211|F03",
+                "device_id": "D02",
+                "cycle_id": "CYC-D02-20261211",
+                "event_no": "F03",
+                "shift": "B",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 17:10:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 520,
+                "previous_reading": 520,
+                "reading": 535,
+                "original_reading": 535,
+                "increment": 15,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 13,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              }
+            ]
+          },
+          {
+            "group_key": "D03|CYC-D03-20261211",
+            "device_id": "D03",
+            "cycle_id": "CYC-D03-20261211",
+            "status": "pending",
+            "issues": [
+              {
+                "code": "unconfirmed_restart",
+                "message": "重启记录 RR-D03-01 尚未单独确认",
+                "ref": "RR-D03-01"
+              },
+              {
+                "code": "unexplained_reading_drop",
+                "message": "事件 G02 读数由 300 降至 150，无已确认重启或获准勘误解释",
+                "ref": "G02"
+              },
+              {
+                "code": "unconfirmed_restart",
+                "message": "读数下降附近存在未确认重启记录 RR-D03-01",
+                "ref": "RR-D03-01"
+              }
+            ],
+            "credentials": {
+              "device_confirmed": true,
+              "work_order_opening": true,
+              "cycle_signed": true
+            },
+            "reread_rows": 2,
+            "applied_correction_ids": [
+
+            ],
+            "lines": [
+              {
+                "version_id": "B0001",
+                "line_key": "D03|CYC-D03-20261211|G01",
+                "device_id": "D03",
+                "cycle_id": "CYC-D03-20261211",
+                "event_no": "G01",
+                "shift": "A",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 09:00:00",
+                "segment_index": 0,
+                "baseline_kind": "work_order_opening",
+                "baseline_reading": 280,
+                "previous_reading": 280,
+                "reading": 300,
+                "original_reading": 300,
+                "increment": 20,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 14,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D03|CYC-D03-20261211|G02",
+                "device_id": "D03",
+                "cycle_id": "CYC-D03-20261211",
+                "event_no": "G02",
+                "shift": "B",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 17:30:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 300,
+                "previous_reading": 300,
+                "reading": 150,
+                "original_reading": 150,
+                "increment": -150,
+                "status": "pending",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 15,
+                  "detail": null
+                },
+                "pending_reasons": [
+                  "unexplained_reading_drop",
+                  "unconfirmed_restart"
+                ]
+              }
+            ]
+          },
+          {
+            "group_key": "D04|CYC-D04-20261211",
+            "device_id": "D04",
+            "cycle_id": "CYC-D04-20261211",
+            "status": "confirmed",
+            "issues": [
+
+            ],
+            "credentials": {
+              "device_confirmed": true,
+              "work_order_opening": true,
+              "cycle_signed": true
+            },
+            "reread_rows": 8,
+            "applied_correction_ids": [
+
+            ],
+            "lines": [
+              {
+                "version_id": "B0001",
+                "line_key": "D04|CYC-D04-20261211|H01",
+                "device_id": "D04",
+                "cycle_id": "CYC-D04-20261211",
+                "event_no": "H01",
+                "shift": "A",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 08:05:00",
+                "segment_index": 0,
+                "baseline_kind": "work_order_opening",
+                "baseline_reading": 1000,
+                "previous_reading": 1000,
+                "reading": 1010,
+                "original_reading": 1010,
+                "increment": 10,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 16,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D04|CYC-D04-20261211|H02",
+                "device_id": "D04",
+                "cycle_id": "CYC-D04-20261211",
+                "event_no": "H02",
+                "shift": "A",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 11:30:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1010,
+                "previous_reading": 1010,
+                "reading": 1020,
+                "original_reading": 1020,
+                "increment": 10,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 17,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D04|CYC-D04-20261211|H03",
+                "device_id": "D04",
+                "cycle_id": "CYC-D04-20261211",
+                "event_no": "H03",
+                "shift": "B",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 16:10:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1020,
+                "previous_reading": 1020,
+                "reading": 1030,
+                "original_reading": 1030,
+                "increment": 10,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 18,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D04|CYC-D04-20261211|H04",
+                "device_id": "D04",
+                "cycle_id": "CYC-D04-20261211",
+                "event_no": "H04",
+                "shift": "B",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 19:40:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1030,
+                "previous_reading": 1030,
+                "reading": 1040,
+                "original_reading": 1040,
+                "increment": 10,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 19,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D04|CYC-D04-20261211|H05",
+                "device_id": "D04",
+                "cycle_id": "CYC-D04-20261211",
+                "event_no": "H05",
+                "shift": "C",
+                "shift_date": "2026-12-12",
+                "occurred_at": "2026-12-12 00:20:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1040,
+                "previous_reading": 1040,
+                "reading": 1050,
+                "original_reading": 1050,
+                "increment": 10,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 20,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D04|CYC-D04-20261211|H06",
+                "device_id": "D04",
+                "cycle_id": "CYC-D04-20261211",
+                "event_no": "H06",
+                "shift": "C",
+                "shift_date": "2026-12-12",
+                "occurred_at": "2026-12-12 03:10:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1050,
+                "previous_reading": 1050,
+                "reading": 1060,
+                "original_reading": 1060,
+                "increment": 10,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 21,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D04|CYC-D04-20261211|H07",
+                "device_id": "D04",
+                "cycle_id": "CYC-D04-20261211",
+                "event_no": "H07",
+                "shift": "C",
+                "shift_date": "2026-12-12",
+                "occurred_at": "2026-12-12 06:40:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1060,
+                "previous_reading": 1060,
+                "reading": 1070,
+                "original_reading": 1070,
+                "increment": 10,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 22,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0001",
+                "line_key": "D04|CYC-D04-20261211|H08",
+                "device_id": "D04",
+                "cycle_id": "CYC-D04-20261211",
+                "event_no": "H08",
+                "shift": "C",
+                "shift_date": "2026-12-12",
+                "occurred_at": "2026-12-12 07:55:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1070,
+                "previous_reading": 1070,
+                "reading": 1080,
+                "original_reading": 1080,
+                "increment": 10,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 23,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              }
+            ]
+          }
+        ],
+        "replacements": [
+
+        ],
+        "stats": {
+          "recomputed_groups": [
+            "D01|CYC-D01-20261210",
+            "D02|CYC-D02-20261211",
+            "D03|CYC-D03-20261211",
+            "D04|CYC-D04-20261211"
+          ],
+          "carried_groups": [
+
+          ],
+          "reread_rows_by_group": {
+            "D01|CYC-D01-20261210": 9,
+            "D02|CYC-D02-20261211": 3,
+            "D03|CYC-D03-20261211": 2,
+            "D04|CYC-D04-20261211": 8
+          },
+          "reread_rows_by_shift": {
+            "D01|CYC-D01-20261210#2026-12-10/A": 3,
+            "D01|CYC-D01-20261210#2026-12-10/B": 3,
+            "D01|CYC-D01-20261210#2026-12-11/C": 2,
+            "D01|CYC-D01-20261210#2026-12-11/A": 1,
+            "D02|CYC-D02-20261211#2026-12-11/A": 2,
+            "D02|CYC-D02-20261211#2026-12-11/B": 1,
+            "D03|CYC-D03-20261211#2026-12-11/A": 1,
+            "D03|CYC-D03-20261211#2026-12-11/B": 1,
+            "D04|CYC-D04-20261211#2026-12-11/A": 2,
+            "D04|CYC-D04-20261211#2026-12-11/B": 2,
+            "D04|CYC-D04-20261211#2026-12-12/C": 4
+          },
+          "reread_total": 22
+        },
+        "applied_correction_ids": [
+
+        ],
+        "input_summary": {
+        }
+      },
+      {
+        "id": "B0002",
+        "sequence": 2,
+        "kind": "correction",
+        "trigger": "迟到获准勘误 CR-D04-01，仅重算受影响周期 D04|CYC-D04-20261211",
+        "created_at": "2026-12-11T01:20:44+08:00",
+        "parent_id": "B0001",
+        "groups": [
+          {
+            "group_key": "D01|CYC-D01-20261210",
+            "device_id": "D01",
+            "cycle_id": "CYC-D01-20261210",
+            "status": "confirmed",
+            "issues": [
+
+            ],
+            "credentials": {
+              "device_confirmed": true,
+              "work_order_opening": true,
+              "cycle_signed": true
+            },
+            "reread_rows": 0,
+            "applied_correction_ids": [
+
+            ],
+            "lines": [
+              {
+                "version_id": "B0002",
+                "line_key": "D01|CYC-D01-20261210|E01",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E01",
+                "shift": "A",
+                "shift_date": "2026-12-10",
+                "occurred_at": "2026-12-10 08:10:00",
+                "segment_index": 0,
+                "baseline_kind": "work_order_opening",
+                "baseline_reading": 1000,
+                "previous_reading": 1000,
+                "reading": 1010,
+                "original_reading": 1010,
+                "increment": 10,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 2,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D01|CYC-D01-20261210|E02",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E02",
+                "shift": "A",
+                "shift_date": "2026-12-10",
+                "occurred_at": "2026-12-10 11:20:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1010,
+                "previous_reading": 1010,
+                "reading": 1025,
+                "original_reading": 1025,
+                "increment": 15,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 3,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D01|CYC-D01-20261210|E03",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E03",
+                "shift": "A",
+                "shift_date": "2026-12-10",
+                "occurred_at": "2026-12-10 15:50:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1025,
+                "previous_reading": 1025,
+                "reading": 1025,
+                "original_reading": 1025,
+                "increment": 0,
+                "status": "zero",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 4,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D01|CYC-D01-20261210|E04",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E04",
+                "shift": "B",
+                "shift_date": "2026-12-10",
+                "occurred_at": "2026-12-10 16:40:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1025,
+                "previous_reading": 1025,
+                "reading": 1040,
+                "original_reading": 1040,
+                "increment": 15,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 5,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D01|CYC-D01-20261210|E05",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E05",
+                "shift": "B",
+                "shift_date": "2026-12-10",
+                "occurred_at": "2026-12-10 20:10:00",
+                "segment_index": 1,
+                "baseline_kind": "restart_reset",
+                "baseline_reading": 0,
+                "previous_reading": 0,
+                "reading": 12,
+                "original_reading": 12,
+                "increment": 12,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": "RR-D01-01",
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 6,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D01|CYC-D01-20261210|E06",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E06",
+                "shift": "B",
+                "shift_date": "2026-12-10",
+                "occurred_at": "2026-12-10 22:40:00",
+                "segment_index": 1,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 12,
+                "previous_reading": 12,
+                "reading": 30,
+                "original_reading": 30,
+                "increment": 18,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 7,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D01|CYC-D01-20261210|E07",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E07",
+                "shift": "C",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 00:10:00",
+                "segment_index": 1,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 30,
+                "previous_reading": 30,
+                "reading": 45,
+                "original_reading": 45,
+                "increment": 15,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 8,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D01|CYC-D01-20261210|E08",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E08",
+                "shift": "C",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 07:50:00",
+                "segment_index": 2,
+                "baseline_kind": "restart_reset",
+                "baseline_reading": 0,
+                "previous_reading": 0,
+                "reading": 8,
+                "original_reading": 8,
+                "increment": 8,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": "RR-D01-02",
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 9,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D01|CYC-D01-20261210|E09",
+                "device_id": "D01",
+                "cycle_id": "CYC-D01-20261210",
+                "event_no": "E09",
+                "shift": "A",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 09:10:00",
+                "segment_index": 2,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 8,
+                "previous_reading": 8,
+                "reading": 20,
+                "original_reading": 20,
+                "increment": 12,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 10,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              }
+            ]
+          },
+          {
+            "group_key": "D02|CYC-D02-20261211",
+            "device_id": "D02",
+            "cycle_id": "CYC-D02-20261211",
+            "status": "confirmed",
+            "issues": [
+
+            ],
+            "credentials": {
+              "device_confirmed": true,
+              "work_order_opening": true,
+              "cycle_signed": true
+            },
+            "reread_rows": 0,
+            "applied_correction_ids": [
+
+            ],
+            "lines": [
+              {
+                "version_id": "B0002",
+                "line_key": "D02|CYC-D02-20261211|F01",
+                "device_id": "D02",
+                "cycle_id": "CYC-D02-20261211",
+                "event_no": "F01",
+                "shift": "A",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 08:20:00",
+                "segment_index": 0,
+                "baseline_kind": "work_order_opening",
+                "baseline_reading": 500,
+                "previous_reading": 500,
+                "reading": 506,
+                "original_reading": 506,
+                "increment": 6,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 11,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D02|CYC-D02-20261211|F02",
+                "device_id": "D02",
+                "cycle_id": "CYC-D02-20261211",
+                "event_no": "F02",
+                "shift": "A",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 15:30:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 506,
+                "previous_reading": 506,
+                "reading": 520,
+                "original_reading": 520,
+                "increment": 14,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 12,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D02|CYC-D02-20261211|F03",
+                "device_id": "D02",
+                "cycle_id": "CYC-D02-20261211",
+                "event_no": "F03",
+                "shift": "B",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 17:10:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 520,
+                "previous_reading": 520,
+                "reading": 535,
+                "original_reading": 535,
+                "increment": 15,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 13,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              }
+            ]
+          },
+          {
+            "group_key": "D03|CYC-D03-20261211",
+            "device_id": "D03",
+            "cycle_id": "CYC-D03-20261211",
+            "status": "pending",
+            "issues": [
+              {
+                "code": "unconfirmed_restart",
+                "message": "重启记录 RR-D03-01 尚未单独确认",
+                "ref": "RR-D03-01"
+              },
+              {
+                "code": "unexplained_reading_drop",
+                "message": "事件 G02 读数由 300 降至 150，无已确认重启或获准勘误解释",
+                "ref": "G02"
+              },
+              {
+                "code": "unconfirmed_restart",
+                "message": "读数下降附近存在未确认重启记录 RR-D03-01",
+                "ref": "RR-D03-01"
+              }
+            ],
+            "credentials": {
+              "device_confirmed": true,
+              "work_order_opening": true,
+              "cycle_signed": true
+            },
+            "reread_rows": 0,
+            "applied_correction_ids": [
+
+            ],
+            "lines": [
+              {
+                "version_id": "B0002",
+                "line_key": "D03|CYC-D03-20261211|G01",
+                "device_id": "D03",
+                "cycle_id": "CYC-D03-20261211",
+                "event_no": "G01",
+                "shift": "A",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 09:00:00",
+                "segment_index": 0,
+                "baseline_kind": "work_order_opening",
+                "baseline_reading": 280,
+                "previous_reading": 280,
+                "reading": 300,
+                "original_reading": 300,
+                "increment": 20,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 14,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D03|CYC-D03-20261211|G02",
+                "device_id": "D03",
+                "cycle_id": "CYC-D03-20261211",
+                "event_no": "G02",
+                "shift": "B",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 17:30:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 300,
+                "previous_reading": 300,
+                "reading": 150,
+                "original_reading": 150,
+                "increment": -150,
+                "status": "pending",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 15,
+                  "detail": null
+                },
+                "pending_reasons": [
+                  "unexplained_reading_drop",
+                  "unconfirmed_restart"
+                ]
+              }
+            ]
+          },
+          {
+            "group_key": "D04|CYC-D04-20261211",
+            "device_id": "D04",
+            "cycle_id": "CYC-D04-20261211",
+            "status": "confirmed",
+            "issues": [
+
+            ],
+            "credentials": {
+              "device_confirmed": true,
+              "work_order_opening": true,
+              "cycle_signed": true
+            },
+            "reread_rows": 8,
+            "applied_correction_ids": [
+              "CR-D04-01"
+            ],
+            "lines": [
+              {
+                "version_id": "B0002",
+                "line_key": "D04|CYC-D04-20261211|H01",
+                "device_id": "D04",
+                "cycle_id": "CYC-D04-20261211",
+                "event_no": "H01",
+                "shift": "A",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 08:05:00",
+                "segment_index": 0,
+                "baseline_kind": "work_order_opening",
+                "baseline_reading": 1000,
+                "previous_reading": 1000,
+                "reading": 1010,
+                "original_reading": 1010,
+                "increment": 10,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 16,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D04|CYC-D04-20261211|H02",
+                "device_id": "D04",
+                "cycle_id": "CYC-D04-20261211",
+                "event_no": "H02",
+                "shift": "A",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 11:30:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1010,
+                "previous_reading": 1010,
+                "reading": 1020,
+                "original_reading": 1020,
+                "increment": 10,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 17,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D04|CYC-D04-20261211|H03",
+                "device_id": "D04",
+                "cycle_id": "CYC-D04-20261211",
+                "event_no": "H03",
+                "shift": "B",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 16:10:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1020,
+                "previous_reading": 1020,
+                "reading": 1030,
+                "original_reading": 1030,
+                "increment": 10,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 18,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D04|CYC-D04-20261211|H04",
+                "device_id": "D04",
+                "cycle_id": "CYC-D04-20261211",
+                "event_no": "H04",
+                "shift": "B",
+                "shift_date": "2026-12-11",
+                "occurred_at": "2026-12-11 19:40:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1030,
+                "previous_reading": 1030,
+                "reading": 1046,
+                "original_reading": 1040,
+                "increment": 16,
+                "status": "confirmed",
+                "change": "replaced",
+                "correction_id": "CR-D04-01",
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 19,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D04|CYC-D04-20261211|H05",
+                "device_id": "D04",
+                "cycle_id": "CYC-D04-20261211",
+                "event_no": "H05",
+                "shift": "C",
+                "shift_date": "2026-12-12",
+                "occurred_at": "2026-12-12 00:20:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1046,
+                "previous_reading": 1046,
+                "reading": 1050,
+                "original_reading": 1050,
+                "increment": 4,
+                "status": "confirmed",
+                "change": "recomputed",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 20,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D04|CYC-D04-20261211|H06",
+                "device_id": "D04",
+                "cycle_id": "CYC-D04-20261211",
+                "event_no": "H06",
+                "shift": "C",
+                "shift_date": "2026-12-12",
+                "occurred_at": "2026-12-12 03:10:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1050,
+                "previous_reading": 1050,
+                "reading": 1060,
+                "original_reading": 1060,
+                "increment": 10,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 21,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D04|CYC-D04-20261211|H07",
+                "device_id": "D04",
+                "cycle_id": "CYC-D04-20261211",
+                "event_no": "H07",
+                "shift": "C",
+                "shift_date": "2026-12-12",
+                "occurred_at": "2026-12-12 06:40:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1060,
+                "previous_reading": 1060,
+                "reading": 1070,
+                "original_reading": 1070,
+                "increment": 10,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 22,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              },
+              {
+                "version_id": "B0002",
+                "line_key": "D04|CYC-D04-20261211|H08",
+                "device_id": "D04",
+                "cycle_id": "CYC-D04-20261211",
+                "event_no": "H08",
+                "shift": "C",
+                "shift_date": "2026-12-12",
+                "occurred_at": "2026-12-12 07:55:00",
+                "segment_index": 0,
+                "baseline_kind": "previous_reading",
+                "baseline_reading": 1070,
+                "previous_reading": 1070,
+                "reading": 1080,
+                "original_reading": 1080,
+                "increment": 10,
+                "status": "confirmed",
+                "change": "unchanged",
+                "correction_id": null,
+                "restart_id": null,
+                "source": {
+                  "file": "examples/meter_ledger/case/terminal_events.csv",
+                  "row": 23,
+                  "detail": null
+                },
+                "pending_reasons": [
+
+                ]
+              }
+            ]
+          }
+        ],
+        "replacements": [
+          {
+            "line_key": "D04|CYC-D04-20261211|H04",
+            "device_id": "D04",
+            "cycle_id": "CYC-D04-20261211",
+            "event_no": "H04",
+            "correction_id": "CR-D04-01",
+            "old_version_id": "B0001",
+            "new_version_id": "B0002",
+            "kind": "replaced_reading",
+            "old_reading": 1040,
+            "new_reading": 1046,
+            "old_increment": 10,
+            "new_increment": 16,
+            "followers": [
+              "D04|CYC-D04-20261211|H05"
+            ]
+          }
+        ],
+        "stats": {
+          "recomputed_groups": [
+            "D04|CYC-D04-20261211"
+          ],
+          "carried_groups": [
+            "D01|CYC-D01-20261210",
+            "D02|CYC-D02-20261211",
+            "D03|CYC-D03-20261211"
+          ],
+          "reread_rows_by_group": {
+            "D04|CYC-D04-20261211": 8
+          },
+          "reread_rows_by_shift": {
+            "D04|CYC-D04-20261211#2026-12-11/A": 2,
+            "D04|CYC-D04-20261211#2026-12-11/B": 2,
+            "D04|CYC-D04-20261211#2026-12-12/C": 4
+          },
+          "reread_total": 8
+        },
+        "applied_correction_ids": [
+          "CR-D04-01"
+        ],
+        "input_summary": {
+        }
+      }
+    ]
+  }
+}

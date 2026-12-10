@@ -1,0 +1,2 @@
+line_key,device_id,cycle_id,event_no,correction_id,old_version_id,new_version_id,kind,old_reading,new_reading,old_increment,new_increment,followers
+D04|CYC-D04-20261211|H04,D04,CYC-D04-20261211,H04,CR-D04-01,B0001,B0002,replaced_reading,1040,1046,10,16,D04|CYC-D04-20261211|H05
