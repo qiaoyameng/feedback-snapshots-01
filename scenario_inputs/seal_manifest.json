@@ -1,0 +1,21 @@
+{
+  "title": "GSB1109-PERSONAL-63016 甲/乙理赔双账情景（内置可重放夹具）",
+  "sealed_at": "2026-11-27T18:00:00",
+  "supplement_as_of": "2026-12-13T23:59:59",
+  "batch_as_of": "2026-12-12T23:59:59",
+  "sheet_roles": {
+    "甲页": "甲",
+    "乙页": "乙"
+  },
+  "seal_xls": "scenario_inputs/理赔封存底稿_20261127.xls",
+  "current_xls": "scenario_inputs/理赔XLS_两周后调整版.xls",
+  "receipts": [
+    "scenario_inputs/回执"
+  ],
+  "outdir": "deliverables",
+  "notes": [
+    "封存时点 T0=2026-11-27 18:00；两周后补签日 2026-12-11。",
+    "2026-12-12 同批收到追溯至 2026-11-26 的补签与 2026-12-13 生效的撤回。",
+    "impact=true 的两条回执即影响清单中仅涉及甲的两个业务时点。"
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "generated_at": "2026-12-11 00:49:45.258085",
+  "tool": "claims_archive",
+  "version": "1.0.0",
+  "source_meta": {
+    "seal_xls": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/scenario_inputs/理赔封存底稿_20261127.xls",
+    "current_xls": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/scenario_inputs/理赔XLS_两周后调整版.xls",
+    "receipts": [
+      "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/scenario_inputs/回执"
+    ],
+    "manifest": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/scenario_inputs/seal_manifest.json",
+    "sealed_at": "2026-11-27 18:00:00",
+    "supplement_as_of": "2026-12-13 23:59:59"
+  },
+  "ledger_fingerprint_sha256": "43204a32afdbe420039f2a1317a3233ec10d2e6cc980e85145b6e1312cc5fd28",
+  "ingestion": {
+    "unique_keys": 7,
+    "business_fingerprints": 7,
+    "duplicates_ignored": 1,
+    "duplicate_keys": [
+      "id:RCV-JIA-BUSIGN-R3-20261211"
+    ]
+  },
+  "validation": [
+    "幂等去重：忽略重复补签 1 条（['id:RCV-JIA-BUSIGN-R3-20261211']）",
+    "同名同号跨页单据已按页/行分别建曲线：{'CLM-2026-1127-0086': ['甲页!第2行', '乙页!第2行']}"
+  ],
+  "totals": {
+    "sealed": 21800.0,
+    "recomputed_seal": 25200.0,
+    "supplement_current": 18400.0,
+    "supplement_batch": 33800.0
+  },
+  "files": {
+    "封存账.csv": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/deliverables/封存账.csv",
+      "sha256": "14350b532aaa10deb9f8b84ec356fca0be579a4f7f8dc0be31c04bea6ab4ae8f"
+    },
+    "补发账.csv": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/deliverables/补发账.csv",
+      "sha256": "e2a684951c93c95b95d212f425775a3a89ef03495f9db149d31df51ce4b8480b"
+    },
+    "补发账_批次时点.csv": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/deliverables/补发账_批次时点.csv",
+      "sha256": "d7e1de12f38c50d2234548223a4c7487591aadb3503467d607fcbb64386e5a4a"
+    },
+    "两期余额对账.csv": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/deliverables/两期余额对账.csv",
+      "sha256": "a8d0c732507aeb47c68e8820a075a59804d8b86bdca2c112af3fc63090076211"
+    },
+    "影响清单.csv": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/deliverables/影响清单.csv",
+      "sha256": "46c51a9caaec191283a9de45c1a7d87aea8eafc4ffbba5d2de9f81680ed20670"
+    },
+    "乙页不变量.csv": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/deliverables/乙页不变量.csv",
+      "sha256": "fe40c5033cf591b217ca2a47a8a02b5d351d35198af1331cf3f8e63882497ddc"
+    },
+    "签批生效曲线.csv": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/deliverables/签批生效曲线.csv",
+      "sha256": "30dd5b3bd5e933f8ded9ce019267c6bc5ca8cabbe5741561e8341628b94d8816"
+    },
+    "封存账.json": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/deliverables/封存账.json",
+      "sha256": "5d29751b74d7c471ee3e8e2c513750398557d4cf4e588a87d5822d8429765041"
+    },
+    "补发账.json": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/deliverables/补发账.json",
+      "sha256": "454a7dda5d7d37deb7b79734fe3ff6ea017a8beba37814bb119cc1135a385fdb"
+    },
+    "双账重建结果.json": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/deliverables/双账重建结果.json",
+      "sha256": "17d082cbad2ff69578ac9d7ad3777b7b7cd488870fa0b41b6df905d9546adb64"
+    },
+    "封存账.xlsx": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/deliverables/封存账.xlsx",
+      "sha256": "63a60ce26a8a59c1f18bfc6c3f555221cbcfb8e1062f2f965fd5faa42493c2de"
+    },
+    "补发账.xlsx": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/deliverables/补发账.xlsx",
+      "sha256": "ce257b9c460114185f3d593c71da48f8a7fefdd4a64f8481e15289192ee95a0e"
+    },
+    "封存账.xls": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/deliverables/封存账.xls",
+      "sha256": "7ecb19f092b1022da6bf606cdb055388b0a3a5c296d8eb8ecbe4140a9d3d0ac0"
+    },
+    "补发账.xls": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/deliverables/补发账.xls",
+      "sha256": "77a32d5fd5ee56487a4bb043c61b734f7c64c58cd34be481239ede0d0342237e"
+    },
+    "账册切换_封存与补发.xlsx": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/deliverables/账册切换_封存与补发.xlsx",
+      "sha256": "6363bc8253f81d6afef2d0f4d7105b6a6d9ef9439f9d4eca91cf09d8166eb5fd"
+    },
+    "两期余额对账说明.md": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/deliverables/两期余额对账说明.md",
+      "sha256": "6394ba2b1c36b4ac874f033df884380cdbdfa9c011f8cda56cad7aea1d72f577"
+    },
+    "账册切换核对台.html": {
+      "path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261211/control/questions/GSB1109-PERSONAL-63016/workspace/deliverables/账册切换核对台.html",
+      "sha256": "bd1d2746fcbbb3812e055f84bf90376414ac37c217d7daf98c5b492820a826f9"
+    }
+  }
+}

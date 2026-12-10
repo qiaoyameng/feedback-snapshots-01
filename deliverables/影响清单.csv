@@ -1,0 +1,3 @@
+﻿seq,page_id,sheet_name,row_number,locator,doc_no,business_time,change_type,amount_delta,before_amount,after_amount,receipt_no,detail
+1,jia,甲页,2,甲页!第2行,CLM-2026-1127-0086,2026-11-26T17:30:00,supplement,3400.0,12000.0,15400.0,HZ-JIA-20261212-BK01,与次日撤回同批收到：追溯到封存日前的补签，追加核定成分，重算封存日金额增加
+2,jia,甲页,2,甲页!第2行,CLM-2026-1127-0086,2026-12-13T00:00:00,withdraw,-15400.0,15400.0,0.0,HZ-JIA-20261212-WD01,同批收到的次日撤回：2026-12-13 生效后甲页第2行该单从补发账移除（不影响乙页同名同号行）
