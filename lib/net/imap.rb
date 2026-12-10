@@ -947,6 +947,7 @@ module Net
     }.freeze
 
     dir = File.expand_path("imap", __dir__)
+    autoload :Archive,                "#{dir}/archive"
     autoload :ConnectionState,        "#{dir}/connection_state"
     autoload :ResponseReader,         "#{dir}/response_reader"
     autoload :SASL,                   "#{dir}/sasl"
