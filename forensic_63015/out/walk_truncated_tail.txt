@@ -1,0 +1,38 @@
+Record walk for specimen truncated_tail
+file=truncated_tail.xls size=10237 sha256=3f1406d59ec5eb5572d1163952277214f3346aa25c57e801068528db0536a46b
+workbook stream length=8701 file_base=1536
+TRUNCATION: {"kind": "short_record_header", "offset": 8700, "available": 1, "needed": 4, "code": null, "declared_length": null, "trailing_bytes": "0a"}
+
+streamOff record           code        len    fileOff complete
+0      BOF          0x0809           16       1536 True
+20     CODEPAGE     0x0042            2       1556 True
+26     WINDOW1      0x003D           18       1562 True
+48     FONT         0x0031           20       1584 True
+72     FONT         0x0031           20       1608 True
+96     XF           0x00E0           20       1632 True
+120    FORMAT       0x041E          245       1656 True
+369    SST          0x00FC         8219       1905 True
+8592   CONTINUE     0x003C           14      10128 True
+8610   BOUNDSHEET   0x0085           16      10146 True
+8630   EOF          0x000A            0      10166 True
+8634   BOF          0x0809           16      10170 True
+8654   DIMENSIONS   0x0200           14      10190 True
+8672   LABELSST     0x00FD           10      10208 True
+8686   LABELSST     0x00FD           10      10222 True
+
+SST decode trace:
+  SST[0] declared_cch=8210 options=0x00 rich=False ext=False rt=0 text_len=8210 anomalies=[]
+      frag seg=0 rec=SST payloadOff=11 flags=- enc=latin-1-compressed chars=8208 bytes=8208 text='AAAAAAAAAAAA...<+8196 chars>'
+      frag seg=1 rec=CONTINUE payloadOff=1 flags=0x01 enc=utf-16-le chars=2 bytes=4 text='甲乙'
+  SST[1] declared_cch=3 options=0x01 rich=False ext=False rt=0 text_len=3 anomalies=[]
+      frag seg=1 rec=CONTINUE payloadOff=8 flags=0x01 enc=utf-16-le chars=3 bytes=6 text='丙公司'
+  SEAM {"string_index": 0, "from_segment": 0, "to_segment": 1, "chars_before_seam": 8208, "nchars": 8210, "pos_at_end_of_segment": 8219, "segment_length": 8219}
+
+Hex of SST record head (stream offset 369):
+00000171  FC 00 1B 20 02 00 00 00 02 00 00 00 12 20 00 41  ... ......... .A
+00000181  41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41  AAAAAAAAAAAAAAAA
+00000191  41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41  AAAAAAAAAAAAAAAA
+000001A1  41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41  AAAAAAAAAAAAAAAA
+000001B1  41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41  AAAAAAAAAAAAAAAA
+Hex of first CONTINUE payload (record at stream offset 8592, payload offset 8596, length 14):
+00002194  01 32 75 59 4E 03 00 01 19 4E 6C 51 F8 53        .2uYN....NlQ.S

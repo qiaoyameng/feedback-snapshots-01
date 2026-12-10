@@ -1,0 +1,10 @@
+Seam mutation probe - xlrd 2.0.2
+========================================================================
+[legal_A_baseline] OPEN  A1_len=8210 A1_tail='AAAA甲乙' A2='丙公司'
+[continue_flags_wrong_0x00] RAISE IndexError: list index out of range
+[continue_flags_byte_missing] RAISE IndexError: list index out of range
+[tail_jia_yi_dropped] RAISE IndexError: list index out of range
+[cch_8208_raw_continue] RAISE IndexError: list index out of range
+[cch_8208_flagged_continue] RAISE IndexError: list index out of range
+[sst_declared_length_plus_2] RAISE AssertionError: 
+[stream_tail_chopped_3_bytes] RAISE error: unpack requires a buffer of 4 bytes

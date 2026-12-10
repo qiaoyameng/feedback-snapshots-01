@@ -1,0 +1,37 @@
+Record walk for specimen bad_seam_bleed
+file=bad_seam_bleed.xls size=10240 sha256=f842752ba0745c88fd0454202e75d4855e1d7fafa338f505ce31cab410ba6aac
+workbook stream length=8457 file_base=1536
+
+streamOff record           code        len    fileOff complete
+0      BOF          0x0809           16       1536 True
+20     CODEPAGE     0x0042            2       1556 True
+26     WINDOW1      0x003D           18       1562 True
+48     FONT         0x0031           20       1584 True
+72     FONT         0x0031           20       1608 True
+96     XF           0x00E0           20       1632 True
+120    SST          0x00FC         8219       1656 True
+8343   CONTINUE     0x003C           16       9879 True
+8363   BOUNDSHEET   0x0085           16       9899 True
+8383   EOF          0x000A            0       9919 True
+8387   BOF          0x0809           16       9923 True
+8407   DIMENSIONS   0x0200           14       9943 True
+8425   LABELSST     0x00FD           10       9961 True
+8439   LABELSST     0x00FD           10       9975 True
+8453   EOF          0x000A            0       9989 True
+
+SST decode trace:
+  SST[0] declared_cch=8211 options=0x00 rich=False ext=False rt=0 text_len=8211 anomalies=[]
+      frag seg=0 rec=SST payloadOff=11 flags=- enc=latin-1-compressed chars=8208 bytes=8208 text='AAAAAAAAAAAA...<+8196 chars>'
+      frag seg=1 rec=CONTINUE payloadOff=1 flags=0x01 enc=utf-16-le chars=3 bytes=6 text='丙公司'
+  SST[1] declared_cch=3 options=0x01 rich=False ext=False rt=0 text_len=3 anomalies=[]
+      frag seg=1 rec=CONTINUE payloadOff=10 flags=0x01 enc=utf-16-le chars=3 bytes=6 text='丙公司'
+  SEAM {"string_index": 0, "from_segment": 0, "to_segment": 1, "chars_before_seam": 8208, "nchars": 8211, "pos_at_end_of_segment": 8219, "segment_length": 8219}
+
+Hex of SST record head (stream offset 120):
+00000078  FC 00 1B 20 02 00 00 00 02 00 00 00 13 20 00 41  ... ......... .A
+00000088  41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41  AAAAAAAAAAAAAAAA
+00000098  41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41  AAAAAAAAAAAAAAAA
+000000A8  41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41  AAAAAAAAAAAAAAAA
+000000B8  41 41 41 41 41 41 41 41 41 41 41 41 41 41 41 41  AAAAAAAAAAAAAAAA
+Hex of first CONTINUE payload (record at stream offset 8343, payload offset 8347, length 16):
+0000209B  01 19 4E 6C 51 F8 53 03 00 01 19 4E 6C 51 F8 53  ..NlQ.S....NlQ.S

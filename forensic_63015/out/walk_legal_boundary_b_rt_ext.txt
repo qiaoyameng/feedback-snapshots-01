@@ -1,0 +1,51 @@
+Record walk for specimen legal_boundary_b_rt_ext
+file=legal_boundary_b_rt_ext.xls size=18432 sha256=9bdf92beba0ab33d7d9aeea097f5f891c9ef7e1294d441c73834259310c33c19
+workbook stream length=16723 file_base=1536
+
+streamOff record           code        len    fileOff complete
+0      BOF          0x0809           16       1536 True
+20     CODEPAGE     0x0042            2       1556 True
+26     WINDOW1      0x003D           18       1562 True
+48     FONT         0x0031           20       1584 True
+72     FONT         0x0031           20       1608 True
+96     XF           0x00E0           20       1632 True
+120    SST          0x00FC         6017       1656 True
+6141   CONTINUE     0x003C         6001       7677 True
+12146  CONTINUE     0x003C         4417      13682 True
+16567  CONTINUE     0x003C            5      18103 True
+16576  CONTINUE     0x003C           33      18112 True
+16613  EXTSST       0x00FF           12      18149 True
+16629  BOUNDSHEET   0x0085           16      18165 True
+16649  EOF          0x000A            0      18185 True
+16653  BOF          0x0809           16      18189 True
+16673  DIMENSIONS   0x0200           14      18209 True
+16691  LABELSST     0x00FD           10      18227 True
+16705  LABELSST     0x00FD           10      18241 True
+16719  EOF          0x000A            0      18255 True
+
+SST decode trace:
+  SST[0] declared_cch=8210 options=0x0D rich=True ext=True rt=2 text_len=8210 anomalies=[]
+      frag seg=0 rec=SST payloadOff=17 flags=- enc=utf-16-le chars=3000 bytes=6000 text='AAAAAAAAAAAA...<+2988 chars>'
+      frag seg=1 rec=CONTINUE payloadOff=1 flags=0x01 enc=utf-16-le chars=3000 bytes=6000 text='AAAAAAAAAAAA...<+2988 chars>'
+      frag seg=2 rec=CONTINUE payloadOff=1 flags=0x01 enc=utf-16-le chars=2208 bytes=4416 text='AAAAAAAAAAAA...<+2196 chars>'
+      frag seg=3 rec=CONTINUE payloadOff=1 flags=0x01 enc=utf-16-le chars=2 bytes=4 text='甲乙'
+  SST[1] declared_cch=3 options=0x01 rich=False ext=False rt=0 text_len=3 anomalies=[]
+      frag seg=4 rec=CONTINUE payloadOff=27 flags=0x01 enc=utf-16-le chars=3 bytes=6 text='丙公司'
+  SEAM {"string_index": 0, "from_segment": 0, "to_segment": 1, "chars_before_seam": 3000, "nchars": 8210, "pos_at_end_of_segment": 6017, "segment_length": 6017}
+  SEAM {"string_index": 0, "from_segment": 1, "to_segment": 2, "chars_before_seam": 6000, "nchars": 8210, "pos_at_end_of_segment": 6001, "segment_length": 6001}
+  SEAM {"string_index": 0, "from_segment": 2, "to_segment": 3, "chars_before_seam": 8208, "nchars": 8210, "pos_at_end_of_segment": 4417, "segment_length": 4417}
+  SEAM {"string_index": 0, "rich_runs": [[1, 0], [0, 12]], "note": "run array consumed raw (state-dependent CONTINUE grammar)"}
+
+Hex of SST record head (stream offset 120):
+00000078  FC 00 81 17 02 00 00 00 02 00 00 00 12 20 0D 02  ............. ..
+00000088  00 10 00 00 00 41 00 41 00 41 00 41 00 41 00 41  .....A.A.A.A.A.A
+00000098  00 41 00 41 00 41 00 41 00 41 00 41 00 41 00 41  .A.A.A.A.A.A.A.A
+000000A8  00 41 00 41 00 41 00 41 00 41 00 41 00 41 00 41  .A.A.A.A.A.A.A.A
+000000B8  00 41 00 41 00 41 00 41 00 41 00 41 00 41 00 41  .A.A.A.A.A.A.A.A
+Hex of first CONTINUE payload (record at stream offset 6141, payload offset 6145, length 6001):
+00001801  01 41 00 41 00 41 00 41 00 41 00 41 00 41 00 41  .A.A.A.A.A.A.A.A
+00001811  00 41 00 41 00 41 00 41 00 41 00 41 00 41 00 41  .A.A.A.A.A.A.A.A
+00001821  00 41 00 41 00 41 00 41 00 41 00 41 00 41 00 41  .A.A.A.A.A.A.A.A
+00001831  00 41 00 41 00 41 00 41 00 41 00 41 00 41 00 41  .A.A.A.A.A.A.A.A
+00001841  00 41 00 41 00 41 00 41 00 41 00 41 00 41 00 41  .A.A.A.A.A.A.A.A
+00001851  00 41 00 41 00 41 00 41 00 41 00 41 00 41 00 41  .A.A.A.A.A.A.A.A
