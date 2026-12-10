@@ -89,6 +89,13 @@ Fixes
   encapsulated *Pixel Data* contains fewer frames than *Number of Frames* (:issue:`2371`).
 * Fixed :func:`~pydicom.filereader.read_sequence_item` converting ``KeyboardInterrupt``
   and ``SystemExit`` to ``OSError`` (:pr:`2333`).
+* Fixed ``defer_size`` not applying to values within sequence items, so the values
+  weren't read until accessed and are now read back from the original file or buffer,
+  regardless of whether the sequence and/or item use defined or undefined lengths.
+* Fixed ``specific_tags`` reading the values of unselected undefined length elements
+  and sequences, and fixed truncated undefined length sequences and items raising
+  instead of retaining the elements read so far (or raising ``EOFError`` in strict
+  mode).
 * Fixed codify generating invalid Python for standard data elements without keywords.
 * Fixed :func:`~pydicom.valuerep.format_number_as_ds` returning a 17 character string
   when rounding adds a digit before the decimal point, such as ``9.999999999999998``.

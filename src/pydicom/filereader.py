@@ -2,9 +2,10 @@
 """Read a dicom media file"""
 
 # Need zlib and io.BytesIO for deflate-compressed file
+import io
 import os
 from struct import Struct, unpack
-from typing import BinaryIO, Any, cast
+from typing import BinaryIO, Any, cast, TypeAlias
 from collections.abc import Callable, MutableSequence, Iterator
 import zlib
 
@@ -19,7 +20,7 @@ from pydicom.dataelem import (
     empty_value_for_VR,
 )
 from pydicom.dataset import Dataset, FileDataset, FileMetaDataset
-from pydicom.errors import InvalidDicomError
+from pydicom.errors import EndOfFileBeforeDelimiterError, InvalidDicomError
 from pydicom.filebase import ReadableBuffer, DicomBytesIO
 from pydicom.fileutil import (
     read_undefined_length_value,
@@ -30,6 +31,7 @@ from pydicom.fileutil import (
 from pydicom.misc import size_in_bytes, warn_and_log
 from pydicom.sequence import Sequence
 from pydicom.tag import (
+    ItemDelimiterTag,
     ItemTag,
     SequenceDelimiterTag,
     Tag,
@@ -44,6 +46,12 @@ from pydicom.valuerep import EXPLICIT_VR_LENGTH_32, VR as VR_
 
 ENCODED_VR = {vr.encode(default_encoding) for vr in VR_}
 
+# The (fileobj_type, filename_or_obj, timestamp) of the original file or
+#   buffer, used to let deferred values in sequence items be read back
+_SourceType: TypeAlias = (
+    "tuple[Any, PathType | BinaryIO | ReadableBuffer | None, float | None]"
+)
+
 # disable some code complexity checks due to performance-relevant code
 # ruff: noqa: C901, PLR0912, PLR0915
 
@@ -56,6 +64,7 @@ def data_element_generator(
     defer_size: int | str | float | None = None,
     encoding: str | MutableSequence[str] = default_encoding,
     specific_tags: list[BaseTag | int] | None = None,
+    source: "_SourceType | None" = None,
 ) -> Iterator[RawDataElement | DataElement]:
     """Create a generator to efficiently return the raw data elements.
 
@@ -85,6 +94,10 @@ def data_element_generator(
         Encoding scheme
     specific_tags : list or None
         See :func:`dcmread` for parameter info.
+    source : tuple or None, optional
+        Rarely used - the ``(fileobj_type, filename_or_obj, timestamp)`` of
+        the original DICOM file or buffer, used to attach the context needed
+        by deferred reads to any sequence items decoded by this generator.
 
     Yields
     -------
@@ -218,6 +231,13 @@ def data_element_generator(
             # If we hit this then we're at the end of the current dataset
             return
 
+        if tag == 0xFFFEE0DD:
+            # The sequence delimitation item - may be found at the end of an
+            #   undefined length item when the item delimiter is missing.
+            #   Rewind so the enclosing sequence can consume it and stop.
+            fp_seek(value_tell - 8)
+            return
+
         if stop_when is not None:
             # XXX VR may be None here!! Should stop_when just take tag?
             if stop_when(BaseTag(tag), vr, length):
@@ -312,16 +332,43 @@ def data_element_generator(
                         vr = VR_.SQ
 
             if vr == VR_.SQ:
+                if has_tag_set and tag not in tag_set:
+                    # The sequence isn't wanted, so skip its value without
+                    #   parsing (or retaining) the items it contains
+                    try:
+                        _skip_undefined_length_value(
+                            fp,
+                            is_little_endian,
+                            SequenceDelimiterTag,
+                            SkipItemTag=ItemTag,
+                        )
+                    except EndOfFileBeforeDelimiterError:
+                        # Consumed what was available, so nothing else to read
+                        return
+                    continue
+
                 if debugging:
                     logger_debug(
                         f"{fp_tell():08X}: Reading/parsing undefined length sequence"
                     )
 
-                seq = read_sequence(
-                    fp, is_implicit_VR, is_little_endian, length, encoding
-                )
-                if has_tag_set and tag not in tag_set:
-                    continue
+                try:
+                    seq = read_sequence(
+                        fp,
+                        is_implicit_VR,
+                        is_little_endian,
+                        length,
+                        encoding,
+                        defer_size=defer_size,
+                        source=source,
+                    )
+                except EndOfFileBeforeDelimiterError as exc:
+                    if config.settings.reading_validation_mode == config.RAISE:
+                        raise
+                    warn_and_log(f"{exc} - using the items read so far")
+                    seq = cast(Sequence | None, getattr(exc, "partial", None))
+                    if seq is None:
+                        return
 
                 yield DataElement(
                     BaseTag(tag), vr, seq, value_tell, is_undefined_length=True
@@ -330,13 +377,16 @@ def data_element_generator(
                 if debugging:
                     logger_debug("Reading undefined length data element")
 
+                if has_tag_set and tag not in tag_set:
+                    # Not wanted, skip without reading the value into memory
+                    read_undefined_length_value(
+                        fp, is_little_endian, SequenceDelimiterTag, 0
+                    )
+                    continue
+
                 value = read_undefined_length_value(
                     fp, is_little_endian, SequenceDelimiterTag, defer_size
                 )
-
-                # tags with undefined length are skipped after read
-                if has_tag_set and tag not in tag_set:
-                    continue
 
                 yield RawDataElement(
                     BaseTag(tag),
@@ -466,6 +516,7 @@ def read_dataset(
     parent_encoding: str | MutableSequence[str] = default_encoding,
     specific_tags: list[BaseTag | int] | None = None,
     at_top_level: bool = True,
+    source: "_SourceType | None" = None,
 ) -> Dataset:
     """Return a :class:`~pydicom.dataset.Dataset` instance containing the next
     dataset in the file.
@@ -495,6 +546,10 @@ def read_dataset(
     at_top_level: bool
         If dataset is top level (not within a sequence).
         Used to turn off explicit VR heuristic within sequences
+    source : tuple or None, optional
+        The ``(fileobj_type, filename_or_obj, timestamp)`` of the original
+        file or buffer, used to attach the context needed by deferred reads
+        to any sequence items in `fp`.
 
     Returns
     -------
@@ -522,6 +577,7 @@ def read_dataset(
         defer_size,
         parent_encoding,
         specific_tags,
+        source,
     )
 
     try:
@@ -542,6 +598,13 @@ def read_dataset(
                 raw_data_elements[tag] = elem
     except StopIteration:
         pass
+    except EndOfFileBeforeDelimiterError as details:
+        if config.settings.reading_validation_mode == config.RAISE:
+            raise
+        # The sequence item/value that was being read is incomplete, however
+        #   the elements already decoded within it are still usable
+        filename = getattr(fp, "name", "<no filename>")
+        warn_and_log(f"{details} in file {filename}", UserWarning)
     except EOFError as details:
         if config.settings.reading_validation_mode == config.RAISE:
             raise
@@ -564,7 +627,187 @@ def read_dataset(
 
     ds = Dataset(raw_data_elements, parent_encoding=parent_encoding)
     ds.set_original_encoding(is_implicit_VR, is_little_endian, encoding)
+    # Used to carry the deferred read threshold and source context to any
+    #   defined length sequences, whose items are decoded on demand
+    ds._defer_size = defer_size
+    ds._source = source
     return ds
+
+
+def read_sequence_from_source(
+    source: "_SourceType",
+    raw_data_elem: RawDataElement,
+    encoding: str | MutableSequence[str],
+    defer_size: int | float | None = None,
+) -> Sequence:
+    """Decode a defined length sequence element from its original source.
+
+    Unlike decoding from the raw element's value, the sequence items are read
+    directly from the source file or buffer so their element offsets are
+    absolute and any deferred values within them can be read back later.
+
+    Parameters
+    ----------
+    source : tuple
+        The ``(fileobj_type, filename_or_obj, timestamp)`` of the original
+        file or buffer.
+    raw_data_elem : RawDataElement
+        The raw sequence element with a defined length.
+    encoding : str | MutableSequence[str]
+        The character set encoding for any text values in the items.
+    defer_size : int or float, optional
+        The deferred read threshold used for the items.
+
+    Returns
+    -------
+    Sequence
+        The decoded sequence.
+    """
+    fileobj_type, filename_or_obj, _ = source
+    if isinstance(filename_or_obj, str):
+        fp: BinaryIO = fileobj_type(filename_or_obj, "rb")
+        close_when_done = True
+    else:
+        fp = cast(BinaryIO, filename_or_obj)
+        close_when_done = False
+
+    try:
+        fp.seek(raw_data_elem.value_tell)
+        sequence = read_sequence(
+            fp,
+            raw_data_elem.is_implicit_VR,
+            raw_data_elem.is_little_endian,
+            raw_data_elem.length,
+            encoding,
+            defer_size=defer_size,
+            source=source,
+        )
+    finally:
+        if close_when_done:
+            fp.close()
+
+    return sequence
+
+
+def _skip_undefined_length_value(
+    fp: BinaryIO,
+    is_little_endian: bool,
+    delimiter: BaseTag,
+    *,
+    SkipItemTag: BaseTag | None = None,
+) -> None:
+    """Skip an undefined length value without reading it into memory.
+
+    Positions `fp` after the delimiter's 4-byte length field.
+
+    Parameters
+    ----------
+    fp : file-like
+        The file-like to skip through.
+    is_little_endian : bool
+        ``True`` if the file uses little endian encoding, else ``False``.
+    delimiter : BaseTag
+        The tag that ends the value, either (FFFE,E0DD) *Sequence Delimitation
+        Item* or (FFFE,E00D) *Item Delimitation Item*.
+    SkipItemTag : BaseTag, optional
+        If given, (FFFE,E000) *Item Tag* - used when the value is a sequence
+        so any nested items (and their undefined length values) are skipped
+        as part of the item's length.
+    """
+    if is_little_endian:
+        tag_format = Struct("<HHL")
+    else:
+        tag_format = Struct(">HHL")
+
+    delimiter = TupleTag((delimiter.group, delimiter.elem))
+
+    while True:
+        start = fp.tell()
+        bytes_read = fp.read(8)
+        if len(bytes_read) < 8:
+            raise EndOfFileBeforeDelimiterError(
+                f"End of file reached before delimiter {delimiter!r} found "
+                f"at file position 0x{start:X}"
+            )
+
+        group, elem, length = tag_format.unpack(bytes_read)
+        tag = TupleTag((group, elem))
+        if tag == delimiter:
+            return
+
+        if tag == SequenceDelimiterTag and delimiter == ItemDelimiterTag:
+            # The item delimiter is missing, the sequence delimiter ends both
+            #   the item and the sequence, so leave it for the caller
+            fp.seek(start)
+            return
+
+        if SkipItemTag is not None and tag == SkipItemTag:
+            if length == 0xFFFFFFFF:
+                # Undefined length item, skip through to the item delimiter
+                _skip_undefined_length_value(
+                    fp, is_little_endian, ItemDelimiterTag, SkipItemTag=SkipItemTag
+                )
+            else:
+                fp.seek(start + 8 + length)
+            continue
+
+        if length == 0xFFFFFFFF:
+            # A nested undefined length value (such as an item or sequence),
+            #   skip through to its sequence delimiter
+            _skip_undefined_length_value(
+                fp, is_little_endian, SequenceDelimiterTag, SkipItemTag=SkipItemTag
+            )
+        else:
+            fp.seek(start + 8 + length)
+
+
+def _set_source_context(
+    ds: Dataset,
+    source: "_SourceType | None",
+) -> None:
+    """Attach the original file/buffer context to a sequence item dataset.
+
+    The context is needed so deferred values within the item can be read back
+    from the source the item was decoded from.
+    """
+    if source is None:
+        return
+
+    fileobj_type, filename_or_obj, timestamp = source
+    ds.fileobj_type = fileobj_type
+    ds.filename = None
+    ds.buffer = None
+    ds.timestamp = timestamp
+
+    if isinstance(filename_or_obj, str):
+        ds.filename = filename_or_obj
+    else:
+        ds.buffer = filename_or_obj
+        name = getattr(filename_or_obj, "name", None)
+        if name:
+            ds.filename = name
+
+
+def _source_from_fileobj(
+    fileobj: BinaryIO,
+) -> "tuple[Any, PathType | BinaryIO | ReadableBuffer | None, float | None]":
+    """Return the deferred read context for `fileobj`.
+
+    Uses the file's name where possible so the file can be re-opened, otherwise
+    the file-like or buffer itself is used.
+    """
+    filename_or_obj = path_from_pathlike(fileobj)
+    if not isinstance(filename_or_obj, str):
+        name = getattr(filename_or_obj, "name", None)
+        if isinstance(filename_or_obj, io.BufferedReader) and isinstance(name, str):
+            filename_or_obj = name
+        else:
+            return type(filename_or_obj), filename_or_obj, None
+
+    timestamp = (
+        os.stat(filename_or_obj).st_mtime if os.path.exists(filename_or_obj) else None
+    )
+    return open, filename_or_obj, timestamp
 
 
 def read_sequence(
@@ -574,6 +817,8 @@ def read_sequence(
     bytelength: int,
     encoding: str | MutableSequence[str],
     offset: int = 0,
+    defer_size: int | float | None = None,
+    source: "_SourceType | None" = None,
 ) -> Sequence:
     """Read and return a :class:`~pydicom.sequence.Sequence` -- i.e. a
     :class:`list` of :class:`Datasets<pydicom.dataset.Dataset>`.
@@ -589,9 +834,28 @@ def read_sequence(
         fpStart = fp_tell()
         while (not bytelength) or (fp_tell() - fpStart < bytelength):
             file_tell = fp_tell()
-            dataset = read_sequence_item(
-                fp, is_implicit_VR, is_little_endian, encoding, offset
-            )
+            try:
+                dataset = read_sequence_item(
+                    fp,
+                    is_implicit_VR,
+                    is_little_endian,
+                    encoding,
+                    offset,
+                    defer_size=defer_size,
+                    source=source,
+                )
+            except EndOfFileBeforeDelimiterError as exc:
+                if config.settings.reading_validation_mode == config.RAISE:
+                    raise
+                # Add the incomplete item (if any) then stop reading items
+                if (partial := getattr(exc, "partial", None)) is not None:
+                    partial.file_tell = file_tell + offset
+                    seq.append(partial)
+                sequence = Sequence(seq)
+                sequence.is_undefined_length = is_undefined_length
+                exc.partial = sequence
+                raise
+
             if dataset is None:  # None is returned if hit Sequence Delimiter
                 break
 
@@ -609,15 +873,28 @@ def read_sequence_item(
     is_little_endian: bool,
     encoding: str | MutableSequence[str],
     offset: int = 0,
+    defer_size: int | float | None = None,
+    source: "_SourceType | None" = None,
 ) -> Dataset | None:
     """Read and return a single :class:`~pydicom.sequence.Sequence` item, i.e.
     a :class:`~pydicom.dataset.Dataset`.
+
+    The dataset will have the ``fileobj_type``, ``filename``/``buffer`` and
+    ``timestamp`` attributes of the source file (when available) so any
+    deferred values within the item can be read back from the original file.
     """
     seq_item_tell = fp.tell() + offset
     tag_length_format = "<HHL" if is_little_endian else ">HHL"
 
+    bytes_read = fp.read(8)
+    if len(bytes_read) < 8:
+        # The end of the file has been reached before the next item or the
+        #   sequence delimiter - the sequence is truncated
+        raise EndOfFileBeforeDelimiterError(
+            f"No tag to read at file position {fp.tell() + offset:X}"
+        )
+
     try:
-        bytes_read = fp.read(8)
         group, element, length = unpack(tag_length_format, bytes_read)
     except Exception:
         raise OSError(f"No tag to read at file position {fp.tell() + offset:X}")
@@ -655,22 +932,35 @@ def read_sequence_item(
             bytelength=None,
             parent_encoding=encoding,
             at_top_level=False,
+            defer_size=defer_size,
+            source=source,
         )
         ds.is_undefined_length_sequence_item = True
     else:
-        ds = read_dataset(
-            fp,
-            is_implicit_VR,
-            is_little_endian,
-            length,
-            parent_encoding=encoding,
-            at_top_level=False,
-        )
+        try:
+            ds = read_dataset(
+                fp,
+                is_implicit_VR,
+                is_little_endian,
+                length,
+                parent_encoding=encoding,
+                at_top_level=False,
+                defer_size=defer_size,
+                source=source,
+            )
+        except EndOfFileBeforeDelimiterError as exc:
+            if config.settings.reading_validation_mode == config.RAISE:
+                raise
+            warn_and_log(f"{exc} - using the elements read so far")
+            ds = getattr(exc, "partial", None)
+            if ds is None:
+                raise
         ds.is_undefined_length_sequence_item = False
 
         if config.debugging:
             logger.debug(f"{fp.tell() + offset:08X}: Finished sequence item")
 
+    _set_source_context(ds, source)
     ds.seq_item_tell = seq_item_tell
     return ds
 
@@ -865,6 +1155,7 @@ def read_partial(
     defer_size: int | str | float | None = None,
     force: bool = False,
     specific_tags: list[BaseTag | int] | None = None,
+    source: "_SourceType | None" = None,
 ) -> FileDataset:
     """Parse a DICOM file until a condition is met.
 
@@ -880,6 +1171,9 @@ def read_partial(
         See :func:`dcmread` for parameter info.
     specific_tags : list or None
         See :func:`dcmread` for parameter info.
+    source : tuple or None, optional
+        The ``(fileobj_type, filename_or_obj, timestamp)`` of `fileobj`, used
+        to attach the context needed by deferred reads to any sequence items.
 
     Notes
     -----
@@ -980,6 +1274,9 @@ def read_partial(
         #        by Standard PS 3.5-2008 A.4 (p63)
         is_implicit_VR = False
 
+    if source is None:
+        source = _source_from_fileobj(fileobj)
+
     # Try and decode the dataset
     #   By this point we should be at the start of the dataset and have
     #   the transfer syntax (whether read from the file meta or guessed at)
@@ -991,6 +1288,7 @@ def read_partial(
             stop_when=stop_when,
             defer_size=defer_size,
             specific_tags=specific_tags,
+            source=source,
         )
     except EOFError:
         if config.settings.reading_validation_mode == config.RAISE:
@@ -1011,6 +1309,8 @@ def read_partial(
     )
     # save the originally read transfer syntax properties in the dataset
     ds.set_original_encoding(is_implicit_VR, is_little_endian, dataset._character_set)
+    ds._defer_size = getattr(dataset, "_defer_size", None)
+    ds._source = source
     return ds
 
 
@@ -1059,7 +1359,9 @@ def dcmread(
         then if a data element's stored value is larger than `defer_size`, the
         value is not read into memory until it is accessed in code. Should be
         the number of bytes to be read as :class:`int` or as a :class:`str`
-        with units, e.g. ``'512 KB'``, ``'2 MB'``.
+        with units, e.g. ``'512 KB'``, ``'2 MB'``. Also applies to the elements
+        within any sequence items, which are read back from the original file
+        when accessed.
     stop_before_pixels : bool, optional
         If ``False`` (default), the full file will be read and parsed. Set
         ``True`` to stop before reading (7FE0,0010) *Pixel Data* (and all
@@ -1073,7 +1375,8 @@ def dcmread(
         If used the only the supplied tags will be returned. The supplied
         elements can be tags or keywords. Note that the element (0008,0005)
         *Specific Character Set* is always returned if present - this ensures
-        correct decoding of returned text values.
+        correct decoding of returned text values. Values of unselected
+        elements are skipped without being read into memory.
 
     Returns
     -------
@@ -1137,6 +1440,14 @@ def dcmread(
     stop_when = None
     if stop_before_pixels:
         stop_when = _at_pixel_data
+
+    # The context used by deferred reads for the dataset and any items in its
+    #   sequences - when we own the file handle it will be closed after reading
+    #   so use its name to allow the file to be reopened
+    source = _source_from_fileobj(fp)
+    if not caller_owns_file:
+        source = (open, cast(str, fp.name), None)
+
     try:
         dataset = read_partial(
             fp,
@@ -1144,6 +1455,7 @@ def dcmread(
             defer_size=size_in_bytes(defer_size),
             force=force,
             specific_tags=specific_tags,
+            source=source,
         )
     finally:
         if not caller_owns_file:

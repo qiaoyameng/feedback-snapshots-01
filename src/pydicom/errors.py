@@ -24,3 +24,14 @@ class BytesLengthException(Exception):
     """Exception that is raised for an unexpected number of bytes."""
 
     pass
+
+
+class EndOfFileBeforeDelimiterError(EOFError, OSError):
+    """Exception raised when the end of the file is reached before the
+    delimiter that ends an undefined length value or sequence was found.
+
+    Subclasses both :class:`EOFError` and :class:`OSError` so it is handled
+    like a truncated element by :func:`~pydicom.filereader.read_dataset` while
+    still being an :class:`OSError` for callers of sequence item readers.
+    """
+

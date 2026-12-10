@@ -459,6 +459,10 @@ class Dataset:  # noqa: PLW1641
                         block.block_start >> 8,
                     )
                 setattr(result, k, private_blocks)
+            elif k == "_source" and v is not None:
+                # The source file-like may already be closed, so leave the
+                #   copy referring to the same (possibly unusable) source
+                setattr(result, k, v)
             else:
                 setattr(result, k, copy.deepcopy(v, memo))
 
@@ -1090,14 +1094,42 @@ class Dataset:  # noqa: PLW1641
                 character_set = self.original_character_set or self._character_set
             else:
                 character_set = default_encoding
-            # Not converted from raw form read from file yet; do so now
-            self[tag] = convert_raw_data_element(elem, encoding=character_set, ds=self)
+
+            defer_size = getattr(self, "_defer_size", None)
+            source = getattr(self, "_source", None)
+            can_read_source = source is not None and (
+                isinstance(source[1], str) or not getattr(source[1], "closed", True)
+            )
+            if (
+                defer_size is not None
+                and can_read_source
+                and elem.value is not None
+                and elem.VR == VR_.SQ
+                and elem.length not in (0, 0xFFFFFFFF)
+            ):
+                # Decode the defined length sequence directly from the source
+                #   so the item element offsets are absolute and deferred
+                #   values within them can be read back later
+                from pydicom.filereader import read_sequence_from_source
+
+                self[tag] = DataElement(
+                    tag,
+                    VR_.SQ,
+                    read_sequence_from_source(source, elem, character_set, defer_size),
+                    elem.value_tell,
+                )
+            else:
+                # Not converted from raw form read from file yet; do so now
+                self[tag] = convert_raw_data_element(
+                    elem, encoding=character_set, ds=self
+                )
 
             # On initial read of the dataset, propagate the pixel representation
             #   (if any) to child datasets in any sequences.
             # This is used as part of the ambiguous VR correction for US or SS
             if self[tag].VR == VR_.SQ:
                 self._set_pixel_representation(self[tag])
+                self._set_sequence_context(self[tag])
 
             # If the Element has an ambiguous VR, try to correct it
             if self[tag].VR in AMBIGUOUS_VR:
@@ -2953,6 +2985,26 @@ class Dataset:  # noqa: PLW1641
             generate_instance_uid=generate_instance_uid,
         )
 
+    def _set_sequence_context(self, elem: DataElement) -> None:
+        """Propagate the deferred read context to decoded sequence items.
+
+        Defined length sequences are decoded on first access, so the items
+        decoded from their raw element need the source file and deferred read
+        threshold in order to read their own deferred values on demand.
+        """
+        source = getattr(self, "_source", None)
+        defer_size = getattr(self, "_defer_size", None)
+        if elem.VR != VR_.SQ or (source is None and defer_size is None):
+            return
+
+        from pydicom.filereader import _set_source_context
+
+        for item in elem.value:
+            if source is not None:
+                _set_source_context(item, source)
+            if defer_size is not None:
+                item._defer_size = defer_size
+
     def _set_pixel_representation(self, elem: DataElement) -> None:
         """Set the `_pixel_rep` attribute for the current dataset and child
         datasets of the sequence element `elem`."""
@@ -3518,6 +3570,11 @@ class FileDataset(Dataset):
                         "copied object"
                     )
                     setattr(result, k, copy.deepcopy(None, memo))
+            elif k == "_source" and v is not None:
+                # The source file-like may already be closed, so leave the
+                #   copy referring to the same (possibly unusable) source
+                #   rather than trying to copy it
+                setattr(result, k, v)
             else:
                 setattr(result, k, copy.deepcopy(v, memo))
 

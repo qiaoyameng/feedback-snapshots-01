@@ -12,6 +12,7 @@ from struct import unpack
 import sys
 import tempfile
 import time
+import warnings
 import zlib
 
 import pytest
@@ -28,7 +29,7 @@ from pydicom.filereader import (
     data_element_generator,
     read_file_meta_info,
 )
-from pydicom.dataelem import DataElement, convert_raw_data_element
+from pydicom.dataelem import DataElement, RawDataElement, convert_raw_data_element
 from pydicom.errors import InvalidDicomError
 from pydicom.filebase import DicomBytesIO
 from pydicom.filewriter import write_dataset, write_file_meta_info
@@ -1753,6 +1754,207 @@ class TestDeferredRead:
     """Test that deferred data element reading (for large size)
     works as expected
     """
+
+    @staticmethod
+    def _mixed_sequence_ds() -> Dataset:
+        """Return a dataset with a sequence mixing item length encodings."""
+        ds = Dataset()
+        ds.SpecificCharacterSet = "ISO_IR 100"
+
+        item0 = Dataset()
+        item0.CodeValue = "ABCD"
+        item0.add_new(0x00080002, "UT", b"0" * 2000)
+        item0.add_new(0x00080003, "LO", b"tail")
+
+        item1 = Dataset()
+
+        item2 = Dataset()
+        item2.add_new(0x00080001, "UT", b"2" * 1500)
+        item2.CodeValue = "EFGH"
+
+        sequence = Sequence([item0, item1, item2])
+        sequence.is_undefined_length = True
+        item0.is_undefined_length_sequence_item = True
+        item2.is_undefined_length_sequence_item = True
+        ds.ReferencedStudySequence = sequence
+
+        # A device element after the sequence that must still be read
+        ds.add_new(0x00091001, "LO", b"DEVICE-TAIL")
+        ds.add_new(0x00080008, "CS", b"ORIGINAL")
+        return ds
+
+    @staticmethod
+    def _write(path: Path, ds: Dataset) -> None:
+        file_meta = FileMetaDataset()
+        file_meta.MediaStorageSOPClassUID = "1.2.840.10008.5.1.4.1.1.2"
+        file_meta.MediaStorageSOPInstanceUID = pydicom.uid.generate_uid()
+        file_meta.TransferSyntaxUID = pydicom.uid.ExplicitVRLittleEndian
+        fds = FileDataset(None, ds, preamble=b"\x00" * 128)
+        fds.file_meta = file_meta
+        with open(path, "wb") as fp:
+            pydicom.dcmwrite(fp, fds, enforce_file_format=True)
+
+    def test_sequence_item_deferred_read(self):
+        """Deferred values in sequence items are read on demand and match."""
+        with tempfile.TemporaryDirectory() as tdir:
+            path = Path(tdir) / "mixed_sequence.dcm"
+            self._write(path, self._mixed_sequence_ds())
+
+            deferred = dcmread(path, defer_size=100)
+            normal = dcmread(path)
+            assert 3 == len(deferred.ReferencedStudySequence)
+            assert 3 == len(normal.ReferencedStudySequence)
+
+            # Each item has the same element tags, order and empty items
+            for item, expected in zip(
+                deferred.ReferencedStudySequence, normal.ReferencedStudySequence
+            ):
+                assert list(item.keys()) == list(expected.keys())
+
+            # The long values were deferred but are read back on access
+            assert deferred.ReferencedStudySequence[0][0x00080002].value == "0" * 2000
+            assert deferred.ReferencedStudySequence[2][0x00080001].value == "2" * 1500
+            assert deferred.ReferencedStudySequence[2].CodeValue == "EFGH"
+            assert 0 == len(deferred.ReferencedStudySequence[1])
+
+            # The element after the sequence is read as normal
+            assert "DEVICE-TAIL" == deferred[0x00091001].value
+            assert "ORIGINAL" == deferred.ImageType
+
+    def test_sequence_item_deferred_read_before_and_after(self):
+        """Deferred items can be read repeatedly and in any order."""
+        with tempfile.TemporaryDirectory() as tdir:
+            path = Path(tdir) / "mixed_sequence.dcm"
+            self._write(path, self._mixed_sequence_ds())
+
+            deferred = dcmread(path, defer_size=100)
+            sequence = deferred.ReferencedStudySequence
+            # Read the later item first, then the earlier item, then repeat
+            assert sequence[2][0x00080001].value == "2" * 1500
+            assert sequence[0][0x00080002].value == "0" * 2000
+            assert sequence[2][0x00080001].value == "2" * 1500
+            assert sequence[0][0x00080002].value == "0" * 2000
+
+    def test_sequence_item_deferred_read_by_tag_and_index(self):
+        """Item long fields are deferred and can be selected by tag or index."""
+        with tempfile.TemporaryDirectory() as tdir:
+            path = Path(tdir) / "mixed_sequence.dcm"
+            self._write(path, self._mixed_sequence_ds())
+
+            deferred = dcmread(path, defer_size=100)
+            normal = dcmread(path)
+
+            # Raw access by tag keeps the value deferred
+            raw = deferred.ReferencedStudySequence[0].get_item(
+                0x00080002, keep_deferred=True
+            )
+            assert isinstance(raw, RawDataElement)
+            assert raw.value is None
+
+            # The same item's other elements are unaffected and in order
+            assert [0x00080002, 0x00080003, 0x00080100] == [
+                int(elem.tag) for elem in deferred.ReferencedStudySequence[0].elements()
+            ]
+
+            # By index, before/after, deferred text matches the full read
+            for index in (2, 0, 2, 0):
+                tag = 0x00080001 if index == 2 else 0x00080002
+                actual = deferred.ReferencedStudySequence[index][tag].value
+                expected = normal.ReferencedStudySequence[index][tag].value
+                assert actual == expected
+
+    def test_selective_read_does_not_retain_long_field(self):
+        """Unselected long fields aren't read or retained."""
+        with tempfile.TemporaryDirectory() as tdir:
+            path = Path(tdir) / "mixed_sequence.dcm"
+            self._write(path, self._mixed_sequence_ds())
+
+            selected = dcmread(
+                path, specific_tags=[0x00080008, 0x00091001], defer_size=100
+            )
+            assert sorted(selected.keys()) == [
+                Tag(0x00080005),
+                Tag(0x00080008),
+                Tag(0x00091001),
+            ]
+            # The sequence and its long values aren't in the returned dataset
+            assert 0x00081115 not in selected
+            assert "ORIGINAL" == selected.ImageType
+            assert "DEVICE-TAIL" == selected[0x00091001].value
+
+            # The other elements are read as normal from a full read
+            normal = dcmread(path)
+            assert "ORIGINAL" == normal.ImageType
+            assert "DEVICE-TAIL" == normal[0x00091001].value
+
+    def test_selective_read_skips_unselected_long_values(self):
+        """Unselected undefined length values are skipped, not read."""
+        # An undefined length element with a large value followed by a
+        #   selected element - only the selected element is read
+        value = b"S" * 5000
+        data = (
+            b"\x08\x00\x05\x00CS\x0a\x00ISO_IR 100"
+            b"\x08\x00\x02\x01UT\x00\x00\xff\xff\xff\xff"
+            + value
+            + b"\xfe\xff\xdd\xe0\x00\x00\x00\x00"
+            + b"\x08\x00\x08\x00CS\x06\x00ORIGIN"
+        )
+        with warnings.catch_warnings(record=True) as record:
+            warnings.simplefilter("always")
+            ds = read_dataset(
+                BytesIO(data), False, True, specific_tags=[Tag(0x00080008)]
+            )
+        assert not [w for w in record if "delimiter" in str(w.message)]
+        assert sorted(ds.keys()) == [Tag(0x00080005), Tag(0x00080008)]
+        assert "ORIGIN" == ds.ImageType
+
+    def test_truncated_sequence_keeps_items_read(self):
+        """A short item without a sequence delimiter keeps confirmed items."""
+        # Mixed length items, the last one has an undefined length and the
+        #   file ends without the sequence delimiter
+        item0 = (
+            b"\xfe\xff\x00\xe0\x0c\x00\x00\x00"
+            b"\x09\x00\x01\x00LO\x04\x00abcd"
+        )
+        empty_item = b"\xfe\xff\x00\xe0\x00\x00\x00\x00"
+        item2 = b"\x09\x00\x01\x00LO\x04\x00efgh" + b"\xfe\xff\x0d\xe0\x00\x00\x00\x00"
+        data = (
+            b"\x08\x00\x15\x11SQ\x00\x00\xff\xff\xff\xff"
+            + item0
+            + empty_item
+            + b"\xfe\xff\x00\xe0\xff\xff\xff\xff"
+            + item2
+        )
+        with pytest.warns(UserWarning, match="using the items read so far") as record:
+            ds = read_dataset(BytesIO(data), False, True)
+
+        # The boundary is reported at the file position where the read stopped
+        boundary = len(data)
+        assert any(
+            f"file position {boundary:X}" in str(w.message) for w in record
+        )
+
+        sequence = ds.ReferencedSeriesSequence
+        assert 3 == len(sequence)
+        assert [Tag(0x00090001)] == [elem.tag for elem in sequence[0].elements()]
+        assert 0 == len(sequence[1])
+        assert [Tag(0x00090001)] == [elem.tag for elem in sequence[2].elements()]
+        assert "abcd" == sequence[0][0x00090001].value
+        assert "efgh" == sequence[2][0x00090001].value
+
+    def test_truncated_sequence_strict(self, enforce_valid_values):
+        """A short item in strict mode raises EOFError."""
+        item0 = (
+            b"\xfe\xff\x00\xe0\x0c\x00\x00\x00"
+            b"\x09\x00\x01\x00LO\x04\x00abcd"
+        )
+        data = (
+            b"\x08\x00\x15\x11SQ\x00\x00\xff\xff\xff\xff"
+            + item0
+            + b"\xfe\xff\x00\xe0\x00\x00\x00\x00"
+        )
+        with pytest.raises(EOFError, match="No tag to read at file position"):
+            read_dataset(BytesIO(data), False, True)
 
     def test_time_check(self):
         """Deferred read warns if file has been modified"""
