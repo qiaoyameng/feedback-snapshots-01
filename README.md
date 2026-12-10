@@ -86,6 +86,51 @@ else
 end
 ```
 
+## Track identifier generations across mailbox maintenance
+
+After a mailbox is rebuilt (a new `UIDVALIDITY` generation), UID numbers can be
+reused for different messages: the old message at UID 42 may reappear as UID 7
+while a brand-new message owns UID 42. `Net::IMAP::MailboxLedger` keeps each
+generation's `[generation, uid]` records separate, correlates relocated
+messages by confirmed evidence (such as the RFC 5322 `Message-ID`), and stores
+every observed return as an append-only receipt:
+
+```ruby
+ledger = Net::IMAP::MailboxLedger.new("INBOX")
+
+# Old generation (UIDVALIDITY 100): the confirmed message is at UID 42.
+ledger.reconcile(generation: 100, messages: [
+  { uid: 42, evidence: "<old-42@example>", flags: [:Seen] }
+])
+
+# New generation (UIDVALIDITY 200): the old message is now UID 7 and a new
+# message reuses UID 42.
+report = ledger.reconcile(generation: 200, messages: [
+  { uid: 7,  evidence: "<old-42@example>", flags: [:Seen] },
+  { uid: 42, evidence: "<new-42@example>", flags: [] }
+])
+
+report.new_uids   # => [42]          # only the genuinely new message
+report.mapping    # => {42 => 7}     # old UID linked to its new number
+
+# A late flag return from the old round is tagged to generation 100 and only
+# revises the old generation's historical record.
+ledger.ingest(generation: 100, uid: 42, flags: [:Seen, :Flagged])
+
+# A valid same-generation increment updates only that message's current state;
+# earlier receipts stay available in the message's history.
+ledger.ingest(generation: 200, uid: 7, flags: [:Seen, :Flagged])
+ledger.message(generation: 200, uid: 7).receipts
+```
+
+Within one generation, daily synchronization uses `#ingest` /
+`#apply_changes` and tracks only actual changes; `#reconcile` verifies the
+whole mailbox scope when a new generation appears. `Net::IMAP::MailboxLedger::Registry`
+holds independent ledgers per mailbox, so another mailbox keeps delivering
+unaffected. Entries may be plain hashes or parsed `Net::IMAP::FetchData`
+responses. See `sample/mailbox_ledger_scenario.rb` for an executable walkthrough
+with assertions.
+
 ## Development
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run
