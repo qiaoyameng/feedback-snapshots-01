@@ -156,3 +156,52 @@ creator to define a new private tag offset.
 
 An example of how to use :func:`~pydicom.datadict.add_private_dict_entries` can
 be found in :ref:`this code snippet <sphx_glr_auto_examples_metadata_processing_plot_add_dict_entries.py>`.
+
+Versioned private creators
+--------------------------
+
+A private creator name is not guaranteed to be unique across time: different
+stations may reuse the same private creator with different meanings for the
+same element, or a creator may change between software versions. To keep those
+dictionaries independent, pass a `version` when registering entries, and
+declare which version applies to a dataset's private block::
+
+    >>> add_private_dict_entries(
+    ...     private_creator="ACME 1.1",
+    ...     new_entries_dict={0x00411001: ("IS", "1", "Bench gain")},
+    ...     version="2020",
+    ...     source="ACME conformance statement (2020)",
+    ... )
+    >>> add_private_dict_entries(
+    ...     private_creator="ACME 1.1",
+    ...     new_entries_dict={0x00411001: ("CS", "1", "Bench mode")},
+    ...     version="2024",
+    ...     source="ACME conformance statement (2024)",
+    ... )
+    >>> ds.declare_private_version(0x0041, "ACME 1.1", "2024")
+
+The elements belonging to the block are then interpreted using the declared
+version, regardless of the order the entries were registered or the datasets
+were received. Each interpreted element records the version and dictionary
+source that were used, available as
+:attr:`DataElement.private_creator_version<pydicom.dataelem.DataElement.private_creator_version>`
+and
+:attr:`DataElement.private_dictionary_source<pydicom.dataelem.DataElement.private_dictionary_source>`.
+This also means a dataset that has already been interpreted keeps its original
+basis if another version is registered later.
+
+If a dataset declares a version that has not been registered then the affected
+private elements are left as raw **UN** values rather than being interpreted
+using a different version. :meth:`Dataset.private_version_report
+<pydicom.dataset.Dataset.private_version_report>` lists those elements,
+including their location and original encoded content, so they can be
+excluded from reports based on interpreted values until the version is
+registered.
+
+When the applicable version isn't stored with the received dataset, it can be
+supplied when reading it::
+
+    >>> ds = dcmread("received.dcm", private_versions={(0x0041, "ACME 1.1"): "2020"})
+
+The elements are then interpreted using the declared version while the dataset
+is being read.

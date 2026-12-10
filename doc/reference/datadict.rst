@@ -38,5 +38,7 @@ Private Data Dictionary
    add_private_dict_entry
    get_private_entry
    private_dictionary_description
+   private_dictionary_source
    private_dictionary_VM
    private_dictionary_VR
+   private_dictionary_versions_for

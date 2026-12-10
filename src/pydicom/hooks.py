@@ -4,7 +4,14 @@ from typing import Any, TYPE_CHECKING, Protocol
 from collections.abc import MutableSequence, Callable
 
 from pydicom import config
-from pydicom.datadict import dictionary_VR, private_dictionary_VR
+from pydicom.datadict import (
+    DEFAULT_PRIVATE_VERSION,
+    dictionary_VR,
+    get_private_entry,
+    private_dictionary_source,
+    private_dictionary_VR,
+    private_dictionary_versions_for,
+)
 from pydicom.errors import BytesLengthException
 from pydicom.misc import warn_and_log
 from pydicom.multival import MultiValue
@@ -118,7 +125,13 @@ class Hooks:
             raise ValueError(f"Unknown hook '{hook}'")
 
 
-def _private_vr_for_tag(ds: "Dataset | None", tag: BaseTag) -> str:
+def _private_vr_for_tag(
+    ds: "Dataset | None",
+    tag: BaseTag,
+    version: str | None = None,
+    data: dict[str, Any] | None = None,
+    raw: "RawDataElement | None" = None,
+) -> str:
     """Return the VR for a known private tag, otherwise "UN".
 
     Parameters
@@ -129,6 +142,13 @@ def _private_vr_for_tag(ds: "Dataset | None", tag: BaseTag) -> str:
     tag : BaseTag
         The private tag to lookup. The caller has to ensure that the
         tag is private.
+    version : str, optional
+        The version of the private creator's dictionary to use. If not given
+        then the version declared by the dataset (if any) is used.
+    data : dict, optional
+        The hook result dict to record the provenance of the lookup in.
+    raw : RawDataElement, optional
+        The raw element the VR is being determined for.
 
     Returns
     -------
@@ -144,10 +164,36 @@ def _private_vr_for_tag(ds: "Dataset | None", tag: BaseTag) -> str:
         private_creator_tag = tag.group << 16 | (tag.element >> 8)
         private_creator = ds.get(private_creator_tag, "")
         if private_creator:
+            if version is None:
+                version = ds.private_creator_versions.get(
+                    (tag.group, private_creator.value)
+                )
             try:
-                return private_dictionary_VR(tag, private_creator.value)
+                vr = private_dictionary_VR(tag, private_creator.value, version)
             except KeyError:
                 pass
+            else:
+                if data is not None:
+                    data["private_creator"] = private_creator.value
+                    data["private_creator_version"] = version
+                    data["private_dictionary_source"] = private_dictionary_source(
+                        private_creator.value,
+                        version or DEFAULT_PRIVATE_VERSION,
+                    )
+                    data["private_dictionary_entry"] = get_private_entry(
+                        tag,
+                        private_creator.value,
+                        version,
+                    )
+                return vr
+
+            if version is not None and data is not None:
+                versions = private_dictionary_versions_for(private_creator.value, tag)
+                if version not in versions:
+                    data["private_dictionary_missing"] = True
+                    data["private_missing_version"] = version
+                    data["private_creator"] = private_creator.value
+                    data["private_raw_value"] = raw.value if raw is not None else None
 
     return VR.UN
 
@@ -186,7 +232,7 @@ def raw_element_vr(
             # just read the bytes, no way to know what they mean
             if raw.tag.is_private:
                 # for VR for private tags see PS3.5, 6.2.2
-                vr = _private_vr_for_tag(ds, raw.tag)
+                vr = _private_vr_for_tag(ds, raw.tag, data=data, raw=raw)
 
             # group length tag implied in versions < 3.0
             elif raw.tag.element == 0:
@@ -202,7 +248,7 @@ def raw_element_vr(
         # handle rare case of incorrectly set 'UN' in explicit encoding
         # see also DataElement.__init__()
         if raw.tag.is_private:
-            vr = _private_vr_for_tag(ds, raw.tag)
+            vr = _private_vr_for_tag(ds, raw.tag, data=data, raw=raw)
         elif raw.value is None or len(raw.value) < 0xFFFF:
             try:
                 vr = dictionary_VR(raw.tag)

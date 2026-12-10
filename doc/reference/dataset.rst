@@ -11,6 +11,8 @@ Representation of DICOM datasets and related functions.
    :toctree: generated/
 
    Dataset
+   Dataset.declare_private_version
+   Dataset.private_version_report
    FileDataset
    FileMetaDataset
    PrivateBlock

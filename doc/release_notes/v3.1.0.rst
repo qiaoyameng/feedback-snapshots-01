@@ -102,6 +102,16 @@ Fixes
 
 Enhancements
 ------------
+* Added versioned private dictionaries so the same private creator can have
+  independent entries for different software versions or sending stations,
+  along with the dictionary source recorded on each interpreted element.
+* Added :meth:`Dataset.declare_private_version
+  <pydicom.dataset.Dataset.declare_private_version>`,
+  :meth:`Dataset.private_version_report
+  <pydicom.dataset.Dataset.private_version_report>` and the
+  `private_versions` argument to :func:`~pydicom.filereader.dcmread` to
+  declare which private dictionary version applies to a block and to list
+  elements whose declared version has not been registered.
 * Python 3.12, 3.13 and 3.14 are now supported.
 * Added the option to pass a ``bool`` ndarray to :func:`~pydicom.pixels.set_pixel_data`
   to store with *Bits Allocated* of ``1`` using bit-packing (:issue:`2141`).

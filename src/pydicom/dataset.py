@@ -64,6 +64,8 @@ from pydicom.datadict import (
     keyword_for_tag,
     repeater_has_keyword,
     get_private_entry,
+    private_dictionary_source,
+    private_dictionary_versions_for,
 )
 from pydicom.dataelem import DataElement, convert_raw_data_element, RawDataElement
 from pydicom.filebase import ReadableBuffer, WriteableBuffer
@@ -409,6 +411,8 @@ class Dataset:  # noqa: PLW1641
 
         # known private creator blocks
         self._private_blocks: dict[tuple[int, str], PrivateBlock] = {}
+        # declared private dictionary versions as {(group, creator): version}
+        self.private_creator_versions: dict[tuple[int, str], str] = {}
 
         self._pixel_array: np.ndarray | None = None
         self._pixel_array_opts: dict[str, Any] = {"use_pdh": False}
@@ -506,6 +510,7 @@ class Dataset:  # noqa: PLW1641
         element_offset: int,
         value: Any,
         vr: str | None = None,
+        version: str | None = None,
     ) -> None:
         """Create a new private element and add it to the :class:`Dataset`.
 
@@ -531,6 +536,9 @@ class Dataset:  # noqa: PLW1641
         vr : str | None
             The two-letter DICOM value representation, or ``None``.
             If set to ``None``, it is taken from the private tag dictionary.
+        version : str | None
+            The version of the private creator's dictionary to use for the
+            lookup when `vr` is ``None`` (default :data:`DEFAULT_PRIVATE_VERSION`).
 
         Raises
         ------
@@ -541,8 +549,73 @@ class Dataset:  # noqa: PLW1641
         """
         block = self.private_block(group, private_creator, create=True)
         if vr is None:
-            vr = get_private_entry((group, element_offset), private_creator)[0]
+            vr = get_private_entry((group, element_offset), private_creator, version)[0]
         block.add_new(element_offset, vr, value)
+        if version is not None:
+            self.private_creator_versions[(group, private_creator)] = version
+
+    def declare_private_version(
+        self, group: int, private_creator: str, version: str
+    ) -> None:
+        """Declare the dictionary version used by a private creator block.
+
+        The declaration is used when interpreting the private elements that
+        belong to the block, independent of other datasets using the same
+        private creator with a different version.
+
+        Parameters
+        ----------
+        group : int
+            The private group as a 32-bit :class:`int`. Must be an odd number.
+        private_creator : str
+            The private creator that owns the block.
+        version : str
+            The version of the private creator's dictionary to use.
+
+        Raises
+        ------
+        ValueError
+            If `group` is not a private group or `private_creator` is empty.
+        """
+        if group % 2 == 0:
+            raise ValueError("Tag must be private if private creator is given")
+
+        if not private_creator:
+            raise ValueError("Private creator must have a value")
+
+        self.private_creator_versions[(group, private_creator)] = version
+
+    def private_version_report(self) -> list[dict[str, Any]]:
+        """Return details for private elements without a registered version.
+
+        Elements whose declared private creator version is not registered in
+        the private dictionary are not interpreted using a dictionary lookup
+        and are excluded from reports based on the interpreted values. This
+        method returns their location and the original encoded content.
+
+        Returns
+        -------
+        list of dict
+            One entry per affected element with keys ``tag``, ``private_creator``,
+            ``version``, ``file_tell`` and ``raw_value``.
+        """
+        report = []
+        for elem in self.iterall():
+            if not elem.tag.is_private or elem.tag.is_private_creator:
+                continue
+
+            if elem.private_dictionary_missing:
+                report.append(
+                    {
+                        "tag": elem.tag,
+                        "private_creator": elem.private_creator,
+                        "version": elem.private_missing_version,
+                        "file_tell": elem.file_tell,
+                        "raw_value": elem.private_raw_value,
+                    }
+                )
+
+        return report
 
     def __array__(self) -> "np.ndarray":
         """Support accessing the dataset from a numpy array."""
@@ -2853,6 +2926,35 @@ class Dataset:  # noqa: PLW1641
                         elem, encoding=self._character_set, ds=self
                     )
                 elem.private_creator = self[private_creator_tag].value
+                try:
+                    version = self.private_creator_versions.get(
+                        (elem_tag.group, elem.private_creator)
+                    )
+                except TypeError:
+                    version = None
+                elem.private_creator_version = version
+                if version is not None:
+                    available = private_dictionary_versions_for(
+                        elem.private_creator, elem_tag
+                    )
+                    if version not in available:
+                        elem.private_dictionary_missing = True
+                        elem.private_missing_version = version
+                        if elem.private_raw_value is None and isinstance(
+                            elem.value, bytes
+                        ):
+                            elem.private_raw_value = elem.value
+                    else:
+                        elem.private_dictionary_source = private_dictionary_source(
+                            elem.private_creator, version
+                        )
+                        if elem.private_dictionary_entry is None:
+                            try:
+                                elem.private_dictionary_entry = get_private_entry(
+                                    elem_tag, elem.private_creator, version
+                                )
+                            except KeyError:
+                                pass
 
         # invalidate private blocks in case a private creator is replaced
         if self._private_blocks and elem_tag.is_private_creator:

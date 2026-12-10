@@ -9,6 +9,19 @@ from pydicom._private_dict import private_dictionaries
 from pydicom.tag import Tag, BaseTag, TagType
 
 
+DEFAULT_PRIVATE_VERSION = "default"
+"""The version used by the built-in and legacy private dictionary entries."""
+
+# Private dictionaries keyed by (private creator, version) for versions
+#   other than the built-in/default version
+private_dictionary_versions: dict[
+    tuple[str, str], dict[str, tuple[str, str, str, str]]
+] = {}
+
+# The source description for each (private creator, version)
+private_dictionary_sources: dict[tuple[str, str], str] = {}
+
+
 # Generate mask dict for checking repeating groups etc.
 # Map a true bitwise mask to the DICOM mask with "x"'s in it.
 masks: dict[str, tuple[int, int]] = {}
@@ -149,7 +162,14 @@ def add_dict_entries(
 
 
 def add_private_dict_entry(
-    private_creator: str, tag: int, VR: str, description: str, VM: str = "1"
+    private_creator: str,
+    tag: int,
+    VR: str,
+    description: str,
+    VM: str = "1",
+    version: str = DEFAULT_PRIVATE_VERSION,
+    *,
+    source: str | None = None,
 ) -> None:
     """Update the private DICOM dictionary with a new entry.
 
@@ -166,6 +186,10 @@ def add_private_dict_entry(
         The descriptive name used in printing the entry.
     VM : str, optional
         DICOM value multiplicity. If not specified, then ``'1'`` is used.
+    version : str, optional
+        The version of the private creator's dictionary the entry belongs to.
+    source : str, optional
+        A human readable description of where the entry came from.
 
     Raises
     ------
@@ -182,11 +206,20 @@ def add_private_dict_entry(
         Add or update multiple entries at once.
     """
     new_dict_val = (VR, VM, description, "")
-    add_private_dict_entries(private_creator, {tag: new_dict_val})
+    add_private_dict_entries(
+        private_creator,
+        {tag: new_dict_val},
+        version,
+        source=source,
+    )
 
 
 def add_private_dict_entries(
-    private_creator: str, new_entries_dict: dict[int, tuple[str, str, str, str]]
+    private_creator: str,
+    new_entries_dict: dict[int, tuple[str, str, str, str]],
+    version: str = DEFAULT_PRIVATE_VERSION,
+    *,
+    source: str | None = None,
 ) -> None:
     """Update pydicom's private DICOM tag dictionary with new entries.
 
@@ -197,6 +230,14 @@ def add_private_dict_entries(
     new_entries_dict : dict
         :class:`dict` of form ``{tag: (VR, VM, description, is_retired), ...}``
         where parameters are as described in :func:`add_private_dict_entry`.
+    version : str, optional
+        The version of the private creator's dictionary the entries belong to
+        (default :attr:`DEFAULT_PRIVATE_VERSION`). Versions are independent:
+        adding entries to one version never changes the entries for another
+        version using the same private creator.
+    source : str, optional
+        A human readable description of where the entries came from (for
+        example a conformance statement or the sending station).
 
     Raises
     ------
@@ -216,6 +257,9 @@ def add_private_dict_entries(
     ... }
     >>> add_private_dict_entries("ACME LTD 1.2", new_dict_items)
     >>> add_private_dict_entry("ACME LTD 1.3", 0x00410001, "US", "Test Three")
+    >>> add_private_dict_entries(
+    ...     "ACME LTD 1.2", {0x00410001: ("IS", "1", "Site ID")}, "2025"
+    ... )
     """
 
     if not all([BaseTag(tag).is_private for tag in new_entries_dict]):
@@ -228,7 +272,15 @@ def add_private_dict_entries(
         f"{tag >> 16:04X}xx{tag & 0xFF:02X}": value
         for tag, value in new_entries_dict.items()
     }
-    private_dictionaries.setdefault(private_creator, {}).update(new_entries)
+
+    key = (private_creator, version)
+    if version == DEFAULT_PRIVATE_VERSION:
+        private_dictionaries.setdefault(private_creator, {}).update(new_entries)
+    else:
+        private_dictionary_versions.setdefault(key, {}).update(new_entries)
+
+    if source is not None:
+        private_dictionary_sources[key] = source
 
 
 def get_entry(tag: TagType) -> tuple[str, str, str, str, str]:
@@ -516,7 +568,95 @@ def repeater_has_keyword(keyword: str) -> bool:
 
 # PRIVATE DICTIONARY handling
 # functions in analogy with those of main DICOM dict
-def get_private_entry(tag: TagType, private_creator: str) -> tuple[str, str, str, str]:
+def _private_entry_keys(tag: BaseTag) -> list[str]:
+    """Return the lookup keys for `tag` in a private dictionary."""
+    group_str = f"{tag.group:04X}"
+    elem_str = f"{tag.elem:04X}"
+    return [
+        f"{group_str}{elem_str}",
+        f"{group_str}xx{elem_str[-2:]}",
+        f"{group_str[:2]}xxxx{elem_str[-2:]}",
+    ]
+
+
+def _private_dict_for_version(
+    tag: BaseTag, private_creator: str, version: str
+) -> dict[str, tuple[str, str, str, str]]:
+    """Return the private dictionary for `private_creator` and `version`."""
+    if version == DEFAULT_PRIVATE_VERSION:
+        try:
+            return private_dictionaries[private_creator]
+        except KeyError as exc:
+            raise KeyError(
+                f"Private creator '{private_creator}' version '{version}' not in "
+                "the private dictionary"
+            ) from exc
+        except TypeError as exc:
+            msg = (
+                f"{tag.private_creator} '{private_creator}' is not a valid "
+                "private creator"
+            )
+            warn_and_log(msg)
+            raise KeyError(msg) from exc
+
+    try:
+        return private_dictionary_versions[(private_creator, version)]
+    except KeyError as exc:
+        raise KeyError(
+            f"Private creator '{private_creator}' version '{version}' not in "
+            "the private dictionary"
+        ) from exc
+    except TypeError as exc:
+        msg = (
+            f"{tag.private_creator} '{private_creator}' is not a valid private creator"
+        )
+        warn_and_log(msg)
+        raise KeyError(msg) from exc
+
+
+def _resolve_private_version(
+    tag: BaseTag, private_creator: str, version: str | None
+) -> str:
+    """Return the version to use for `tag` in `private_creator`."""
+    if version is not None:
+        return version
+
+    versions = private_dictionary_versions_for(private_creator, tag)
+    if len(versions) == 1:
+        return versions[0]
+
+    if not versions:
+        raise KeyError(
+            f"Private creator '{private_creator}' not in the private dictionary"
+        )
+
+    # If the field is only defined by one of the versions then use that
+    #   version, otherwise the interpretation would be ambiguous
+    matching = []
+    for candidate in versions:
+        try:
+            private_dict = _private_dict_for_version(tag, private_creator, candidate)
+        except KeyError:
+            continue
+
+        if any(key in private_dict for key in _private_entry_keys(tag)):
+            matching.append(candidate)
+
+    if len(matching) == 1:
+        return matching[0]
+
+    if DEFAULT_PRIVATE_VERSION in matching:
+        return DEFAULT_PRIVATE_VERSION
+
+    raise KeyError(
+        f"Private creator '{private_creator}' has multiple dictionary "
+        f"versions ({', '.join(versions)}), a version must be specified"
+    )
+
+
+def get_private_entry(
+    tag: TagType, private_creator: str, version: str | None = None
+) -> tuple[str, str, str, str]:
     """Return an entry from the private dictionary corresponding to `tag`.
 
     Parameters
@@ -527,6 +667,11 @@ def get_private_entry(tag: TagType, private_creator: str) -> tuple[str, str, str
         private dictionary will be checked.
     private_creator : str
         The name of the private creator.
+    version : str, optional
+        The version of the private creator's dictionary to use. If not given
+        and the private creator has only one registered version then that
+        version is used, otherwise :class:`KeyError` is raised to avoid
+        interpreting the element using the wrong version.
 
     Returns
     -------
@@ -537,6 +682,8 @@ def get_private_entry(tag: TagType, private_creator: str) -> tuple[str, str, str
     ------
     KeyError
         If the tag or private creator is not present in the private dictionary.
+        If `version` is not registered for `private_creator`.
+        If `version` is not given and there are multiple registered versions.
 
     See Also
     --------
@@ -546,32 +693,15 @@ def get_private_entry(tag: TagType, private_creator: str) -> tuple[str, str, str
     if not isinstance(tag, BaseTag):
         tag = Tag(tag)
 
-    try:
-        private_dict = private_dictionaries[private_creator]
-    except KeyError as exc:
-        raise KeyError(
-            f"Private creator '{private_creator}' not in the private dictionary"
-        ) from exc
-    except TypeError as exc:
-        msg = (
-            f"{tag.private_creator} '{private_creator}' is not a valid private creator"
-        )
-        warn_and_log(msg)
-        raise KeyError(msg) from exc
+    version = _resolve_private_version(tag, private_creator, version)
+    private_dict = _private_dict_for_version(tag, private_creator, version)
 
     # private elements are usually agnostic for
     # "block" (see PS3.5-2008 7.8.1 p44)
     # Some elements in _private_dict are explicit;
     # most have "xx" for high-byte of element
     #  so here put in the "xx" in the block position for key to look up
-    group_str = f"{tag.group:04X}"
-    elem_str = f"{tag.elem:04X}"
-    keys = [
-        f"{group_str}{elem_str}",
-        f"{group_str}xx{elem_str[-2:]}",
-        f"{group_str[:2]}xxxx{elem_str[-2:]}",
-    ]
-    keys = [k for k in keys if k in private_dict]
+    keys = [k for k in _private_entry_keys(tag) if k in private_dict]
     if not keys:
         raise KeyError(
             f"Tag '{tag}' not in private dictionary "
@@ -582,7 +712,9 @@ def get_private_entry(tag: TagType, private_creator: str) -> tuple[str, str, str
     return dict_entry
 
 
-def private_dictionary_VR(tag: TagType, private_creator: str) -> str:
+def private_dictionary_VR(
+    tag: TagType, private_creator: str, version: str | None = None
+) -> str:
     """Return the VR of the private element corresponding to `tag`.
 
     Parameters
@@ -592,6 +724,8 @@ def private_dictionary_VR(tag: TagType, private_creator: str) -> str:
         retrieved, in any of the forms accepted by :func:`~pydicom.tag.Tag`.
     private_creator : str
         The name of the private creator.
+    version : str, optional
+        The version of the private creator's dictionary to use.
 
     Returns
     -------
@@ -603,10 +737,12 @@ def private_dictionary_VR(tag: TagType, private_creator: str) -> str:
     KeyError
         If the tag is not present in the private dictionary.
     """
-    return get_private_entry(tag, private_creator)[0]
+    return get_private_entry(tag, private_creator, version)[0]
 
 
-def private_dictionary_VM(tag: TagType, private_creator: str) -> str:
+def private_dictionary_VM(
+    tag: TagType, private_creator: str, version: str | None = None
+) -> str:
     """Return the VM of the private element corresponding to `tag`.
 
     Parameters
@@ -616,6 +752,8 @@ def private_dictionary_VM(tag: TagType, private_creator: str) -> str:
         retrieved, in any of the forms accepted by :func:`~pydicom.tag.Tag`.
     private_creator : str
         The name of the private creator.
+    version : str, optional
+        The version of the private creator's dictionary to use.
 
     Returns
     -------
@@ -627,10 +765,12 @@ def private_dictionary_VM(tag: TagType, private_creator: str) -> str:
     KeyError
         If the tag is not present in the private dictionary.
     """
-    return get_private_entry(tag, private_creator)[1]
+    return get_private_entry(tag, private_creator, version)[1]
 
 
-def private_dictionary_description(tag: TagType, private_creator: str) -> str:
+def private_dictionary_description(
+    tag: TagType, private_creator: str, version: str | None = None
+) -> str:
     """Return the description of the private element corresponding to `tag`.
 
     Parameters
@@ -640,6 +780,8 @@ def private_dictionary_description(tag: TagType, private_creator: str) -> str:
         of the forms accepted by :func:`~pydicom.tag.Tag`.
     private_creator : str
         The name of the private creator.
+    version : str, optional
+        The version of the private creator's dictionary to use.
 
     Returns
     -------
@@ -652,4 +794,40 @@ def private_dictionary_description(tag: TagType, private_creator: str) -> str:
         If the tag is not present in the private dictionary,
         or if the private creator is not valid.
     """
-    return get_private_entry(tag, private_creator)[2]
+    return get_private_entry(tag, private_creator, version)[2]
+
+
+def private_dictionary_versions_for(
+    private_creator: str, tag: BaseTag | None = None
+) -> list[str]:
+    """Return the registered dictionary versions for `private_creator`."""
+    try:
+        versions = (
+            [DEFAULT_PRIVATE_VERSION] if private_creator in private_dictionaries else []
+        )
+    except TypeError as exc:
+        msg = f"'{private_creator}' is not a valid private creator"
+        if tag is not None:
+            msg = f"{tag.private_creator} {msg}"
+        warn_and_log(msg)
+        raise KeyError(msg) from exc
+
+    try:
+        versions.extend(
+            version
+            for (creator, version) in private_dictionary_versions
+            if creator == private_creator
+        )
+    except TypeError as exc:
+        msg = f"'{private_creator}' is not a valid private creator"
+        if tag is not None:
+            msg = f"{tag.private_creator} {msg}"
+        warn_and_log(msg)
+        raise KeyError(msg) from exc
+
+    return versions
+
+
+def private_dictionary_source(private_creator: str, version: str) -> str | None:
+    """Return the registered source for a private dictionary version."""
+    return private_dictionary_sources.get((private_creator, version))

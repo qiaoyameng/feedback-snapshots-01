@@ -251,6 +251,12 @@ class DataElement:  # noqa: PLW1641
         self.file_tell = file_value_tell
         self.is_undefined_length: bool = is_undefined_length
         self.private_creator: str | None = None
+        self.private_creator_version: str | None = None
+        self.private_dictionary_source: str | None = None
+        self.private_dictionary_entry: tuple[str, str, str, str] | None = None
+        self.private_dictionary_missing: bool = False
+        self.private_raw_value: bytes | None = None
+        self.private_missing_version: str | None = None
 
     def validate(self, value: Any) -> None:
         """Validate the current value against the DICOM standard.
@@ -782,12 +788,17 @@ class DataElement:  # noqa: PLW1641
         """
         if self.tag.is_private:
             if self.private_creator:
+                if self.private_dictionary_entry is not None:
+                    return f"[{self.private_dictionary_entry[2]}]"
+
                 try:
                     # If we have the name from the private dictionary, use it,
                     # but put it in square brackets to make clear
                     # that the tag cannot be accessed by that name
                     name = private_dictionary_description(
-                        self.tag, self.private_creator
+                        self.tag,
+                        self.private_creator,
+                        self.private_creator_version,
                     )
                     return f"[{name}]"
                 except KeyError:
@@ -933,7 +944,7 @@ def convert_raw_data_element(
         hooks.raw_element_vr(raw, data, encoding=encoding, ds=ds)
         hooks.raw_element_value(raw, data, encoding=encoding, ds=ds)
 
-    return DataElement(
+    elem = DataElement(
         raw.tag,
         data["VR"],
         data["value"],
@@ -941,6 +952,15 @@ def convert_raw_data_element(
         raw.length == 0xFFFFFFFF,
         already_converted=True,
     )
+    elem.private_creator = data.get("private_creator")
+    elem.private_creator_version = data.get("private_creator_version")
+    elem.private_dictionary_source = data.get("private_dictionary_source")
+    elem.private_dictionary_entry = data.get("private_dictionary_entry")
+    elem.private_dictionary_missing = data.get("private_dictionary_missing", False)
+    elem.private_raw_value = data.get("private_raw_value")
+    elem.private_missing_version = data.get("private_missing_version")
+
+    return elem
 
 
 def _DataElement_from_raw(

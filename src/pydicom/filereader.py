@@ -1020,6 +1020,8 @@ def dcmread(
     stop_before_pixels: bool = False,
     force: bool = False,
     specific_tags: TagListType | None = None,
+    *,
+    private_versions: dict[tuple[int, str], str] | None = None,
 ) -> FileDataset:
     """Read and parse a DICOM dataset stored in the DICOM File Format.
 
@@ -1074,6 +1076,11 @@ def dcmread(
         elements can be tags or keywords. Note that the element (0008,0005)
         *Specific Character Set* is always returned if present - this ensures
         correct decoding of returned text values.
+    private_versions : dict, optional
+        The private dictionary versions to use when interpreting private
+        elements, as ``{(group, private_creator): version}``. Used when the
+        version isn't carried by the file itself, such as when reopening a
+        received dataset from an archive.
 
     Returns
     -------
@@ -1148,6 +1155,10 @@ def dcmread(
     finally:
         if not caller_owns_file:
             fp.close()
+
+    if private_versions:
+        dataset.private_creator_versions.update(private_versions)
+
     # XXX need to store transfer syntax etc.
     return dataset
 
