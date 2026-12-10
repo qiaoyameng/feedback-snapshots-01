@@ -7,6 +7,45 @@ Makes http fun again!
 - [File Uploads (Multipart)](#file-uploads-multipart)
 - [Working with SSL](#working-with-ssl)
 - [Timeouts and Retries](#timeouts-and-retries)
+- [Inventory Reconciliation](#inventory-reconciliation)
+
+## Inventory Reconciliation
+`HTTParty::InventoryLedger` reconciles inventory observations that arrive through several HTTParty responses, such as a JSON endpoint and a CSV endpoint for the same batch. Report a value of zero explicitly; an item that a response does not mention stays unreported, so it never becomes zero by accident.
+
+```ruby
+ledger = HTTParty::InventoryLedger.new
+
+ledger.record(
+  { body: '{"A":7}', headers: { 'Content-Type' => 'application/json' } },
+  region: 'north', batch: 'B-1', address: 'https://north.example/inventory.json'
+)
+ledger.record(
+  { body: "item,quantity\nB,0\n", headers: { 'Content-Type' => 'text/csv' } },
+  region: 'north', batch: 'B-1', address: 'https://north.example/inventory.csv'
+)
+
+receipt = ledger.receipt(region: 'north', batch: 'B-1')
+receipt.facts          # => {"A"=>7, "B"=>0}
+receipt.response_kinds # => [:json, :csv]
+receipt.raw_fields     # the parsed value of every response, in order
+```
+
+`record` also accepts an `HTTParty::Response` directly and keeps its request URL, response kind and original fields. Regions and batches are separate keys, so a `south` batch that also has an item named `A` is reconciled independently.
+
+A response that contradicts a published value is not written over. It becomes a pending item that lists both values and the addresses of the responses that supplied them, which is what a formal resend of the same batch and coverage produces:
+
+```ruby
+ledger.record({ body: "item,quantity\nA,9\n", headers: { 'Content-Type' => 'text/csv' } },
+              region: 'north', batch: 'B-1', coverage: 'all', formal_resend: true,
+              address: 'https://north.example/resend.csv')
+
+receipt = ledger.receipt(region: 'north', batch: 'B-1')
+receipt.pending.fetch('A').values    # => [7, 9]
+receipt.pending.fetch('A').addresses # => both response URLs
+ledger.resolve(region: 'north', batch: 'B-1', item: 'A', value: 9)
+```
+
+An HTML maintenance page, including one served with status 200, leaves a pending take. Pending takes never overwrite published inventory. Once legitimate details arrive for the same region, the original batch number is reopened, and `reopened?` reports it. Old batches and maintenance pages remain available through `recall`/`entries`, filtered by batch, address or response kind.
 
 ## Parsing JSON
 If the response Content Type is `application/json`, HTTParty will parse the response and return Ruby objects such as a hash or array. The default behavior for parsing JSON will return keys as strings. This can be suppressed with the `format` option. To get hash keys as symbols:
