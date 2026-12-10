@@ -1,0 +1,17 @@
+{
+  "id": "station-b",
+  "name": "乙站",
+  "decimal_mark": ".",
+  "places": 3,
+  "columns": {
+    "g": "weight_g"
+  },
+  "item_column": "item",
+  "remark_column": "remark",
+  "measurement_version": "B-2026-01",
+  "approved": true,
+  "output_unit": "g",
+  "write_places": {
+    "g": 3
+  }
+}

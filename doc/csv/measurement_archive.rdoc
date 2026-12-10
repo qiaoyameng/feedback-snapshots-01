@@ -1,0 +1,171 @@
+# Measurement archive
+
+This tool reconciles metrology CSV files from more than one station into a
+single, re-openable archive of exact gram values.
+
+It is deliberately separate from CSV's +:numeric+ converters: those convert
+to Ruby Integer or Float. This archive instead reads a station's declared
+decimal lexeme and keeps exact rational grams, so `1,250` kg and `1250` g can
+be recognised as one measurement without ever passing through binary
+floating point.
+
+## Requirements
+
+- The original station CSV.
+- A station profile (JSON) that declares the decimal mark, the declared
+  number of decimal places, which column belongs to which unit, and the
+  approved measurement version.
+- An archive directory. The directory is append-only at the journal level
+  and can be re-opened from the journal at any time.
+
+## Station profiles
+
+A profile describes one station's input lexicon and its output precision.
+
+```json
+{
+  "id": "station-a",
+  "name": "甲站",
+  "decimal_mark": ",",
+  "places": 3,
+  "columns": {
+    "kg": "weight_kg",
+    "g": "weight_g"
+  },
+  "item_column": "item",
+  "remark_column": "remark",
+  "measurement_version": "A-2026-01",
+  "approved": true,
+  "output_unit": "kg",
+  "write_places": {
+    "kg": 3
+  }
+}
+```
+
+Fields:
+
+- +id+: stable station identifier. It must match the profile's mapping key.
+- +decimal_mark+: `,` or `.`. Values using the other mark are rejected.
+- +places+: declared decimal places for every input column, unless a unit
+  overrides it with +unit_places+.
+- +columns+: input unit name to CSV column name. `kg` and `g` are different
+  units even when the station writes both on one row.
+- +item_column+: column that identifies the physical item.
+- +remark_column+: optional column for the station's note. A remark containing
+  embedded newlines is kept as one value; its physical line range is recorded.
+- +measurement_version+: the approved metrology version. This is frozen into
+  the receipt.
+- +approved+: `false` keeps incoming values as provisional evidence and
+  prevents that station's groups from being published until an approved
+  version arrives.
+- +output_unit+ and +write_places+: used only when returning results to this
+  station. The value is written at exactly these places, or it is withheld.
+
+Optional overrides:
+
+- +unit_places+: per-unit declared input places.
+- +unit_factors+: per-unit grams per display unit, defaulting to
+  `t: 1000000`, `kg: 1000`, `g: 1`, `mg: 1/1000`.
+- +base_unit+: label for the exact gram column, default `g`.
+
+## Reconciliation rules
+
+For each item:
+
+- **Resolved**: every effective field has the same exact gram value across
+  all equivalent representations (for example kg and g on the same source
+  row) and across independent source rows. The archive total adds the item
+  once, not once per column.
+- **Conflict**: a measurement disagrees with another measurement, or its
+  equivalent representations disagree with each other. Both sides are kept
+  as evidence; no value is chosen.
+- **Pending**: the approved version, original unit, or declared scale cannot
+  be verified. The original raw value and source reference stay in the
+  archive, and the group is withheld from output.
+- **Missing**: every metrology column on the row is empty. A blank
+  alternate column (for example kg filled but g blank) is simply not an
+  equivalent representation, not a missing measurement. Missing is not
+  zero, and a group with only empty fields is reported as missing.
+
+The archive compares gram values by exact rational equality. It never
+compares decimal spellings. Thus station A's `1,250` kg and station B's
+`1.250` g are not automatically the same: A's value is 1250 g, B's is
+  1.25 g.
+
+Unit conversion is exact. A kilogram reading is multiplied by 1000; a gram
+reading is unchanged. No rounding is performed on ingest.
+
+## Archive journal and outputs
+
+The archive directory contains:
+
+- `journal.jsonl`: append-only receipts, readings, and publications. Every
+  event has a digest and the frozen profile used at receipt time.
+- `outputs/snapshot.json`: current derived view. It is safe to delete and
+  rebuild from the journal.
+- `outputs/archive.csv`: one row per evidence record, with the original
+  station, path, batch, source row, physical line range, column, raw text,
+  original unit, declared places, exact grams, remark, and approved version.
+- `outputs/publication-<station>-<batch>.json` and `.csv`: formal returns.
+
+Re-sending the same station, batch, bytes, and profile does nothing. Sending
+the same batch under a later approved profile adds a new evidence record; the
+first record's id, raw value, grams, and provenance do not move. The CLI
+reports the new record as later evidence, not as a rewrite of the first.
+
+## Returning values to a station
+
++write_places+ is the station's declared output precision. A resolved value is
+returned only when it can be written exactly at that scale. For example,
+station B at 3 grams places can receive `1250` and `1250.001`, but a value of
+`1250.0005` is withheld with reason
+`not_representable_at_station_precision`. Withheld groups remain in the
+archive with their evidence; they are not rounded into the return CSV.
+
+The return CSV uses the destination station's own item and output column
+names, followed by audit columns:
+
+- `exact_grams`: exact rational grams as a JSON pair.
+- `measurement_version`, `source_station`, `source_batch_id`,
+  `source_raw`, `source_unit`: the original field behind the row.
+- `sources`: JSON array with every original field and its first/approved
+  status.
+
+The value column is written at exactly +write_places+ using the
+destination's decimal mark.
+
+## Command line
+
+```sh
+bin/csv-measurement-archive ingest ARCHIVE \
+  --profiles DIR --station station-a --file FILE [--batch ID]
+bin/csv-measurement-archive status ARCHIVE --profiles DIR
+bin/csv-measurement-archive publish ARCHIVE \
+  --profiles DIR --station station-b [--batch ID]
+bin/csv-measurement-archive trace ARCHIVE \
+  --profiles DIR --station station-b [--batch ID]
+bin/csv-measurement-archive reopen ARCHIVE --profiles DIR
+bin/csv-measurement-archive impact ARCHIVE --profiles DIR --batch ID
+```
+
+`status` prints exact totals and lists pending, conflict, and missing items.
+`reopen` recomputes the journal, compares it with the derived snapshot, and
+reports whether the totals and archive CSV agree. `trace` resolves each formal
+row back to the original field, raw text, first record, and approved version.
+`impact` reports the items and publication outputs touched by a batch.
+
+## Ruby API
+
+```ruby
+archive = CSV::MeasurementArchive.open(
+  "archive",
+  "station-a" => CSV::MeasurementArchive::Profile.load("profiles/station-a.json"),
+)
+archive.ingest("batches/station-a.csv", "station-a", batch_id: "A-1")
+archive.snapshot
+archive.publish_to("station-b")
+archive.reopen
+```
+
+See `examples/measurement_archive/` for a two-station example.

@@ -1,0 +1,5 @@
+item,weight_kg,weight_g,remark
+A-001,"1,250",1250,same measurement in kg and g
+A-002,,1250,first confirmed reading
+A-003,"1250,001",,confirmed after reweigh
+A-004,,"",not measured

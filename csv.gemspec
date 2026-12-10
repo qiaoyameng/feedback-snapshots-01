@@ -38,6 +38,8 @@ Gem::Specification.new do |spec|
     end
   end
   spec.files = files
+  spec.executables = ["csv-measurement-archive"]
+  spec.bindir = "bin"
   spec.rdoc_options.concat(["--main", "README.md"])
   rdoc_files = [
     "COPYING",
