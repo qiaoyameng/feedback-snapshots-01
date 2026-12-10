@@ -1,0 +1,117 @@
+# Shift Ledger Transitional Format
+
+This extension normalizes legacy plant CSVs into a single transition format.
+It is part of the `csv` library and is loaded with `require "csv"`.
+
+## What Each Row Carries
+
+| Column | Meaning |
+| --- | --- |
+| `station` / `station_name` | Plant identity. |
+| `business_date` | Local business day. The plant boundary (02:00 by default) belongs to the new day. |
+| `legacy_record_id` / `legacy_batch` | Original identifiers, unchanged. |
+| `legacy_registered_at` | The legacy registration value exactly as received, including a written offset. |
+| `legacy_shift` | The original shift label, kept for audit. |
+| `shift_start` / `shift_end` | Business-day boundaries on the local clock. |
+| `local_time` | Local clock at the precision received (`01:30` stays `01:30`). |
+| `utc_offset` | The original offset that was used, blank if none was available. |
+| `utc_reported_at` | Formal UTC. Blank while the evidence is not sufficient. |
+| `utc_start` / `utc_end` | The business-day interval in UTC. |
+| `candidate_utc_at` | All feasible UTC instants, pipe-separated. |
+| `candidate_utc_offsets` | Offsets for those candidates. |
+| `evidence` | `explicit-offset`, `local-clock`, `business-date-only`, or `confirmed-candidate`. |
+| `confidence` | `high`, `medium`, or `none`. |
+| `resolution` | `resolved`, `candidate`, `nonexistent-local-time`, or `date-only`. |
+| `remark` | Why a row is unresolved or was corrected. |
+
+## DST Behavior
+
+The date table lists the offset valid for each local date. The change happens
+at the shift boundary.
+
+- Fall back: `01:30` occurs twice, once at `-04:00` and once at `-05:00`.
+  Both land in the previous business day, one hour apart in UTC.
+- A bare `01:30` keeps both candidates, leaves `utc_reported_at` blank, and
+  records `resolution=candidate`.
+- A later correction can confirm exactly one candidate; the other candidate
+  remains visible in history.
+- Spring forward: a local time in the skipped interval is
+  `resolution=nonexistent-local-time` with no UTC value.
+
+## Evidence Without a Clock
+
+A submission that gives only a business date keeps that date, and leaves
+`local_time`, `utc_offset`, and `utc_reported_at` blank. The shift interval is
+still emitted, so downstream daily aggregation can include the row.
+
+## History and Corrections
+
+`History` is append-only. Every revision publishes the record as it stood,
+including the candidate set and the legacy shift. A correction produces a
+scoped patch:
+
+- only the addressed station and business date,
+- the corresponding UTC interval,
+- the revision that produced it.
+
+Two records that share one UTC value but belong to different business days
+remain in their own daily reports and are never merged.
+
+## Boundary Rules
+
+The 02:00 boundary belongs to the new business day. During the autumn
+collapse both `01:30` readings are before 02:00, so both land in the previous
+day. During the spring jump the boundary itself is nonexistent; the interval
+starts at the first real instant (`03:00`), so that business day is 23 hours.
+
+## Outputs
+
+`CSV::ShiftLedger::Writer.write_bundle(directory, ledger)` writes:
+
+- `current.csv` — all rows,
+- `current-utc.csv` — the same rows sorted by UTC,
+- `history.csv` — every published version,
+- `daily/YYYY-MM-DD.csv` — current rows for each business day,
+- `daily-history/YYYY-MM-DD.csv` — historical versions for each business day.
+
+`Writer.write_patch(directory, ledger, correction)` writes
+`<station>-<revision>.csv` plus a `<station>-<revision>-scope.csv` manifest
+listing the addressed station, business date, and UTC interval.
+
+## A Short Example
+
+```ruby
+require "csv"
+
+registry = CSV::ShiftLedger.registry(
+  "north" => {
+    "boundary" => "02:00",
+    "timezone_table" => {
+      "2026-01-01" => "-05:00",
+      "2026-03-08" => "-04:00",
+      "2026-11-01" => "-05:00",
+    },
+  },
+)
+
+ledger = registry.ledger("north")
+ledger.add([
+  {record_id: "A-1", registered_at: "2026-11-01 01:30 -04:00"},
+  {record_id: "A-2", registered_at: "2026-11-01 01:30 -05:00"},
+  {record_id: "A-3", registered_at: "2026-11-01 01:30"},
+  {record_id: "A-4", registered_at: "2026-03-08 02:30"},
+  {record_id: "A-5", business_date: "2026-11-02"},
+])
+
+CSV::ShiftLedger::Writer.write_bundle("out", ledger)
+```
+
+The `bin/shift-ledger` executable applies the same behavior to legacy CSVs:
+
+```sh
+bin/shift-ledger --config stations.json \
+  --station north \
+  --output out \
+  legacy.csv \
+  --corrections corrections.csv
+```

@@ -1,0 +1,165 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "optparse"
+require "json"
+require_relative "../lib/csv"
+
+module ShiftLedgerCLI
+  module_function
+
+  def run(argv)
+    options = parse(argv)
+    registry = build_registry(options)
+
+    if options[:inputs].empty? && options[:corrections].nil?
+      raise OptionParser::MissingArgument, "input CSV or --corrections is required"
+    end
+
+    if options[:config]
+      run_set(registry, options)
+    else
+      run_single(registry, options)
+    end
+  end
+
+  def run_single(registry, options)
+    ledger = registry.ledger(options[:station])
+    unless options[:inputs].empty?
+      ledger.add(CSV::ShiftLedger.read_legacy(options[:inputs].first,
+                                             station: registry.station(options[:station])),
+                 revision_id: options[:revision_id],
+                 received_at: options[:received_at])
+    end
+    apply_corrections(ledger, registry, options)
+    CSV::ShiftLedger::Writer.write_bundle(options[:output], ledger)
+    puts "wrote #{options[:output]}"
+  end
+
+  def run_set(registry, options)
+    ledger_set = registry.ledger_set
+    options[:inputs].each do |path|
+      header = CSV.read(path, headers: true).headers
+      if header.include?("station")
+        records = CSV::ShiftLedger.read_multi(path, stations: registry)
+        records.each do |record|
+          ledger_set.add(record.station.code, [record])
+        end
+      else
+        station_code = options[:station] or
+          raise ArgumentError, "#{path} needs a station column or --station"
+        ledger_set.add(station_code,
+                       CSV::ShiftLedger.read_legacy(path,
+                                                    station: registry.station(station_code)),
+                       revision_id: options[:revision_id],
+                       received_at: options[:received_at])
+      end
+    end
+    apply_corrections(ledger_set, registry, options)
+    write_set_bundle(options[:output], ledger_set)
+    puts "wrote #{options[:output]}"
+  end
+
+  def apply_corrections(target, registry, options)
+    return unless options[:corrections]
+
+    corrections = CSV::ShiftLedger.read_corrections(options[:corrections],
+                                                    stations: registry)
+    corrections.each do |correction|
+      code = correction.station.code
+      CSV::ShiftLedger::Writer.write_patch(
+        File.join(options[:output], "patches", code), target, correction,
+      )
+    end
+  end
+
+  def write_set_bundle(directory, ledger_set)
+    require "fileutils"
+    FileUtils.mkdir_p(directory)
+    CSV::ShiftLedger::Writer.write_ledger_set_current(
+      File.join(directory, "current.csv"), ledger_set,
+    )
+    CSV::ShiftLedger::Writer.write_ledger_set_history(
+      File.join(directory, "history.csv"), ledger_set,
+    )
+    daily = File.join(directory, "daily")
+    CSV::ShiftLedger::Writer.write_daily(daily, ledger_set)
+    history = File.join(directory, "daily-history")
+    CSV::ShiftLedger::Writer.write_daily_history(history, ledger_set)
+    directory
+  end
+
+  def parse(argv)
+    options = {inputs: [], output: "shift-ledger-out", boundary: "02:00"}
+
+    parser = OptionParser.new do |opts|
+      opts.banner = "Usage: bin/shift-ledger [options]"
+      opts.on("--station CODE", "station code to import into") do |value|
+        options[:station] = value
+      end
+      opts.on("--config PATH", "JSON station configuration") do |value|
+        options[:config] = value
+      end
+      opts.on("--timezone-table PATH", "JSON date => offset table") do |value|
+        options[:timezone_table] = value
+      end
+      opts.on("--boundary TIME", "shift boundary (default 02:00)") do |value|
+        options[:boundary] = value
+      end
+      opts.on("--name NAME", "station display name") do |value|
+        options[:name] = value
+      end
+      opts.on("--output DIR", "output directory") do |value|
+        options[:output] = value
+      end
+      opts.on("--revision ID", "revision id for the import") do |value|
+        options[:revision_id] = value
+      end
+      opts.on("--received-at UTC", "when the batch was received") do |value|
+        options[:received_at] = value
+      end
+      opts.on("--corrections PATH", "CSV of corrections to apply") do |value|
+        options[:corrections] = value
+      end
+      opts.on("--base-revision ID", "revision id for the original import") do |value|
+        options[:revision_id] = value
+      end
+      opts.on("-h", "--help", "show help") do
+        puts opts
+        exit
+      end
+    end
+
+    parser.parse!(argv)
+    options[:inputs] = argv
+    options
+  end
+
+  def build_registry(options)
+    if options[:config]
+      CSV::ShiftLedger::PlantRegistry.from_json(options[:config])
+    else
+      station_code = options[:station] or
+        raise OptionParser::MissingArgument, "--station or --config is required"
+      table_path = options[:timezone_table] or
+        raise OptionParser::MissingArgument, "--timezone-table is required"
+      table = JSON.parse(File.read(table_path))
+      CSV::ShiftLedger.registry(
+        station_code => {
+          "name" => options[:name],
+          "boundary" => options[:boundary],
+          "timezone_table" => table,
+        },
+      )
+    end
+  end
+end
+
+if $PROGRAM_NAME == __FILE__
+  begin
+    ShiftLedgerCLI.run(ARGV)
+  rescue OptionParser::ParseError, ArgumentError => error
+    warn error.message
+    exit 2
+  end
+end

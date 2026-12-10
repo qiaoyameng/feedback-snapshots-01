@@ -1,0 +1,18 @@
+{
+  "north": {
+    "name": "North Plant",
+    "boundary": "02:00",
+    "timezone_table": {
+      "2026-01-01": "-05:00",
+      "2026-03-08": "-04:00",
+      "2026-11-01": "-05:00"
+    }
+  },
+  "south": {
+    "name": "South Plant",
+    "boundary": "02:00",
+    "timezone_table": {
+      "2026-01-01": "+08:00"
+    }
+  }
+}
