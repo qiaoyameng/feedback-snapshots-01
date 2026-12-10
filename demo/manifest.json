@@ -1,0 +1,160 @@
+{
+  "vendors": {
+    "a": {
+      "base_uri": "http://vendor-a.local",
+      "items_path": "/items",
+      "normalizer": "rails"
+    },
+    "b": {
+      "base_uri": "http://vendor-b.local",
+      "items_path": "/items",
+      "normalizer": "json"
+    },
+    "c": {
+      "base_uri": "http://vendor-c.local",
+      "items_path": "/items",
+      "normalizer": "json"
+    }
+  },
+  "source_dirs": {
+    "a": "sources/a",
+    "b": "sources/b",
+    "c": "sources/c"
+  },
+  "conditions": {
+    "A-1": {
+      "vendor": "a",
+      "categories": [
+        "widgets",
+        "gadgets"
+      ],
+      "note": "intersection: both categories"
+    },
+    "B-1": {
+      "vendor": "b",
+      "categories": [
+        "books",
+        "music"
+      ],
+      "note": "union: either category"
+    },
+    "C-1": {
+      "vendor": "c",
+      "pairs": [
+        {
+          "category": "winter",
+          "date": "2026-11-01"
+        },
+        {
+          "category": "spring",
+          "date": ""
+        },
+        {
+          "category": "clearance",
+          "date": null
+        }
+      ],
+      "note": "spring sends an empty date; clearance sends no date at all"
+    },
+    "B-2": {
+      "vendor": "b",
+      "categories": [
+        "books"
+      ],
+      "note": "narrower union: provable from the old books+music result"
+    }
+  },
+  "batches": [
+    {
+      "id": "batch-c-repair",
+      "budget": 3,
+      "units": [
+        {
+          "vendor": "c",
+          "requirement_ids": [
+            "C-1:winter@2026-11-01",
+            "C-1:spring@=",
+            "C-1:clearance@~"
+          ],
+          "proves_requirement_ids": [
+            "C-1:winter@2026-11-01",
+            "C-1:spring@=",
+            "C-1:clearance@~"
+          ],
+          "reason": "one positional pair request for all three groups"
+        }
+      ],
+      "requirement_ids": [
+        "C-1:winter@2026-11-01",
+        "C-1:spring@=",
+        "C-1:clearance@~"
+      ]
+    },
+    {
+      "id": "batch-two-slots",
+      "budget": 2,
+      "units": [
+        {
+          "vendor": "a",
+          "requirement_ids": [
+            "A-1"
+          ],
+          "proves_requirement_ids": [
+            "A-1"
+          ],
+          "reason": "one intersection request covers both categories"
+        },
+        {
+          "vendor": "c",
+          "requirement_ids": [
+            "C-1:winter@2026-11-01",
+            "C-1:spring@="
+          ],
+          "proves_requirement_ids": [
+            "C-1:winter@2026-11-01",
+            "C-1:spring@="
+          ],
+          "reason": "vendor c slot for the two dated values"
+        },
+        {
+          "vendor": "a",
+          "requirement_ids": [
+            "A-1"
+          ],
+          "proves_requirement_ids": [],
+          "reason": "naive split of the intersection into single-category questions"
+        }
+      ],
+      "requirement_ids": [
+        "A-1",
+        "C-1:winter@2026-11-01",
+        "C-1:spring@="
+      ]
+    },
+    {
+      "id": "batch-stale-cache",
+      "budget": 1,
+      "requirement_ids": [
+        "B-1",
+        "B-2"
+      ],
+      "units": [
+        {
+          "vendor": "b",
+          "requirement_ids": [
+            "B-1",
+            "B-2"
+          ],
+          "proves_requirement_ids": [
+            "B-1",
+            "B-2"
+          ],
+          "reason": "one union request may carry both filters; the old receipt only declared B-1"
+        }
+      ],
+      "carry_over_keys": [
+        "stale-b-1"
+      ]
+    }
+  ]
+}

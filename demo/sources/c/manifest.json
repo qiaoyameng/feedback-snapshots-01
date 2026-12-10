@@ -1,0 +1,20 @@
+{
+  "responses": [
+    {
+      "path": "/items?category=spring,winter,clearance&date=,2026-11-01",
+      "file": "bodies/e0299751f675b35a05ea4a3088d5a5dca6bc91419c69803c2a598f14a6ee7ec7.json",
+      "status": 200
+    },
+    {
+      "path": "/items?category=clearance",
+      "file": "bodies/e3bd278db5ab7d53c22232121c439dbd9651fed4dac526dda99c7802d2863e6f.json",
+      "status": 200
+    },
+    {
+      "path": "/items?category=spring,winter&date=,2026-11-01",
+      "file": "bodies/a62d72762b02402e834aa28271be07b704a505789e7d3b9ebae85a2395c31995.json",
+      "status": 200
+    }
+  ],
+  "normalizer": "json"
+}

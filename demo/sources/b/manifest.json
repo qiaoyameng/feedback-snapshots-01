@@ -1,0 +1,10 @@
+{
+  "responses": [
+    {
+      "path": "/items?category=books,music",
+      "file": "bodies/35f5a6fcec3ccf073764fe71e75c01d287b9d21f7cba424958795904cbc13dd9.json",
+      "status": 200
+    }
+  ],
+  "normalizer": "json"
+}

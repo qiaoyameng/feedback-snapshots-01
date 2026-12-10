@@ -41,12 +41,19 @@ module HTTParty
         if value.nil?
           key.to_s
         elsif value.respond_to?(:to_ary)
+          if value.to_ary.empty?
+            # An empty array is a parameter that was not sent. Writing "key="
+            # would make it indistinguishable on the wire from an array that
+            # holds one empty value, which callers use to mean "sent, but
+            # blank". Keep the parameter out of the request line.
+            next
+          end
           values = value.to_ary.map{|v| ERB::Util.url_encode(v.to_s)}
           "#{key}=#{values.join(',')}"
         else
           HashConversions.to_params(key => value)
         end
-      end.flatten.join('&')
+      end.flatten.compact.join('&')
     end
 
     def self._load(data)

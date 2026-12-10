@@ -1,0 +1,10 @@
+{
+  "responses": [
+    {
+      "path": "/items?category%5B%5D=gadgets&category%5B%5D=widgets",
+      "file": "bodies/31f5e3f62280bca657c271f4c47569df67f2c8b1d113e41386dfce871e9841df.json",
+      "status": 200
+    }
+  ],
+  "normalizer": "rails"
+}
