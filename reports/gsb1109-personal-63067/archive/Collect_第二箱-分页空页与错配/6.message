@@ -1,0 +1,11 @@
+From: collector@gsb63067.example
+To: archive@gsb63067.example
+Subject: 乙箱序位6-发票附件
+Message-ID: <gsb63067-106@gsb63067.example>
+X-GSB-Task: GSB1109-PERSONAL-63067
+X-Ordinal-Position: 6
+X-Registered-UID: 106
+
+题面场景邮件：乙箱序位6-发票附件。
+服务器登记结果序位 = 6，IMAP UID = 106。
+本字节串同时作为持久归档附件的原始内容用于 sha256 核对。

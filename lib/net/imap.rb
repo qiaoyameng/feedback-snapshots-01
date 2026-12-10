@@ -4232,3 +4232,7 @@ require_relative "imap/authenticators"
 
 require_relative "imap/deprecated_client_options"
 Net::IMAP.prepend Net::IMAP::DeprecatedClientOptions
+
+require_relative "imap/mailbox_collect"
+Net::IMAP::Collection = Net::IMAP::MailboxCollect
+Net::IMAP::MailboxCollector = Net::IMAP::MailboxCollect::Collector

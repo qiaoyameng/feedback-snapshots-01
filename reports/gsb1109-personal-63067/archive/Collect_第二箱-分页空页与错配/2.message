@@ -1,0 +1,11 @@
+From: collector@gsb63067.example
+To: archive@gsb63067.example
+Subject: 乙箱序位2-供应商合同
+Message-ID: <gsb63067-102@gsb63067.example>
+X-GSB-Task: GSB1109-PERSONAL-63067
+X-Ordinal-Position: 2
+X-Registered-UID: 102
+
+题面场景邮件：乙箱序位2-供应商合同。
+服务器登记结果序位 = 2，IMAP UID = 102。
+本字节串同时作为持久归档附件的原始内容用于 sha256 核对。

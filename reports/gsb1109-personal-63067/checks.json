@@ -1,0 +1,390 @@
+{
+  "question_id": "GSB1109-PERSONAL-63067",
+  "generated_at": "2026-12-10T21:32:17Z",
+  "total": 29,
+  "passed": 29,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "A-01",
+      "order": 1,
+      "description": "第一箱被判定为 closed_confirmed_empty",
+      "passed": true,
+      "observed": "closed_confirmed_empty",
+      "error": null
+    },
+    {
+      "id": "A-02",
+      "order": 2,
+      "description": "第一箱零来源为完整搜索零匹配",
+      "passed": true,
+      "observed": [
+        "complete_search_empty"
+      ],
+      "error": null
+    },
+    {
+      "id": "A-03",
+      "order": 3,
+      "description": "非分页 FETCH 1:* 空回执同样确认空箱",
+      "passed": true,
+      "observed": [
+        {
+          "kind": "complete_search_empty",
+          "seq": 2,
+          "tag": "A001",
+          "request_id": "A-SEARCH"
+        },
+        {
+          "kind": "nonpaged_fetch_empty",
+          "seq": 4,
+          "tag": "A002",
+          "request_id": "A-FETCH"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "A-04",
+      "order": 4,
+      "description": "第一箱 COUNT=0 且无未确认位置",
+      "passed": true,
+      "observed": {
+        "extent": 0,
+        "unconfirmed": null
+      },
+      "error": null
+    },
+    {
+      "id": "A-05",
+      "order": 5,
+      "description": "恢复计划不为第一箱生成任何请求",
+      "passed": true,
+      "observed": [
+
+      ],
+      "error": null
+    },
+    {
+      "id": "B-01",
+      "order": 6,
+      "description": "第二箱判定需要恢复",
+      "passed": true,
+      "observed": "recovery_required",
+      "error": null
+    },
+    {
+      "id": "B-02",
+      "order": 7,
+      "description": "识别分页空页但后续有范围",
+      "passed": true,
+      "observed": [
+        "mismatched_empty_page",
+        "paged_empty_remaining"
+      ],
+      "error": null
+    },
+    {
+      "id": "B-03",
+      "order": 8,
+      "description": "错配空页被保留原关联（当前 B-P3/5:6，实际覆盖 3:4，原关联 B-P2）",
+      "passed": true,
+      "observed": [
+        {
+          "wire": "B-P3",
+          "origin": "B-P2",
+          "range": "3..4",
+          "association": "range_mismatch"
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "B-04",
+      "order": 9,
+      "description": "排查时第二箱未确认位置为 3,4,5,6",
+      "passed": true,
+      "observed": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "error": null
+    },
+    {
+      "id": "B-05",
+      "order": 10,
+      "description": "共享连接换箱后 B 旧页路由回 B 作用域（重复/跨作用域）",
+      "passed": true,
+      "observed": [
+        {
+          "association": "duplicate_stale",
+          "mailbox": "Collect/第二箱-分页空页与错配",
+          "uids": [
+            101,
+            102
+          ]
+        },
+        {
+          "association": "stale_foreign",
+          "mailbox": "Collect/第二箱-分页空页与错配",
+          "uids": [
+
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "B-06",
+      "order": 11,
+      "description": "丙箱把 B 旧响应记为跨作用域到达且未计入自身覆盖",
+      "passed": true,
+      "observed": [
+        {
+          "origin": "Collect/第二箱-分页空页与错配",
+          "uids": [
+            101,
+            102
+          ]
+        },
+        {
+          "origin": "Collect/第二箱-分页空页与错配",
+          "uids": [
+
+          ]
+        }
+      ],
+      "error": null
+    },
+    {
+      "id": "C-01",
+      "order": 12,
+      "description": "第三箱零来源为只声明总量",
+      "passed": true,
+      "observed": [
+        "count_only_unverified"
+      ],
+      "error": null
+    },
+    {
+      "id": "C-02",
+      "order": 13,
+      "description": "第三箱排查时未确认位置为 3,4,5（服务端确认剩余 3–5）",
+      "passed": true,
+      "observed": [
+        3,
+        4,
+        5
+      ],
+      "error": null
+    },
+    {
+      "id": "C-03",
+      "order": 14,
+      "description": "第三箱已真交并归档的号仅 1,2（UID 201/202）",
+      "passed": true,
+      "observed": {
+        "matched": [
+          1,
+          2
+        ],
+        "archived_at_audit": [
+          1,
+          2
+        ]
+      },
+      "error": null
+    },
+    {
+      "id": "P-01",
+      "order": 15,
+      "description": "乙箱恢复计划按自身固定分页表示为 3:4 与 5:6",
+      "passed": true,
+      "observed": [
+        "3:4",
+        "5:6"
+      ],
+      "error": null
+    },
+    {
+      "id": "P-02",
+      "order": 16,
+      "description": "丙箱恢复计划按确认尾区间为 3:5",
+      "passed": true,
+      "observed": [
+        "3:5"
+      ],
+      "error": null
+    },
+    {
+      "id": "P-03",
+      "order": 17,
+      "description": "计划跳过的持久归档号：乙/丙均为 1,2",
+      "passed": true,
+      "observed": {
+        "Collect/第二箱-分页空页与错配": [
+          1,
+          2
+        ],
+        "Collect/第三箱-只声明总量": [
+          1,
+          2
+        ]
+      },
+      "error": null
+    },
+    {
+      "id": "P-04",
+      "order": 18,
+      "description": "计划不把任何空页/COUNT 当作覆盖而漏掉 3–6",
+      "passed": true,
+      "observed": {
+        "Collect/第二箱-分页空页与错配": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "Collect/第三箱-只声明总量": [
+          3,
+          4,
+          5
+        ]
+      },
+      "error": null
+    },
+    {
+      "id": "R-01",
+      "order": 19,
+      "description": "恢复执行成功且无异常",
+      "passed": true,
+      "observed": {
+        "success": true,
+        "anomalies": 0
+      },
+      "error": null
+    },
+    {
+      "id": "R-02",
+      "order": 20,
+      "description": "共享连接上乙箱实际只请求 3:4、5:6（未重读归档 1,2）",
+      "passed": true,
+      "observed": [
+        "3:4",
+        "5:6"
+      ],
+      "error": null
+    },
+    {
+      "id": "R-03",
+      "order": 21,
+      "description": "共享连接上丙箱实际只请求 3:5（未重读归档 1,2）",
+      "passed": true,
+      "observed": [
+        "3:5"
+      ],
+      "error": null
+    },
+    {
+      "id": "R-04",
+      "order": 22,
+      "description": "乙箱本轮新确认归档 3,4,5,6",
+      "passed": true,
+      "observed": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "error": null
+    },
+    {
+      "id": "R-05",
+      "order": 23,
+      "description": "丙箱本轮新确认归档 3,4,5",
+      "passed": true,
+      "observed": [
+        3,
+        4,
+        5
+      ],
+      "error": null
+    },
+    {
+      "id": "R-06",
+      "order": 24,
+      "description": "恢复后后两箱均无未确认位置，第一箱不在补取对账内",
+      "passed": true,
+      "observed": {
+        "Collect/第二箱-分页空页与错配": [
+
+        ],
+        "Collect/第三箱-只声明总量": [
+
+        ]
+      },
+      "error": null
+    },
+    {
+      "id": "R-07",
+      "order": 25,
+      "description": "归档目录包含乙 1–6、丙 1–5 的 sidecar 与原始字节",
+      "passed": true,
+      "observed": {
+        "b": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "c": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "error": null
+    },
+    {
+      "id": "R-08",
+      "order": 26,
+      "description": "归档 sidecar 的 sha256 与原始邮件字节一致",
+      "passed": true,
+      "observed": true,
+      "error": null
+    },
+    {
+      "id": "R-09",
+      "order": 27,
+      "description": "恢复后重新规划动作数为 0（已归档号不重做）",
+      "passed": true,
+      "observed": 0,
+      "error": null
+    },
+    {
+      "id": "R-10",
+      "order": 28,
+      "description": "共享连接按 B→C 顺序各执行一次 SELECT（换箱状态明确）",
+      "passed": true,
+      "observed": [
+        "Collect/第二箱-分页空页与错配",
+        "Collect/第三箱-只声明总量"
+      ],
+      "error": null
+    },
+    {
+      "id": "R-11",
+      "order": 29,
+      "description": "台账可 JSON 序列化且往返一致（trace from_json）",
+      "passed": true,
+      "observed": null,
+      "error": null
+    }
+  ]
+}

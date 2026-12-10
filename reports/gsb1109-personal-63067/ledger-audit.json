@@ -1,0 +1,983 @@
+{
+  "module": "Net::IMAP::MailboxCollect",
+  "version": "1.0.0",
+  "generated_at": "2026-12-10T21:32:17Z",
+  "trace_source": "GSB1109-PERSONAL-63067 采集界面历史记录（按题面重建的请求/回执台账）",
+  "mailboxes": [
+    {
+      "mailbox": "Collect/第一箱-完整搜索为空",
+      "conn": "conn-a",
+      "query_representation": "mailbox=Collect/第一箱-完整搜索为空; kind=search; criteria=[\"FROM\", \"nobody@example.invalid\"]; pagination=complete; attributes=[\"UID\"]",
+      "query": {
+        "mailbox": "Collect/第一箱-完整搜索为空",
+        "kind": "search",
+        "criteria": [
+          "FROM",
+          "nobody@example.invalid"
+        ],
+        "page_size": null,
+        "pagination": "complete",
+        "attributes": [
+          "UID"
+        ]
+      },
+      "extent_declared": 0,
+      "count_receipts": [
+        {
+          "kind": "count",
+          "seq": 0,
+          "conn": "conn-a",
+          "mailbox": "Collect/第一箱-完整搜索为空",
+          "arrived_mailbox": null,
+          "tag": "A-SEL",
+          "request_id": null,
+          "origin_request_id": null,
+          "query_id": null,
+          "page_index": null,
+          "command": null,
+          "set": null,
+          "ordinal_range": null,
+          "covered_range": null,
+          "items": null,
+          "empty": null,
+          "complete": null,
+          "exists": 0,
+          "source": "select",
+          "confirmed_remaining": null,
+          "note": "SELECT 回执 * 0 EXISTS",
+          "position": null,
+          "uid": null,
+          "path": null,
+          "sha256": null
+        }
+      ],
+      "requests": [
+        {
+          "id": "A-SEARCH",
+          "tag": "A001",
+          "conn": "conn-a",
+          "mailbox": "Collect/第一箱-完整搜索为空",
+          "command": "SEARCH FROM nobody@example.invalid",
+          "set": null,
+          "ordinal_range": null,
+          "page_index": null,
+          "complete": true,
+          "query_id": null
+        },
+        {
+          "id": "A-FETCH",
+          "tag": "A002",
+          "conn": "conn-a",
+          "mailbox": "Collect/第一箱-完整搜索为空",
+          "command": "FETCH 1:* (UID)",
+          "set": "1:*",
+          "ordinal_range": null,
+          "page_index": null,
+          "complete": true,
+          "query_id": null
+        }
+      ],
+      "pages": [
+        {
+          "seq": 2,
+          "mailbox": "Collect/第一箱-完整搜索为空",
+          "arrived_mailbox": null,
+          "tag": "A001",
+          "request_id": "A-SEARCH",
+          "origin_request_id": "A-SEARCH",
+          "command": "SEARCH FROM nobody@example.invalid",
+          "set": null,
+          "requested_range": null,
+          "wire_request_range": null,
+          "origin_request_range": null,
+          "covered_range": null,
+          "empty": true,
+          "complete": true,
+          "source": "wire",
+          "association": "complete_empty",
+          "reason": "complete query returned zero results",
+          "items": [
+
+          ],
+          "note": "回执仅 * SEARCH（无号），A001 OK：完整搜索没有任何匹配"
+        },
+        {
+          "seq": 4,
+          "mailbox": "Collect/第一箱-完整搜索为空",
+          "arrived_mailbox": null,
+          "tag": "A002",
+          "request_id": "A-FETCH",
+          "origin_request_id": "A-FETCH",
+          "command": "FETCH 1:* (UID)",
+          "set": "1:*",
+          "requested_range": null,
+          "wire_request_range": null,
+          "origin_request_range": null,
+          "covered_range": null,
+          "empty": true,
+          "complete": true,
+          "source": "wire",
+          "association": "complete_empty",
+          "reason": "complete query returned zero results",
+          "items": [
+
+          ],
+          "note": "无任何 * FETCH 响应，A002 OK：非分页取数同样确认空箱"
+        }
+      ],
+      "mismatched_pages": [
+
+      ],
+      "cross_scope_routed": [
+
+      ],
+      "foreign_arrivals": [
+
+      ],
+      "findings": [
+        {
+          "kind": "complete_search_empty",
+          "mailbox": "Collect/第一箱-完整搜索为空",
+          "reason": "complete search/fetch record has zero matches; box is settleable from records",
+          "evidence": [
+            {
+              "kind": "complete_search_empty",
+              "seq": 2,
+              "tag": "A001",
+              "request_id": "A-SEARCH"
+            },
+            {
+              "kind": "nonpaged_fetch_empty",
+              "seq": 4,
+              "tag": "A002",
+              "request_id": "A-FETCH"
+            }
+          ]
+        }
+      ],
+      "confirmed_positions": [
+
+      ],
+      "archived_positions": [
+
+      ],
+      "matched_positions": [
+
+      ],
+      "confirmed_remaining_ranges": [
+
+      ],
+      "unconfirmed_positions": null,
+      "settlement": "closed_confirmed_empty",
+      "notes": [
+
+      ]
+    },
+    {
+      "mailbox": "Collect/第二箱-分页空页与错配",
+      "conn": "conn-shared-1",
+      "query_representation": "mailbox=Collect/第二箱-分页空页与错配; kind=sequence_fetch; page_size=2; pagination=fixed_pages; attributes=[\"UID\", \"RFC822.SIZE\", \"BODY.PEEK[]\"]",
+      "query": {
+        "mailbox": "Collect/第二箱-分页空页与错配",
+        "kind": "sequence_fetch",
+        "criteria": null,
+        "page_size": 2,
+        "pagination": "fixed_pages",
+        "attributes": [
+          "UID",
+          "RFC822.SIZE",
+          "BODY.PEEK[]"
+        ]
+      },
+      "extent_declared": 6,
+      "count_receipts": [
+        {
+          "kind": "count",
+          "seq": 5,
+          "conn": "conn-shared-1",
+          "mailbox": "Collect/第二箱-分页空页与错配",
+          "arrived_mailbox": null,
+          "tag": "B-SEL",
+          "request_id": null,
+          "origin_request_id": null,
+          "query_id": null,
+          "page_index": null,
+          "command": null,
+          "set": null,
+          "ordinal_range": null,
+          "covered_range": null,
+          "items": null,
+          "empty": null,
+          "complete": null,
+          "exists": 6,
+          "source": "select",
+          "confirmed_remaining": null,
+          "note": "SELECT Collect/第二箱… 回执 * 6 EXISTS：服务器登记序位 1–6",
+          "position": null,
+          "uid": null,
+          "path": null,
+          "sha256": null
+        }
+      ],
+      "requests": [
+        {
+          "id": "B-P1",
+          "tag": "B001",
+          "conn": "conn-shared-1",
+          "mailbox": "Collect/第二箱-分页空页与错配",
+          "command": "FETCH 1:2 (UID RFC822.SIZE BODY.PEEK[])",
+          "set": "1:2",
+          "ordinal_range": [
+            1,
+            2
+          ],
+          "page_index": 1,
+          "complete": false,
+          "query_id": "B-fixed-p2"
+        },
+        {
+          "id": "B-P2",
+          "tag": "B002",
+          "conn": "conn-shared-1",
+          "mailbox": "Collect/第二箱-分页空页与错配",
+          "command": "FETCH 3:4 (UID RFC822.SIZE BODY.PEEK[])",
+          "set": "3:4",
+          "ordinal_range": [
+            3,
+            4
+          ],
+          "page_index": 2,
+          "complete": false,
+          "query_id": "B-fixed-p2"
+        },
+        {
+          "id": "B-P3",
+          "tag": "B003",
+          "conn": "conn-shared-1",
+          "mailbox": "Collect/第二箱-分页空页与错配",
+          "command": "FETCH 5:6 (UID RFC822.SIZE BODY.PEEK[])",
+          "set": "5:6",
+          "ordinal_range": [
+            5,
+            6
+          ],
+          "page_index": 3,
+          "complete": false,
+          "query_id": "B-fixed-p2"
+        }
+      ],
+      "pages": [
+        {
+          "seq": 7,
+          "mailbox": "Collect/第二箱-分页空页与错配",
+          "arrived_mailbox": null,
+          "tag": "B001",
+          "request_id": "B-P1",
+          "origin_request_id": "B-P1",
+          "command": "FETCH 1:2 (UID RFC822.SIZE BODY.PEEK[])",
+          "set": "1:2",
+          "requested_range": null,
+          "wire_request_range": [
+            1,
+            2
+          ],
+          "origin_request_range": [
+            1,
+            2
+          ],
+          "covered_range": [
+            1,
+            2
+          ],
+          "empty": false,
+          "complete": false,
+          "source": "wire",
+          "association": "matched_delivered",
+          "reason": "items within requested ordinal range 1..2",
+          "items": [
+            {
+              "position": 1,
+              "seqno": 1,
+              "uid": 101,
+              "subject": "乙箱序位1-采购报价单",
+              "size": 412,
+              "sha256": "9375a49a61131df957ed21235dbe3389cfdb1010963cdd50f313017ea693a2ce"
+            },
+            {
+              "position": 2,
+              "seqno": 2,
+              "uid": 102,
+              "subject": "乙箱序位2-供应商合同",
+              "size": 412,
+              "sha256": "94820b20d391b6a727d4e7a51486241eef4a18cc1f32ec8f3c376570fbaddf47"
+            }
+          ],
+          "note": "序位 1–2 真交并已持久归档（UID 101/102）"
+        },
+        {
+          "seq": 9,
+          "mailbox": "Collect/第二箱-分页空页与错配",
+          "arrived_mailbox": null,
+          "tag": "B002",
+          "request_id": "B-P2",
+          "origin_request_id": "B-P2",
+          "command": "FETCH 3:4 (UID RFC822.SIZE BODY.PEEK[])",
+          "set": "3:4",
+          "requested_range": null,
+          "wire_request_range": [
+            3,
+            4
+          ],
+          "origin_request_range": [
+            3,
+            4
+          ],
+          "covered_range": [
+            3,
+            4
+          ],
+          "empty": true,
+          "complete": false,
+          "source": "wire",
+          "association": "matched_empty_bounded",
+          "reason": "empty bounded page for range 3..4; extent receipt still registers later positions",
+          "items": [
+
+          ],
+          "note": "当前页空；但 B-SEL 的 COUNT=6 回执表明序位 5–6 仍在后续范围"
+        },
+        {
+          "seq": 11,
+          "mailbox": "Collect/第二箱-分页空页与错配",
+          "arrived_mailbox": null,
+          "tag": "B003",
+          "request_id": "B-P3",
+          "origin_request_id": "B-P2",
+          "command": "FETCH 5:6 (UID RFC822.SIZE BODY.PEEK[])",
+          "set": "5:6",
+          "requested_range": null,
+          "wire_request_range": [
+            5,
+            6
+          ],
+          "origin_request_range": [
+            3,
+            4
+          ],
+          "covered_range": [
+            3,
+            4
+          ],
+          "empty": true,
+          "complete": false,
+          "source": "program_log",
+          "association": "range_mismatch",
+          "reason": "empty page covers 3..4 but current request ranges 5..6; original association retained",
+          "items": [
+
+          ],
+          "note": "与当前请求范围 5:6 不符的空页；其页范围标注 3:4，属 B-P2 旧页，保留原关联，当前 5:6 照常待核"
+        },
+        {
+          "seq": 17,
+          "mailbox": "Collect/第二箱-分页空页与错配",
+          "arrived_mailbox": "Collect/第三箱-只声明总量",
+          "tag": "B001",
+          "request_id": "B-P1",
+          "origin_request_id": "B-P1",
+          "command": "FETCH 1:2 (UID RFC822.SIZE BODY.PEEK[])",
+          "set": "1:2",
+          "requested_range": null,
+          "wire_request_range": [
+            1,
+            2
+          ],
+          "origin_request_range": [
+            1,
+            2
+          ],
+          "covered_range": [
+            1,
+            2
+          ],
+          "empty": false,
+          "complete": false,
+          "source": "wire",
+          "association": "duplicate_stale",
+          "reason": "old page from Collect/第二箱-分页空页与错配 replayed after mailbox switch; same origin association",
+          "items": [
+            {
+              "position": 1,
+              "seqno": 1,
+              "uid": 101,
+              "subject": "乙箱序位1-采购报价单",
+              "size": 412,
+              "sha256": "9375a49a61131df957ed21235dbe3389cfdb1010963cdd50f313017ea693a2ce"
+            },
+            {
+              "position": 2,
+              "seqno": 2,
+              "uid": 102,
+              "subject": "乙箱序位2-供应商合同",
+              "size": 412,
+              "sha256": "94820b20d391b6a727d4e7a51486241eef4a18cc1f32ec8f3c376570fbaddf47"
+            }
+          ],
+          "note": "B 纪元旧页在 C 选中期间到达；页号 1–2 与 C 当前页重合，但 UID 101/102 与覆盖内容属 B"
+        },
+        {
+          "seq": 18,
+          "mailbox": "Collect/第二箱-分页空页与错配",
+          "arrived_mailbox": "Collect/第三箱-只声明总量",
+          "tag": "B002",
+          "request_id": "B-P2",
+          "origin_request_id": "B-P2",
+          "command": "FETCH 3:4 (UID RFC822.SIZE BODY.PEEK[])",
+          "set": "3:4",
+          "requested_range": null,
+          "wire_request_range": [
+            3,
+            4
+          ],
+          "origin_request_range": [
+            3,
+            4
+          ],
+          "covered_range": [
+            3,
+            4
+          ],
+          "empty": true,
+          "complete": false,
+          "source": "wire",
+          "association": "stale_foreign",
+          "reason": "empty old response from Collect/第二箱-分页空页与错配 arrived while Collect/第三箱-只声明总量 selected; kept on origin ledger",
+          "items": [
+
+          ],
+          "note": "B 的旧空页在 C 轮次后到达；不得并入 C 的 3:4 覆盖，更不能据此按 COUNT 跳过 C 的 3–5"
+        }
+      ],
+      "mismatched_pages": [
+        {
+          "seq": 11,
+          "mailbox": "Collect/第二箱-分页空页与错配",
+          "arrived_mailbox": null,
+          "tag": "B003",
+          "request_id": "B-P3",
+          "origin_request_id": "B-P2",
+          "command": "FETCH 5:6 (UID RFC822.SIZE BODY.PEEK[])",
+          "set": "5:6",
+          "requested_range": null,
+          "wire_request_range": [
+            5,
+            6
+          ],
+          "origin_request_range": [
+            3,
+            4
+          ],
+          "covered_range": [
+            3,
+            4
+          ],
+          "empty": true,
+          "complete": false,
+          "source": "program_log",
+          "association": "range_mismatch",
+          "reason": "empty page covers 3..4 but current request ranges 5..6; original association retained",
+          "items": [
+
+          ],
+          "note": "与当前请求范围 5:6 不符的空页；其页范围标注 3:4，属 B-P2 旧页，保留原关联，当前 5:6 照常待核"
+        }
+      ],
+      "cross_scope_routed": [
+        {
+          "seq": 17,
+          "mailbox": "Collect/第二箱-分页空页与错配",
+          "arrived_mailbox": "Collect/第三箱-只声明总量",
+          "tag": "B001",
+          "request_id": "B-P1",
+          "origin_request_id": "B-P1",
+          "command": "FETCH 1:2 (UID RFC822.SIZE BODY.PEEK[])",
+          "set": "1:2",
+          "requested_range": null,
+          "wire_request_range": [
+            1,
+            2
+          ],
+          "origin_request_range": [
+            1,
+            2
+          ],
+          "covered_range": [
+            1,
+            2
+          ],
+          "empty": false,
+          "complete": false,
+          "source": "wire",
+          "association": "duplicate_stale",
+          "reason": "old page from Collect/第二箱-分页空页与错配 replayed after mailbox switch; same origin association",
+          "items": [
+            {
+              "position": 1,
+              "seqno": 1,
+              "uid": 101,
+              "subject": "乙箱序位1-采购报价单",
+              "size": 412,
+              "sha256": "9375a49a61131df957ed21235dbe3389cfdb1010963cdd50f313017ea693a2ce"
+            },
+            {
+              "position": 2,
+              "seqno": 2,
+              "uid": 102,
+              "subject": "乙箱序位2-供应商合同",
+              "size": 412,
+              "sha256": "94820b20d391b6a727d4e7a51486241eef4a18cc1f32ec8f3c376570fbaddf47"
+            }
+          ],
+          "note": "B 纪元旧页在 C 选中期间到达；页号 1–2 与 C 当前页重合，但 UID 101/102 与覆盖内容属 B"
+        },
+        {
+          "seq": 18,
+          "mailbox": "Collect/第二箱-分页空页与错配",
+          "arrived_mailbox": "Collect/第三箱-只声明总量",
+          "tag": "B002",
+          "request_id": "B-P2",
+          "origin_request_id": "B-P2",
+          "command": "FETCH 3:4 (UID RFC822.SIZE BODY.PEEK[])",
+          "set": "3:4",
+          "requested_range": null,
+          "wire_request_range": [
+            3,
+            4
+          ],
+          "origin_request_range": [
+            3,
+            4
+          ],
+          "covered_range": [
+            3,
+            4
+          ],
+          "empty": true,
+          "complete": false,
+          "source": "wire",
+          "association": "stale_foreign",
+          "reason": "empty old response from Collect/第二箱-分页空页与错配 arrived while Collect/第三箱-只声明总量 selected; kept on origin ledger",
+          "items": [
+
+          ],
+          "note": "B 的旧空页在 C 轮次后到达；不得并入 C 的 3:4 覆盖，更不能据此按 COUNT 跳过 C 的 3–5"
+        }
+      ],
+      "foreign_arrivals": [
+
+      ],
+      "findings": [
+        {
+          "kind": "mismatched_empty_page",
+          "mailbox": "Collect/第二箱-分页空页与错配",
+          "reason": "a returned empty page disagrees with its current request range; it keeps its original association and the current page stays pending",
+          "evidence": [
+            {
+              "seq": 11,
+              "mailbox": "Collect/第二箱-分页空页与错配",
+              "arrived_mailbox": null,
+              "tag": "B003",
+              "request_id": "B-P3",
+              "origin_request_id": "B-P2",
+              "command": "FETCH 5:6 (UID RFC822.SIZE BODY.PEEK[])",
+              "set": "5:6",
+              "requested_range": null,
+              "wire_request_range": [
+                5,
+                6
+              ],
+              "origin_request_range": [
+                3,
+                4
+              ],
+              "covered_range": [
+                3,
+                4
+              ],
+              "empty": true,
+              "complete": false,
+              "source": "program_log",
+              "association": "range_mismatch",
+              "reason": "empty page covers 3..4 but current request ranges 5..6; original association retained",
+              "items": [
+
+              ],
+              "note": "与当前请求范围 5:6 不符的空页；其页范围标注 3:4，属 B-P2 旧页，保留原关联，当前 5:6 照常待核"
+            }
+          ]
+        },
+        {
+          "kind": "paged_empty_remaining",
+          "mailbox": "Collect/第二箱-分页空页与错配",
+          "reason": "paginated page(s) empty but COUNT receipt registers positions beyond the page; zero is page-scoped only",
+          "evidence": {
+            "extent_declared": 6,
+            "empty_pages": [
+              {
+                "seq": 9,
+                "mailbox": "Collect/第二箱-分页空页与错配",
+                "arrived_mailbox": null,
+                "tag": "B002",
+                "request_id": "B-P2",
+                "origin_request_id": "B-P2",
+                "command": "FETCH 3:4 (UID RFC822.SIZE BODY.PEEK[])",
+                "set": "3:4",
+                "requested_range": null,
+                "wire_request_range": [
+                  3,
+                  4
+                ],
+                "origin_request_range": [
+                  3,
+                  4
+                ],
+                "covered_range": [
+                  3,
+                  4
+                ],
+                "empty": true,
+                "complete": false,
+                "source": "wire",
+                "association": "matched_empty_bounded",
+                "reason": "empty bounded page for range 3..4; extent receipt still registers later positions",
+                "items": [
+
+                ],
+                "note": "当前页空；但 B-SEL 的 COUNT=6 回执表明序位 5–6 仍在后续范围"
+              }
+            ]
+          }
+        }
+      ],
+      "confirmed_positions": [
+        1,
+        2
+      ],
+      "archived_positions": [
+        1,
+        2
+      ],
+      "matched_positions": [
+        1,
+        2
+      ],
+      "confirmed_remaining_ranges": [
+
+      ],
+      "unconfirmed_positions": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "settlement": "recovery_required",
+      "notes": [
+        "seq 9: bounded empty page 3..4 not treated as coverage"
+      ]
+    },
+    {
+      "mailbox": "Collect/第三箱-只声明总量",
+      "conn": "conn-shared-1",
+      "query_representation": "mailbox=Collect/第三箱-只声明总量; kind=sequence_fetch; page_size=2; pagination=tail_window; attributes=[\"UID\", \"RFC822.SIZE\", \"BODY.PEEK[]\"]",
+      "query": {
+        "mailbox": "Collect/第三箱-只声明总量",
+        "kind": "sequence_fetch",
+        "criteria": null,
+        "page_size": 2,
+        "pagination": "tail_window",
+        "attributes": [
+          "UID",
+          "RFC822.SIZE",
+          "BODY.PEEK[]"
+        ]
+      },
+      "extent_declared": 5,
+      "count_receipts": [
+        {
+          "kind": "count",
+          "seq": 13,
+          "conn": "conn-shared-1",
+          "mailbox": "Collect/第三箱-只声明总量",
+          "arrived_mailbox": null,
+          "tag": "C-SEL",
+          "request_id": null,
+          "origin_request_id": null,
+          "query_id": null,
+          "page_index": null,
+          "command": null,
+          "set": null,
+          "ordinal_range": null,
+          "covered_range": null,
+          "items": null,
+          "empty": null,
+          "complete": null,
+          "exists": 5,
+          "source": "select",
+          "confirmed_remaining": null,
+          "note": "SELECT Collect/第三箱… 回执 * 5 EXISTS：首轮只声明总量 5",
+          "position": null,
+          "uid": null,
+          "path": null,
+          "sha256": null
+        },
+        {
+          "kind": "count",
+          "seq": 16,
+          "conn": "conn-shared-1",
+          "mailbox": "Collect/第三箱-只声明总量",
+          "arrived_mailbox": null,
+          "tag": "D002",
+          "request_id": null,
+          "origin_request_id": null,
+          "query_id": null,
+          "page_index": null,
+          "command": null,
+          "set": null,
+          "ordinal_range": null,
+          "covered_range": null,
+          "items": null,
+          "empty": null,
+          "complete": null,
+          "exists": 5,
+          "source": "status",
+          "confirmed_remaining": [
+            3,
+            5
+          ],
+          "note": "STATUS 回执确认下一轮仍有序位 3–5（服务器登记结果序位）",
+          "position": null,
+          "uid": null,
+          "path": null,
+          "sha256": null
+        }
+      ],
+      "requests": [
+        {
+          "id": "C-P1",
+          "tag": "D001",
+          "conn": "conn-shared-1",
+          "mailbox": "Collect/第三箱-只声明总量",
+          "command": "FETCH 1:2 (UID RFC822.SIZE BODY.PEEK[])",
+          "set": "1:2",
+          "ordinal_range": [
+            1,
+            2
+          ],
+          "page_index": 1,
+          "complete": false,
+          "query_id": "C-tail-window"
+        }
+      ],
+      "pages": [
+        {
+          "seq": 15,
+          "mailbox": "Collect/第三箱-只声明总量",
+          "arrived_mailbox": null,
+          "tag": "D001",
+          "request_id": "C-P1",
+          "origin_request_id": "C-P1",
+          "command": "FETCH 1:2 (UID RFC822.SIZE BODY.PEEK[])",
+          "set": "1:2",
+          "requested_range": null,
+          "wire_request_range": [
+            1,
+            2
+          ],
+          "origin_request_range": [
+            1,
+            2
+          ],
+          "covered_range": [
+            1,
+            2
+          ],
+          "empty": false,
+          "complete": false,
+          "source": "wire",
+          "association": "matched_delivered",
+          "reason": "items within requested ordinal range 1..2",
+          "items": [
+            {
+              "position": 1,
+              "seqno": 1,
+              "uid": 201,
+              "subject": "丙箱序位1-增值税发票",
+              "size": 412,
+              "sha256": "ff7b9f135dc3898798a136657c40c5af42c1716f2402528468e8e58a3e4de5b1"
+            },
+            {
+              "position": 2,
+              "seqno": 2,
+              "uid": 202,
+              "subject": "丙箱序位2-银行对账单",
+              "size": 412,
+              "sha256": "143219b374fb0a3cb9a715218854ff042840991cac1006c377ef789f09f36620"
+            }
+          ],
+          "note": "序位 1–2 已真交并持久归档（UID 201/202）；3–5 的具体号尚未核实"
+        }
+      ],
+      "mismatched_pages": [
+
+      ],
+      "cross_scope_routed": [
+
+      ],
+      "foreign_arrivals": [
+        {
+          "seq": 17,
+          "conn": "conn-shared-1",
+          "origin_mailbox": "Collect/第二箱-分页空页与错配",
+          "arrived_mailbox": "Collect/第三箱-只声明总量",
+          "tag": "B001",
+          "request_id": "B-P1",
+          "covered_range": [
+            1,
+            2
+          ],
+          "item_positions": [
+            1,
+            2
+          ],
+          "item_uids": [
+            101,
+            102
+          ],
+          "action": "routed_to_origin_ledger"
+        },
+        {
+          "seq": 18,
+          "conn": "conn-shared-1",
+          "origin_mailbox": "Collect/第二箱-分页空页与错配",
+          "arrived_mailbox": "Collect/第三箱-只声明总量",
+          "tag": "B002",
+          "request_id": "B-P2",
+          "covered_range": [
+            3,
+            4
+          ],
+          "item_positions": [
+
+          ],
+          "item_uids": [
+
+          ],
+          "action": "routed_to_origin_ledger"
+        }
+      ],
+      "findings": [
+        {
+          "kind": "count_only_unverified",
+          "mailbox": "Collect/第三箱-只声明总量",
+          "reason": "only a total COUNT is declared; candidate positions 3,4,5 are not individually verified",
+          "evidence": {
+            "count_receipts": [
+              {
+                "kind": "count",
+                "seq": 13,
+                "conn": "conn-shared-1",
+                "mailbox": "Collect/第三箱-只声明总量",
+                "arrived_mailbox": null,
+                "tag": "C-SEL",
+                "request_id": null,
+                "origin_request_id": null,
+                "query_id": null,
+                "page_index": null,
+                "command": null,
+                "set": null,
+                "ordinal_range": null,
+                "covered_range": null,
+                "items": null,
+                "empty": null,
+                "complete": null,
+                "exists": 5,
+                "source": "select",
+                "confirmed_remaining": null,
+                "note": "SELECT Collect/第三箱… 回执 * 5 EXISTS：首轮只声明总量 5",
+                "position": null,
+                "uid": null,
+                "path": null,
+                "sha256": null
+              },
+              {
+                "kind": "count",
+                "seq": 16,
+                "conn": "conn-shared-1",
+                "mailbox": "Collect/第三箱-只声明总量",
+                "arrived_mailbox": null,
+                "tag": "D002",
+                "request_id": null,
+                "origin_request_id": null,
+                "query_id": null,
+                "page_index": null,
+                "command": null,
+                "set": null,
+                "ordinal_range": null,
+                "covered_range": null,
+                "items": null,
+                "empty": null,
+                "complete": null,
+                "exists": 5,
+                "source": "status",
+                "confirmed_remaining": [
+                  3,
+                  5
+                ],
+                "note": "STATUS 回执确认下一轮仍有序位 3–5（服务器登记结果序位）",
+                "position": null,
+                "uid": null,
+                "path": null,
+                "sha256": null
+              }
+            ],
+            "unconfirmed_positions": [
+              3,
+              4,
+              5
+            ]
+          }
+        }
+      ],
+      "confirmed_positions": [
+        1,
+        2
+      ],
+      "archived_positions": [
+        1,
+        2
+      ],
+      "matched_positions": [
+        1,
+        2
+      ],
+      "confirmed_remaining_ranges": [
+        [
+          3,
+          5
+        ]
+      ],
+      "unconfirmed_positions": [
+        3,
+        4,
+        5
+      ],
+      "settlement": "recovery_required",
+      "notes": [
+
+      ]
+    }
+  ],
+  "cross_scope_events": [
+
+  ]
+}

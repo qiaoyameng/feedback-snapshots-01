@@ -1,0 +1,10 @@
+{
+  "mailbox": "Collect/第三箱-只声明总量",
+  "position": 4,
+  "seqno": 4,
+  "uid": 204,
+  "sha256": "7f4cc2d6e2005f3b75216735424d8f6cdb7f25f548096f9740968d7e62658fd6",
+  "message_file": "4.message",
+  "source": "recovery",
+  "confirmed_at": "2026-12-10T21:32:17Z"
+}

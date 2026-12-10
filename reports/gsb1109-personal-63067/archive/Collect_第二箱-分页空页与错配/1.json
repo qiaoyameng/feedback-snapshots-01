@@ -1,0 +1,10 @@
+{
+  "mailbox": "Collect/第二箱-分页空页与错配",
+  "position": 1,
+  "seqno": 1,
+  "uid": 101,
+  "sha256": "9375a49a61131df957ed21235dbe3389cfdb1010963cdd50f313017ea693a2ce",
+  "message_file": "1.message",
+  "source": "prior-run",
+  "confirmed_at": "2026-12-10T21:32:17Z"
+}

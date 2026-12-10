@@ -1,0 +1,10 @@
+{
+  "mailbox": "Collect/第三箱-只声明总量",
+  "position": 1,
+  "seqno": 1,
+  "uid": 201,
+  "sha256": "ff7b9f135dc3898798a136657c40c5af42c1716f2402528468e8e58a3e4de5b1",
+  "message_file": "1.message",
+  "source": "prior-run",
+  "confirmed_at": "2026-12-10T21:32:17Z"
+}
