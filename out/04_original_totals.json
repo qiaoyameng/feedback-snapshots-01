@@ -1,0 +1,17 @@
+{
+  "P": {
+    "A": 4,
+    "B": 8
+  },
+  "Q": {
+    "C": 7
+  },
+  "unattributed": 5,
+  "a_line_count": 1,
+  "a_tag_codes": [
+    [
+      "MAT-REPORT-A",
+      "MAT-REPORT-A-ALT"
+    ]
+  ]
+}

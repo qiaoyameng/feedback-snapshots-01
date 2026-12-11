@@ -1,0 +1,228 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "name": "original P: A=4, B=8, total=12",
+      "passed": true,
+      "detail": {
+        "warehouse_totals": {
+          "A": 4,
+          "B": 8
+        },
+        "total_quantity": 12
+      }
+    },
+    {
+      "name": "A is counted once despite two matching tags",
+      "passed": true,
+      "detail": {
+        "line_count": 1,
+        "quantity": 4,
+        "tag_codes": [
+          "MAT-REPORT-A",
+          "MAT-REPORT-A-ALT"
+        ]
+      }
+    },
+    {
+      "name": "original Q: C=7",
+      "passed": true,
+      "detail": {
+        "C": 7
+      }
+    },
+    {
+      "name": "unattributed receipt recorded as 5",
+      "passed": true,
+      "detail": {
+        "version_count": 1,
+        "total_quantity": 5
+      }
+    },
+    {
+      "name": "current P after B deactivation: A=4, pending=8, total=12",
+      "passed": true,
+      "detail": {
+        "warehouse_totals": {
+          "A": 4
+        },
+        "pending_quantity": 8,
+        "total_quantity": 12
+      }
+    },
+    {
+      "name": "old P version still shows B active and B=8",
+      "passed": true,
+      "detail": {
+        "warehouse_totals": {
+          "A": 4,
+          "B": 8
+        },
+        "roster": [
+          {
+            "warehouse_code": "A",
+            "display_name": "P/A",
+            "active": true
+          },
+          {
+            "warehouse_code": "B",
+            "display_name": "P/B",
+            "active": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "current Q after clarification: C=12",
+      "passed": true,
+      "detail": {
+        "warehouse_totals": {
+          "C": 12
+        },
+        "total_quantity": 12
+      }
+    },
+    {
+      "name": "old Q version still shows C=7",
+      "passed": true,
+      "detail": {
+        "C": 7
+      }
+    },
+    {
+      "name": "old unattributed version remains queryable as 5",
+      "passed": true,
+      "detail": {
+        "old_total": 5,
+        "current_status": "resolved"
+      }
+    },
+    {
+      "name": "receipt clarified exactly once",
+      "passed": true,
+      "detail": {
+        "clarification_count": 1,
+        "q_version_count": 2,
+        "clarification": [
+          {
+            "clarification_id": 1,
+            "receipt_id": 4,
+            "park_code": "Q",
+            "warehouse_code": "C",
+            "applied_version_id": 5,
+            "applied_version_number": 2,
+            "applied_at": "2026-12-11T09:03:00.000000Z",
+            "applied_by": "shift-lead",
+            "note": "receipt confirmed as Q/C"
+          }
+        ]
+      }
+    },
+    {
+      "name": "no aborted draft is visible",
+      "passed": true,
+      "detail": {
+        "draft_rows": 0
+      }
+    },
+    {
+      "name": "scoped P rebuild reads only the P batch rows",
+      "passed": true,
+      "detail": {
+        "scoped_source_rows": 2,
+        "total_receipt_rows": 200004,
+        "has_200k_unrelated": true,
+        "indexed": true,
+        "plan": [
+          "SEARCH rl USING INDEX ix_receipt_park_batch (park_id=? AND batch_id=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ]
+      }
+    },
+    {
+      "name": "emissions distinguish the two P versions by version id and time",
+      "passed": true,
+      "detail": [
+        {
+          "emission_id": 1,
+          "version_id": 1,
+          "scope_key": "P",
+          "kind": "park",
+          "park_code": "P",
+          "version_number": 1,
+          "total_quantity": 12,
+          "issued_at": "2026-12-10T08:10:00.000000Z",
+          "issued_by": "night-shift",
+          "purpose": "daily-report",
+          "query_scope": {
+            "batch_codes": [
+              "P-001"
+            ],
+            "kind": "park",
+            "park_code": "P",
+            "received_from": "2026-12-01T00:00:00Z",
+            "received_to": "2026-12-31T23:59:59Z",
+            "roster_id": 1,
+            "roster_number": 1,
+            "scope_key": "P"
+          },
+          "received_from": "2026-12-01T00:00:00Z",
+          "received_to": "2026-12-31T23:59:59Z"
+        },
+        {
+          "emission_id": 2,
+          "version_id": 4,
+          "scope_key": "P",
+          "kind": "park",
+          "park_code": "P",
+          "version_number": 2,
+          "total_quantity": 12,
+          "issued_at": "2026-12-11T09:10:00.000000Z",
+          "issued_by": "night-shift",
+          "purpose": "daily-report",
+          "query_scope": {
+            "batch_codes": [
+              "P-001"
+            ],
+            "kind": "park",
+            "park_code": "P",
+            "received_from": "2026-12-01T00:00:00Z",
+            "received_to": "2026-12-31T23:59:59Z",
+            "roster_id": 3,
+            "roster_number": 2,
+            "scope_key": "P"
+          },
+          "received_from": "2026-12-01T00:00:00Z",
+          "received_to": "2026-12-31T23:59:59Z"
+        },
+        {
+          "emission_id": 3,
+          "version_id": 5,
+          "scope_key": "Q",
+          "kind": "park",
+          "park_code": "Q",
+          "version_number": 2,
+          "total_quantity": 12,
+          "issued_at": "2026-12-11T10:00:00.000000Z",
+          "issued_by": "day-shift",
+          "purpose": "daily-report",
+          "query_scope": {
+            "batch_codes": [
+              "Q-001",
+              "U-005"
+            ],
+            "kind": "park",
+            "park_code": "Q",
+            "received_from": null,
+            "received_to": null,
+            "roster_id": 2,
+            "roster_number": 1,
+            "scope_key": "Q"
+          },
+          "received_from": null,
+          "received_to": null
+        }
+      ]
+    }
+  ]
+}

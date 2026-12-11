@@ -1,0 +1,27 @@
+{
+  "emission_id": 3,
+  "version_id": 5,
+  "scope_key": "Q",
+  "kind": "park",
+  "park_code": "Q",
+  "version_number": 2,
+  "total_quantity": 12,
+  "issued_at": "2026-12-11T10:00:00.000000Z",
+  "issued_by": "day-shift",
+  "purpose": "daily-report",
+  "query_scope": {
+    "batch_codes": [
+      "Q-001",
+      "U-005"
+    ],
+    "kind": "park",
+    "park_code": "Q",
+    "received_from": null,
+    "received_to": null,
+    "roster_id": 2,
+    "roster_number": 1,
+    "scope_key": "Q"
+  },
+  "received_from": null,
+  "received_to": null
+}

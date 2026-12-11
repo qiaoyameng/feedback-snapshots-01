@@ -1,0 +1,87 @@
+{
+  "version_id": 5,
+  "scope_key": "Q",
+  "kind": "park",
+  "park_code": "Q",
+  "number": 2,
+  "status": "published",
+  "total_quantity": 12,
+  "batch_totals": {
+    "Q-001": 7,
+    "U-005": 5
+  },
+  "warehouse_totals": {
+    "C": 12
+  },
+  "pending_quantity": 0,
+  "pending_sources": {},
+  "roster": [
+    {
+      "warehouse_code": "C",
+      "display_name": "Q/C",
+      "active": true
+    }
+  ],
+  "query_scope": {
+    "batch_codes": [
+      "Q-001",
+      "U-005"
+    ],
+    "kind": "park",
+    "park_code": "Q",
+    "received_from": null,
+    "received_to": null,
+    "roster_id": 2,
+    "roster_number": 1,
+    "scope_key": "Q"
+  },
+  "received_from": null,
+  "received_to": null,
+  "created_at": "2026-12-11T09:03:00.000000Z",
+  "published_at": "2026-12-11T09:03:00.000000Z",
+  "note": "receipt confirmed as Q/C",
+  "lines": [
+    {
+      "receipt_id": 3,
+      "warehouse_code": "C",
+      "source_warehouse_code": "C",
+      "attribution": "assigned",
+      "batch_code": "Q-001",
+      "quantity": 7,
+      "received_at": "2026-12-10T03:00:00.000000Z",
+      "tag_codes": [
+        "MAT-REPORT-C"
+      ],
+      "tags": [
+        {
+          "code": "MAT-REPORT-C",
+          "source": "label-source-1"
+        }
+      ],
+      "sort_key": "2026-12-10T03:00:00.000000Z|000000000003"
+    },
+    {
+      "receipt_id": 4,
+      "warehouse_code": "C",
+      "source_warehouse_code": "C",
+      "attribution": "assigned",
+      "batch_code": "U-005",
+      "quantity": 5,
+      "received_at": "2026-12-10T04:00:00.000000Z",
+      "tag_codes": [
+        "MAT-REPORT-U"
+      ],
+      "tags": [
+        {
+          "code": "MAT-REPORT-U",
+          "source": "label-source-3"
+        }
+      ],
+      "sort_key": "2026-12-10T04:00:00.000000Z|000000000004"
+    }
+  ],
+  "page_size": 50,
+  "after": null,
+  "next_cursor": null,
+  "has_more": false
+}

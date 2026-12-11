@@ -1,0 +1,26 @@
+{
+  "emission_id": 1,
+  "version_id": 1,
+  "scope_key": "P",
+  "kind": "park",
+  "park_code": "P",
+  "version_number": 1,
+  "total_quantity": 12,
+  "issued_at": "2026-12-10T08:10:00.000000Z",
+  "issued_by": "night-shift",
+  "purpose": "daily-report",
+  "query_scope": {
+    "batch_codes": [
+      "P-001"
+    ],
+    "kind": "park",
+    "park_code": "P",
+    "received_from": "2026-12-01T00:00:00Z",
+    "received_to": "2026-12-31T23:59:59Z",
+    "roster_id": 1,
+    "roster_number": 1,
+    "scope_key": "P"
+  },
+  "received_from": "2026-12-01T00:00:00Z",
+  "received_to": "2026-12-31T23:59:59Z"
+}

@@ -1,0 +1,136 @@
+{
+  "versions": [
+    {
+      "version_id": 1,
+      "scope_key": "P",
+      "kind": "park",
+      "park_code": "P",
+      "number": 1,
+      "status": "published",
+      "total_quantity": 12,
+      "published_at": "2026-12-10T08:00:00.000000Z",
+      "query_scope": {
+        "batch_codes": [
+          "P-001"
+        ],
+        "kind": "park",
+        "park_code": "P",
+        "received_from": "2026-12-01T00:00:00Z",
+        "received_to": "2026-12-31T23:59:59Z",
+        "roster_id": 1,
+        "roster_number": 1,
+        "scope_key": "P"
+      },
+      "note": "original roster",
+      "current": false
+    },
+    {
+      "version_id": 4,
+      "scope_key": "P",
+      "kind": "park",
+      "park_code": "P",
+      "number": 2,
+      "status": "published",
+      "total_quantity": 12,
+      "published_at": "2026-12-11T09:01:00.000000Z",
+      "query_scope": {
+        "batch_codes": [
+          "P-001"
+        ],
+        "kind": "park",
+        "park_code": "P",
+        "received_from": "2026-12-01T00:00:00Z",
+        "received_to": "2026-12-31T23:59:59Z",
+        "roster_id": 3,
+        "roster_number": 2,
+        "scope_key": "P"
+      },
+      "note": "B deactivated; B quantity falls to pending",
+      "current": true
+    },
+    {
+      "version_id": 2,
+      "scope_key": "Q",
+      "kind": "park",
+      "park_code": "Q",
+      "number": 1,
+      "status": "published",
+      "total_quantity": 7,
+      "published_at": "2026-12-10T08:01:00.000000Z",
+      "query_scope": {
+        "batch_codes": [
+          "Q-001"
+        ],
+        "kind": "park",
+        "park_code": "Q",
+        "received_from": null,
+        "received_to": null,
+        "roster_id": 2,
+        "roster_number": 1,
+        "scope_key": "Q"
+      },
+      "note": "Q delivery note",
+      "current": false
+    },
+    {
+      "version_id": 5,
+      "scope_key": "Q",
+      "kind": "park",
+      "park_code": "Q",
+      "number": 2,
+      "status": "published",
+      "total_quantity": 12,
+      "published_at": "2026-12-11T09:03:00.000000Z",
+      "query_scope": {
+        "batch_codes": [
+          "Q-001",
+          "U-005"
+        ],
+        "kind": "park",
+        "park_code": "Q",
+        "received_from": null,
+        "received_to": null,
+        "roster_id": 2,
+        "roster_number": 1,
+        "scope_key": "Q"
+      },
+      "note": "receipt confirmed as Q/C",
+      "current": true
+    },
+    {
+      "version_id": 3,
+      "scope_key": "unattributed",
+      "kind": "unattributed",
+      "park_code": null,
+      "number": 1,
+      "status": "published",
+      "total_quantity": 5,
+      "published_at": "2026-12-10T08:02:00.000000Z",
+      "query_scope": {
+        "batch_codes": [
+          "U-005"
+        ],
+        "kind": "unattributed",
+        "park_code": null,
+        "received_from": null,
+        "received_to": null,
+        "scope_key": "unattributed"
+      },
+      "note": "receipt only says East Plant; park pending",
+      "current": false
+    }
+  ],
+  "clarifications": [
+    {
+      "clarification_id": 1,
+      "receipt_id": 4,
+      "park_code": "Q",
+      "warehouse_code": "C",
+      "applied_version_id": 5,
+      "applied_version_number": 2,
+      "applied_at": "2026-12-11T09:03:00.000000Z",
+      "applied_by": "shift-lead",
+      "note": "receipt confirmed as Q/C"
+    }
+  ]
+}

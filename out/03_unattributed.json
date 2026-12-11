@@ -1,0 +1,33 @@
+{
+  "version_id": 3,
+  "scope_key": "unattributed",
+  "kind": "unattributed",
+  "park_code": null,
+  "number": 1,
+  "status": "published",
+  "total_quantity": 5,
+  "batch_totals": {
+    "U-005": 5
+  },
+  "warehouse_totals": {},
+  "pending_quantity": 5,
+  "pending_sources": {
+    "unknown": 5
+  },
+  "roster": [],
+  "query_scope": {
+    "batch_codes": [
+      "U-005"
+    ],
+    "kind": "unattributed",
+    "park_code": null,
+    "received_from": null,
+    "received_to": null,
+    "scope_key": "unattributed"
+  },
+  "received_from": null,
+  "received_to": null,
+  "created_at": "2026-12-10T08:02:00.000000Z",
+  "published_at": "2026-12-10T08:02:00.000000Z",
+  "note": "receipt only says East Plant; park pending"
+}

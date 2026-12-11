@@ -1,0 +1,18 @@
+{
+  "source_rows": 2,
+  "source_receipt_ids": [
+    1,
+    2
+  ],
+  "source_sql": [
+    "SELECT rl.id AS receipt_id, rl.quantity, rl.received_at, rl.status, rl.warehouse_id, rl.candidate_warehouse_id, (SELECT code FROM delivery_batch db WHERE db.id = rl.batch_id) AS batch_code FROM receipt_line rl WHERE rl.park_id = ? AND rl.batch_id IN (?) AND rl.received_at >= ? AND rl.received_at <= ? ORDER BY rl.received_at, rl.id"
+  ],
+  "report_rows": 0,
+  "report_receipt_ids": [],
+  "report_sql": [],
+  "tag_rows": 3,
+  "tag_sql": [
+    "SELECT receipt_id, code, source FROM receipt_tag WHERE receipt_id IN (?,?) ORDER BY receipt_id, code"
+  ],
+  "version_rows": 0
+}

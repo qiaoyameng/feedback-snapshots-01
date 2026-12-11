@@ -1,0 +1,41 @@
+{
+  "version_id": 2,
+  "scope_key": "Q",
+  "kind": "park",
+  "park_code": "Q",
+  "number": 1,
+  "status": "published",
+  "total_quantity": 7,
+  "batch_totals": {
+    "Q-001": 7
+  },
+  "warehouse_totals": {
+    "C": 7
+  },
+  "pending_quantity": 0,
+  "pending_sources": {},
+  "roster": [
+    {
+      "warehouse_code": "C",
+      "display_name": "Q/C",
+      "active": true
+    }
+  ],
+  "query_scope": {
+    "batch_codes": [
+      "Q-001"
+    ],
+    "kind": "park",
+    "park_code": "Q",
+    "received_from": null,
+    "received_to": null,
+    "roster_id": 2,
+    "roster_number": 1,
+    "scope_key": "Q"
+  },
+  "received_from": null,
+  "received_to": null,
+  "created_at": "2026-12-10T08:01:00.000000Z",
+  "published_at": "2026-12-10T08:01:00.000000Z",
+  "note": "Q delivery note"
+}

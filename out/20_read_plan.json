@@ -1,0 +1,9 @@
+{
+  "query_plan": [
+    "SEARCH rl USING INDEX ix_receipt_park_batch (park_id=? AND batch_id=?)",
+    "USE TEMP B-TREE FOR ORDER BY"
+  ],
+  "indexed": true,
+  "scoped_source_rows": 2,
+  "total_receipt_rows": 200004
+}

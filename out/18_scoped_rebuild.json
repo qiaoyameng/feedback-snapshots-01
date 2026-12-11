@@ -1,0 +1,48 @@
+{
+  "version_id": 7,
+  "scope_key": "P",
+  "kind": "park",
+  "park_code": "P",
+  "number": 3,
+  "status": "published",
+  "total_quantity": 12,
+  "batch_totals": {
+    "P-001": 12
+  },
+  "warehouse_totals": {
+    "A": 4
+  },
+  "pending_quantity": 8,
+  "pending_sources": {
+    "B": 8
+  },
+  "roster": [
+    {
+      "warehouse_code": "A",
+      "display_name": "P/A",
+      "active": true
+    },
+    {
+      "warehouse_code": "B",
+      "display_name": "P/B",
+      "active": false
+    }
+  ],
+  "query_scope": {
+    "batch_codes": [
+      "P-001"
+    ],
+    "kind": "park",
+    "park_code": "P",
+    "received_from": "2026-12-01T00:00:00Z",
+    "received_to": "2026-12-31T23:59:59Z",
+    "roster_id": 3,
+    "roster_number": 2,
+    "scope_key": "P"
+  },
+  "received_from": "2026-12-01T00:00:00Z",
+  "received_to": "2026-12-31T23:59:59Z",
+  "created_at": "2026-12-11T09:05:00.000000Z",
+  "published_at": "2026-12-11T09:05:00.000000Z",
+  "note": "scoped rebuild with unrelated rows present"
+}

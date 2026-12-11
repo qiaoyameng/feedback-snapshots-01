@@ -1,0 +1,81 @@
+[
+  {
+    "emission_id": 1,
+    "version_id": 1,
+    "scope_key": "P",
+    "kind": "park",
+    "park_code": "P",
+    "version_number": 1,
+    "total_quantity": 12,
+    "issued_at": "2026-12-10T08:10:00.000000Z",
+    "issued_by": "night-shift",
+    "purpose": "daily-report",
+    "query_scope": {
+      "batch_codes": [
+        "P-001"
+      ],
+      "kind": "park",
+      "park_code": "P",
+      "received_from": "2026-12-01T00:00:00Z",
+      "received_to": "2026-12-31T23:59:59Z",
+      "roster_id": 1,
+      "roster_number": 1,
+      "scope_key": "P"
+    },
+    "received_from": "2026-12-01T00:00:00Z",
+    "received_to": "2026-12-31T23:59:59Z"
+  },
+  {
+    "emission_id": 2,
+    "version_id": 4,
+    "scope_key": "P",
+    "kind": "park",
+    "park_code": "P",
+    "version_number": 2,
+    "total_quantity": 12,
+    "issued_at": "2026-12-11T09:10:00.000000Z",
+    "issued_by": "night-shift",
+    "purpose": "daily-report",
+    "query_scope": {
+      "batch_codes": [
+        "P-001"
+      ],
+      "kind": "park",
+      "park_code": "P",
+      "received_from": "2026-12-01T00:00:00Z",
+      "received_to": "2026-12-31T23:59:59Z",
+      "roster_id": 3,
+      "roster_number": 2,
+      "scope_key": "P"
+    },
+    "received_from": "2026-12-01T00:00:00Z",
+    "received_to": "2026-12-31T23:59:59Z"
+  },
+  {
+    "emission_id": 3,
+    "version_id": 5,
+    "scope_key": "Q",
+    "kind": "park",
+    "park_code": "Q",
+    "version_number": 2,
+    "total_quantity": 12,
+    "issued_at": "2026-12-11T10:00:00.000000Z",
+    "issued_by": "day-shift",
+    "purpose": "daily-report",
+    "query_scope": {
+      "batch_codes": [
+        "Q-001",
+        "U-005"
+      ],
+      "kind": "park",
+      "park_code": "Q",
+      "received_from": null,
+      "received_to": null,
+      "roster_id": 2,
+      "roster_number": 1,
+      "scope_key": "Q"
+    },
+    "received_from": null,
+    "received_to": null
+  }
+]

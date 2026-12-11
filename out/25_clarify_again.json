@@ -1,0 +1,7 @@
+{
+  "ok": false,
+  "already_clarified": true,
+  "version_count_before": 2,
+  "error": "receipt 4 was already clarified into 2/3",
+  "version_count_after": 2
+}
