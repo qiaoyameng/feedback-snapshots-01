@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## Unreleased
+
+### Added
+
+* `databases.subscriptions`: append-only order event ledger with idempotent
+  event ids, fold-based per-date/per-route subscription products, a legacy
+  first-valid-route view, versioned publication history, and recovery for
+  refreshes where one product is still unconfirmed.
+
 ## 0.9.0 (February 23th, 2024)
 
 ### Changed
