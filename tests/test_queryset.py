@@ -365,6 +365,24 @@ async def test_limit_offset_values(db, intfields_data):
 
 
 @pytest.mark.asyncio
+async def test_limit_zero_values(db, intfields_data):
+    assert await IntFields.all().limit(0).values("id") == []
+    assert await IntFields.all().limit(0).values_list("id") == []
+
+
+@pytest.mark.asyncio
+async def test_offset_only_values(db, intfields_data):
+    assert await IntFields.all().order_by("intnum").offset(28).values("intnum") == [
+        {"intnum": 94},
+        {"intnum": 97},
+    ]
+    assert await IntFields.all().order_by("intnum").offset(28).values_list("intnum", flat=True) == [
+        94,
+        97,
+    ]
+
+
+@pytest.mark.asyncio
 async def test_in_bulk(db, intfields_data):
     id_list = [item.pk for item in await IntFields.all().only("id").limit(2)]
     ret = await IntFields.in_bulk(id_list=id_list)

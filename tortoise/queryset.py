@@ -427,8 +427,10 @@ class QuerySet(AwaitableQuery[MODEL]):
         queryset.model = self.model
         queryset.query = self.query
         queryset.capabilities = self.capabilities
-        queryset._prefetch_map = copy(self._prefetch_map)
-        queryset._prefetch_queries = copy(self._prefetch_queries)
+        queryset._prefetch_map = {key: copy(value) for key, value in self._prefetch_map.items()}
+        queryset._prefetch_queries = {
+            key: list(value) for key, value in self._prefetch_queries.items()
+        }
         queryset._single = self._single
         queryset._raise_does_not_exist = self._raise_does_not_exist
         queryset._db = self._db
@@ -1875,9 +1877,9 @@ class ValuesListQuery(FieldSelectQuery, Generic[SINGLE, FLAT]):
             fields_for_select=self._fields_for_select_list,
         )
         self.resolve_filters(self._fields_to_select_sql)
-        if self._limit:
+        if self._limit is not None:
             self.query._limit = self.query._wrapper_cls(self._limit)
-        if self._offset:
+        if self._offset is not None:
             self.query._offset = self.query._wrapper_cls(self._offset)
         if self._distinct:
             self.query._distinct = True
@@ -2021,9 +2023,9 @@ class ValuesQuery(FieldSelectQuery, Generic[SINGLE]):
             select for select in self.query._selects if select.alias in self._fields_for_select
         ]
 
-        if self._limit:
+        if self._limit is not None:
             self.query._limit = self.query._wrapper_cls(self._limit)
-        if self._offset:
+        if self._offset is not None:
             self.query._offset = self.query._wrapper_cls(self._offset)
         if self._distinct:
             self.query._distinct = True

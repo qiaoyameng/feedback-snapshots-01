@@ -695,18 +695,24 @@ class BaseExecutor:
         return instance_list
 
     def _make_prefetch_queries(self) -> None:
+        # Build the queries to run for this execution without mutating the queryset's
+        # bookkeeping: the same queryset may be executed more than once (``await qs``
+        # twice) or cloned, and appending here used to leak duplicate/incorrect specs
+        # into every subsequent run.
+        resolved: dict[str, list[tuple[str | None, QuerySet]]] = {
+            field_name: list(queries) for field_name, queries in self._prefetch_queries.items()
+        }
         for field_name, forwarded_prefetches in self.prefetch_map.items():
-            to_attr = None
-            if field_name in self._prefetch_queries:
-                to_attr, related_query = self._prefetch_queries[field_name][0]
-            else:
-                relation_field = self.model._meta.fields_map[field_name]
-                related_model: type[Model] = relation_field.related_model  # type: ignore
-                related_query = related_model.all().using_db(self.db)
-                related_query.query = copy(related_query.model._meta.basequery)  # type:ignore[assignment]
+            relation_field = self.model._meta.fields_map[field_name]
+            related_model: type[Model] = relation_field.related_model  # type: ignore
+            related_query = related_model.all().using_db(self.db)
+            related_query.query = copy(related_query.model._meta.basequery)  # type:ignore[assignment]
             if forwarded_prefetches:
                 related_query = related_query.prefetch_related(*forwarded_prefetches)
-            self._prefetch_queries.setdefault(field_name, []).append((to_attr, related_query))
+            # A plain ``prefetch_related("relation")`` populates the relation itself; it
+            # must not reuse a sibling ``Prefetch``'s ``to_attr`` or filtered queryset.
+            resolved.setdefault(field_name, []).append((None, related_query))
+        self._prefetch_queries = resolved
 
     async def _do_prefetch(
         self,

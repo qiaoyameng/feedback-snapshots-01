@@ -234,3 +234,57 @@ async def test_prefetch_direct_relation_to_attr(db):
         Prefetch("tournament", queryset=Tournament.all(), to_attr="to_attr_tournament")
     )
     assert event.to_attr_tournament.id == tournament.id
+
+
+@pytest.mark.asyncio
+async def test_prefetch_related_reexecution_is_stable(db):
+    tournament = await Tournament.create(name="tournament")
+    event = await Event.create(name="First", tournament=tournament)
+    team = await Team.create(name="1")
+    await event.participants.add(team)
+
+    queryset = Event.all().prefetch_related(Prefetch("participants", Team.all(), to_attr="rel"))
+    for _ in range(3):
+        fetched = await queryset
+        assert [team.pk for team in fetched[0].rel] == [team.pk]
+
+    # Executing the queryset must not accumulate duplicate prefetch specs.
+    assert len(queryset._prefetch_queries["participants"]) == 1
+
+
+@pytest.mark.asyncio
+async def test_prefetch_clones_do_not_share_specs(db):
+    tournament = await Tournament.create(name="tournament")
+    event = await Event.create(name="First", tournament=tournament)
+    await event.participants.add(await Team.create(name="1"))
+
+    base = Event.all().prefetch_related(Prefetch("participants", Team.all(), to_attr="base"))
+    first = base.prefetch_related(Prefetch("participants", Team.all(), to_attr="first"))
+    second = base.prefetch_related(Prefetch("participants", Team.all(), to_attr="second"))
+
+    assert [to_attr for to_attr, __ in base._prefetch_queries["participants"]] == ["base"]
+    assert [to_attr for to_attr, __ in first._prefetch_queries["participants"]] == ["base", "first"]
+    assert [to_attr for to_attr, __ in second._prefetch_queries["participants"]] == [
+        "base",
+        "second",
+    ]
+
+    assert hasattr((await first)[0], "first")
+    assert not hasattr((await first)[0], "second")
+
+
+@pytest.mark.asyncio
+async def test_prefetch_plain_and_filtered_coexist(db):
+    tournament = await Tournament.create(name="tournament")
+    event = await Event.create(name="First", tournament=tournament)
+    kept = await Team.create(name="kept")
+    dropped = await Team.create(name="dropped")
+    await event.participants.add(kept, dropped)
+
+    fetched = await Event.all().prefetch_related(
+        "participants",
+        Prefetch("participants", Team.filter(name="kept"), to_attr="kept"),
+    )
+
+    assert {team.name for team in fetched[0].participants} == {"kept", "dropped"}
+    assert [team.name for team in fetched[0].kept] == ["kept"]
