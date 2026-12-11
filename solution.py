@@ -1,0 +1,91 @@
+"""Convenience entry point for the GSB1109-PERSONAL-63112 migration system.
+
+The canonical implementation lives in the :mod:`position_migration` package;
+this module re-exports its complete public API so callers can use either::
+
+    from solution import MigrationGateway
+    from position_migration import MigrationGateway
+"""
+
+from __future__ import annotations
+
+from position_migration import *  # noqa: F401,F403
+from position_migration import (  # noqa: F401
+    Allocation,
+    AllocationLedger,
+    BinRange,
+    Conflict,
+    ConflictRecord,
+    Delivery,
+    Envelope,
+    ExtendedAllocation,
+    Gateway,
+    IssueState,
+    JsonFileStore,
+    Ledger,
+    LegacySubscription,
+    MemoryStore,
+    MessageMigrationService,
+    MigrationCoordinator,
+    MigrationGateway,
+    MigrationRouter,
+    ModernSubscription,
+    AllocationMigration,
+    AllocationRouter,
+    Position,
+    PositionAllocationService,
+    PositionMigration,
+    ProcessingResult,
+    Receipt,
+    StateStore,
+    Subscription,
+    WarehouseAllocationService,
+    WarehouseMigration,
+    WarehouseReceipt,
+    allocations_equivalent,
+    build_envelope,
+    extract_declarations,
+    parse_allocation,
+    parse_position,
+    run_narrative,
+)
+
+__all__ = [
+    "Allocation",
+    "AllocationLedger",
+    "AllocationMigration",
+    "AllocationRouter",
+    "BinRange",
+    "Conflict",
+    "ConflictRecord",
+    "Delivery",
+    "Envelope",
+    "ExtendedAllocation",
+    "Gateway",
+    "IssueState",
+    "JsonFileStore",
+    "Ledger",
+    "LegacySubscription",
+    "MemoryStore",
+    "MessageMigrationService",
+    "MigrationCoordinator",
+    "MigrationGateway",
+    "MigrationRouter",
+    "ModernSubscription",
+    "Position",
+    "PositionAllocationService",
+    "PositionMigration",
+    "ProcessingResult",
+    "Receipt",
+    "StateStore",
+    "Subscription",
+    "WarehouseAllocationService",
+    "WarehouseMigration",
+    "WarehouseReceipt",
+    "allocations_equivalent",
+    "build_envelope",
+    "extract_declarations",
+    "parse_allocation",
+    "parse_position",
+    "run_narrative",
+]

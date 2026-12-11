@@ -1,0 +1,90 @@
+"""Warehouse/bin position migration facade (alias module).
+
+Canonical implementation: :mod:`position_migration`.
+"""
+
+from __future__ import annotations
+
+from position_migration import *  # noqa: F401,F403
+from position_migration import (  # noqa: F401
+    Allocation,
+    AllocationLedger,
+    BinRange,
+    Conflict,
+    ConflictRecord,
+    Delivery,
+    Envelope,
+    ExtendedAllocation,
+    Gateway,
+    IssueState,
+    JsonFileStore,
+    Ledger,
+    LegacySubscription,
+    MemoryStore,
+    MessageMigrationService,
+    MigrationCoordinator,
+    MigrationGateway,
+    MigrationRouter,
+    ModernSubscription,
+    Position,
+    PositionAllocationService,
+    PositionMigration,
+    ProcessingResult,
+    Receipt,
+    StateStore,
+    Subscription,
+    WarehouseAllocationService,
+    WarehouseMigration,
+    WarehouseReceipt,
+    allocations_equivalent,
+    build_envelope,
+    extract_declarations,
+    parse_allocation,
+    parse_position,
+    run_narrative,
+)
+
+WarehousePositionMigration = MigrationGateway
+WarehousePositionRouter = MigrationGateway
+PositionAllocationGateway = MigrationGateway
+
+__all__ = [
+    "Allocation",
+    "AllocationLedger",
+    "BinRange",
+    "Conflict",
+    "ConflictRecord",
+    "Delivery",
+    "Envelope",
+    "ExtendedAllocation",
+    "Gateway",
+    "IssueState",
+    "JsonFileStore",
+    "Ledger",
+    "LegacySubscription",
+    "MemoryStore",
+    "MessageMigrationService",
+    "MigrationCoordinator",
+    "MigrationGateway",
+    "MigrationRouter",
+    "ModernSubscription",
+    "Position",
+    "PositionAllocationGateway",
+    "PositionAllocationService",
+    "PositionMigration",
+    "ProcessingResult",
+    "Receipt",
+    "StateStore",
+    "Subscription",
+    "WarehouseAllocationService",
+    "WarehouseMigration",
+    "WarehousePositionMigration",
+    "WarehousePositionRouter",
+    "WarehouseReceipt",
+    "allocations_equivalent",
+    "build_envelope",
+    "extract_declarations",
+    "parse_allocation",
+    "parse_position",
+    "run_narrative",
+]
