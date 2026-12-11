@@ -18,5 +18,10 @@ from huey.api import crontab
 from huey.api import group
 from huey.exceptions import CancelExecution
 from huey.exceptions import RetryTask
+from huey.receipts import ClaimConflict
+from huey.receipts import ClaimNotFound
+from huey.receipts import ClaimRecord
+from huey.receipts import HandoffLedger
+from huey.receipts import TaskReceipt
 from huey.utils import Error
 from huey.utils import SKIPPED

@@ -231,11 +231,16 @@ Huey types
 Huey object
 -----------
 
-.. py:class:: Huey(name='huey', results=True, store_none=False, utc=True, immediate=False, serializer=None, compression=False, use_zlib=False, immediate_use_memory=True, storage_class=None, store_intermediate_errors=True, **storage_kwargs)
+.. py:class:: Huey(name='huey', results=True, store_none=False, utc=True, immediate=False, serializer=None, compression=False, use_zlib=False, immediate_use_memory=True, storage_class=None, store_intermediate_errors=True, store_receipts=True, **storage_kwargs)
 
     :param str name: the name of the task queue, e.g. your application's name.
     :param bool results: whether to store task results.
     :param bool store_none: whether to store ``None`` in the result store.
+    :param bool store_receipts: write a durable completion receipt for each
+        task (default ``True``). Receipts are kept separately from the result
+        store, so they survive result consumption and distinguish a successful
+        ``None`` or empty-list result from a task that has not run. See
+        :ref:`handoff`. Set to ``False`` to disable the extra writes.
     :param bool store_intermediate_errors: when a task fails but has retries
         remaining, store the intermediate exception in the result store and run
         any ``on_error`` handler. When ``False``, the error is withheld until the
@@ -1151,10 +1156,37 @@ Huey object
 
         :returns: the number of key/value pairs in the result store.
 
+    .. py:attribute:: handoff
+
+        The :py:class:`HandoffLedger` for this queue, providing the durable
+        receipt and claim APIs. See :ref:`handoff`.
+
+    .. py:method:: get_receipt(task_id, task_name=None)
+
+        :returns: the :py:class:`TaskReceipt` for the task, or ``None``.
+
+        Unlike reading a result value, the receipt remains readable after the
+        result has been consumed and distinguishes a successful ``None`` or
+        empty-list result from a task that has not run. If several tasks share
+        an id, pass ``task_name`` to disambiguate.
+
+    .. py:method:: task_status(task_id, task_name=None)
+
+        :returns: the durable status string for the task, or ``None`` when no
+            receipt is known.
+
+    .. py:method:: receipts(task_id=None, business_key=None, task_name=None, status=None, result_state=None, limit=None)
+
+        Query durable receipts. See :py:class:`HandoffLedger`.
+
+    .. py:method:: export_handoff(path, **kwargs)
+
+        Write a JSON report of receipts and claims to ``path`` atomically.
+
     .. py:method:: flush()
 
-        Remove all data from the queue, schedule, and result store. This is
-        a destructive operation. Primarily useful for testing.
+        Remove all data from the queue, schedule, result store, receipts and
+        claims. This is a destructive operation. Primarily useful for testing.
 
     .. py:method:: __len__()
 
@@ -2166,6 +2198,91 @@ Result
     :py:class:`Result` raises :py:class:`TaskException`. A chord callback
     receives it in place of the failed sub-task's return value. Import it
     from ``huey``.
+
+Receipts and hand-off
+---------------------
+
+.. py:class:: TaskReceipt(task_id=None, task_name=None, business_key=None, status='pending', result_state=None, has_result=False, result=None, parts=None, parts_count=None, error=None, enqueued_at=None, started_at=None, finished_at=None, attempts=0, notification_state=None, notified_at=None, worker=None, retrying=False, generation=1, metadata=None)
+
+    Durable record describing what actually happened to a task. Unlike a
+    result value, a receipt is not consumed by reading it. ``status`` is one of
+    ``pending``, ``running``, ``complete``, ``error``, ``canceled``,
+    ``revoked``, ``expired``, ``interrupted``, ``timeout``, ``locked`` or
+    ``rate_limited``. For successful tasks, ``result_state`` is one of
+    ``value``, ``parts``, ``empty_list`` or ``none``.
+
+    ``notification_state`` distinguishes ``stored`` (the executor wrote a
+    result, but the completion notification has not been confirmed) from
+    ``confirmed``. A ``stored`` receipt is never interpreted as an empty
+    result.
+
+    .. py:method:: to_dict()
+
+        Return a JSON-serializable representation of the receipt.
+
+    .. py:classmethod:: from_dict(data)
+
+        Rebuild a receipt from :py:meth:`to_dict` output.
+
+.. py:class:: ClaimRecord(task_id=None, task_name=None, owner=None, token=None, status='claimed', claimed_at=None, expires_at=None, confirmed_at=None, delivered=False, delivered_result_state=None, delivered_parts=None, delivered_parts_count=None, released_at=None, recovered_at=None, metadata=None)
+
+    Lease describing which hand-off station currently owns a completed task.
+    ``delivered_parts`` records the parts actually handed over, including an
+    empty list.
+
+.. py:class:: HandoffLedger(huey)
+
+    Local query/claim entry-point for durable receipts, reachable as
+    :py:attr:`Huey.handoff`.
+
+    .. py:method:: receipt(task_id, task_name=None)
+
+        Return the :py:class:`TaskReceipt` for a task, or ``None``. If a task
+        id is shared by more than one task and ``task_name`` is omitted,
+        :py:class:`AmbiguousTaskId` is raised.
+
+    .. py:method:: receipts(task_id=None, business_key=None, task_name=None, status=None, result_state=None, limit=None)
+
+        Return matching receipts, sorted by enqueue time.
+
+    .. py:method:: claim(task_id, owner, ttl=60, task_name=None)
+
+        Claim a completed task for ``owner``. Raises :py:class:`ClaimConflict`
+        if another active owner holds the claim. Claiming never re-enqueues the
+        task.
+
+    .. py:method:: renew(task_id, owner, token, ttl=60, task_name=None)
+
+        Extend an active claim lease.
+
+    .. py:method:: confirm(task_id, token, task_name=None, delivered=True, delivered_parts=None)
+
+        Confirm a hand-off. ``delivered_parts=[]`` records that an empty list
+        was genuinely delivered.
+
+    .. py:method:: release(task_id, token, task_name=None)
+
+        Release a claim without confirming delivery.
+
+    .. py:method:: claims(task_id=None, owner=None, stale_only=False, include_closed=False)
+
+        List claims, optionally restricted to stale (expired) leases.
+
+    .. py:method:: recover(task_id=None)
+
+        Return stale claims together with the completion evidence they refer
+        to. This is read-only: it does not enqueue tasks or reset receipts, so
+        a second station can re-check the real completion and empty parts
+        instead of re-dispatching old work.
+
+    .. py:method:: report(task_id=None, business_key=None, status=None, limit=None, include_claims=True)
+
+        Return a JSON-serializable report with receipts, claims and summary
+        counts.
+
+    .. py:method:: export(path, **kwargs)
+
+        Write :py:meth:`report` output to a JSON file atomically.
 
 Consumer
 --------

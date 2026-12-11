@@ -1741,6 +1741,91 @@ retrieve the result using :py:meth:`Huey.result`:
         return {'status': 'pending'}
     return {'status': 'complete', 'value': value}
 
+.. _handoff:
+
+Durable Completion Receipts and Local Hand-off
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+The result store is destructive and optional: a value is removed when read,
+and a task that returns ``None`` is not stored at all when ``store_none`` is
+``False``. As a result, the absence of a value is ambiguous -- it can mean the
+task is still waiting, completed with no result, or completed with an empty
+list. This matters whenever a receiver (a "hand-off station") must prove what
+was actually delivered.
+
+Huey keeps a durable **receipt** for every task, alongside the result store but
+never consumed by result reads. A receipt records the task's real status, its
+successful result shape (``value``, ``parts``, ``empty_list`` or ``none``), and
+whether a completion notification has been confirmed.
+
+.. code-block:: python
+
+    r = deliver_parts(order_id)
+    task_id = r.id
+
+    # Before execution, or while waiting: not finished.
+    huey.task_status(task_id)        # 'pending'
+
+    # After execution, regardless of store_none:
+    huey.task_status(task_id)        # 'complete'
+    receipt = huey.get_receipt(task_id)
+    receipt.result_state             # 'none', 'empty_list', 'parts', 'value'
+    receipt.parts                    # [] for an empty list, else the list
+
+    # The result value itself is still read through the Result handle:
+    r()                              # may be None; use the receipt for status
+
+Receipts are written for the normal non-empty case too, so existing code that
+reads result values is unaffected. Disable the extra writes with
+``store_receipts=False``.
+
+Late completion notifications
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+With asynchronous result notification (for example Redis ``notify_result``), a
+worker may have stored the result while the receiver's station has not yet
+observed the completion signal. The receipt records ``notification_state`` as
+``stored`` during that window and ``confirmed`` afterwards. A ``stored``
+receipt still reports its real ``result_state``; it is never treated as an
+empty result. Callers must require ``notification_confirmed`` (or wait for it)
+before concluding that nothing was stored.
+
+Claiming a hand-off
+~~~~~~~~~~~~~~~~~~~
+
+A station can claim a completed task, hand over the parts, and confirm. Claims
+are leases: a crashed station leaves a *stale* claim that a second station can
+recover without re-enqueueing the old task.
+
+.. code-block:: python
+
+    claim = huey.handoff.claim(task_id, 'station-a', ttl=60)
+    receipt = huey.handoff.receipt(task_id)
+    deliver(receipt.parts or [])
+
+    # Record exactly what was delivered, including an empty list.
+    huey.handoff.confirm(task_id, claim.token, delivered_parts=[])
+
+    # After a crash, inspect stale claims and their real completion evidence.
+    for item in huey.handoff.recover():
+        item['completed']       # True if the task really finished
+        item['delivered_empty'] # True for a genuine empty-list result
+
+The same operations are available from the command line, which is the local
+hand-off entry-point for a receiver:
+
+.. code-block:: console
+
+    $ huey_handoff my_app.huey show --task-id 6b6f36fc-...
+    $ huey_handoff my_app.huey claim --task-id 6b6f36fc-... --owner station-a
+    $ huey_handoff my_app.huey confirm --task-id 6b6f36fc-... --token ... --parts '[]'
+    $ huey_handoff my_app.huey recover
+    $ huey_handoff my_app.huey report --output handoff.json
+
+Use ``--task-name`` to disambiguate when different tasks reuse the same task
+id (for example, the same business identifier). Historical receipts remain
+re-readable after the task's result has been consumed.
+
 Schedule Shorthand
 ^^^^^^^^^^^^^^^^^^
 

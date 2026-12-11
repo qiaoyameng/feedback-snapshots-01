@@ -43,6 +43,7 @@ class BaseStorage(object):
     """
     blocking = False  # Does dequeue() block until ready, or should we poll?
     priority = True
+    supports_receipts = False  # Durable receipt/claim storage implemented?
 
     def __init__(self, name='huey', **storage_kwargs):
         self.name = name
@@ -296,6 +297,51 @@ class BaseStorage(object):
         """
         raise NotImplementedError
 
+    def put_receipt(self, key, value):
+        """
+        Persist a durable task receipt. Receipts are not consumed by result
+        reads and must survive normal result-store eviction.
+
+        :param bytes key: receipt key
+        :param bytes value: serialized receipt
+        :return: No return value.
+        """
+        raise NotImplementedError
+
+    def get_receipt(self, key):
+        """
+        Non-destructively read a receipt.
+
+        :param bytes key: receipt key
+        :return: serialized receipt or ``EmptyData``.
+        """
+        raise NotImplementedError
+
+    def delete_receipt(self, key):
+        """
+        Delete a receipt, if it exists.
+
+        :param bytes key: receipt key
+        :return: boolean success or failure.
+        """
+        raise NotImplementedError
+
+    def receipt_items(self):
+        """
+        Non-destructively read all receipts.
+
+        :return: Dictionary mapping string keys to serialized receipts.
+        """
+        raise NotImplementedError
+
+    def flush_receipts(self):
+        """
+        Delete all durable receipts and claims.
+
+        :return: No return value.
+        """
+        raise NotImplementedError
+
     def flush_all(self):
         """
         Remove all persistent or semi-persistent data.
@@ -306,9 +352,11 @@ class BaseStorage(object):
         self.flush_schedule()
         self.flush_results()
         self.flush_counters()
+        self.flush_receipts()
 
 
 class BlackHoleStorage(BaseStorage):
+    supports_receipts = True
     def enqueue(self, data, priority=None): pass
     def dequeue(self): pass
     def queue_size(self): return 0
@@ -330,9 +378,15 @@ class BlackHoleStorage(BaseStorage):
     def result_items(self): return {}
     def flush_results(self): pass
     def flush_counters(self): pass
+    def put_receipt(self, key, value): pass
+    def get_receipt(self, key): return EmptyData
+    def delete_receipt(self, key): return False
+    def receipt_items(self): return {}
+    def flush_receipts(self): pass
 
 
 class MemoryStorage(BaseStorage):
+    supports_receipts = True
     def __init__(self, *args, **kwargs):
         super(MemoryStorage, self).__init__(*args, **kwargs)
         self._c = 0  # Counter to ensure FIFO behavior for queue.
@@ -340,6 +394,7 @@ class MemoryStorage(BaseStorage):
         self._results = {}
         self._schedule = []
         self._counters = {}
+        self._receipts = {}
         self._lock = threading.RLock()
 
     def enqueue(self, data, priority=None):
@@ -438,6 +493,26 @@ class MemoryStorage(BaseStorage):
     def flush_counters(self):
         self._counters = {}
 
+    def put_receipt(self, key, value):
+        with self._lock:
+            self._receipts[key] = value
+
+    def get_receipt(self, key):
+        with self._lock:
+            return self._receipts.get(key, EmptyData)
+
+    def delete_receipt(self, key):
+        with self._lock:
+            return self._receipts.pop(key, EmptyData) is not EmptyData
+
+    def receipt_items(self):
+        with self._lock:
+            return dict(self._receipts)
+
+    def flush_receipts(self):
+        with self._lock:
+            self._receipts = {}
+
 
 # A custom lua script to pass to redis that will read tasks from the schedule
 # and atomically pop them from the sorted set and return them. It won't return
@@ -451,7 +526,9 @@ end"""
 
 
 class RedisStorage(BaseStorage):
-    priority = False  # Use PriorityRedisStorage instead. Requires Redis>=5.0.
+    # Use PriorityRedisStorage for priorities. Requires Redis>=5.0.
+    priority = False
+    supports_receipts = True
     redis_client = Redis
 
     def __init__(self, name='huey', blocking=True, read_timeout=1,
@@ -490,6 +567,7 @@ class RedisStorage(BaseStorage):
         self.schedule_key = 'huey.schedule.%s' % self.name
         self.result_key = 'huey.results.%s' % self.name
         self.counter_key = 'huey.counters.%s' % self.name
+        self.receipt_key = 'huey.receipts.%s' % self.name
         self.notify_prefix = 'huey.notify.%s.' % self.name
         self.notify_result = notify_result
         self.notify_result_ttl = notify_result_ttl
@@ -655,6 +733,27 @@ class RedisStorage(BaseStorage):
     def flush_counters(self):
         self.conn.delete(self.counter_key)
 
+    def put_receipt(self, key, value):
+        self.conn.hset(self.receipt_key, key, value)
+
+    def get_receipt(self, key):
+        val = self.conn.hget(self.receipt_key, key)
+        return EmptyData if val is None else val
+
+    def delete_receipt(self, key):
+        return self.conn.hdel(self.receipt_key, key) != 0
+
+    def receipt_items(self):
+        accum = {}
+        for key, value in self.conn.hgetall(self.receipt_key).items():
+            if isinstance(key, bytes):
+                key = key.decode('utf8')
+            accum[key] = value
+        return accum
+
+    def flush_receipts(self):
+        self.conn.delete(self.receipt_key)
+
 
 class RedisExpireStorage(RedisStorage):
     # Redis storage subclass that adds expiration to task result values. Since
@@ -741,6 +840,9 @@ class RedisExpireStorage(RedisStorage):
         keys = list(self._counter_keys())
         if keys:
             self.conn.delete(*keys)
+
+    def flush_receipts(self):
+        self.conn.delete(self.receipt_key)
 
 
 class RedisPriorityQueue(object):
@@ -849,6 +951,7 @@ class BaseSqlStorage(BaseStorage):
 
 
 class SqliteStorage(BaseSqlStorage):
+    supports_receipts = True
     begin_sql = 'begin exclusive'
     integrity_error = getattr(sqlite3, 'IntegrityError', None)
     operational_error = getattr(sqlite3, 'OperationalError', None)
@@ -870,8 +973,12 @@ class SqliteStorage(BaseSqlStorage):
                      'queue text not null, key text not null, '
                      'value integer not null default 0, '
                      'primary key(queue, key))')
+    table_receipt = ('create table if not exists receipt ('
+                     'queue text not null, key text not null, '
+                     'value blob not null, '
+                     'primary key(queue, key))')
     ddl = [table_kv, table_sched, index_sched, table_task, index_task,
-           table_counter, drop_index_task]
+           table_counter, table_receipt, drop_index_task]
 
     def __init__(self, name='huey', filename='huey.db', cache_mb=8,
                  fsync=None, journal_mode='wal', timeout=5, strict_fifo=False,
@@ -1076,6 +1183,30 @@ class SqliteStorage(BaseSqlStorage):
     def flush_counters(self):
         self.sql('delete from counter where queue=?', (self.name,), True)
 
+    def put_receipt(self, key, value):
+        self.sql('insert or replace into receipt (queue, key, value) '
+                 'values (?, ?, ?)',
+                 (self.name, key, self.to_blob(value)), True)
+
+    def get_receipt(self, key):
+        res = self.sql('select value from receipt where queue = ? and key = ?',
+                       (self.name, key), results=True)
+        return res[0][0] if res else EmptyData
+
+    def delete_receipt(self, key):
+        with self.db(commit=True) as curs:
+            curs.execute('delete from receipt where queue = ? and key = ?',
+                         (self.name, key))
+            return curs.rowcount != 0
+
+    def receipt_items(self):
+        res = self.sql('select key, value from receipt where queue = ?',
+                       (self.name,), results=True)
+        return dict((k, v) for k, v in res)
+
+    def flush_receipts(self):
+        self.sql('delete from receipt where queue = ?', (self.name,), True)
+
 
 class CySqliteStorage(SqliteStorage):
     def __init__(self, name='huey', filename='huey.db', pragmas=None,
@@ -1112,6 +1243,7 @@ class CySqliteStorage(SqliteStorage):
 
 
 class PostgresStorage(BaseSqlStorage):
+    supports_receipts = True
     def __init__(self, name='huey', dsn=None, connection=None, blocking=True,
                  read_timeout=1, table_prefix='huey', create_tables=True,
                  **connection_params):
@@ -1131,6 +1263,7 @@ class PostgresStorage(BaseSqlStorage):
         self.table_schedule = prefix + '_schedule'
         self.table_task = prefix + '_task'
         self.table_counter = prefix + '_counter'
+        self.table_receipt = prefix + '_receipt'
 
         # Postgres channel names longer than 63 bytes raise "channel name
         # too long" from pg_notify(), which would break every enqueue.
@@ -1162,7 +1295,11 @@ class PostgresStorage(BaseSqlStorage):
 
             'create table if not exists {p}_counter ('
             'queue text not null, key text not null, '
-            'value bigint not null default 0, primary key(queue, key))')]
+            'value bigint not null default 0, primary key(queue, key))',
+
+            'create table if not exists {p}_receipt ('
+            'queue text not null, key text not null, value bytea not null, '
+            'primary key(queue, key))')]
 
         # Per-thread LISTEN conns, left to GC. Fork-safe, as psycopg only
         # sends Terminate from the process that created the conn.
@@ -1376,8 +1513,37 @@ class PostgresStorage(BaseSqlStorage):
         self.sql('delete from {} where queue = %s'.format(
             self.table_counter), (self.name,))
 
+    def put_receipt(self, key, value):
+        self.sql('insert into {} (queue, key, value) values (%s, %s, %s) '
+                 'on conflict (queue, key) do update set '
+                 'value = excluded.value'.format(self.table_receipt),
+                 (self.name, self._key(key), value))
+
+    def get_receipt(self, key):
+        res = self.sql('select value from {} where queue = %s and '
+                       'key = %s'.format(self.table_receipt),
+                       (self.name, self._key(key)), results=True)
+        return bytes(res[0][0]) if res else EmptyData
+
+    def delete_receipt(self, key):
+        with self.db() as curs:
+            curs.execute('delete from {} where queue = %s and key = %s'
+                         .format(self.table_receipt),
+                         (self.name, self._key(key)))
+            return curs.rowcount != 0
+
+    def receipt_items(self):
+        res = self.sql('select key, value from {} where queue = %s'.format(
+            self.table_receipt), (self.name,), results=True)
+        return dict((k, bytes(v)) for k, v in res)
+
+    def flush_receipts(self):
+        self.sql('delete from {} where queue = %s'.format(
+            self.table_receipt), (self.name,))
+
 
 class FileStorage(BaseStorage):
+    supports_receipts = True
     """
     Simple file-system storage implementation.
 
@@ -1401,6 +1567,7 @@ class FileStorage(BaseStorage):
         self.schedule_path = os.path.join(self.path, 'schedule')
         self.result_path = os.path.join(self.path, 'results')
         self.counter_path = os.path.join(self.path, 'counters')
+        self.receipt_path = os.path.join(self.path, 'receipts')
         self.levels = levels
 
         if use_thread_lock:
@@ -1651,3 +1818,57 @@ class FileStorage(BaseStorage):
 
     def flush_counters(self):
         self._flush_dir(self.counter_path)
+
+    def receipt_path_for_key(self, key):
+        if isinstance(key, str):
+            key = key.encode('utf8')
+        checksum = hashlib.md5(key).hexdigest()
+        return os.path.join(self.receipt_path, checksum)
+
+    def put_receipt(self, key, value):
+        if isinstance(key, str):
+            key = key.encode('utf8')
+        filename = self.receipt_path_for_key(key)
+        with self.lock:
+            if not os.path.exists(self.receipt_path):
+                os.makedirs(self.receipt_path)
+            tmp = filename + '.tmp'
+            with open(tmp, 'wb') as fh:
+                fh.write(struct.pack('>I', len(key)))
+                fh.write(key)
+                fh.write(value)
+            os.replace(tmp, filename)
+
+    def get_receipt(self, key):
+        filename = self.receipt_path_for_key(key)
+        if not os.path.exists(filename):
+            return EmptyData
+        with open(filename, 'rb') as fh:
+            _, value = self._unpack_result(fh.read())
+        return value if value is not None else EmptyData
+
+    def delete_receipt(self, key):
+        filename = self.receipt_path_for_key(key)
+        with self.lock:
+            if not os.path.exists(filename):
+                return False
+            os.unlink(filename)
+            return True
+
+    def _receipt_files(self):
+        for root, _, filenames in os.walk(self.receipt_path):
+            for filename in filenames:
+                if not filename.endswith('.tmp'):
+                    yield os.path.join(root, filename)
+
+    def receipt_items(self):
+        accum = {}
+        for path in self._receipt_files():
+            with open(path, 'rb') as fh:
+                key, value = self._unpack_result(fh.read())
+            if key is not None:
+                accum[key.decode('utf8')] = value
+        return accum
+
+    def flush_receipts(self):
+        self._flush_dir(self.receipt_path)

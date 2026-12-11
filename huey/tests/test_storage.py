@@ -234,6 +234,33 @@ class StorageTests(object):
         self.assertEqual(self.s.pop_data('k1'), b'test')
         self.assertEqual(self.s.incr('k1'), 4)
 
+    def test_receipt_store(self):
+        # Receipts are durable and are not consumed by reading them.
+        self.s.put_receipt('receipt:t1', b'r1')
+        self.s.put_receipt('claim:t1', b'c1')
+        self.assertEqual(self.s.get_receipt('receipt:t1'), b'r1')
+        self.assertEqual(self.s.get_receipt('receipt:t1'), b'r1')
+        self.assertTrue(self.s.get_receipt('missing') is EmptyData)
+
+        items = self.s.receipt_items()
+        self.assertEqual(items, {'receipt:t1': b'r1', 'claim:t1': b'c1'})
+
+        # Overwrites replace the prior value.
+        self.s.put_receipt('receipt:t1', b'r2')
+        self.assertEqual(self.s.get_receipt('receipt:t1'), b'r2')
+
+        self.assertTrue(self.s.delete_receipt('receipt:t1'))
+        self.assertFalse(self.s.delete_receipt('receipt:t1'))
+        self.assertTrue(self.s.get_receipt('receipt:t1') is EmptyData)
+
+        # Receipts are independent from the result store.
+        self.s.flush_results()
+        self.assertEqual(self.s.get_receipt('claim:t1'), b'c1')
+
+        self.s.flush_receipts()
+        self.assertEqual(self.s.receipt_items(), {})
+        self.assertTrue(self.s.get_receipt('claim:t1') is EmptyData)
+
     @slow_test()
     def test_consumer_integration(self):
         @self.huey.task()

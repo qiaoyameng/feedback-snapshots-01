@@ -371,3 +371,18 @@ Signals
 -------
 
 The consumer will emit certain :ref:`signals` as it executes tasks.
+
+Hand-off station
+----------------
+
+Alongside the consumer, ``huey_handoff`` provides a local entry-point for a
+receiver to query durable task receipts and claim/confirm deliveries. It
+connects to the same storage backend as the consumer:
+
+.. code-block:: console
+
+    $ huey_handoff my_app.huey show --task-id 6b6f36fc-...
+    $ huey_handoff my_app.huey recover
+    $ huey_handoff my_app.huey report --output handoff.json
+
+See :ref:`handoff` for the full workflow.

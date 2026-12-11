@@ -26,6 +26,30 @@ from huey.exceptions import TaskException
 from huey.exceptions import TaskLockedException
 from huey.exceptions import TaskTimeout
 from huey.registry import Registry
+from huey.receipts import AmbiguousTaskId
+from huey.receipts import ClaimConflict
+from huey.receipts import ClaimNotFound
+from huey.receipts import ClaimRecord
+from huey.receipts import CLAIM_CLAIMED
+from huey.receipts import CLAIM_CONFIRMED
+from huey.receipts import CLAIM_RELEASED
+from huey.receipts import classify_result
+from huey.receipts import HandoffLedger
+from huey.receipts import NOTIFY_CONFIRMED
+from huey.receipts import NOTIFY_STORED
+from huey.receipts import RESULT_NONE
+from huey.receipts import STATUS_CANCELED
+from huey.receipts import STATUS_COMPLETE
+from huey.receipts import STATUS_ERROR
+from huey.receipts import STATUS_EXPIRED
+from huey.receipts import STATUS_INTERRUPTED
+from huey.receipts import STATUS_LOCKED
+from huey.receipts import STATUS_PENDING
+from huey.receipts import STATUS_RATE_LIMITED
+from huey.receipts import STATUS_REVOKED
+from huey.receipts import STATUS_RUNNING
+from huey.receipts import STATUS_TIMEOUT
+from huey.receipts import TaskReceipt
 from huey.serializer import Serializer
 from huey.storage import BlackHoleStorage
 from huey.storage import CySqliteStorage
@@ -95,12 +119,14 @@ class Huey(object):
     def __init__(self, name='huey', results=True, store_none=False, utc=True,
                  immediate=False, serializer=None, compression=False,
                  use_zlib=False, immediate_use_memory=True, storage_class=None,
-                 store_intermediate_errors=True, **storage_kwargs):
+                 store_intermediate_errors=True, store_receipts=True,
+                 **storage_kwargs):
 
         self.name = name
         self.results = results
         self.store_none = store_none
         self.store_intermediate_errors = store_intermediate_errors
+        self.store_receipts = store_receipts
         self.utc = utc
         self._immediate = immediate
         self.immediate_use_memory = immediate_use_memory
@@ -126,6 +152,13 @@ class Huey(object):
         self._signal = S.Signal()
         self._tasks_in_flight = set()
         self._timeout_handler = None  # This is consumer-specific.
+        self._receipt_ledger = HandoffLedger(self)
+        if self.store_receipts and not getattr(
+                self.storage, 'supports_receipts', False):
+            warnings.warn('storage backend %r does not support durable '
+                          'receipts; pass store_receipts=False to silence '
+                          'this warning.' % type(self.storage).__name__)
+            self.store_receipts = False
 
     def get_task_wrapper_class(self):
         return TaskWrapper
@@ -311,6 +344,9 @@ class Huey(object):
         if task.expires:
             task.resolve_expires(self.utc)
 
+        if not isinstance(task, PeriodicTask):
+            self._receipt_enqueued(task)
+
         self._emit(S.SIGNAL_ENQUEUED, task)
 
         if self._immediate:
@@ -419,22 +455,32 @@ class Huey(object):
         elif self.is_revoked(task, timestamp, False):
             logger.warning('Task %s was revoked, not executing', task)
             self._emit(S.SIGNAL_REVOKED, task)
+            if not isinstance(task, PeriodicTask):
+                self._receipt_finished(task, STATUS_REVOKED)
             self._abort_chord_member(task, SKIPPED)
         elif task.expires_resolved and task.expires_resolved < timestamp:
             logger.info('Task %s expired, not executing.', task)
             self._emit(S.SIGNAL_EXPIRED, task)
+            if not isinstance(task, PeriodicTask):
+                self._receipt_finished(task, STATUS_EXPIRED)
             self._abort_chord_member(task, SKIPPED)
         else:
             logger.info('Executing %s', task)
             self._emit(S.SIGNAL_EXECUTING, task)
+            if not isinstance(task, PeriodicTask):
+                self._receipt_started(task)
             return self._execute(task, timestamp)
 
     def _execute(self, task, timestamp):
+        track = not isinstance(task, PeriodicTask)
+        store = self.results and track
+
         if self._pre_execute:
             try:
                 self._run_pre_execute(task)
             except CancelExecution:
                 self._emit(S.SIGNAL_CANCELED, task)
+                self._receipt_finished(task, STATUS_CANCELED)
                 self._abort_chord_member(task, SKIPPED)
                 return
 
@@ -442,6 +488,7 @@ class Huey(object):
         exception = None
         retry_eta = None
         task_value = None
+        signal_status = None
 
         if task.timeout:
             task._deadline = start + task.timeout
@@ -459,6 +506,7 @@ class Huey(object):
             logger.warning('Task %s timed out after %ss.', task.id,
                            task.timeout)
             exception = exc
+            signal_status = STATUS_TIMEOUT
             self._emit(S.SIGNAL_TIMEOUT, task)
         except RateLimitExceeded as exc:
             delay = task.retry_delay or exc.delay
@@ -471,10 +519,12 @@ class Huey(object):
             else:
                 logger.info('Task %s rate-limited on "%s"', task.id, exc.key)
             exception = exc
+            signal_status = STATUS_RATE_LIMITED
             self._emit(S.SIGNAL_RATE_LIMITED, task)
         except TaskLockedException as exc:
             logger.warning('Task %s not run, %s.', task.id, exc)
             exception = exc
+            signal_status = STATUS_LOCKED
             self._emit(S.SIGNAL_LOCKED, task)
         except RetryTask as exc:
             logger.info('Task %s raised RetryTask, retrying.', task.id)
@@ -492,13 +542,16 @@ class Huey(object):
             logger.warning('Task %s raised CancelExecution %s.', task.id, msg)
             self._emit(S.SIGNAL_CANCELED, task)
             exception = exc
+            signal_status = STATUS_CANCELED
         except KeyboardInterrupt:
             logger.warning('Received exit signal, %s did not finish.', task.id)
             self._emit(S.SIGNAL_INTERRUPTED, task)
+            self._receipt_finished(task, STATUS_INTERRUPTED)
             return
         except Exception as exc:
             logger.exception('Unhandled exception in task %s.', task.id)
             exception = exc
+            signal_status = STATUS_ERROR
             self._emit(S.SIGNAL_ERROR, task, exc)
         else:
             logger.info('%s executed in %0.3fs', task, duration)
@@ -508,12 +561,21 @@ class Huey(object):
         if not isinstance(task, PeriodicTask):
             self.delete(task.revoke_id)
 
-        store = self.results and not isinstance(task, PeriodicTask)
         if exception is None:
-            if store and (task_value is not None or self.store_none):
+            notification_state = None
+            stored = bool(task_value is not None or self.store_none)
+            if store and stored:
                 self.put_result(task.id, task_value)
+                notification_state = NOTIFY_STORED
+            if track:
+                self._receipt_finished(
+                    task, STATUS_COMPLETE, value=task_value,
+                    notification_state=notification_state,
+                    value_stored=stored)
             self._run_post_execute(task, task_value, exception)
             self._emit(S.SIGNAL_COMPLETE, task)
+            if track:
+                self._confirm_receipt_notification(task)
             if task.on_complete:
                 task.on_complete.extend_data(task_value)
                 self.enqueue(task.on_complete)
@@ -523,25 +585,53 @@ class Huey(object):
             final = not task.retries
             surface = final or (self.store_intermediate_errors and
                                 not isinstance(exception, RETRYING_EXCEPTIONS))
+            error = None
             if surface:
                 error = Error(self.build_error_result(task, exception))
                 next_task = task if store else None
                 while next_task is not None:
                     self.put_result(next_task.id, error)
                     next_task = next_task.on_complete if final else None
-            self._run_post_execute(task, task_value, exception)
             if surface and task.on_error:
                 # Copy, as on_error is shared across retries.
                 handler = copy.copy(task.on_error)
                 handler.extend_data(exception)
                 self.enqueue(handler)
             if final:
+                self._receipt_finished(
+                    task, signal_status or STATUS_ERROR,
+                    error=getattr(error, 'metadata', None))
+                self._run_post_execute(task, task_value, exception)
                 self._abort_chord_member(task, error)
             else:
+                self._update_receipt(task, retrying=True)
+                self._run_post_execute(task, task_value, exception)
                 self._emit(S.SIGNAL_RETRYING, task)
                 self._requeue_task(task, self._get_timestamp(), retry_eta)
+                # Re-enqueueing resets the receipt to pending; a task with
+                # retries remaining is not a terminal outcome.
+                receipt = self._load_receipt(self._receipt_key_for(task))
+                if receipt is not None:
+                    receipt.status = STATUS_RUNNING
+                    receipt.retrying = True
+                    self._save_receipt(task, receipt)
 
         return task_value
+
+    def _confirm_receipt_notification(self, task):
+        """
+        Mark the completion notification as confirmed.
+
+        A late completion notification is explicitly *not* treated as an empty
+        result: until this point the receipt is in the ``stored`` state, which
+        callers must read as "completion in progress", never as "no value".
+        """
+        receipt = self._load_receipt(self._receipt_key_for(task))
+        if receipt is None or receipt.status != STATUS_COMPLETE:
+            return
+        receipt.notification_state = NOTIFY_CONFIRMED
+        receipt.notified_at = self._timestamp_iso()
+        self._save_receipt(task, receipt)
 
     def _abort_chord_member(self, task, value):
         # The rest of the pipeline won't run, so report to its chord here.
@@ -745,6 +835,324 @@ class Huey(object):
     def result_count(self):
         return self.storage.result_store_size()
 
+    # -- durable receipts / hand-off --------------------------------------
+    @property
+    def handoff(self):
+        """Local query/claim entry-point for durable task receipts."""
+        return self._receipt_ledger
+
+    handoff_ledger = handoff
+
+    def receipt_key(self, task_id, task_name=None):
+        if task_name:
+            return 'receipt:%s:%s' % (task_name, task_id)
+        return 'receipt:%s' % task_id
+
+    def _receipt_key_for(self, task):
+        return self.receipt_key(task.id, getattr(task, 'name', None))
+
+    def _legacy_receipt_key(self, task_id):
+        return self.receipt_key(task_id)
+
+    def _load_receipt(self, key):
+        data = self.storage.get_receipt(key)
+        if data is EmptyData:
+            return None
+        try:
+            payload = self.serializer.deserialize(data)
+        except Exception:
+            logger.exception('Unable to deserialize receipt %s.', key)
+            return None
+        if isinstance(payload, TaskReceipt):
+            return payload
+        return TaskReceipt.from_dict(payload)
+
+    def _save_receipt(self, task, receipt):
+        if not self.store_receipts:
+            return
+        key = self.receipt_key(receipt.task_id,
+                               getattr(task, 'name', None) or
+                               receipt.task_name)
+        receipt.task_name = getattr(task, 'name', None) or receipt.task_name
+        self.storage.put_receipt(key, self.serializer.serialize(receipt))
+
+    def _get_receipt_record(self, task_id, task_name=None):
+        if task_name is not None:
+            return self._load_receipt(self.receipt_key(task_id, task_name))
+        receipt = self._load_receipt(self._legacy_receipt_key(task_id))
+        if receipt is not None and receipt.task_name is None:
+            return receipt
+        matches = self._iter_receipts(task_id=task_id)
+        if len(matches) == 1:
+            return matches[0]
+        if len(matches) > 1:
+            raise AmbiguousTaskId(task_id, matches)
+        return receipt
+
+    def _iter_receipts(self, task_id=None):
+        try:
+            items = self.storage.receipt_items()
+        except NotImplementedError:
+            return []
+        receipts = []
+        for key, value in items.items():
+            if isinstance(key, bytes):
+                key = key.decode('utf8')
+            if not key.startswith('receipt:'):
+                continue
+            if task_id is not None and task_id not in key:
+                continue
+            try:
+                receipt = TaskReceipt.from_dict(
+                    self.serializer.deserialize(value))
+            except Exception:
+                logger.exception('Unable to deserialize receipt %s.', key)
+                continue
+            receipts.append(receipt)
+        if task_id is not None:
+            receipts = [r for r in receipts if r.task_id == task_id]
+        return receipts
+
+    def get_receipt(self, task_id, task_name=None):
+        """
+        Return the durable :class:`TaskReceipt` for a task, or ``None``.
+        """
+        return self._get_receipt_record(task_id, task_name=task_name)
+
+    def receipts(self, **kwargs):
+        return self._receipt_ledger.receipts(**kwargs)
+
+    def task_status(self, task_id, task_name=None):
+        """
+        Return the durable status string for a task, or ``None`` if unknown.
+
+        Unlike reading a result value, this never returns ``None`` to mean
+        "not finished": pending, successful-with-no-result and empty-list
+        completions each report a distinct value.
+        """
+        receipt = self._get_receipt_record(task_id, task_name=task_name)
+        return receipt.status if receipt is not None else None
+
+    def _update_receipt(self, task, **fields):
+        if not self.store_receipts:
+            return None
+        receipt = self._load_receipt(self._receipt_key_for(task))
+        if receipt is None:
+            receipt = TaskReceipt(task.id, task.name)
+        for key, value in fields.items():
+            setattr(receipt, key, value)
+        self._save_receipt(task, receipt)
+        return receipt
+
+    def _receipt_enqueued(self, task):
+        if not self.store_receipts:
+            return
+        receipt = self._load_receipt(self._receipt_key_for(task))
+        if receipt is None:
+            receipt = TaskReceipt(task.id, task.name,
+                                  business_key=getattr(task, 'handoff_key',
+                                                       None),
+                                  status=STATUS_PENDING,
+                                  enqueued_at=self._timestamp_iso())
+        else:
+            receipt.status = STATUS_PENDING
+            receipt.finished_at = None
+            receipt.retrying = False
+            receipt.result_state = None
+            receipt.result = None
+            receipt.parts = None
+            receipt.parts_count = None
+            receipt.has_result = False
+            receipt.error = None
+            receipt.notification_state = None
+            receipt.notified_at = None
+        self._save_receipt(task, receipt)
+
+    def _receipt_started(self, task, attempt=1):
+        if not self.store_receipts:
+            return
+        receipt = self._load_receipt(self._receipt_key_for(task))
+        if receipt is None:
+            receipt = TaskReceipt(task.id, task.name,
+                                  business_key=getattr(task, 'handoff_key',
+                                                       None),
+                                  enqueued_at=self._timestamp_iso())
+        receipt.status = STATUS_RUNNING
+        receipt.started_at = receipt.started_at or self._timestamp_iso()
+        receipt.retrying = False
+        receipt.attempts = max(receipt.attempts, attempt)
+        self._save_receipt(task, receipt)
+
+    def _receipt_finished(self, task, status, value=None, error=None,
+                          notification_state=None, value_stored=None):
+        if not self.store_receipts:
+            return None
+        receipt = self._load_receipt(self._receipt_key_for(task))
+        if receipt is None:
+            receipt = TaskReceipt(task.id, task.name,
+                                  business_key=getattr(task, 'handoff_key',
+                                                       None),
+                                  enqueued_at=self._timestamp_iso())
+        receipt.status = status
+        receipt.finished_at = self._timestamp_iso()
+        receipt.retrying = False
+        if status == STATUS_COMPLETE:
+            result_state, parts, parts_count = classify_result(value)
+            receipt.result_state = result_state
+            receipt.has_result = (value_stored
+                                  if value_stored is not None
+                                  else result_state != RESULT_NONE)
+            receipt.parts = parts
+            receipt.parts_count = parts_count
+            receipt.result = value if result_state not in (
+                RESULT_NONE, 'empty_list') else None
+            if result_state == RESULT_NONE:
+                receipt.result = None
+            receipt.error = None
+        else:
+            receipt.error = error
+        if notification_state is not None:
+            receipt.notification_state = notification_state
+            receipt.notified_at = self._timestamp_iso()
+        self._save_receipt(task, receipt)
+        return receipt
+
+    def _timestamp_iso(self):
+        return self._get_timestamp().isoformat()
+
+    def handoff_report(self, **kwargs):
+        return self._receipt_ledger.report(**kwargs)
+
+    def export_handoff(self, path, **kwargs):
+        return self._receipt_ledger.export(path, **kwargs)
+
+    # -- claims -----------------------------------------------------------
+    def _find_claim(self, task_id, task_name=None):
+        owner = self._claim_key(task_id, task_name)
+        data = self.storage.get_receipt(owner)
+        if data is not EmptyData:
+            try:
+                return ClaimRecord.from_dict(self.serializer.deserialize(data))
+            except Exception:
+                logger.exception('Unable to deserialize claim %s.', owner)
+                return None
+        if task_name is None:
+            # Key is task-name-qualified; fall back to scanning by task id.
+            matches = [c for c in self._iter_claims(task_id=task_id)
+                       if c.task_name is not None]
+            if len(matches) == 1:
+                return matches[0]
+            if len(matches) > 1:
+                raise AmbiguousTaskId(
+                    task_id,
+                    [self._get_receipt_record(task_id, task_name=c.task_name)
+                     for c in matches])
+        return None
+
+    def _claim_key(self, task_id, task_name=None):
+        if task_name:
+            return 'claim:%s:%s' % (task_name, task_id)
+        return 'claim:%s' % task_id
+
+    def _save_claim(self, task, claim):
+        if not self.store_receipts:
+            return
+        self.storage.put_receipt(
+            self._claim_key(claim.task_id, claim.task_name),
+            self.serializer.serialize(claim))
+
+    def _iter_claims(self, task_id=None):
+        try:
+            items = self.storage.receipt_items()
+        except NotImplementedError:
+            return []
+        claims = []
+        for key, value in items.items():
+            if isinstance(key, bytes):
+                key = key.decode('utf8')
+            if not key.startswith('claim:'):
+                continue
+            try:
+                claim = ClaimRecord.from_dict(self.serializer.deserialize(value))
+            except Exception:
+                logger.exception('Unable to deserialize claim %s.', key)
+                continue
+            if task_id is not None and claim.task_id != task_id:
+                continue
+            claims.append(claim)
+        return claims
+
+    def _resolve_receipt_or_fail(self, task_id, task_name=None):
+        receipt = self._get_receipt_record(task_id, task_name=task_name)
+        if receipt is None:
+            raise ClaimNotFound('no receipt for task %r' % task_id)
+        return receipt
+
+    def _claim_receipt(self, task_id, owner, ttl=60, task_name=None):
+        receipt = self._resolve_receipt_or_fail(task_id, task_name)
+        claim = self._find_claim(task_id, receipt.task_name)
+        if claim is not None and claim.active and claim.owner != owner:
+            raise ClaimConflict('task %r is claimed by %s until %s' % (
+                task_id, claim.owner, claim.expires_at))
+        now = self._get_timestamp()
+        expires = now + datetime.timedelta(seconds=ttl)
+        claim = ClaimRecord(
+            task_id=task_id,
+            task_name=receipt.task_name,
+            owner=owner,
+            status=CLAIM_CLAIMED,
+            claimed_at=now.isoformat(),
+            expires_at=expires.isoformat())
+        self._save_claim(None, claim)
+        return claim
+
+    def _renew_claim(self, task_id, owner, token, ttl=60, task_name=None):
+        claim = self._find_claim(task_id, task_name)
+        if claim is None or claim.token != token or claim.owner != owner:
+            raise ClaimNotFound('claim token not found for task %r' % task_id)
+        now = self._get_timestamp()
+        claim.expires_at = (now + datetime.timedelta(seconds=ttl)).isoformat()
+        claim.status = CLAIM_CLAIMED
+        self._save_claim(None, claim)
+        return claim
+
+    def _confirm_claim(self, task_id, token, task_name=None, delivered=True,
+                       delivered_parts=None):
+        claim = self._find_claim(task_id, task_name)
+        if claim is None or claim.token != token:
+            raise ClaimNotFound('claim token not found for task %r' % task_id)
+        receipt = self._get_receipt_record(task_id,
+                                           task_name=claim.task_name)
+        if receipt is not None:
+            claim.delivered_result_state = receipt.result_state
+            if delivered_parts is not None:
+                claim.delivered_parts = list(delivered_parts)
+                claim.delivered_parts_count = len(delivered_parts)
+                claim.delivered_result_state = (
+                    'empty_list' if not delivered_parts else 'parts')
+            elif receipt.is_empty:
+                claim.delivered_parts = []
+                claim.delivered_parts_count = 0
+            else:
+                claim.delivered_parts_count = receipt.parts_count
+        claim.delivered = bool(delivered)
+        claim.status = CLAIM_CONFIRMED
+        claim.confirmed_at = self._get_timestamp().isoformat()
+        self._save_claim(None, claim)
+        return claim
+
+    def _release_claim(self, task_id, token, task_name=None):
+        claim = self._find_claim(task_id, task_name)
+        if claim is None or claim.token != token:
+            raise ClaimNotFound('claim token not found for task %r' % task_id)
+        claim.status = CLAIM_RELEASED
+        claim.released_at = self._get_timestamp().isoformat()
+        self._save_claim(None, claim)
+        return claim
+
+    def _complete_claim(self, task_id, task_name=None):
+        self.storage.delete_receipt(self._claim_key(task_id, task_name))
+
     def __bool__(self):
         return True
 
@@ -803,12 +1211,14 @@ class Task(object):
     def __init__(self, args=None, kwargs=None, id=None, eta=None, retries=None,
                  retry_delay=None, priority=None, expires=None,
                  on_complete=None, on_error=None, expires_resolved=None,
-                 timeout=None, chord_config=None, retry_backoff=None):
+                 timeout=None, chord_config=None, retry_backoff=None,
+                 handoff_key=None):
         self.name = type(self).__name__
         self.args = () if args is None else args
         self.kwargs = {} if kwargs is None else kwargs
         self.id = id or self.create_id()
         self.revoke_id = 'r:%s' % self.id
+        self.handoff_key = handoff_key
         self.eta = eta
         self.retries = retries if retries is not None else self.default_retries
         self.retry_delay = retry_delay if retry_delay is not None else \
@@ -998,7 +1408,8 @@ class TaskWrapper(object):
 
     def schedule(self, args=None, kwargs=None, eta=None, delay=None,
                  priority=None, retries=None, retry_delay=None,
-                 retry_backoff=None, expires=None, timeout=None, id=None):
+                 retry_backoff=None, expires=None, timeout=None, id=None,
+                 handoff_key=None):
         if eta is None and delay is None:
             if isinstance(args, (int, float)):
                 delay = args
@@ -1024,7 +1435,8 @@ class TaskWrapper(object):
             retry_backoff=retry_backoff,
             priority=priority,
             expires=expires,
-            timeout=timeout)
+            timeout=timeout,
+            handoff_key=handoff_key)
         return self.huey.enqueue(task)
 
     def _apply(self, it):
@@ -1057,7 +1469,8 @@ class TaskWrapper(object):
                                retry_backoff=kwargs.pop('retry_backoff', None),
                                priority=kwargs.pop('priority', None),
                                expires=kwargs.pop('expires', None),
-                               timeout=kwargs.pop('timeout', None))
+                               timeout=kwargs.pop('timeout', None),
+                               handoff_key=kwargs.pop('handoff_key', None))
 
 
 class TaskLock(object):
@@ -1217,6 +1630,25 @@ class Result(object):
     @property
     def id(self):
         return self.task.id
+
+    @property
+    def receipt(self):
+        """
+        The durable :class:`TaskReceipt` for this task (or ``None``).
+
+        Unlike :py:meth:`get`, a receipt remains readable after the result
+        value has been consumed, and distinguishes a successful ``None`` or
+        empty-list result from a task that has not run yet.
+        """
+        return self.huey.get_receipt(self.id,
+                                     task_name=getattr(self.task, 'name',
+                                                       None))
+
+    @property
+    def status(self):
+        """Durable status string, or ``None`` when no receipt is known."""
+        receipt = self.receipt
+        return receipt.status if receipt is not None else None
 
     def __call__(self, *args, **kwargs):
         return self.get(*args, **kwargs)

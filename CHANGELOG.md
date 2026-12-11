@@ -3,6 +3,13 @@ Changelog
 
 ## Master
 
+* Add durable task completion receipts (`store_receipts=True`) and a local
+  hand-off entry-point (`huey.handoff`, plus the `huey_handoff` command)
+  for querying real task status, claiming/confirming deliveries, recovering
+  stale claims, and distinguishing a successful `None`, an empty-list result,
+  and a not-yet-run task even when `store_none` is disabled. See the
+  "Durable Completion Receipts and Local Hand-off" guide section.
+
 [View commits](https://github.com/coleifer/huey/compare/3.5.4...master)
 
 ## 3.5.4

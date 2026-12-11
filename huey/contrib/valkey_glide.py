@@ -41,6 +41,7 @@ class ValkeyGlideStorage(RedisStorage):
         self.schedule_key = 'huey.schedule.%s' % self.name
         self.result_key = 'huey.results.%s' % self.name
         self.counter_key = 'huey.counters.%s' % self.name
+        self.receipt_key = 'huey.receipts.%s' % self.name
         # Glide can't block, so results are polled.
         self.notify_prefix = 'huey.notify.%s.' % self.name
         self.notify_result = False
@@ -116,6 +117,26 @@ class ValkeyGlideStorage(RedisStorage):
 
     def flush_results(self):
         self.conn.delete([self.result_key])
+
+    def put_receipt(self, key, value):
+        self.conn.hset(self.receipt_key, {key: value})
+
+    def get_receipt(self, key):
+        tx = Transaction()
+        tx.hexists(self.receipt_key, key)
+        tx.hget(self.receipt_key, key)
+        exists, val = getattr(self.conn, 'exec')(tx, False)
+        return EmptyData if not exists else val
+
+    def delete_receipt(self, key):
+        return self.conn.hdel(self.receipt_key, [key]) != 0
+
+    def receipt_items(self):
+        data = self.conn.hgetall(self.receipt_key)
+        return {k: v for k, v in data.items()}
+
+    def flush_receipts(self):
+        self.conn.delete([self.receipt_key])
 
     def delete_counter(self, key):
         self.conn.hdel(self.counter_key, [key])

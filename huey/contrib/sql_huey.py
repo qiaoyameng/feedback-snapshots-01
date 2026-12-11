@@ -16,6 +16,8 @@ class BytesBlobField(BlobField):
 
 
 class SqlStorage(BaseStorage):
+    supports_receipts = True
+
     def __init__(self, name='huey', database=None, create_tables=True,
                  **kwargs):
         super(SqlStorage, self).__init__(name)
@@ -37,7 +39,8 @@ class SqlStorage(BaseStorage):
         else:
             self.atomic = self.database.atomic
 
-        self.KV, self.Schedule, self.Task, self.Counter = self.create_models()
+        self.KV, self.Schedule, self.Task, self.Counter, self.Receipt = (
+            self.create_models())
         if create_tables:
             self.create_tables()
 
@@ -91,12 +94,19 @@ class SqlStorage(BaseStorage):
             class Meta:
                 primary_key = CompositeKey('queue', 'key')
 
-        return (KV, Schedule, Task, Counter)
+        class Receipt(Base):
+            queue = CharField()
+            key = CharField()
+            value = BytesBlobField()
+            class Meta:
+                primary_key = CompositeKey('queue', 'key')
+
+        return (KV, Schedule, Task, Counter, Receipt)
 
     def create_tables(self):
         with self.database:
             self.database.create_tables([self.KV, self.Schedule, self.Task,
-                                         self.Counter])
+                                         self.Counter, self.Receipt])
 
     def initialize_schema(self):
         # Shared entrypoint for the create_huey_tables management command.
@@ -105,7 +115,7 @@ class SqlStorage(BaseStorage):
     def drop_tables(self):
         with self.database:
             self.database.drop_tables([self.KV, self.Schedule, self.Task,
-                                       self.Counter])
+                                       self.Counter, self.Receipt])
 
     def close(self):
         closed = self.database.close()
@@ -311,6 +321,46 @@ class SqlStorage(BaseStorage):
 
     def flush_counters(self):
         self.Counter.delete().where(self.Counter.queue == self.name).execute()
+
+    def put_receipt(self, key, value):
+        self.check_conn()
+        if isinstance(self.database, PostgresqlDatabase):
+            (self.Receipt
+             .insert(queue=self.name, key=key, value=value)
+             .on_conflict(conflict_target=[self.Receipt.queue,
+                                           self.Receipt.key],
+                          preserve=[self.Receipt.value])
+             .execute())
+        else:
+            self.Receipt.replace(queue=self.name, key=key,
+                                 value=value).execute()
+
+    def get_receipt(self, key):
+        self.check_conn()
+        try:
+            receipt = self.Receipt.select(self.Receipt.value).where(
+                self.Receipt.key == key).get()
+        except self.Receipt.DoesNotExist:
+            return EmptyData
+        else:
+            return receipt.value
+
+    def delete_receipt(self, key):
+        self.check_conn()
+        return bool(self.Receipt.delete().where(
+            (self.Receipt.queue == self.name) &
+            (self.Receipt.key == key)).execute())
+
+    def receipt_items(self):
+        self.check_conn()
+        query = (self.Receipt
+                 .select(self.Receipt.key, self.Receipt.value)
+                 .where(self.Receipt.queue == self.name).tuples())
+        return dict((k, v) for k, v in query.iterator())
+
+    def flush_receipts(self):
+        (self.Receipt.delete()
+         .where(self.Receipt.queue == self.name).execute())
 
 
 SqlHuey = partial(Huey, storage_class=SqlStorage)
