@@ -1,0 +1,24 @@
+{
+  "slip_ids": [
+    "A",
+    "B"
+  ],
+  "window": {
+    "start": "2026-12-15",
+    "end": "2026-12-20",
+    "days": 6
+  },
+  "rows": [
+    {
+      "batch_key": "D18-SHARED",
+      "day": "2026-12-18",
+      "quantity": 5,
+      "coverage": {
+        "A": "covered:COV-A-D18:qty5",
+        "B": "missing"
+      },
+      "confirmed": false
+    }
+  ],
+  "confirmed": false
+}

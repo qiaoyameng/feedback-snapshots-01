@@ -1,0 +1,205 @@
+{
+  "adjustments": [],
+  "content_hash": "bda6ebf2405bdc933ee28cc90f109fe5531ecdb99e27d9249c8a64a27b5375ef",
+  "created_at": "2026-12-12T10:00:00+08:00",
+  "kind": "overlap",
+  "lines": [],
+  "overlap": {
+    "confirmed": false,
+    "rows": [
+      {
+        "batch_key": "D18-SHARED",
+        "confirmed": false,
+        "coverage": {
+          "A": "covered:COV-A-D18:qty5",
+          "B": "missing"
+        },
+        "day": "2026-12-18",
+        "quantity": 5
+      }
+    ],
+    "slip_ids": [
+      "A",
+      "B"
+    ],
+    "window": {
+      "days": 6,
+      "end": "2026-12-20",
+      "start": "2026-12-15"
+    }
+  },
+  "paper_editions": [
+    {
+      "batches": [
+        {
+          "batch_key": "D18-SHARED",
+          "day": "2026-12-18",
+          "label": "18 日两单同批票",
+          "quantity": 5
+        }
+      ],
+      "edition_id": "JIA-202612-v2",
+      "note": "甲单新版：10 日原件晚到修订 4→6 后采用",
+      "official": true,
+      "printed_total": 30,
+      "replaces": "JIA-202612-v1",
+      "slip_id": "A",
+      "slip_name": "甲单",
+      "window": {
+        "days": 20,
+        "end": "2026-12-20",
+        "start": "2026-12-01"
+      }
+    },
+    {
+      "batches": [
+        {
+          "batch_key": "D15",
+          "day": "2026-12-15",
+          "label": "",
+          "quantity": 2
+        },
+        {
+          "batch_key": "D16",
+          "day": "2026-12-16",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D17",
+          "day": "2026-12-17",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D18-SHARED",
+          "day": "2026-12-18",
+          "label": "",
+          "quantity": 5
+        },
+        {
+          "batch_key": "D19",
+          "day": "2026-12-19",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D20",
+          "day": "2026-12-20",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D21",
+          "day": "2026-12-21",
+          "label": "",
+          "quantity": 2
+        },
+        {
+          "batch_key": "D22",
+          "day": "2026-12-22",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D23",
+          "day": "2026-12-23",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D24",
+          "day": "2026-12-24",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D25",
+          "day": "2026-12-25",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D26",
+          "day": "2026-12-26",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D27",
+          "day": "2026-12-27",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D28",
+          "day": "2026-12-28",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D29",
+          "day": "2026-12-29",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D30",
+          "day": "2026-12-30",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D31",
+          "day": "2026-12-31",
+          "label": "",
+          "quantity": 1
+        }
+      ],
+      "edition_id": "YI-202612-v1",
+      "note": "乙单当前仍沿用自己的正式版；范围不含 10 日",
+      "official": true,
+      "printed_total": 23,
+      "replaces": null,
+      "slip_id": "B",
+      "slip_name": "乙单",
+      "window": {
+        "days": 17,
+        "end": "2026-12-31",
+        "start": "2026-12-15"
+      }
+    }
+  ],
+  "parent_version_id": null,
+  "provenance": {
+    "confirmation_ids": [],
+    "event_ids": [
+      "evt-month-overlap-check"
+    ],
+    "incoming_ids": [
+      "RAW-D18"
+    ],
+    "paper_edition_ids": [
+      "JIA-202612-v2",
+      "YI-202612-v1"
+    ],
+    "record_keys": [
+      "D18-SHARED"
+    ],
+    "voucher_ids": [
+      "COV-A-D18"
+    ],
+    "window_end": "2026-12-20",
+    "window_start": "2026-12-15"
+  },
+  "summary": {
+    "intersection_confirmed": false,
+    "shared_batches": 1
+  },
+  "tags": [
+    "overlap",
+    "not-confirmed"
+  ],
+  "title": "两单交集 15–20 日：18 日同批票仅甲单有覆盖，交集不得标对账确认",
+  "version_id": "R-MONTH-INTERSECTION-D18"
+}

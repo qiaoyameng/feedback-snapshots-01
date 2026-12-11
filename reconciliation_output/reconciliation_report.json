@@ -1,0 +1,1933 @@
+{
+  "task_id": "GSB1109-PERSONAL-63113",
+  "created_at": "2026-12-12T10:00:00+08:00",
+  "summary": {
+    "task_id": "GSB1109-PERSONAL-63113",
+    "created_at": "2026-12-12T10:00:00+08:00",
+    "daily": {
+      "morning_faithful": {
+        "paper_total": 12,
+        "actual": 7,
+        "pending": 5,
+        "status": "pending_supplement",
+        "status_zh": "待补",
+        "real_confirmations": {
+          "order-3": 3,
+          "order-4": 4
+        },
+        "fabricated_business_orders_added": 0
+      },
+      "afternoon": {
+        "paper_total": 7,
+        "actual": 4,
+        "status": "scope_pending",
+        "status_zh": "范围待核",
+        "scope_confirmed": false
+      },
+      "morning_with_third_confirmation": {
+        "paper_total": 12,
+        "actual": 12,
+        "pending": 0,
+        "status": "confirmed",
+        "status_zh": "对账确认",
+        "counted": {
+          "order-3": 3,
+          "order-4": 4,
+          "order-5": 5
+        },
+        "duplicate_old_four_not_counted": 4
+      },
+      "morning_official_edition_11": {
+        "paper_total": 11,
+        "actual": 12,
+        "conflict_delta": 1,
+        "status": "discrepancy_conflict",
+        "status_zh": "差额冲突",
+        "three_real_incoming_items_kept": [
+          "MSG-3",
+          "MSG-4",
+          "MSG-5-THIRD"
+        ]
+      },
+      "legacy_fabrication": {
+        "version_id": "R-DAILY-00-LEGACY-FABRICATED",
+        "fabricated_order_quantity": 5,
+        "kept_openable": true
+      }
+    },
+    "monthly": {
+      "slip_a_old": {
+        "slip": "甲单",
+        "edition": "JIA-202612-v1",
+        "window": [
+          "2026-12-01",
+          "2026-12-20"
+        ],
+        "paper_total": 30,
+        "received": 27,
+        "pending": 3,
+        "day10_original": 4
+      },
+      "slip_a_new": {
+        "slip": "甲单",
+        "edition": "JIA-202612-v2",
+        "window": [
+          "2026-12-01",
+          "2026-12-20"
+        ],
+        "paper_total": 30,
+        "actual_received": 29,
+        "pending": 1,
+        "day10_revision": {
+          "from": 4,
+          "to": 6
+        }
+      },
+      "slip_b_official": {
+        "slip": "乙单",
+        "edition": "YI-202612-v1",
+        "window": [
+          "2026-12-15",
+          "2026-12-31"
+        ],
+        "excludes_day": "2026-12-10",
+        "paper_total": 23,
+        "actual": 18,
+        "pending": 5,
+        "uncovered_keys": [
+          "D18-SHARED"
+        ],
+        "uses_own_official_edition": true
+      },
+      "intersection_day18": {
+        "window": [
+          "2026-12-15",
+          "2026-12-20"
+        ],
+        "shared_batch": "D18-SHARED",
+        "quantity": 5,
+        "coverage": {
+          "A": "covered:COV-A-D18:qty5",
+          "B": "missing"
+        },
+        "reconciliation_confirmed": false
+      }
+    },
+    "library": {
+      "seeded": true,
+      "db_path": "reconciliation_output/data/messages.sqlite",
+      "total_messages": 200003,
+      "outside_window": 200000,
+      "outside_seeded": 200000,
+      "in_window_seeded": 3,
+      "window": {
+        "start": "2026-12-01",
+        "end": "2026-12-31",
+        "days": 31
+      },
+      "query_plan": [
+        "SEARCH messages USING INDEX idx_messages_day (day>? AND day<?)"
+      ],
+      "range_predicate_pushed_down": true
+    },
+    "recovery_check_ok": true,
+    "versions": [
+      "R-DAILY-00-LEGACY-FABRICATED",
+      "R-DAILY-01-FAITHFUL",
+      "R-DAILY-02-THIRD-CONFIRMATION",
+      "R-DAILY-03-OFFICIAL-EDITION-11",
+      "R-MONTH-A-OLD-V1",
+      "R-MONTH-A-NEW-V2",
+      "R-MONTH-B-OFFICIAL-V1",
+      "R-MONTH-INTERSECTION-D18"
+    ]
+  },
+  "overlap": {
+    "slip_ids": [
+      "A",
+      "B"
+    ],
+    "window": {
+      "start": "2026-12-15",
+      "end": "2026-12-20",
+      "days": 6
+    },
+    "rows": [
+      {
+        "batch_key": "D18-SHARED",
+        "day": "2026-12-18",
+        "quantity": 5,
+        "coverage": {
+          "A": "covered:COV-A-D18:qty5",
+          "B": "missing"
+        },
+        "confirmed": false
+      }
+    ],
+    "confirmed": false
+  },
+  "versions": [
+    {
+      "version_id": "R-DAILY-00-LEGACY-FABRICATED",
+      "title": "旧对账版本：为凑总数补出不存在的 5 件订单",
+      "kind": "legacy",
+      "created_at": "2026-12-12T10:00:00+08:00",
+      "lines": [
+        {
+          "scope": "morning",
+          "scope_label": "上午",
+          "status": "pending_supplement",
+          "status_zh": "待补",
+          "paper_edition_id": "PAPER-AM-TOTAL-12",
+          "paper_total": 12,
+          "actual": 7,
+          "pending": 5,
+          "arithmetic_gap": 5,
+          "conflict_delta": 0,
+          "scope_confirmed": true,
+          "coverage_complete": true,
+          "counted": [
+            {
+              "key": "order-3",
+              "quantity": 3,
+              "source_ids": [
+                "CONF-3",
+                "MSG-3"
+              ],
+              "day": "2026-12-12",
+              "revision": 0
+            },
+            {
+              "key": "order-4",
+              "quantity": 4,
+              "source_ids": [
+                "CONF-4",
+                "MSG-4"
+              ],
+              "day": "2026-12-12",
+              "revision": 0
+            }
+          ],
+          "excluded": [],
+          "uncovered_keys": [],
+          "reasons": [
+            "missing_arrivals"
+          ]
+        },
+        {
+          "scope": "afternoon",
+          "scope_label": "下午",
+          "status": "scope_pending",
+          "status_zh": "范围待核",
+          "paper_edition_id": "PAPER-PM-TOTAL-7",
+          "paper_total": 7,
+          "actual": 4,
+          "pending": null,
+          "arithmetic_gap": 3,
+          "conflict_delta": null,
+          "scope_confirmed": false,
+          "coverage_complete": false,
+          "counted": [
+            {
+              "key": "pm-order-4",
+              "quantity": 4,
+              "source_ids": [
+                "CONF-PM-4",
+                "MSG-PM-4"
+              ],
+              "day": "2026-12-12",
+              "revision": 0
+            }
+          ],
+          "excluded": [],
+          "uncovered_keys": [],
+          "reasons": [
+            "scope_not_confirmed"
+          ]
+        }
+      ],
+      "paper_editions": [
+        {
+          "slip_id": "DAY-AM",
+          "slip_name": "上午纸面日单",
+          "edition_id": "PAPER-AM-TOTAL-12",
+          "window": {
+            "start": "2026-12-12",
+            "end": "2026-12-12",
+            "days": 1
+          },
+          "printed_total": 12,
+          "official": true,
+          "replaces": null,
+          "note": "上午纸面日结合计 12",
+          "batches": []
+        },
+        {
+          "slip_id": "DAY-PM",
+          "slip_name": "下午纸面日单",
+          "edition_id": "PAPER-PM-TOTAL-7",
+          "window": {
+            "start": "2026-12-12",
+            "end": "2026-12-12",
+            "days": 1
+          },
+          "printed_total": 7,
+          "official": true,
+          "replaces": null,
+          "note": "下午纸单 7",
+          "batches": []
+        }
+      ],
+      "provenance": null,
+      "summary": {
+        "morning_raw_actual": 7,
+        "morning_pending_reported": 5,
+        "afternoon_actual": 4,
+        "afternoon_status": "scope_pending",
+        "fabricated_adjustment_quantity": 5,
+        "claimed_morning_total_after_fake": 12
+      },
+      "adjustments": [
+        {
+          "adjustment_id": "ADJ-LEGACY-FAKE-5",
+          "description": "旧对账为让总数一样，补出过一张并不存在的 5 件订单",
+          "quantity": 5,
+          "fabricated": true,
+          "target_scope": "morning"
+        }
+      ],
+      "overlap": null,
+      "tags": [
+        "legacy",
+        "fabricated-order-preserved",
+        "never-fed-to-new-reports"
+      ],
+      "parent_version_id": null,
+      "content_hash": "b4a6c96045717a90dcc695fa6c5ee61ca727a0df392b486c91e16e50f2d853a4"
+    },
+    {
+      "version_id": "R-DAILY-01-FAITHFUL",
+      "title": "如实对账版本：上午实际 7 待补 5，下午实际 4 范围待核，不新增业务订单",
+      "kind": "daily",
+      "created_at": "2026-12-12T10:00:00+08:00",
+      "lines": [
+        {
+          "scope": "morning",
+          "scope_label": "上午",
+          "status": "pending_supplement",
+          "status_zh": "待补",
+          "paper_edition_id": "PAPER-AM-TOTAL-12",
+          "paper_total": 12,
+          "actual": 7,
+          "pending": 5,
+          "arithmetic_gap": 5,
+          "conflict_delta": 0,
+          "scope_confirmed": true,
+          "coverage_complete": true,
+          "counted": [
+            {
+              "key": "order-3",
+              "quantity": 3,
+              "source_ids": [
+                "CONF-3",
+                "MSG-3"
+              ],
+              "day": "2026-12-12",
+              "revision": 0
+            },
+            {
+              "key": "order-4",
+              "quantity": 4,
+              "source_ids": [
+                "CONF-4",
+                "MSG-4"
+              ],
+              "day": "2026-12-12",
+              "revision": 0
+            }
+          ],
+          "excluded": [],
+          "uncovered_keys": [],
+          "reasons": [
+            "missing_arrivals"
+          ]
+        },
+        {
+          "scope": "afternoon",
+          "scope_label": "下午",
+          "status": "scope_pending",
+          "status_zh": "范围待核",
+          "paper_edition_id": "PAPER-PM-TOTAL-7",
+          "paper_total": 7,
+          "actual": 4,
+          "pending": null,
+          "arithmetic_gap": 3,
+          "conflict_delta": null,
+          "scope_confirmed": false,
+          "coverage_complete": false,
+          "counted": [
+            {
+              "key": "pm-order-4",
+              "quantity": 4,
+              "source_ids": [
+                "CONF-PM-4",
+                "MSG-PM-4"
+              ],
+              "day": "2026-12-12",
+              "revision": 0
+            }
+          ],
+          "excluded": [],
+          "uncovered_keys": [],
+          "reasons": [
+            "scope_not_confirmed"
+          ]
+        }
+      ],
+      "paper_editions": [
+        {
+          "slip_id": "DAY-AM",
+          "slip_name": "上午纸面日单",
+          "edition_id": "PAPER-AM-TOTAL-12",
+          "window": {
+            "start": "2026-12-12",
+            "end": "2026-12-12",
+            "days": 1
+          },
+          "printed_total": 12,
+          "official": true,
+          "replaces": null,
+          "note": "上午纸面日结合计 12",
+          "batches": []
+        },
+        {
+          "slip_id": "DAY-PM",
+          "slip_name": "下午纸面日单",
+          "edition_id": "PAPER-PM-TOTAL-7",
+          "window": {
+            "start": "2026-12-12",
+            "end": "2026-12-12",
+            "days": 1
+          },
+          "printed_total": 7,
+          "official": true,
+          "replaces": null,
+          "note": "下午纸单 7",
+          "batches": []
+        }
+      ],
+      "provenance": {
+        "paper_edition_ids": [
+          "PAPER-AM-TOTAL-12",
+          "PAPER-PM-TOTAL-7"
+        ],
+        "incoming_ids": [
+          "MSG-3",
+          "MSG-4",
+          "MSG-PM-4"
+        ],
+        "confirmation_ids": [
+          "CONF-3",
+          "CONF-4",
+          "CONF-PM-4"
+        ],
+        "voucher_ids": [],
+        "record_keys": [],
+        "event_ids": [
+          "evt-daily-faithful"
+        ],
+        "window_start": "2026-12-12",
+        "window_end": "2026-12-12"
+      },
+      "summary": {
+        "morning": {
+          "paper_total": 12,
+          "actual": 7,
+          "pending": 5,
+          "status": "pending_supplement",
+          "status_zh": "待补",
+          "complete_coverage_receipt": true,
+          "business_orders_added": 0
+        },
+        "afternoon": {
+          "paper_total": 7,
+          "actual": 4,
+          "pending": null,
+          "arithmetic_gap": 3,
+          "status": "scope_pending",
+          "status_zh": "范围待核"
+        }
+      },
+      "adjustments": [],
+      "overlap": null,
+      "tags": [
+        "no-fabricated-orders"
+      ],
+      "parent_version_id": null,
+      "content_hash": "3f4546db6cc3d832e0fd749f032f3de0c40fab77f329fdd896096d1210c39be6"
+    },
+    {
+      "version_id": "R-DAILY-02-THIRD-CONFIRMATION",
+      "title": "第三张有效确认版本：上午实际 12 待补为零，重复旧 4 不计，下午仍范围待核",
+      "kind": "daily",
+      "created_at": "2026-12-12T10:00:00+08:00",
+      "lines": [
+        {
+          "scope": "morning",
+          "scope_label": "上午",
+          "status": "confirmed",
+          "status_zh": "对账确认",
+          "paper_edition_id": "PAPER-AM-TOTAL-12",
+          "paper_total": 12,
+          "actual": 12,
+          "pending": 0,
+          "arithmetic_gap": 0,
+          "conflict_delta": 0,
+          "scope_confirmed": true,
+          "coverage_complete": true,
+          "counted": [
+            {
+              "key": "order-3",
+              "quantity": 3,
+              "source_ids": [
+                "CONF-3",
+                "MSG-3"
+              ],
+              "day": "2026-12-12",
+              "revision": 0
+            },
+            {
+              "key": "order-4",
+              "quantity": 4,
+              "source_ids": [
+                "CONF-4",
+                "MSG-4"
+              ],
+              "day": "2026-12-12",
+              "revision": 0
+            },
+            {
+              "key": "order-5",
+              "quantity": 5,
+              "source_ids": [
+                "CONF-5-THIRD-VALID",
+                "MSG-5-THIRD"
+              ],
+              "day": "2026-12-12",
+              "revision": 0
+            }
+          ],
+          "excluded": [
+            {
+              "key": "order-4",
+              "source_id": "MSG-4-OLD-DUP",
+              "quantity": 4,
+              "reason": "duplicate",
+              "kept_id": "MSG-4"
+            }
+          ],
+          "uncovered_keys": [],
+          "reasons": [
+            "totals_match"
+          ]
+        },
+        {
+          "scope": "afternoon",
+          "scope_label": "下午",
+          "status": "scope_pending",
+          "status_zh": "范围待核",
+          "paper_edition_id": "PAPER-PM-TOTAL-7",
+          "paper_total": 7,
+          "actual": 4,
+          "pending": null,
+          "arithmetic_gap": 3,
+          "conflict_delta": null,
+          "scope_confirmed": false,
+          "coverage_complete": false,
+          "counted": [
+            {
+              "key": "pm-order-4",
+              "quantity": 4,
+              "source_ids": [
+                "CONF-PM-4",
+                "MSG-PM-4"
+              ],
+              "day": "2026-12-12",
+              "revision": 0
+            }
+          ],
+          "excluded": [],
+          "uncovered_keys": [],
+          "reasons": [
+            "scope_not_confirmed"
+          ]
+        }
+      ],
+      "paper_editions": [
+        {
+          "slip_id": "DAY-AM",
+          "slip_name": "上午纸面日单",
+          "edition_id": "PAPER-AM-TOTAL-12",
+          "window": {
+            "start": "2026-12-12",
+            "end": "2026-12-12",
+            "days": 1
+          },
+          "printed_total": 12,
+          "official": true,
+          "replaces": null,
+          "note": "上午纸面日结合计 12",
+          "batches": []
+        },
+        {
+          "slip_id": "DAY-PM",
+          "slip_name": "下午纸面日单",
+          "edition_id": "PAPER-PM-TOTAL-7",
+          "window": {
+            "start": "2026-12-12",
+            "end": "2026-12-12",
+            "days": 1
+          },
+          "printed_total": 7,
+          "official": true,
+          "replaces": null,
+          "note": "下午纸单 7",
+          "batches": []
+        }
+      ],
+      "provenance": {
+        "paper_edition_ids": [
+          "PAPER-AM-TOTAL-12",
+          "PAPER-PM-TOTAL-7"
+        ],
+        "incoming_ids": [
+          "MSG-3",
+          "MSG-4",
+          "MSG-5-THIRD"
+        ],
+        "confirmation_ids": [
+          "CONF-3",
+          "CONF-4",
+          "CONF-5-THIRD-VALID"
+        ],
+        "voucher_ids": [],
+        "record_keys": [],
+        "event_ids": [
+          "evt-daily-third-confirmation"
+        ],
+        "window_start": "2026-12-12",
+        "window_end": "2026-12-12"
+      },
+      "summary": {
+        "morning": {
+          "paper_total": 12,
+          "actual": 12,
+          "pending": 0,
+          "status": "confirmed",
+          "status_zh": "对账确认",
+          "counted_quantities": [
+            3,
+            4,
+            5
+          ],
+          "real_incoming_items": 3,
+          "duplicate_old_four_excluded": 4
+        },
+        "afternoon": {
+          "paper_total": 7,
+          "actual": 4,
+          "status": "scope_pending",
+          "status_zh": "范围待核"
+        }
+      },
+      "adjustments": [],
+      "overlap": null,
+      "tags": [
+        "third-valid-confirmation",
+        "duplicate-deduplicated"
+      ],
+      "parent_version_id": null,
+      "content_hash": "6242c7c214717119e37a2ddec3fae21f3ddd71643267815a10512c62e69dd976"
+    },
+    {
+      "version_id": "R-DAILY-03-OFFICIAL-EDITION-11",
+      "title": "另一张正式纸单版本报 11：三个真实来件保持，报表显示差额冲突",
+      "kind": "daily",
+      "created_at": "2026-12-12T10:00:00+08:00",
+      "lines": [
+        {
+          "scope": "morning",
+          "scope_label": "上午（另一正式纸单版次 11）",
+          "status": "discrepancy_conflict",
+          "status_zh": "差额冲突",
+          "paper_edition_id": "PAPER-AM-OFFICIAL-11",
+          "paper_total": 11,
+          "actual": 12,
+          "pending": -1,
+          "arithmetic_gap": -1,
+          "conflict_delta": 1,
+          "scope_confirmed": true,
+          "coverage_complete": true,
+          "counted": [
+            {
+              "key": "order-3",
+              "quantity": 3,
+              "source_ids": [
+                "CONF-3",
+                "MSG-3"
+              ],
+              "day": "2026-12-12",
+              "revision": 0
+            },
+            {
+              "key": "order-4",
+              "quantity": 4,
+              "source_ids": [
+                "CONF-4",
+                "MSG-4"
+              ],
+              "day": "2026-12-12",
+              "revision": 0
+            },
+            {
+              "key": "order-5",
+              "quantity": 5,
+              "source_ids": [
+                "CONF-5-THIRD-VALID",
+                "MSG-5-THIRD"
+              ],
+              "day": "2026-12-12",
+              "revision": 0
+            }
+          ],
+          "excluded": [],
+          "uncovered_keys": [],
+          "reasons": [
+            "actual_exceeds_paper_edition"
+          ]
+        },
+        {
+          "scope": "afternoon",
+          "scope_label": "下午",
+          "status": "scope_pending",
+          "status_zh": "范围待核",
+          "paper_edition_id": "PAPER-PM-TOTAL-7",
+          "paper_total": 7,
+          "actual": 4,
+          "pending": null,
+          "arithmetic_gap": 3,
+          "conflict_delta": null,
+          "scope_confirmed": false,
+          "coverage_complete": false,
+          "counted": [
+            {
+              "key": "pm-order-4",
+              "quantity": 4,
+              "source_ids": [
+                "CONF-PM-4",
+                "MSG-PM-4"
+              ],
+              "day": "2026-12-12",
+              "revision": 0
+            }
+          ],
+          "excluded": [],
+          "uncovered_keys": [],
+          "reasons": [
+            "scope_not_confirmed"
+          ]
+        }
+      ],
+      "paper_editions": [
+        {
+          "slip_id": "DAY-AM",
+          "slip_name": "上午正式纸单（另一版次）",
+          "edition_id": "PAPER-AM-OFFICIAL-11",
+          "window": {
+            "start": "2026-12-12",
+            "end": "2026-12-12",
+            "days": 1
+          },
+          "printed_total": 11,
+          "official": true,
+          "replaces": null,
+          "note": "另一张正式纸单版本报 11",
+          "batches": []
+        },
+        {
+          "slip_id": "DAY-PM",
+          "slip_name": "下午纸面日单",
+          "edition_id": "PAPER-PM-TOTAL-7",
+          "window": {
+            "start": "2026-12-12",
+            "end": "2026-12-12",
+            "days": 1
+          },
+          "printed_total": 7,
+          "official": true,
+          "replaces": null,
+          "note": "下午纸单 7",
+          "batches": []
+        }
+      ],
+      "provenance": {
+        "paper_edition_ids": [
+          "PAPER-AM-OFFICIAL-11",
+          "PAPER-PM-TOTAL-7"
+        ],
+        "incoming_ids": [
+          "MSG-3",
+          "MSG-4",
+          "MSG-5-THIRD"
+        ],
+        "confirmation_ids": [
+          "CONF-3",
+          "CONF-4",
+          "CONF-5-THIRD-VALID"
+        ],
+        "voucher_ids": [],
+        "record_keys": [],
+        "event_ids": [
+          "evt-daily-official-11-conflict"
+        ],
+        "window_start": "2026-12-12",
+        "window_end": "2026-12-12"
+      },
+      "summary": {
+        "morning": {
+          "paper_total": 11,
+          "actual": 12,
+          "pending": -1,
+          "conflict_delta": 1,
+          "status": "discrepancy_conflict",
+          "status_zh": "差额冲突",
+          "real_incoming_items_kept": 3
+        },
+        "afternoon": {
+          "paper_total": 7,
+          "actual": 4,
+          "status": "scope_pending",
+          "status_zh": "范围待核"
+        }
+      },
+      "adjustments": [],
+      "overlap": null,
+      "tags": [
+        "official-paper-edition-11",
+        "discrepancy-conflict"
+      ],
+      "parent_version_id": null,
+      "content_hash": "e2c0aa5fbd69c77a48214643b6781590489f1e981a4beb970fc46c56aad20efb"
+    },
+    {
+      "version_id": "R-MONTH-A-OLD-V1",
+      "title": "甲单原正式版：10 日修订前收件 27、待补 3",
+      "kind": "monthly",
+      "created_at": "2026-12-12T10:00:00+08:00",
+      "lines": [
+        {
+          "scope": "slip:A",
+          "scope_label": "甲单",
+          "status": "pending_supplement",
+          "status_zh": "待补",
+          "paper_edition_id": "JIA-202612-v1",
+          "paper_total": 30,
+          "actual": 27,
+          "pending": 3,
+          "arithmetic_gap": 3,
+          "conflict_delta": 0,
+          "scope_confirmed": true,
+          "coverage_complete": true,
+          "counted": [
+            {
+              "key": "D01",
+              "quantity": 2,
+              "source_ids": [
+                "COV-A-D01"
+              ],
+              "day": "2026-12-01",
+              "revision": 0
+            },
+            {
+              "key": "D02",
+              "quantity": 1,
+              "source_ids": [
+                "COV-A-D02"
+              ],
+              "day": "2026-12-02",
+              "revision": 0
+            },
+            {
+              "key": "D03",
+              "quantity": 3,
+              "source_ids": [
+                "COV-A-D03"
+              ],
+              "day": "2026-12-03",
+              "revision": 0
+            },
+            {
+              "key": "D05",
+              "quantity": 2,
+              "source_ids": [
+                "COV-A-D05"
+              ],
+              "day": "2026-12-05",
+              "revision": 0
+            },
+            {
+              "key": "D07",
+              "quantity": 2,
+              "source_ids": [
+                "COV-A-D07"
+              ],
+              "day": "2026-12-07",
+              "revision": 0
+            },
+            {
+              "key": "D09",
+              "quantity": 1,
+              "source_ids": [
+                "COV-A-D09"
+              ],
+              "day": "2026-12-09",
+              "revision": 0
+            },
+            {
+              "key": "D10",
+              "quantity": 4,
+              "source_ids": [
+                "COV-A-D10-R0"
+              ],
+              "day": "2026-12-10",
+              "revision": 0
+            },
+            {
+              "key": "D11",
+              "quantity": 2,
+              "source_ids": [
+                "COV-A-D11"
+              ],
+              "day": "2026-12-11",
+              "revision": 0
+            },
+            {
+              "key": "D12",
+              "quantity": 1,
+              "source_ids": [
+                "COV-A-D12"
+              ],
+              "day": "2026-12-12",
+              "revision": 0
+            },
+            {
+              "key": "D14",
+              "quantity": 1,
+              "source_ids": [
+                "COV-A-D14"
+              ],
+              "day": "2026-12-14",
+              "revision": 0
+            },
+            {
+              "key": "D16",
+              "quantity": 1,
+              "source_ids": [
+                "COV-A-D16"
+              ],
+              "day": "2026-12-16",
+              "revision": 0
+            },
+            {
+              "key": "D17",
+              "quantity": 1,
+              "source_ids": [
+                "COV-A-D17"
+              ],
+              "day": "2026-12-17",
+              "revision": 0
+            },
+            {
+              "key": "D18-SHARED",
+              "quantity": 5,
+              "source_ids": [
+                "COV-A-D18"
+              ],
+              "day": "2026-12-18",
+              "revision": 0
+            },
+            {
+              "key": "D19",
+              "quantity": 1,
+              "source_ids": [
+                "COV-A-D19"
+              ],
+              "day": "2026-12-19",
+              "revision": 0
+            }
+          ],
+          "excluded": [],
+          "uncovered_keys": [],
+          "reasons": [
+            "missing_arrivals"
+          ]
+        }
+      ],
+      "paper_editions": [
+        {
+          "slip_id": "A",
+          "slip_name": "甲单",
+          "edition_id": "JIA-202612-v1",
+          "window": {
+            "start": "2026-12-01",
+            "end": "2026-12-20",
+            "days": 20
+          },
+          "printed_total": 30,
+          "official": true,
+          "replaces": null,
+          "note": "甲单正式版，覆盖 1–20 日；纸面 30",
+          "batches": [
+            {
+              "batch_key": "D18-SHARED",
+              "day": "2026-12-18",
+              "quantity": 5,
+              "label": "18 日两单同批票"
+            }
+          ]
+        }
+      ],
+      "provenance": {
+        "paper_edition_ids": [
+          "JIA-202612-v1"
+        ],
+        "incoming_ids": [
+          "RAW-D10-ORIG"
+        ],
+        "confirmation_ids": [],
+        "voucher_ids": [
+          "COV-A-D01",
+          "COV-A-D02",
+          "COV-A-D03",
+          "COV-A-D05",
+          "COV-A-D07",
+          "COV-A-D09",
+          "COV-A-D11",
+          "COV-A-D12",
+          "COV-A-D14",
+          "COV-A-D16",
+          "COV-A-D17",
+          "COV-A-D19",
+          "COV-A-D10-R0",
+          "COV-A-D18"
+        ],
+        "record_keys": [
+          "D01",
+          "D02",
+          "D03",
+          "D05",
+          "D07",
+          "D09",
+          "D10",
+          "D11",
+          "D12",
+          "D14",
+          "D16",
+          "D17",
+          "D18-SHARED",
+          "D19"
+        ],
+        "event_ids": [
+          "evt-month-a-before-revision"
+        ],
+        "window_start": "2026-12-01",
+        "window_end": "2026-12-20"
+      },
+      "summary": {
+        "slip": "甲单",
+        "edition": "JIA-202612-v1",
+        "window": {
+          "start": "2026-12-01",
+          "end": "2026-12-20",
+          "days": 20
+        },
+        "paper_total": 30,
+        "actual": 27,
+        "pending": 3,
+        "d10_original_quantity": 4
+      },
+      "adjustments": [],
+      "overlap": null,
+      "tags": [
+        "monthly",
+        "before-late-revision"
+      ],
+      "parent_version_id": null,
+      "content_hash": "011c19a7b5eb0499175e66b4ba824df997e380c5b94bfec1fb303b2ace12bf58"
+    },
+    {
+      "version_id": "R-MONTH-A-NEW-V2",
+      "title": "甲单新版：10 日晚到修订改为 6 件后实收 29、待补 1",
+      "kind": "monthly",
+      "created_at": "2026-12-12T10:00:00+08:00",
+      "lines": [
+        {
+          "scope": "slip:A",
+          "scope_label": "甲单",
+          "status": "pending_supplement",
+          "status_zh": "待补",
+          "paper_edition_id": "JIA-202612-v2",
+          "paper_total": 30,
+          "actual": 29,
+          "pending": 1,
+          "arithmetic_gap": 1,
+          "conflict_delta": 0,
+          "scope_confirmed": true,
+          "coverage_complete": true,
+          "counted": [
+            {
+              "key": "D01",
+              "quantity": 2,
+              "source_ids": [
+                "COV-A-D01"
+              ],
+              "day": "2026-12-01",
+              "revision": 0
+            },
+            {
+              "key": "D02",
+              "quantity": 1,
+              "source_ids": [
+                "COV-A-D02"
+              ],
+              "day": "2026-12-02",
+              "revision": 0
+            },
+            {
+              "key": "D03",
+              "quantity": 3,
+              "source_ids": [
+                "COV-A-D03"
+              ],
+              "day": "2026-12-03",
+              "revision": 0
+            },
+            {
+              "key": "D05",
+              "quantity": 2,
+              "source_ids": [
+                "COV-A-D05"
+              ],
+              "day": "2026-12-05",
+              "revision": 0
+            },
+            {
+              "key": "D07",
+              "quantity": 2,
+              "source_ids": [
+                "COV-A-D07"
+              ],
+              "day": "2026-12-07",
+              "revision": 0
+            },
+            {
+              "key": "D09",
+              "quantity": 1,
+              "source_ids": [
+                "COV-A-D09"
+              ],
+              "day": "2026-12-09",
+              "revision": 0
+            },
+            {
+              "key": "D10",
+              "quantity": 6,
+              "source_ids": [
+                "COV-A-D10-R1"
+              ],
+              "day": "2026-12-10",
+              "revision": 1
+            },
+            {
+              "key": "D11",
+              "quantity": 2,
+              "source_ids": [
+                "COV-A-D11"
+              ],
+              "day": "2026-12-11",
+              "revision": 0
+            },
+            {
+              "key": "D12",
+              "quantity": 1,
+              "source_ids": [
+                "COV-A-D12"
+              ],
+              "day": "2026-12-12",
+              "revision": 0
+            },
+            {
+              "key": "D14",
+              "quantity": 1,
+              "source_ids": [
+                "COV-A-D14"
+              ],
+              "day": "2026-12-14",
+              "revision": 0
+            },
+            {
+              "key": "D16",
+              "quantity": 1,
+              "source_ids": [
+                "COV-A-D16"
+              ],
+              "day": "2026-12-16",
+              "revision": 0
+            },
+            {
+              "key": "D17",
+              "quantity": 1,
+              "source_ids": [
+                "COV-A-D17"
+              ],
+              "day": "2026-12-17",
+              "revision": 0
+            },
+            {
+              "key": "D18-SHARED",
+              "quantity": 5,
+              "source_ids": [
+                "COV-A-D18"
+              ],
+              "day": "2026-12-18",
+              "revision": 0
+            },
+            {
+              "key": "D19",
+              "quantity": 1,
+              "source_ids": [
+                "COV-A-D19"
+              ],
+              "day": "2026-12-19",
+              "revision": 0
+            }
+          ],
+          "excluded": [
+            {
+              "key": "D10",
+              "source_id": "COV-A-D10-R0",
+              "quantity": 4,
+              "reason": "superseded_revision",
+              "kept_id": "COV-A-D10-R1"
+            }
+          ],
+          "uncovered_keys": [],
+          "reasons": [
+            "missing_arrivals"
+          ]
+        }
+      ],
+      "paper_editions": [
+        {
+          "slip_id": "A",
+          "slip_name": "甲单",
+          "edition_id": "JIA-202612-v2",
+          "window": {
+            "start": "2026-12-01",
+            "end": "2026-12-20",
+            "days": 20
+          },
+          "printed_total": 30,
+          "official": true,
+          "replaces": "JIA-202612-v1",
+          "note": "甲单新版：10 日原件晚到修订 4→6 后采用",
+          "batches": [
+            {
+              "batch_key": "D18-SHARED",
+              "day": "2026-12-18",
+              "quantity": 5,
+              "label": "18 日两单同批票"
+            }
+          ]
+        }
+      ],
+      "provenance": {
+        "paper_edition_ids": [
+          "JIA-202612-v2"
+        ],
+        "incoming_ids": [
+          "RAW-D10-ORIG",
+          "RAW-D10-REV",
+          "RAW-D18"
+        ],
+        "confirmation_ids": [],
+        "voucher_ids": [
+          "COV-A-D01",
+          "COV-A-D02",
+          "COV-A-D03",
+          "COV-A-D05",
+          "COV-A-D07",
+          "COV-A-D09",
+          "COV-A-D11",
+          "COV-A-D12",
+          "COV-A-D14",
+          "COV-A-D16",
+          "COV-A-D17",
+          "COV-A-D19",
+          "COV-A-D10-R0",
+          "COV-A-D10-R1",
+          "COV-A-D18"
+        ],
+        "record_keys": [
+          "D01",
+          "D02",
+          "D03",
+          "D05",
+          "D07",
+          "D09",
+          "D10",
+          "D11",
+          "D12",
+          "D14",
+          "D16",
+          "D17",
+          "D18-SHARED",
+          "D19"
+        ],
+        "event_ids": [
+          "evt-month-a-late-revision-4-to-6"
+        ],
+        "window_start": "2026-12-01",
+        "window_end": "2026-12-20"
+      },
+      "summary": {
+        "slip": "甲单",
+        "edition": "JIA-202612-v2",
+        "replaces": "JIA-202612-v1",
+        "window": {
+          "start": "2026-12-01",
+          "end": "2026-12-20",
+          "days": 20
+        },
+        "paper_total": 30,
+        "actual": 29,
+        "pending": 1,
+        "revision": {
+          "record_key": "D10",
+          "from": 4,
+          "to": 6,
+          "superseded": "COV-A-D10-R0"
+        }
+      },
+      "adjustments": [],
+      "overlap": null,
+      "tags": [
+        "monthly",
+        "new-edition",
+        "revision-supersedes"
+      ],
+      "parent_version_id": "R-MONTH-A-OLD-V1",
+      "content_hash": "7c0552ed7fb0eea33d662959387af719f21784c02899286e1d93fa7bcef0892c"
+    },
+    {
+      "version_id": "R-MONTH-B-OFFICIAL-V1",
+      "title": "乙单沿用自己的正式版：不含 10 日，18 日同批票仍有缺口",
+      "kind": "monthly",
+      "created_at": "2026-12-12T10:00:00+08:00",
+      "lines": [
+        {
+          "scope": "slip:B",
+          "scope_label": "乙单",
+          "status": "pending_supplement",
+          "status_zh": "待补",
+          "paper_edition_id": "YI-202612-v1",
+          "paper_total": 23,
+          "actual": 18,
+          "pending": 5,
+          "arithmetic_gap": 5,
+          "conflict_delta": 0,
+          "scope_confirmed": true,
+          "coverage_complete": false,
+          "counted": [
+            {
+              "key": "D15",
+              "quantity": 2,
+              "source_ids": [
+                "COV-B-D15"
+              ],
+              "day": "2026-12-15",
+              "revision": 0
+            },
+            {
+              "key": "D16",
+              "quantity": 1,
+              "source_ids": [
+                "COV-B-D16"
+              ],
+              "day": "2026-12-16",
+              "revision": 0
+            },
+            {
+              "key": "D17",
+              "quantity": 1,
+              "source_ids": [
+                "COV-B-D17"
+              ],
+              "day": "2026-12-17",
+              "revision": 0
+            },
+            {
+              "key": "D19",
+              "quantity": 1,
+              "source_ids": [
+                "COV-B-D19"
+              ],
+              "day": "2026-12-19",
+              "revision": 0
+            },
+            {
+              "key": "D20",
+              "quantity": 1,
+              "source_ids": [
+                "COV-B-D20"
+              ],
+              "day": "2026-12-20",
+              "revision": 0
+            },
+            {
+              "key": "D21",
+              "quantity": 2,
+              "source_ids": [
+                "COV-B-D21"
+              ],
+              "day": "2026-12-21",
+              "revision": 0
+            },
+            {
+              "key": "D22",
+              "quantity": 1,
+              "source_ids": [
+                "COV-B-D22"
+              ],
+              "day": "2026-12-22",
+              "revision": 0
+            },
+            {
+              "key": "D23",
+              "quantity": 1,
+              "source_ids": [
+                "COV-B-D23"
+              ],
+              "day": "2026-12-23",
+              "revision": 0
+            },
+            {
+              "key": "D24",
+              "quantity": 1,
+              "source_ids": [
+                "COV-B-D24"
+              ],
+              "day": "2026-12-24",
+              "revision": 0
+            },
+            {
+              "key": "D25",
+              "quantity": 1,
+              "source_ids": [
+                "COV-B-D25"
+              ],
+              "day": "2026-12-25",
+              "revision": 0
+            },
+            {
+              "key": "D26",
+              "quantity": 1,
+              "source_ids": [
+                "COV-B-D26"
+              ],
+              "day": "2026-12-26",
+              "revision": 0
+            },
+            {
+              "key": "D27",
+              "quantity": 1,
+              "source_ids": [
+                "COV-B-D27"
+              ],
+              "day": "2026-12-27",
+              "revision": 0
+            },
+            {
+              "key": "D28",
+              "quantity": 1,
+              "source_ids": [
+                "COV-B-D28"
+              ],
+              "day": "2026-12-28",
+              "revision": 0
+            },
+            {
+              "key": "D29",
+              "quantity": 1,
+              "source_ids": [
+                "COV-B-D29"
+              ],
+              "day": "2026-12-29",
+              "revision": 0
+            },
+            {
+              "key": "D30",
+              "quantity": 1,
+              "source_ids": [
+                "COV-B-D30"
+              ],
+              "day": "2026-12-30",
+              "revision": 0
+            },
+            {
+              "key": "D31",
+              "quantity": 1,
+              "source_ids": [
+                "COV-B-D31"
+              ],
+              "day": "2026-12-31",
+              "revision": 0
+            }
+          ],
+          "excluded": [],
+          "uncovered_keys": [
+            "D18-SHARED"
+          ],
+          "reasons": [
+            "coverage_incomplete"
+          ]
+        }
+      ],
+      "paper_editions": [
+        {
+          "slip_id": "B",
+          "slip_name": "乙单",
+          "edition_id": "YI-202612-v1",
+          "window": {
+            "start": "2026-12-15",
+            "end": "2026-12-31",
+            "days": 17
+          },
+          "printed_total": 23,
+          "official": true,
+          "replaces": null,
+          "note": "乙单当前仍沿用自己的正式版；范围不含 10 日",
+          "batches": [
+            {
+              "batch_key": "D15",
+              "day": "2026-12-15",
+              "quantity": 2,
+              "label": ""
+            },
+            {
+              "batch_key": "D16",
+              "day": "2026-12-16",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D17",
+              "day": "2026-12-17",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D18-SHARED",
+              "day": "2026-12-18",
+              "quantity": 5,
+              "label": ""
+            },
+            {
+              "batch_key": "D19",
+              "day": "2026-12-19",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D20",
+              "day": "2026-12-20",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D21",
+              "day": "2026-12-21",
+              "quantity": 2,
+              "label": ""
+            },
+            {
+              "batch_key": "D22",
+              "day": "2026-12-22",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D23",
+              "day": "2026-12-23",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D24",
+              "day": "2026-12-24",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D25",
+              "day": "2026-12-25",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D26",
+              "day": "2026-12-26",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D27",
+              "day": "2026-12-27",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D28",
+              "day": "2026-12-28",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D29",
+              "day": "2026-12-29",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D30",
+              "day": "2026-12-30",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D31",
+              "day": "2026-12-31",
+              "quantity": 1,
+              "label": ""
+            }
+          ]
+        }
+      ],
+      "provenance": {
+        "paper_edition_ids": [
+          "YI-202612-v1"
+        ],
+        "incoming_ids": [
+          "RAW-D18"
+        ],
+        "confirmation_ids": [],
+        "voucher_ids": [
+          "COV-B-D15",
+          "COV-B-D16",
+          "COV-B-D17",
+          "COV-B-D19",
+          "COV-B-D20",
+          "COV-B-D21",
+          "COV-B-D22",
+          "COV-B-D23",
+          "COV-B-D24",
+          "COV-B-D25",
+          "COV-B-D26",
+          "COV-B-D27",
+          "COV-B-D28",
+          "COV-B-D29",
+          "COV-B-D30",
+          "COV-B-D31"
+        ],
+        "record_keys": [
+          "D15",
+          "D16",
+          "D17",
+          "D19",
+          "D20",
+          "D21",
+          "D22",
+          "D23",
+          "D24",
+          "D25",
+          "D26",
+          "D27",
+          "D28",
+          "D29",
+          "D30",
+          "D31"
+        ],
+        "event_ids": [
+          "evt-month-b-own-official-edition"
+        ],
+        "window_start": "2026-12-15",
+        "window_end": "2026-12-31"
+      },
+      "summary": {
+        "slip": "乙单",
+        "edition": "YI-202612-v1",
+        "window": {
+          "start": "2026-12-15",
+          "end": "2026-12-31",
+          "days": 17
+        },
+        "paper_total": 23,
+        "actual": 18,
+        "pending": 5,
+        "excludes_day": "2026-12-10",
+        "uncovered_keys": [
+          "D18-SHARED"
+        ]
+      },
+      "adjustments": [],
+      "overlap": null,
+      "tags": [
+        "monthly",
+        "own-official-edition",
+        "shared-batch-gap"
+      ],
+      "parent_version_id": null,
+      "content_hash": "4ef087f4483f697500dd29e95c06cc742956b5239d5e0f203a5bd37cb801ad12"
+    },
+    {
+      "version_id": "R-MONTH-INTERSECTION-D18",
+      "title": "两单交集 15–20 日：18 日同批票仅甲单有覆盖，交集不得标对账确认",
+      "kind": "overlap",
+      "created_at": "2026-12-12T10:00:00+08:00",
+      "lines": [],
+      "paper_editions": [
+        {
+          "slip_id": "A",
+          "slip_name": "甲单",
+          "edition_id": "JIA-202612-v2",
+          "window": {
+            "start": "2026-12-01",
+            "end": "2026-12-20",
+            "days": 20
+          },
+          "printed_total": 30,
+          "official": true,
+          "replaces": "JIA-202612-v1",
+          "note": "甲单新版：10 日原件晚到修订 4→6 后采用",
+          "batches": [
+            {
+              "batch_key": "D18-SHARED",
+              "day": "2026-12-18",
+              "quantity": 5,
+              "label": "18 日两单同批票"
+            }
+          ]
+        },
+        {
+          "slip_id": "B",
+          "slip_name": "乙单",
+          "edition_id": "YI-202612-v1",
+          "window": {
+            "start": "2026-12-15",
+            "end": "2026-12-31",
+            "days": 17
+          },
+          "printed_total": 23,
+          "official": true,
+          "replaces": null,
+          "note": "乙单当前仍沿用自己的正式版；范围不含 10 日",
+          "batches": [
+            {
+              "batch_key": "D15",
+              "day": "2026-12-15",
+              "quantity": 2,
+              "label": ""
+            },
+            {
+              "batch_key": "D16",
+              "day": "2026-12-16",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D17",
+              "day": "2026-12-17",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D18-SHARED",
+              "day": "2026-12-18",
+              "quantity": 5,
+              "label": ""
+            },
+            {
+              "batch_key": "D19",
+              "day": "2026-12-19",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D20",
+              "day": "2026-12-20",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D21",
+              "day": "2026-12-21",
+              "quantity": 2,
+              "label": ""
+            },
+            {
+              "batch_key": "D22",
+              "day": "2026-12-22",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D23",
+              "day": "2026-12-23",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D24",
+              "day": "2026-12-24",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D25",
+              "day": "2026-12-25",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D26",
+              "day": "2026-12-26",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D27",
+              "day": "2026-12-27",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D28",
+              "day": "2026-12-28",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D29",
+              "day": "2026-12-29",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D30",
+              "day": "2026-12-30",
+              "quantity": 1,
+              "label": ""
+            },
+            {
+              "batch_key": "D31",
+              "day": "2026-12-31",
+              "quantity": 1,
+              "label": ""
+            }
+          ]
+        }
+      ],
+      "provenance": {
+        "paper_edition_ids": [
+          "JIA-202612-v2",
+          "YI-202612-v1"
+        ],
+        "incoming_ids": [
+          "RAW-D18"
+        ],
+        "confirmation_ids": [],
+        "voucher_ids": [
+          "COV-A-D18"
+        ],
+        "record_keys": [
+          "D18-SHARED"
+        ],
+        "event_ids": [
+          "evt-month-overlap-check"
+        ],
+        "window_start": "2026-12-15",
+        "window_end": "2026-12-20"
+      },
+      "summary": {
+        "intersection_confirmed": false,
+        "shared_batches": 1
+      },
+      "adjustments": [],
+      "overlap": {
+        "slip_ids": [
+          "A",
+          "B"
+        ],
+        "window": {
+          "start": "2026-12-15",
+          "end": "2026-12-20",
+          "days": 6
+        },
+        "rows": [
+          {
+            "batch_key": "D18-SHARED",
+            "day": "2026-12-18",
+            "quantity": 5,
+            "coverage": {
+              "A": "covered:COV-A-D18:qty5",
+              "B": "missing"
+            },
+            "confirmed": false
+          }
+        ],
+        "confirmed": false
+      },
+      "tags": [
+        "overlap",
+        "not-confirmed"
+      ],
+      "parent_version_id": null,
+      "content_hash": "bda6ebf2405bdc933ee28cc90f109fe5531ecdb99e27d9249c8a64a27b5375ef"
+    }
+  ],
+  "recovery_check": {
+    "ok": true,
+    "staged_abort_version_committed": false,
+    "staging_after_abort": [],
+    "interrupted_staging_quarantined": [
+      "stage-R-DAILY-03-OFFICIAL-EDITION-11-190631900066"
+    ],
+    "committed_after_recovery": [
+      "R-DAILY-01-FAITHFUL"
+    ],
+    "idempotent_replay_new_first": true,
+    "idempotent_replay_new_second": false,
+    "replay_version_id": "R-DAILY-02-THIRD-CONFIRMATION",
+    "morning_actual_after_recovery": 12,
+    "morning_pending_after_recovery": 0,
+    "morning_status_after_recovery": "confirmed",
+    "conflict_replay_new_first": true,
+    "conflict_replay_new_second": false,
+    "conflict_delta_after_recovery": 1,
+    "third_confirmation_count_after_conflict_replay": 1,
+    "conflict_version_file_count": 1,
+    "ledger_events": [
+      "key-daily-faithful"
+    ]
+  }
+}

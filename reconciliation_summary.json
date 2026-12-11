@@ -1,0 +1,141 @@
+{
+  "task_id": "GSB1109-PERSONAL-63113",
+  "created_at": "2026-12-12T10:00:00+08:00",
+  "daily": {
+    "morning_faithful": {
+      "paper_total": 12,
+      "actual": 7,
+      "pending": 5,
+      "status": "pending_supplement",
+      "status_zh": "待补",
+      "real_confirmations": {
+        "order-3": 3,
+        "order-4": 4
+      },
+      "fabricated_business_orders_added": 0
+    },
+    "afternoon": {
+      "paper_total": 7,
+      "actual": 4,
+      "status": "scope_pending",
+      "status_zh": "范围待核",
+      "scope_confirmed": false
+    },
+    "morning_with_third_confirmation": {
+      "paper_total": 12,
+      "actual": 12,
+      "pending": 0,
+      "status": "confirmed",
+      "status_zh": "对账确认",
+      "counted": {
+        "order-3": 3,
+        "order-4": 4,
+        "order-5": 5
+      },
+      "duplicate_old_four_not_counted": 4
+    },
+    "morning_official_edition_11": {
+      "paper_total": 11,
+      "actual": 12,
+      "conflict_delta": 1,
+      "status": "discrepancy_conflict",
+      "status_zh": "差额冲突",
+      "three_real_incoming_items_kept": [
+        "MSG-3",
+        "MSG-4",
+        "MSG-5-THIRD"
+      ]
+    },
+    "legacy_fabrication": {
+      "version_id": "R-DAILY-00-LEGACY-FABRICATED",
+      "fabricated_order_quantity": 5,
+      "kept_openable": true
+    }
+  },
+  "monthly": {
+    "slip_a_old": {
+      "slip": "甲单",
+      "edition": "JIA-202612-v1",
+      "window": [
+        "2026-12-01",
+        "2026-12-20"
+      ],
+      "paper_total": 30,
+      "received": 27,
+      "pending": 3,
+      "day10_original": 4
+    },
+    "slip_a_new": {
+      "slip": "甲单",
+      "edition": "JIA-202612-v2",
+      "window": [
+        "2026-12-01",
+        "2026-12-20"
+      ],
+      "paper_total": 30,
+      "actual_received": 29,
+      "pending": 1,
+      "day10_revision": {
+        "from": 4,
+        "to": 6
+      }
+    },
+    "slip_b_official": {
+      "slip": "乙单",
+      "edition": "YI-202612-v1",
+      "window": [
+        "2026-12-15",
+        "2026-12-31"
+      ],
+      "excludes_day": "2026-12-10",
+      "paper_total": 23,
+      "actual": 18,
+      "pending": 5,
+      "uncovered_keys": [
+        "D18-SHARED"
+      ],
+      "uses_own_official_edition": true
+    },
+    "intersection_day18": {
+      "window": [
+        "2026-12-15",
+        "2026-12-20"
+      ],
+      "shared_batch": "D18-SHARED",
+      "quantity": 5,
+      "coverage": {
+        "A": "covered:COV-A-D18:qty5",
+        "B": "missing"
+      },
+      "reconciliation_confirmed": false
+    }
+  },
+  "library": {
+    "seeded": true,
+    "db_path": "reconciliation_output/data/messages.sqlite",
+    "total_messages": 200003,
+    "outside_window": 200000,
+    "outside_seeded": 200000,
+    "in_window_seeded": 3,
+    "window": {
+      "start": "2026-12-01",
+      "end": "2026-12-31",
+      "days": 31
+    },
+    "query_plan": [
+      "SEARCH messages USING INDEX idx_messages_day (day>? AND day<?)"
+    ],
+    "range_predicate_pushed_down": true
+  },
+  "recovery_check_ok": true,
+  "versions": [
+    "R-DAILY-00-LEGACY-FABRICATED",
+    "R-DAILY-01-FAITHFUL",
+    "R-DAILY-02-THIRD-CONFIRMATION",
+    "R-DAILY-03-OFFICIAL-EDITION-11",
+    "R-MONTH-A-OLD-V1",
+    "R-MONTH-A-NEW-V2",
+    "R-MONTH-B-OFFICIAL-V1",
+    "R-MONTH-INTERSECTION-D18"
+  ]
+}

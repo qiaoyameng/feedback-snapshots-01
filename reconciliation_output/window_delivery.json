@@ -1,0 +1,50 @@
+{
+  "window": {
+    "start": "2026-12-01",
+    "end": "2026-12-31",
+    "days": 31
+  },
+  "delivered_count": 3,
+  "delivered_messages": [
+    {
+      "item_id": "RAW-D10-ORIG",
+      "business_key": "record-D10",
+      "day": "2026-12-10",
+      "quantity": 4,
+      "confirmation_id": null,
+      "event_seq": 0,
+      "revision": 0,
+      "record_key": "D10",
+      "valid": true,
+      "kind": "original",
+      "note": "10 日原件 4 件"
+    },
+    {
+      "item_id": "RAW-D10-REV",
+      "business_key": "record-D10",
+      "day": "2026-12-10",
+      "quantity": 6,
+      "confirmation_id": null,
+      "event_seq": 0,
+      "revision": 1,
+      "record_key": "D10",
+      "valid": true,
+      "kind": "revision",
+      "note": "10 日晚到修订为 6 件"
+    },
+    {
+      "item_id": "RAW-D18",
+      "business_key": "batch-D18",
+      "day": "2026-12-18",
+      "quantity": 5,
+      "confirmation_id": null,
+      "event_seq": 0,
+      "revision": 0,
+      "record_key": "D18-SHARED",
+      "valid": true,
+      "kind": "original",
+      "note": "18 日两单同批票"
+    }
+  ],
+  "note": "对账只交付窗内凭证；20 万条窗外原消息不进入对账批次"
+}

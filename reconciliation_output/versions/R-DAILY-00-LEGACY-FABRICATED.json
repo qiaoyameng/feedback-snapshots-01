@@ -1,0 +1,138 @@
+{
+  "adjustments": [
+    {
+      "adjustment_id": "ADJ-LEGACY-FAKE-5",
+      "description": "旧对账为让总数一样，补出过一张并不存在的 5 件订单",
+      "fabricated": true,
+      "quantity": 5,
+      "target_scope": "morning"
+    }
+  ],
+  "content_hash": "b4a6c96045717a90dcc695fa6c5ee61ca727a0df392b486c91e16e50f2d853a4",
+  "created_at": "2026-12-12T10:00:00+08:00",
+  "kind": "legacy",
+  "lines": [
+    {
+      "actual": 7,
+      "arithmetic_gap": 5,
+      "conflict_delta": 0,
+      "counted": [
+        {
+          "day": "2026-12-12",
+          "key": "order-3",
+          "quantity": 3,
+          "revision": 0,
+          "source_ids": [
+            "CONF-3",
+            "MSG-3"
+          ]
+        },
+        {
+          "day": "2026-12-12",
+          "key": "order-4",
+          "quantity": 4,
+          "revision": 0,
+          "source_ids": [
+            "CONF-4",
+            "MSG-4"
+          ]
+        }
+      ],
+      "coverage_complete": true,
+      "excluded": [],
+      "paper_edition_id": "PAPER-AM-TOTAL-12",
+      "paper_total": 12,
+      "pending": 5,
+      "reasons": [
+        "missing_arrivals"
+      ],
+      "scope": "morning",
+      "scope_confirmed": true,
+      "scope_label": "上午",
+      "status": "pending_supplement",
+      "status_zh": "待补",
+      "uncovered_keys": []
+    },
+    {
+      "actual": 4,
+      "arithmetic_gap": 3,
+      "conflict_delta": null,
+      "counted": [
+        {
+          "day": "2026-12-12",
+          "key": "pm-order-4",
+          "quantity": 4,
+          "revision": 0,
+          "source_ids": [
+            "CONF-PM-4",
+            "MSG-PM-4"
+          ]
+        }
+      ],
+      "coverage_complete": false,
+      "excluded": [],
+      "paper_edition_id": "PAPER-PM-TOTAL-7",
+      "paper_total": 7,
+      "pending": null,
+      "reasons": [
+        "scope_not_confirmed"
+      ],
+      "scope": "afternoon",
+      "scope_confirmed": false,
+      "scope_label": "下午",
+      "status": "scope_pending",
+      "status_zh": "范围待核",
+      "uncovered_keys": []
+    }
+  ],
+  "overlap": null,
+  "paper_editions": [
+    {
+      "batches": [],
+      "edition_id": "PAPER-AM-TOTAL-12",
+      "note": "上午纸面日结合计 12",
+      "official": true,
+      "printed_total": 12,
+      "replaces": null,
+      "slip_id": "DAY-AM",
+      "slip_name": "上午纸面日单",
+      "window": {
+        "days": 1,
+        "end": "2026-12-12",
+        "start": "2026-12-12"
+      }
+    },
+    {
+      "batches": [],
+      "edition_id": "PAPER-PM-TOTAL-7",
+      "note": "下午纸单 7",
+      "official": true,
+      "printed_total": 7,
+      "replaces": null,
+      "slip_id": "DAY-PM",
+      "slip_name": "下午纸面日单",
+      "window": {
+        "days": 1,
+        "end": "2026-12-12",
+        "start": "2026-12-12"
+      }
+    }
+  ],
+  "parent_version_id": null,
+  "provenance": null,
+  "summary": {
+    "afternoon_actual": 4,
+    "afternoon_status": "scope_pending",
+    "claimed_morning_total_after_fake": 12,
+    "fabricated_adjustment_quantity": 5,
+    "morning_pending_reported": 5,
+    "morning_raw_actual": 7
+  },
+  "tags": [
+    "legacy",
+    "fabricated-order-preserved",
+    "never-fed-to-new-reports"
+  ],
+  "title": "旧对账版本：为凑总数补出不存在的 5 件订单",
+  "version_id": "R-DAILY-00-LEGACY-FABRICATED"
+}

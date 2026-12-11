@@ -1,0 +1,161 @@
+{
+  "adjustments": [],
+  "content_hash": "3f4546db6cc3d832e0fd749f032f3de0c40fab77f329fdd896096d1210c39be6",
+  "created_at": "2026-12-12T10:00:00+08:00",
+  "kind": "daily",
+  "lines": [
+    {
+      "actual": 7,
+      "arithmetic_gap": 5,
+      "conflict_delta": 0,
+      "counted": [
+        {
+          "day": "2026-12-12",
+          "key": "order-3",
+          "quantity": 3,
+          "revision": 0,
+          "source_ids": [
+            "CONF-3",
+            "MSG-3"
+          ]
+        },
+        {
+          "day": "2026-12-12",
+          "key": "order-4",
+          "quantity": 4,
+          "revision": 0,
+          "source_ids": [
+            "CONF-4",
+            "MSG-4"
+          ]
+        }
+      ],
+      "coverage_complete": true,
+      "excluded": [],
+      "paper_edition_id": "PAPER-AM-TOTAL-12",
+      "paper_total": 12,
+      "pending": 5,
+      "reasons": [
+        "missing_arrivals"
+      ],
+      "scope": "morning",
+      "scope_confirmed": true,
+      "scope_label": "上午",
+      "status": "pending_supplement",
+      "status_zh": "待补",
+      "uncovered_keys": []
+    },
+    {
+      "actual": 4,
+      "arithmetic_gap": 3,
+      "conflict_delta": null,
+      "counted": [
+        {
+          "day": "2026-12-12",
+          "key": "pm-order-4",
+          "quantity": 4,
+          "revision": 0,
+          "source_ids": [
+            "CONF-PM-4",
+            "MSG-PM-4"
+          ]
+        }
+      ],
+      "coverage_complete": false,
+      "excluded": [],
+      "paper_edition_id": "PAPER-PM-TOTAL-7",
+      "paper_total": 7,
+      "pending": null,
+      "reasons": [
+        "scope_not_confirmed"
+      ],
+      "scope": "afternoon",
+      "scope_confirmed": false,
+      "scope_label": "下午",
+      "status": "scope_pending",
+      "status_zh": "范围待核",
+      "uncovered_keys": []
+    }
+  ],
+  "overlap": null,
+  "paper_editions": [
+    {
+      "batches": [],
+      "edition_id": "PAPER-AM-TOTAL-12",
+      "note": "上午纸面日结合计 12",
+      "official": true,
+      "printed_total": 12,
+      "replaces": null,
+      "slip_id": "DAY-AM",
+      "slip_name": "上午纸面日单",
+      "window": {
+        "days": 1,
+        "end": "2026-12-12",
+        "start": "2026-12-12"
+      }
+    },
+    {
+      "batches": [],
+      "edition_id": "PAPER-PM-TOTAL-7",
+      "note": "下午纸单 7",
+      "official": true,
+      "printed_total": 7,
+      "replaces": null,
+      "slip_id": "DAY-PM",
+      "slip_name": "下午纸面日单",
+      "window": {
+        "days": 1,
+        "end": "2026-12-12",
+        "start": "2026-12-12"
+      }
+    }
+  ],
+  "parent_version_id": null,
+  "provenance": {
+    "confirmation_ids": [
+      "CONF-3",
+      "CONF-4",
+      "CONF-PM-4"
+    ],
+    "event_ids": [
+      "evt-daily-faithful"
+    ],
+    "incoming_ids": [
+      "MSG-3",
+      "MSG-4",
+      "MSG-PM-4"
+    ],
+    "paper_edition_ids": [
+      "PAPER-AM-TOTAL-12",
+      "PAPER-PM-TOTAL-7"
+    ],
+    "record_keys": [],
+    "voucher_ids": [],
+    "window_end": "2026-12-12",
+    "window_start": "2026-12-12"
+  },
+  "summary": {
+    "afternoon": {
+      "actual": 4,
+      "arithmetic_gap": 3,
+      "paper_total": 7,
+      "pending": null,
+      "status": "scope_pending",
+      "status_zh": "范围待核"
+    },
+    "morning": {
+      "actual": 7,
+      "business_orders_added": 0,
+      "complete_coverage_receipt": true,
+      "paper_total": 12,
+      "pending": 5,
+      "status": "pending_supplement",
+      "status_zh": "待补"
+    }
+  },
+  "tags": [
+    "no-fabricated-orders"
+  ],
+  "title": "如实对账版本：上午实际 7 待补 5，下午实际 4 范围待核，不新增业务订单",
+  "version_id": "R-DAILY-01-FAITHFUL"
+}

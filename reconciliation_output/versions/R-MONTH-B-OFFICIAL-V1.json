@@ -1,0 +1,370 @@
+{
+  "adjustments": [],
+  "content_hash": "4ef087f4483f697500dd29e95c06cc742956b5239d5e0f203a5bd37cb801ad12",
+  "created_at": "2026-12-12T10:00:00+08:00",
+  "kind": "monthly",
+  "lines": [
+    {
+      "actual": 18,
+      "arithmetic_gap": 5,
+      "conflict_delta": 0,
+      "counted": [
+        {
+          "day": "2026-12-15",
+          "key": "D15",
+          "quantity": 2,
+          "revision": 0,
+          "source_ids": [
+            "COV-B-D15"
+          ]
+        },
+        {
+          "day": "2026-12-16",
+          "key": "D16",
+          "quantity": 1,
+          "revision": 0,
+          "source_ids": [
+            "COV-B-D16"
+          ]
+        },
+        {
+          "day": "2026-12-17",
+          "key": "D17",
+          "quantity": 1,
+          "revision": 0,
+          "source_ids": [
+            "COV-B-D17"
+          ]
+        },
+        {
+          "day": "2026-12-19",
+          "key": "D19",
+          "quantity": 1,
+          "revision": 0,
+          "source_ids": [
+            "COV-B-D19"
+          ]
+        },
+        {
+          "day": "2026-12-20",
+          "key": "D20",
+          "quantity": 1,
+          "revision": 0,
+          "source_ids": [
+            "COV-B-D20"
+          ]
+        },
+        {
+          "day": "2026-12-21",
+          "key": "D21",
+          "quantity": 2,
+          "revision": 0,
+          "source_ids": [
+            "COV-B-D21"
+          ]
+        },
+        {
+          "day": "2026-12-22",
+          "key": "D22",
+          "quantity": 1,
+          "revision": 0,
+          "source_ids": [
+            "COV-B-D22"
+          ]
+        },
+        {
+          "day": "2026-12-23",
+          "key": "D23",
+          "quantity": 1,
+          "revision": 0,
+          "source_ids": [
+            "COV-B-D23"
+          ]
+        },
+        {
+          "day": "2026-12-24",
+          "key": "D24",
+          "quantity": 1,
+          "revision": 0,
+          "source_ids": [
+            "COV-B-D24"
+          ]
+        },
+        {
+          "day": "2026-12-25",
+          "key": "D25",
+          "quantity": 1,
+          "revision": 0,
+          "source_ids": [
+            "COV-B-D25"
+          ]
+        },
+        {
+          "day": "2026-12-26",
+          "key": "D26",
+          "quantity": 1,
+          "revision": 0,
+          "source_ids": [
+            "COV-B-D26"
+          ]
+        },
+        {
+          "day": "2026-12-27",
+          "key": "D27",
+          "quantity": 1,
+          "revision": 0,
+          "source_ids": [
+            "COV-B-D27"
+          ]
+        },
+        {
+          "day": "2026-12-28",
+          "key": "D28",
+          "quantity": 1,
+          "revision": 0,
+          "source_ids": [
+            "COV-B-D28"
+          ]
+        },
+        {
+          "day": "2026-12-29",
+          "key": "D29",
+          "quantity": 1,
+          "revision": 0,
+          "source_ids": [
+            "COV-B-D29"
+          ]
+        },
+        {
+          "day": "2026-12-30",
+          "key": "D30",
+          "quantity": 1,
+          "revision": 0,
+          "source_ids": [
+            "COV-B-D30"
+          ]
+        },
+        {
+          "day": "2026-12-31",
+          "key": "D31",
+          "quantity": 1,
+          "revision": 0,
+          "source_ids": [
+            "COV-B-D31"
+          ]
+        }
+      ],
+      "coverage_complete": false,
+      "excluded": [],
+      "paper_edition_id": "YI-202612-v1",
+      "paper_total": 23,
+      "pending": 5,
+      "reasons": [
+        "coverage_incomplete"
+      ],
+      "scope": "slip:B",
+      "scope_confirmed": true,
+      "scope_label": "乙单",
+      "status": "pending_supplement",
+      "status_zh": "待补",
+      "uncovered_keys": [
+        "D18-SHARED"
+      ]
+    }
+  ],
+  "overlap": null,
+  "paper_editions": [
+    {
+      "batches": [
+        {
+          "batch_key": "D15",
+          "day": "2026-12-15",
+          "label": "",
+          "quantity": 2
+        },
+        {
+          "batch_key": "D16",
+          "day": "2026-12-16",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D17",
+          "day": "2026-12-17",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D18-SHARED",
+          "day": "2026-12-18",
+          "label": "",
+          "quantity": 5
+        },
+        {
+          "batch_key": "D19",
+          "day": "2026-12-19",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D20",
+          "day": "2026-12-20",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D21",
+          "day": "2026-12-21",
+          "label": "",
+          "quantity": 2
+        },
+        {
+          "batch_key": "D22",
+          "day": "2026-12-22",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D23",
+          "day": "2026-12-23",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D24",
+          "day": "2026-12-24",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D25",
+          "day": "2026-12-25",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D26",
+          "day": "2026-12-26",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D27",
+          "day": "2026-12-27",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D28",
+          "day": "2026-12-28",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D29",
+          "day": "2026-12-29",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D30",
+          "day": "2026-12-30",
+          "label": "",
+          "quantity": 1
+        },
+        {
+          "batch_key": "D31",
+          "day": "2026-12-31",
+          "label": "",
+          "quantity": 1
+        }
+      ],
+      "edition_id": "YI-202612-v1",
+      "note": "乙单当前仍沿用自己的正式版；范围不含 10 日",
+      "official": true,
+      "printed_total": 23,
+      "replaces": null,
+      "slip_id": "B",
+      "slip_name": "乙单",
+      "window": {
+        "days": 17,
+        "end": "2026-12-31",
+        "start": "2026-12-15"
+      }
+    }
+  ],
+  "parent_version_id": null,
+  "provenance": {
+    "confirmation_ids": [],
+    "event_ids": [
+      "evt-month-b-own-official-edition"
+    ],
+    "incoming_ids": [
+      "RAW-D18"
+    ],
+    "paper_edition_ids": [
+      "YI-202612-v1"
+    ],
+    "record_keys": [
+      "D15",
+      "D16",
+      "D17",
+      "D19",
+      "D20",
+      "D21",
+      "D22",
+      "D23",
+      "D24",
+      "D25",
+      "D26",
+      "D27",
+      "D28",
+      "D29",
+      "D30",
+      "D31"
+    ],
+    "voucher_ids": [
+      "COV-B-D15",
+      "COV-B-D16",
+      "COV-B-D17",
+      "COV-B-D19",
+      "COV-B-D20",
+      "COV-B-D21",
+      "COV-B-D22",
+      "COV-B-D23",
+      "COV-B-D24",
+      "COV-B-D25",
+      "COV-B-D26",
+      "COV-B-D27",
+      "COV-B-D28",
+      "COV-B-D29",
+      "COV-B-D30",
+      "COV-B-D31"
+    ],
+    "window_end": "2026-12-31",
+    "window_start": "2026-12-15"
+  },
+  "summary": {
+    "actual": 18,
+    "edition": "YI-202612-v1",
+    "excludes_day": "2026-12-10",
+    "paper_total": 23,
+    "pending": 5,
+    "slip": "乙单",
+    "uncovered_keys": [
+      "D18-SHARED"
+    ],
+    "window": {
+      "days": 17,
+      "end": "2026-12-31",
+      "start": "2026-12-15"
+    }
+  },
+  "tags": [
+    "monthly",
+    "own-official-edition",
+    "shared-batch-gap"
+  ],
+  "title": "乙单沿用自己的正式版：不含 10 日，18 日同批票仍有缺口",
+  "version_id": "R-MONTH-B-OFFICIAL-V1"
+}

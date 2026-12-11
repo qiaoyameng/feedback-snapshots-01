@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "staged_abort_version_committed": false,
+  "staging_after_abort": [],
+  "interrupted_staging_quarantined": [
+    "stage-R-DAILY-03-OFFICIAL-EDITION-11-190631900066"
+  ],
+  "committed_after_recovery": [
+    "R-DAILY-01-FAITHFUL"
+  ],
+  "idempotent_replay_new_first": true,
+  "idempotent_replay_new_second": false,
+  "replay_version_id": "R-DAILY-02-THIRD-CONFIRMATION",
+  "morning_actual_after_recovery": 12,
+  "morning_pending_after_recovery": 0,
+  "morning_status_after_recovery": "confirmed",
+  "conflict_replay_new_first": true,
+  "conflict_replay_new_second": false,
+  "conflict_delta_after_recovery": 1,
+  "third_confirmation_count_after_conflict_replay": 1,
+  "conflict_version_file_count": 1,
+  "ledger_events": [
+    "key-daily-faithful"
+  ]
+}
