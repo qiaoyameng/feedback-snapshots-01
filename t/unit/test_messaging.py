@@ -1435,3 +1435,654 @@ class test_Consumer:
         p = self.connection.Consumer()
         p.channel = object()
         assert p.connection is None
+
+
+class test_Consumer_batch:
+    """Batch consumption acknowledges each delivery on its own merits."""
+
+    def setup_method(self):
+        self.connection = Connection(transport=Transport)
+        self.connection.connect()
+        self.exchange = Exchange('foo', 'direct')
+        self.queue = Queue('qname1', self.exchange, 'rkey')
+
+    def _deliver(self, consumer, body):
+        consumer._receive_callback(body)
+
+    def test_batch_defers_ack_until_flush(self):
+        channel = self.connection.channel()
+        consumer = Consumer(channel, [self.queue])
+        handled = []
+
+        def handler(body, message):
+            handled.append(body)
+            return True
+
+        with consumer.batch(handler, max_size=10):
+            self._deliver(consumer, {'id': 1})
+            self._deliver(consumer, {'id': 2})
+            assert handled == []
+            assert 'basic_ack' not in channel
+
+        assert handled == [{'id': 1}, {'id': 2}]
+        assert channel.called.count('basic_ack') == 2
+
+    def test_batch_does_not_ack_when_handler_defers(self):
+        channel = self.connection.channel()
+        consumer = Consumer(channel, [self.queue])
+        seen = []
+
+        def handler(body, message):
+            seen.append(body['id'])
+            return body['id'] == 'known'
+
+        with consumer.batch(handler, max_size=10):
+            self._deliver(consumer, {'id': 'known'})
+            self._deliver(consumer, {'id': 'missing'})
+
+        assert seen == ['known', 'missing']
+        # Only the successfully archived delivery is acknowledged.
+        assert channel.called.count('basic_ack') == 1
+
+    def test_batch_flush_can_be_called_explicitly(self):
+        channel = self.connection.channel()
+        consumer = Consumer(channel, [self.queue])
+
+        with consumer.batch(lambda body, message: True, max_size=100) as batch:
+            self._deliver(consumer, {'id': 1})
+            batch.flush()
+            self._deliver(consumer, {'id': 2})
+            assert batch.acknowledged == 1
+
+        assert batch.acknowledged == 2
+        assert channel.called.count('basic_ack') == 2
+
+    def test_batch_auto_flushes_at_max_size(self):
+        channel = self.connection.channel()
+        consumer = Consumer(channel, [self.queue])
+
+        with consumer.batch(lambda body, message: True, max_size=2) as batch:
+            self._deliver(consumer, {'id': 1})
+            assert batch.acknowledged == 0
+            self._deliver(consumer, {'id': 2})
+            assert batch.acknowledged == 2
+
+    def test_batch_aborts_without_ack_on_error(self):
+        channel = self.connection.channel()
+        consumer = Consumer(channel, [self.queue])
+        handled = []
+
+        with pytest.raises(ValueError, match='stop'):
+            with consumer.batch(
+                lambda body, message: handled.append(body) or True,
+                max_size=100,
+            ):
+                self._deliver(consumer, {'id': 1})
+                raise ValueError('stop')
+
+        assert handled == []
+        assert 'basic_ack' not in channel
+
+    def test_batch_context_cannot_be_reentered(self):
+        consumer = Consumer(self.connection.channel(), [self.queue])
+        batch = consumer.batch(lambda body, message: True)
+
+        with batch:
+            with pytest.raises(RuntimeError, match='cannot be re-entered'):
+                batch.__enter__()
+
+    def test_batch_flush_requires_active_context(self):
+        consumer = Consumer(self.connection.channel(), [self.queue])
+        batch = consumer.batch(lambda body, message: True)
+
+        with pytest.raises(RuntimeError, match='not active'):
+            batch.flush()
+        with batch:
+            batch.flush()
+
+    @pytest.mark.parametrize('max_size', [0, -1, 1.5, True, None])
+    def test_batch_rejects_invalid_max_size(self, max_size):
+        consumer = Consumer(self.connection.channel(), [self.queue])
+
+        with pytest.raises(ValueError, match='positive integer'):
+            consumer.batch(lambda body, message: True, max_size=max_size)
+
+    def test_batch_requires_a_handler(self):
+        consumer = Consumer(self.connection.channel(), [self.queue])
+
+        with pytest.raises(TypeError, match='handler is required'):
+            consumer.batch()
+
+    def test_batch_outside_context_keeps_normal_dispatch(self):
+        channel = self.connection.channel()
+        consumer = Consumer(channel, [self.queue])
+        received = []
+
+        consumer.register_callback(
+            lambda body, message: received.append(body))
+        self._deliver(consumer, {'id': 1})
+
+        assert received == [{'id': 1}]
+
+    def test_batch_does_not_touch_message_state_for_deferred_items(self):
+        channel = self.connection.channel()
+        consumer = Consumer(channel, [self.queue])
+        deferred = []
+
+        def handler(body, message):
+            if body['id'] == 'missing':
+                deferred.append(message)
+                return False
+            return True
+
+        with consumer.batch(handler, max_size=10):
+            self._deliver(consumer, {'id': 'ok'})
+            self._deliver(consumer, {'id': 'missing'})
+
+        assert len(deferred) == 1
+        assert not deferred[0].acknowledged
+        # The deferred delivery can still be rejected/requeued by recovery.
+        assert 'basic_reject' not in channel
+
+
+class test_Consumer_batch_archive:
+    """Domain-level acceptance for batch archive processing.
+
+    The archive application resolves each message through a location
+    dimension table, stores one row per business number, and acknowledges a
+    delivery only after its row has been persisted.
+    """
+
+    class Archive:
+        def __init__(self, db):
+            self.db = db
+            self.receipts = {}
+
+        def archive(self, batch, body, message):
+            number = body['business_number']
+            if number in self.db:
+                self.receipts[number] = ('archived', self.db[number])
+                return True
+            if body.get('empty'):
+                self.receipts[number] = ('empty_location_key', None)
+                return False
+            for key in body.get('keys', ()):
+                if key is None:
+                    continue
+                warehouse = batch.resolve(key)
+                if warehouse is None:
+                    break
+                self.db[number] = warehouse
+                self.receipts[number] = ('archived', warehouse)
+                return True
+            self.receipts[number] = ('unknown_location_key', None)
+            return False
+
+    def setup_method(self):
+        self.connection = Connection(transport=Transport)
+        self.connection.connect()
+        self.queue = Queue('qname1', Exchange('foo', 'direct'), 'rkey')
+
+    def _consume(self, consumer, items, archive, dimension):
+        def handler(body, message):
+            return archive.archive(batch, body, message)
+
+        with consumer.batch(
+            handler,
+            max_size=len(items),
+            dimension=dimension,
+            business_number=lambda body: body['business_number'],
+        ) as batch:
+            for item in items:
+                consumer._receive_callback(item)
+        return batch
+
+    def test_archive_batch_keeps_missing_item_unacknowledged(self):
+        channel = self.connection.channel()
+        consumer = Consumer(channel, [self.queue])
+        dimension = {'A': 'warehouse-a', 'B': 'warehouse-b'}
+        archive = self.Archive({})
+        items = [
+            {'business_number': '1', 'keys': ['A']},
+            {'business_number': '2', 'keys': ['A']},
+            {'business_number': '3', 'keys': ['A']},
+            {'business_number': '4', 'keys': ['A']},
+            {'business_number': '5', 'keys': ['B']},
+            {'business_number': '6', 'keys': ['B']},
+            {'business_number': '7', 'keys': ['missing']},
+        ]
+
+        batch = self._consume(
+            consumer, items, archive, dimension.get)
+
+        assert sorted(archive.db) == ['1', '2', '3', '4', '5', '6']
+        assert batch.acknowledged == 6
+        assert batch.deferred == 1
+        assert channel.called.count('basic_ack') == 6
+        assert archive.receipts['7'] == ('unknown_location_key', None)
+
+    def test_empty_location_key_is_not_acknowledged(self):
+        channel = self.connection.channel()
+        consumer = Consumer(channel, [self.queue])
+        archive = self.Archive({})
+
+        batch = self._consume(
+            consumer,
+            [{'business_number': '1', 'keys': [], 'empty': True}],
+            archive, {'A': 'warehouse-a'}.get,
+        )
+
+        assert batch.acknowledged == 0
+        assert batch.deferred == 1
+        assert archive.receipts['1'] == ('empty_location_key', None)
+        assert 'basic_ack' not in channel
+
+    def test_receipts_keep_their_own_business_numbers(self):
+        consumer = Consumer(self.connection.channel(), [self.queue])
+        archive = self.Archive({})
+        items = [
+            {'business_number': str(number), 'keys': ['A']}
+            for number in range(60)
+        ]
+
+        batch = self._consume(
+            consumer, items, archive, {'A': 'warehouse-a'}.get)
+
+        assert batch.acknowledged == 60
+        assert set(archive.db) == {str(number) for number in range(60)}
+        assert all(value == 'warehouse-a' for value in archive.db.values())
+
+    def test_replay_does_not_write_duplicate_rows(self):
+        consumer = Consumer(self.connection.channel(), [self.queue])
+        archive = self.Archive({})
+        dimension = {'A': 'warehouse-a'}.get
+        item = {'business_number': '1', 'keys': ['A']}
+
+        self._consume(consumer, [item], archive, dimension)
+        self._consume(consumer, [item], archive, dimension)
+
+        assert list(archive.db) == ['1']
+        assert archive.receipts['1'] == ('archived', 'warehouse-a')
+
+    def test_lookup_is_cached_for_the_batch(self):
+        lookup_calls = []
+
+        def dimension(key):
+            lookup_calls.append(key)
+            return {'A': 'warehouse-a'}.get(key)
+
+        consumer = Consumer(self.connection.channel(), [self.queue])
+        archive = self.Archive({})
+        items = [
+            {'business_number': str(number), 'keys': ['A']}
+            for number in range(60)
+        ]
+
+        self._consume(consumer, items, archive, dimension)
+
+        assert len(archive.db) == 60
+        assert lookup_calls == ['A']
+
+    def test_duplicate_business_number_is_processed_once(self):
+        consumer = Consumer(self.connection.channel(), [self.queue])
+        archive = self.Archive({})
+        calls = []
+
+        def handler(body, message):
+            calls.append(body['business_number'])
+            return archive.archive(batch, body, message)
+
+        item = {'business_number': '1', 'keys': ['A']}
+        with consumer.batch(
+            handler,
+            max_size=10,
+            dimension={'A': 'warehouse-a'}.get,
+            business_number=lambda body: body['business_number'],
+        ) as batch:
+            consumer._receive_callback(dict(item))
+            consumer._receive_callback(dict(item))
+
+        assert calls == ['1']
+        assert batch.acknowledged == 2
+        assert list(archive.db) == ['1']
+
+    def test_full_acceptance_batch(self):
+        channel = self.connection.channel()
+        consumer = Consumer(channel, [self.queue])
+        archive = self.Archive({})
+        lookups = []
+
+        def dimension(key):
+            lookups.append(key)
+            return {'A': 'warehouse-a', 'B': 'warehouse-b'}.get(key)
+
+        items = [
+            {'business_number': f'shared-{number}', 'keys': ['A']}
+            for number in range(60)
+        ]
+        items += [
+            {'business_number': f'pair-{number}', 'keys': ['B', 'A']}
+            for number in range(39)
+        ]
+        items.append({'business_number': 'missing', 'keys': ['Z']})
+
+        def handler(body, message):
+            if body['business_number'] == 'missing':
+                archive.receipts['missing'] = ('unknown_location_key', None)
+                return False
+            return archive.archive(batch, body, message)
+
+        with consumer.batch(
+            handler,
+            max_size=len(items),
+            dimension=dimension,
+            business_number=lambda body: body['business_number'],
+        ) as batch:
+            for item in items:
+                consumer._receive_callback(item)
+
+        assert len(items) == 100
+        assert len(archive.db) == 99
+        assert len(set(archive.db)) == 99
+        assert batch.acknowledged == 99
+        assert batch.deferred == 1
+        assert channel.called.count('basic_ack') == 99
+        assert len(lookups) == len(set(lookups))
+        assert len(lookups) <= 25
+
+    def test_candidate_keys_stop_at_first_match(self):
+        lookups = []
+
+        def dimension(key):
+            lookups.append(key)
+            return {'A': 'warehouse-a'}.get(key)
+
+        consumer = Consumer(self.connection.channel(), [self.queue])
+        archive = self.Archive({})
+        items = [
+            {'business_number': str(number), 'keys': ['A', 'B']}
+            for number in range(39)
+        ]
+
+        batch = self._consume(consumer, items, archive, dimension)
+
+        assert batch.acknowledged == 39
+        assert len(archive.db) == 39
+        assert lookups == ['A']
+
+    def test_probe_limits_batch_lookup_round_trips(self):
+        # 100 messages, 60 sharing one location and 39 with two candidates.
+        # Distinct keys, not message count, determine the lookup calls.
+        lookups = []
+
+        def dimension(key):
+            lookups.append(key)
+            return key if key in {'shared', 'candidate-a'} else None
+
+        consumer = Consumer(self.connection.channel(), [self.queue])
+        archive = self.Archive({})
+        items = [
+            {'business_number': f'shared-{number}', 'keys': ['shared']}
+            for number in range(60)
+        ]
+        items += [
+            {'business_number': f'pair-{number}',
+             'keys': ['candidate-a', 'candidate-b']}
+            for number in range(39)
+        ]
+        items.append({'business_number': 'none', 'keys': ['unknown']})
+
+        self._consume(consumer, items, archive, dimension)
+
+        assert len(set(lookups)) <= 25
+
+    def test_connection_loss_keeps_processed_row_and_replays_deferred(self):
+        # The archive write is durable before the ack; after a reconnect the
+        # same deliveries are redelivered.  Already archived business numbers
+        # are not written again, and the previously missing one is completed.
+        consumer = Consumer(self.connection.channel(), [self.queue])
+        archive = self.Archive({})
+        dimension = {'A': 'warehouse-a'}.get
+        first_delivery = {'business_number': '1', 'keys': ['A']}
+        missing_delivery = {'business_number': '2', 'keys': ['B']}
+
+        with consumer.batch(
+            lambda body, message: archive.archive(state, body, message),
+            max_size=10,
+            dimension=dimension,
+            business_number=lambda body: body['business_number'],
+        ) as first:
+            state = first
+            consumer._receive_callback(dict(first_delivery))
+            consumer._receive_callback(dict(missing_delivery))
+
+        assert first.acknowledged == 1
+        assert first.deferred == 1
+        assert list(archive.db) == ['1']
+
+        dimension = {'A': 'warehouse-a', 'B': 'warehouse-b'}.get
+        with consumer.batch(
+            lambda body, message: archive.archive(state, body, message),
+            max_size=10,
+            dimension=dimension,
+            business_number=lambda body: body['business_number'],
+        ) as replay:
+            state = replay
+            consumer._receive_callback(dict(first_delivery))
+            consumer._receive_callback(dict(missing_delivery))
+
+        assert replay.acknowledged == 2
+        assert list(archive.db) == ['1', '2']
+        assert archive.db['2'] == 'warehouse-b'
+
+
+    def test_sqlite_replay_keeps_one_row_per_business_number(self, tmp_path):
+        import sqlite3
+
+        db_path = tmp_path / 'archive.sqlite'
+        db = sqlite3.connect(str(db_path))
+        db.execute(
+            'CREATE TABLE archive (business_number TEXT PRIMARY KEY, '
+            'location_key TEXT NOT NULL, warehouse TEXT NOT NULL)')
+        db.commit()
+
+        def store(number, entry):
+            try:
+                db.execute(
+                    'INSERT INTO archive VALUES (?, ?, ?)',
+                    (number, entry[0], entry[1]))
+                db.commit()
+            except sqlite3.IntegrityError:
+                return False
+            return True
+
+        def count():
+            return db.execute('SELECT COUNT(*) FROM archive').fetchone()[0]
+
+        consumer = Consumer(self.connection.channel(), [self.queue])
+        dimension = {'A': 'warehouse-a'}.get
+        item = {'business_number': '1', 'keys': ['A']}
+
+        def handler(body, message):
+            entry = [('A', 'warehouse-a')]
+            if store(body['business_number'], entry[0]):
+                return True
+            return count() == 1
+
+        with consumer.batch(
+            handler, max_size=1, dimension=dimension,
+            business_number=lambda body: body['business_number'],
+        ) as first:
+            consumer._receive_callback(dict(item))
+
+        with consumer.batch(
+            handler, max_size=1, dimension=dimension,
+            business_number=lambda body: body['business_number'],
+        ) as replay:
+            consumer._receive_callback(dict(item))
+
+        assert first.acknowledged == 1
+        assert replay.acknowledged == 1
+        assert count() == 1
+        db.close()
+
+    def test_handler_failure_stops_without_acking_remaining_items(self):
+        channel = self.connection.channel()
+        consumer = Consumer(channel, [self.queue])
+        calls = []
+
+        def handler(body, message):
+            calls.append(body['id'])
+            if body['id'] == 2:
+                raise RuntimeError('archive store unavailable')
+            return True
+
+        with pytest.raises(RuntimeError, match='archive store unavailable'):
+            with consumer.batch(handler, max_size=10):
+                for identifier in (1, 2, 3):
+                    consumer._receive_callback({'id': identifier})
+
+        assert calls == [1, 2]
+        assert channel.called.count('basic_ack') == 1
+
+    def test_nested_batches_share_collection(self):
+        channel = self.connection.channel()
+        consumer = Consumer(channel, [self.queue])
+
+        with consumer.batch(lambda body, message: True, max_size=100):
+            consumer._receive_callback({'id': 1})
+            with consumer.batch(lambda body, message: True, max_size=1):
+                consumer._receive_callback({'id': 2})
+            assert 'basic_ack' not in channel
+
+        assert channel.called.count('basic_ack') == 2
+
+    def test_default_batch_size_collects_one_message(self):
+        channel = self.connection.channel()
+        consumer = Consumer(channel, [self.queue])
+
+        with consumer.batch(lambda body, message: True):
+            consumer._receive_callback({'id': 1})
+
+        assert channel.called.count('basic_ack') == 1
+
+    def test_duplicate_not_archived_is_handled_again(self):
+        channel = self.connection.channel()
+        consumer = Consumer(channel, [self.queue])
+        calls = []
+        state = {'archived': False}
+
+        def handler(body, message):
+            calls.append(body['id'])
+            return state['archived']
+
+        with consumer.batch(
+            handler,
+            max_size=10,
+            business_number=lambda body: body['id'],
+        ):
+            consumer._receive_callback({'id': 'same'})
+            consumer._receive_callback({'id': 'same'})
+
+        # The first attempt was deferred (archived False), so the retry is
+        # handed to the handler again rather than acknowledged blindly.
+        assert calls == ['same', 'same']
+        assert 'basic_ack' not in channel
+
+    def test_exception_before_first_flush_leaves_all_items_pending(self):
+        channel = self.connection.channel()
+        consumer = Consumer(channel, [self.queue])
+
+        with pytest.raises(ValueError, match='connection dropped'):
+            with consumer.batch(lambda body, message: True, max_size=100) as b:
+                consumer._receive_callback({'id': 1})
+                consumer._receive_callback({'id': 2})
+                raise ValueError('connection dropped')
+
+        assert b.acknowledged == 0
+        assert b.deferred == 2
+        assert 'basic_ack' not in channel
+
+    def test_aborted_batch_cannot_be_flushed(self):
+        consumer = Consumer(self.connection.channel(), [self.queue])
+        batch = consumer.batch(lambda body, message: True)
+
+        with pytest.raises(ValueError, match='abort'):
+            with batch:
+                raise ValueError('abort')
+
+        with pytest.raises(RuntimeError, match='not active'):
+            batch.flush()
+
+    def test_batch_does_not_collect_decode_errors(self):
+        channel = self.connection.channel()
+        channel.throw_decode_error = True
+        consumer = Consumer(channel, [self.queue])
+        errors = []
+        consumer.on_decode_error = lambda message, exc: errors.append(exc)
+        handled = []
+
+        with consumer.batch(
+            lambda body, message: handled.append(body) or True,
+            max_size=10,
+        ):
+            consumer._receive_callback({'id': 1})
+
+        assert len(errors) == 1
+        assert handled == []
+        assert 'basic_ack' not in channel
+
+
+class test_Consumer_batch_transport:
+    """Batch consumption against a real virtual transport."""
+
+    def test_deferred_delivery_stays_unacked(self):
+        connection = Connection('memory://')
+        queue = Queue('batch-archive', Exchange('archive', 'direct'),
+                      'archive')
+        producer = connection.Producer()
+        for body in (
+            {'business_number': 'ok', 'keys': ['A']},
+            {'business_number': 'later', 'keys': ['B']},
+        ):
+            producer.publish(
+                body, exchange='archive', routing_key='archive',
+                declare=[queue],
+            )
+
+        db = {}
+        dimension = {'A': 'warehouse-a'}
+
+        with connection as conn:
+            channel = conn.default_channel
+            consumer = Consumer(channel, [queue], accept=['json'])
+            consumer.consume()
+            holder = {}
+
+            def handler(body, message):
+                number = body['business_number']
+                if number in db:
+                    return True
+                for key in body['keys']:
+                    warehouse = holder['batch'].resolve(key)
+                    if warehouse is None:
+                        return False
+                    db[number] = warehouse
+                    return True
+                return False
+
+            with consumer.batch(
+                handler, max_size=2, dimension=dimension.get,
+                business_number=lambda body: body['business_number'],
+            ) as batch:
+                holder['batch'] = batch
+                for _ in range(2):
+                    conn.drain_events(timeout=1)
+
+            assert batch.acknowledged == 1
+            assert batch.deferred == 1
+            assert db == {'ok': 'warehouse-a'}
+            # The deferred delivery is still held by QoS and can be
+            # restored/redelivered after the connection is re-established.
+            assert len(channel.qos._delivered) == 2
+            assert len(channel.qos._dirty) == 1

@@ -484,6 +484,189 @@ class Producer:
             pass
 
 
+class _ConsumerBatchState:
+    """State shared by nested consumer batch contexts."""
+
+    def __init__(self, max_size, handler, dimension=None,
+                 business_number=None):
+        self.max_size = max_size
+        self.handler = handler
+        self.messages = []
+        self.results = []
+        self.aborted = False
+        self.closed = False
+        self.ack_count = 0
+        self.deferred_count = 0
+        self.dimension = dimension
+        self.business_number = business_number
+        self._dimension_cache = {}
+        self._seen_business_numbers = set()
+        self._archived_business_numbers = {}
+
+    def resolve(self, key):
+        """Return the dimension row for *key*, querying it at most once."""
+        if self.dimension is None:
+            return None
+        try:
+            return self._dimension_cache[key]
+        except KeyError:
+            pass
+        value = self.dimension(key)
+        self._dimension_cache[key] = value
+        return value
+
+    def add(self, body, message):
+        if self.aborted:
+            raise RuntimeError('Cannot add to an aborted consume batch')
+        if self.closed:
+            raise RuntimeError('Consume batch is closed')
+        self.messages.append((body, message))
+        if len(self.messages) >= self.max_size:
+            self.flush()
+
+    def flush(self):
+        """Process all collected messages.
+
+        Every message is handled independently.  A message is acknowledged
+        only when the handler returns a truthy result, so one missing
+        dependency never acknowledges the rest of the batch.
+        """
+        if self.aborted:
+            raise RuntimeError('Cannot flush an aborted consume batch')
+        pending, self.messages = self.messages, []
+        for index, (body, message) in enumerate(pending):
+            try:
+                number = self._business_number(body)
+                if (number is not None and
+                        number in self._seen_business_numbers):
+                    archived = self._archived_business_numbers.get(number)
+                    if archived:
+                        self.results.append((message, True))
+                        message.ack()
+                        self.ack_count += 1
+                        continue
+                outcome = self.handler(body, message)
+            except Exception:
+                # Keep only the messages not processed yet.  Messages
+                # already acknowledged above must not be handled twice.
+                self.messages = pending[index:]
+                raise
+            if number is not None:
+                self._seen_business_numbers.add(number)
+                self._archived_business_numbers[number] = bool(outcome)
+            self.results.append((message, outcome))
+            if outcome:
+                message.ack()
+                self.ack_count += 1
+            else:
+                self.deferred_count += 1
+
+    def _business_number(self, body):
+        if self.business_number is None:
+            return None
+        return self.business_number(body)
+
+    def abort(self):
+        # Do not process anything else, but keep the collected deliveries
+        # as pending.  They stay unacknowledged and can be redelivered by
+        # the broker after the connection/context is restored.
+        self.aborted = True
+        self.deferred_count += len(self.messages)
+        self.messages = []
+
+    def close(self):
+        self.closed = True
+
+    @property
+    def pending(self):
+        return len(self.messages)
+
+
+class _ConsumerBatch:
+    """Context manager returned by :meth:`Consumer.batch`."""
+
+    def __init__(self, consumer, max_size, handler, dimension=None,
+                 business_number=None):
+        self.consumer = consumer
+        self.max_size = max_size
+        self.handler = handler
+        self.dimension = dimension
+        self.business_number = business_number
+        self.state = None
+        self.is_outermost = False
+        self.entered = False
+        self.active = False
+
+    def __enter__(self):
+        if self.entered:
+            raise RuntimeError('Consume batch context cannot be re-entered')
+        self.entered = True
+        self.active = True
+
+        state = getattr(self.consumer._batch_local, 'current', None)
+        if state is None:
+            state = _ConsumerBatchState(
+                self.max_size, self.handler,
+                dimension=self.dimension,
+                business_number=self.business_number,
+            )
+            self.consumer._batch_local.current = state
+            self.is_outermost = True
+        self.state = state
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        state = self.state
+        if state is None:
+            return None
+
+        cleanup_error = None
+        try:
+            if self.is_outermost:
+                del self.consumer._batch_local.current
+
+            if exc_type is not None:
+                state.abort()
+            elif self.is_outermost:
+                try:
+                    state.flush()
+                except BaseException as exc:
+                    cleanup_error = exc
+            try:
+                state.close()
+            except BaseException as exc:
+                if cleanup_error is None:
+                    cleanup_error = exc
+        finally:
+            self.active = False
+
+        if exc_type is None and cleanup_error is not None:
+            raise cleanup_error
+        return None
+
+    def flush(self):
+        """Process everything collected so far and continue batching."""
+        if not self.active:
+            raise RuntimeError('Consume batch context is not active')
+        if self.state.aborted:
+            raise RuntimeError('Cannot flush an aborted consume batch')
+        self.state.flush()
+
+    def resolve(self, key):
+        """Resolve a dimension key, querying it at most once per batch."""
+        if self.state.aborted:
+            raise RuntimeError('Cannot resolve through an aborted batch')
+        return self.state.resolve(key)
+
+    @property
+    def acknowledged(self):
+        return self.state.ack_count
+
+    @property
+    def deferred(self):
+        return self.state.deferred_count
+
+
 class Consumer:
     """Message consumer.
 
@@ -590,9 +773,57 @@ class Consumer:
             self.on_decode_error = on_decode_error
         self.accept = prepare_accept_content(accept)
         self.prefetch_count = prefetch_count
+        self._batch_local = local()
 
         if self.channel:
             self.revive(self.channel)
+
+    def batch(self, handler=None, max_size=1, *,
+              dimension=None, business_number=None):
+        """Group received messages into a batch with per-item acknowledgement.
+
+        The *handler* is called as ``handler(body, message)`` for every
+        received message.  Returning a truthy value acknowledges that
+        message; returning a falsey value leaves it unacknowledged so it can
+        be redelivered after the connection is restored.  Messages are
+        processed independently, so a deferred item never acknowledges the
+        rest of the batch.
+
+        The batch is flushed when leaving the outermost context, or earlier
+        once *max_size* messages have been collected.  An explicit
+        :meth:`_ConsumerBatch.flush` can be used to process the current batch
+        and keep collecting.
+
+        :param handler: Callable receiving ``(body, message)`` and returning
+            whether the message may be acknowledged.
+        :param max_size: Number of messages collected before a flush. Must be
+            a positive integer.
+        :param dimension: Optional callable ``dimension(key)`` used to resolve
+            a location key.  Each distinct key is resolved at most once while
+            the batch is active.  The batch exposes the cached result through
+            ``batch.resolve(key)`` for the handler.
+        :param business_number: Optional callable ``business_number(body)``
+            returning the archive identity.  When given, a repeated business
+            number inside the same batch is handled by the handler only once;
+            duplicate deliveries are acknowledged without being processed
+            again when they are known to be archived.
+        """
+        if handler is None:
+            raise TypeError('handler is required')
+        if not callable(handler):
+            raise TypeError('handler must be callable')
+        if dimension is not None and not callable(dimension):
+            raise TypeError('dimension must be callable')
+        if business_number is not None and not callable(business_number):
+            raise TypeError('business_number must be callable')
+        if (isinstance(max_size, bool) or
+                not isinstance(max_size, int) or max_size <= 0):
+            raise ValueError('max_size must be a positive integer')
+        return _ConsumerBatch(
+            self, max_size, handler,
+            dimension=dimension,
+            business_number=business_number,
+        )
 
     @property
     def queues(self):  # noqa
@@ -870,6 +1101,7 @@ class Consumer:
     def _receive_callback(self, message):
         accept = self.accept
         on_m, channel, decoded = self.on_message, self.channel, None
+        batch = getattr(self._batch_local, 'current', None)
         try:
             m2p = getattr(channel, 'message_to_python', None)
             if m2p:
@@ -884,6 +1116,8 @@ class Consumer:
                 raise
             self.on_decode_error(message, exc)
         else:
+            if batch is not None:
+                return batch.add(decoded, message)
             return on_m(message) if on_m else self.receive(decoded, message)
 
     def __repr__(self):

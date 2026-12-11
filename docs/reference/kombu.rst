@@ -187,6 +187,7 @@
         .. automethod:: declare
         .. automethod:: register_callback
         .. automethod:: add_queue
+        .. automethod:: batch
         .. automethod:: consume
         .. automethod:: cancel
         .. automethod:: cancel_by_queue

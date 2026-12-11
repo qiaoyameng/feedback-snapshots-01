@@ -15,6 +15,8 @@
 
 What's Changed
 ~~~~~~~~~~~~~~
+- Add batch consumption with per-delivery acknowledgement, dimension lookup
+  caching, and business-number deduplication.
 - fix(redis): keep an unacked message when its restore hits a connection error (#2767).
 - fix(sqs): avoid KeyError when a receive completes after basic_cancel (#2772).
 - fix(redis): pause pending BRPOP polling while QoS is full (#2776).

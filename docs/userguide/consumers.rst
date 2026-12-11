@@ -203,6 +203,57 @@ replies, streaming results):
     :file:`examples/rpc-tut6/` in the Github repository.
 
 
+Batch consumption
+-----------------
+
+.. versionadded:: 5.7
+
+:meth:`~kombu.Consumer.batch` groups received messages so every delivery can
+be decided on its own before anything is acknowledged:
+
+.. code-block:: python
+
+    def archive(body, message):
+        # Return True only after the business row has been persisted.
+        return store.archive(batch.resolve(body['location']), body)
+
+    with consumer.batch(
+        archive,
+        max_size=100,
+        dimension=location_dimension.lookup,
+        business_number=lambda body: body['business_number'],
+    ) as batch:
+        for _ in eventloop(connection):
+            pass
+
+The batch lifecycle is:
+
+* Messages received inside the context are collected; the handler is not
+  called until a flush.
+* A flush happens when leaving the outermost context or when ``max_size``
+  messages have been collected. ``batch.flush()`` processes the current
+  messages and keeps the context open.
+* The handler is called per message with ``(body, message)``. A truthy return
+  value acknowledges that delivery; a falsey value leaves it unacknowledged,
+  so it is redelivered after the connection is restored. One deferred message
+  never acknowledges the rest of the batch.
+* ``dimension`` resolves a location key at most once per batch. The handler
+  reads the result through ``batch.resolve(key)``. Repeated locations
+  therefore cost one lookup, regardless of how many messages share them.
+* ``business_number`` identifies the archive row. When two deliveries in the
+  same batch carry the same number and the first was archived, the second is
+  acknowledged without calling the handler again. If the first was deferred,
+  the retry is handed to the handler again.
+* An exception leaving the context aborts collection. Messages already
+  processed keep their state; the rest are left unacknowledged.
+
+The consumer does not acknowledge anything on behalf of the application, and
+it does not write archive rows. Persisting the row before returning a truthy
+value is what makes a redelivery safe: the same business number is written at
+most once, while deliveries still missing their dimension stay available for
+a later batch.
+
+
 Advanced Topics
 ===============
 
