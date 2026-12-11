@@ -428,6 +428,73 @@ async def test_result_values_allow_duplicate_names(database_url):
             assert list(row._mapping.values()) == [1, 2]
 
 
+@async_adapter
+async def test_result_column_reference_across_attached_databases(tmp_path):
+    """
+    Columns from same-named tables in different schemas must resolve to
+    their own values rather than the last column with that name.
+    """
+    main_path = tmp_path / "main.db"
+    aux_path = tmp_path / "aux.db"
+
+    metadata = sqlalchemy.MetaData()
+    main_tickets = sqlalchemy.Table(
+        "tickets",
+        metadata,
+        sqlalchemy.Column("count", sqlalchemy.Integer),
+        sqlalchemy.Column("entity", sqlalchemy.String),
+        schema="main",
+    )
+    aux_tickets = sqlalchemy.Table(
+        "tickets",
+        metadata,
+        sqlalchemy.Column("count", sqlalchemy.Integer),
+        sqlalchemy.Column("entity", sqlalchemy.String),
+        schema="aux",
+    )
+
+    async with Database(f"sqlite+aiosqlite:///{main_path}") as database:
+        async with database.connection() as connection:
+            raw_connection = connection.raw_connection
+            await raw_connection.execute(
+                'CREATE TABLE "tickets" (count INTEGER, entity TEXT)'
+            )
+            await raw_connection.execute(
+                'INSERT INTO "tickets" VALUES (8, \'R\')'
+            )
+            await raw_connection.execute(
+                "ATTACH DATABASE ? AS aux", (str(aux_path),)
+            )
+            await raw_connection.execute(
+                'CREATE TABLE aux."tickets" (count INTEGER, entity TEXT)'
+            )
+            await raw_connection.execute(
+                'INSERT INTO aux."tickets" VALUES (6, \'S\')'
+            )
+
+            query = sqlalchemy.select(
+                main_tickets.c.count,
+                main_tickets.c.entity,
+                aux_tickets.c.count,
+                aux_tickets.c.entity,
+            )
+            row = await connection.fetch_one(query)
+
+            assert row[main_tickets.c.count] == 8
+            assert row[main_tickets.c.entity] == "R"
+            assert row[aux_tickets.c.count] == 6
+            assert row[aux_tickets.c.entity] == "S"
+
+            labelled_query = sqlalchemy.select(
+                main_tickets.c.count.label("main_count"),
+                aux_tickets.c.count.label("aux_count"),
+            )
+            labelled_row = await connection.fetch_one(labelled_query)
+
+            assert labelled_row[main_tickets.c.count] == 8
+            assert labelled_row[aux_tickets.c.count] == 6
+
+
 @pytest.mark.parametrize("database_url", DATABASE_URLS)
 @async_adapter
 async def test_fetch_one_returning_no_results(database_url):

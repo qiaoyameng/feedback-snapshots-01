@@ -5,6 +5,7 @@ from datetime import date, datetime, time
 from sqlalchemy.engine.interfaces import Dialect
 from sqlalchemy.engine.row import Row as SQLRow
 from sqlalchemy.sql.compiler import _CompileLabel
+from sqlalchemy.sql.elements import Label
 from sqlalchemy.sql.schema import Column
 from sqlalchemy.sql.sqltypes import JSON
 from sqlalchemy.types import TypeEngine
@@ -53,8 +54,8 @@ class Record(RecordInterface):
     def __getitem__(self, key: typing.Any) -> typing.Any:
         if len(self._column_map) == 0:
             return self._row[key]
-        elif isinstance(key, Column):
-            idx, datatype = self._column_map_full[str(key)]
+        elif isinstance(key, (Column, Label)):
+            idx, datatype = self._column_map_full[_column_key(key)]
         elif isinstance(key, int):
             idx, datatype = self._column_map_int[key]
         else:
@@ -102,6 +103,29 @@ class Row(SQLRow):
         return self._mapping.values()
 
 
+def _column_key(column: typing.Any) -> str:
+    """
+    Build a stable lookup key for a column reference.
+
+    ``str(Column)`` omits the schema, so columns from same-named tables in
+    different schemas (e.g. attached SQLite databases) would otherwise
+    collide. Keying on the table's full identifier keeps them distinct.
+    """
+    while isinstance(column, Label):
+        column = column.element
+
+    if not isinstance(column, Column) or column.table is None:
+        return str(column)
+
+    table = column.table
+    table_name = (
+        getattr(table, "fullname", None)
+        or getattr(table, "name", None)
+        or str(table)
+    )
+    return f"{table_name}.{column.name}"
+
+
 def create_column_maps(
     result_columns: typing.Any,
 ) -> typing.Tuple[
@@ -128,9 +152,13 @@ def create_column_maps(
         column_map_int[idx] = (idx, datatype)
 
         # Added in SQLA 2.0 and _CompileLabels do not have _annotations
-        # When this happens, the mapping is on the second position
+        # When this happens, the mapping is on the second position.
         if isinstance(column[0], _CompileLabel):
-            column_map_full[str(column[2])] = (idx, datatype)
+            column_object = column[2]
         else:
-            column_map_full[str(column[0])] = (idx, datatype)
+            column_object = column[0]
+
+        # For schema-qualified columns, key on the table's full identifier
+        # so same-named tables in different schemas stay distinct.
+        column_map_full[_column_key(column_object)] = (idx, datatype)
     return column_map, column_map_int, column_map_full
