@@ -3,6 +3,11 @@ Changelog
 
 ## Master
 
+* Add `huey.contrib.retention` and the `huey-retention` command for auditable
+  result-store cleanup. Audits are read-only; cleanup deletes only unreferenced
+  results, keeps pending/scheduled references, stores a receipt in Huey
+  storage, supports rollback, and can reopen a report from recorded input.
+
 [View commits](https://github.com/coleifer/huey/compare/3.5.4...master)
 
 ## 3.5.4

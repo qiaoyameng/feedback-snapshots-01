@@ -19,6 +19,7 @@ classifiers = [
 
 [project.scripts]
 huey_consumer = "huey.bin.huey_consumer:consumer_main"
+huey-retention = "huey.bin.huey_retention:main"
 
 [project.urls]
 Repository = "https://github.com/coleifer/huey"

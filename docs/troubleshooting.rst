@@ -55,6 +55,11 @@ Task result is always None even though the task returns a value
         val = result.get(preserve=True)
         val = huey.result(result.id)
 
+    Before cleaning up or auditing result-store data, see :ref:`retention`.
+    A plain ``get()`` used during an audit is destructive: it can consume the
+    result a scheduled task still needs, and make a historical report look like
+    a transient read failure.
+
 Task result is stale after a retry
     When a task fails and is retried, Huey stores the error from the first
     attempt. If the retry succeeds, the new result overwrites the old one.

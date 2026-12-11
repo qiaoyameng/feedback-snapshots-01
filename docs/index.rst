@@ -124,6 +124,7 @@ Table of contents
    consumer
    deployment
    monitoring
+   retention
    imports
    shared_resources
    signals
