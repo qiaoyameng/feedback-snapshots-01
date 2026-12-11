@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## Unreleased
+
+### Added
+
+* Add `databases.report.ReportStore`, a versioned report layer with a
+  durable per-channel inbox, previews that keep pending deliveries out of
+  the total, immutable releases with monotonic version numbers, idempotent
+  redelivery, and per-revision snapshot tables so concurrent readers never
+  observe another revision's data.
+
 ## 0.9.0 (February 23th, 2024)
 
 ### Changed
