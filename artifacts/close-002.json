@@ -1,0 +1,112 @@
+{
+  "balances": [
+    {
+      "account": "B",
+      "business_day": 28,
+      "quantity": 5,
+      "region": "south",
+      "source_position": 1,
+      "source_region": "south",
+      "source_revision": 9,
+      "withdrawal_source_position": null,
+      "withdrawal_source_revision": null
+    }
+  ],
+  "coverage": [
+    {
+      "business_day": 5,
+      "covered_accounts": [],
+      "digest": "b1655931926970832f513e0689b21bf286dd37517dd33711ecb1f6fde9571a77",
+      "manifest_id": 3,
+      "observed_accounts": [
+        "A"
+      ],
+      "proven_absent": [
+        "A"
+      ],
+      "source_position": 2,
+      "source_region": "north",
+      "source_revision": 2
+    }
+  ],
+  "decisions": [
+    {
+      "account": "A",
+      "business_day": 5,
+      "decision": "accepted",
+      "event_id": 1,
+      "kind": "balance",
+      "quantity": 7,
+      "reason": "initial balance adopted",
+      "source_position": 1,
+      "source_region": "north",
+      "source_revision": 1
+    },
+    {
+      "account": "B",
+      "business_day": 28,
+      "decision": "accepted",
+      "event_id": 2,
+      "kind": "balance",
+      "quantity": 5,
+      "reason": "initial balance adopted",
+      "source_position": 1,
+      "source_region": "south",
+      "source_revision": 9
+    },
+    {
+      "account": null,
+      "business_day": 5,
+      "decision": "accepted",
+      "event_id": 3,
+      "kind": "manifest",
+      "quantity": null,
+      "reason": "complete manifest recorded; retracted A",
+      "source_position": 2,
+      "source_region": "north",
+      "source_revision": 2
+    }
+  ],
+  "digest": "28f56d5bfbabb68343182233238248a82f9614c523703eb965f34f88deaf2934",
+  "lines": [
+    {
+      "account": "B",
+      "business_day": 28,
+      "quantity": 5,
+      "region": "south",
+      "source_position": 1,
+      "source_region": "south",
+      "source_revision": 9,
+      "withdrawal_source_position": null,
+      "withdrawal_source_revision": null
+    }
+  ],
+  "published_at": "2026-12-11T18:07:17Z",
+  "seq": 2,
+  "source_positions": [
+    {
+      "confirmed_position": 2,
+      "pending_position": null,
+      "position": 2,
+      "region": "north",
+      "revision": 2
+    },
+    {
+      "confirmed_position": 1,
+      "pending_position": null,
+      "position": 1,
+      "region": "south",
+      "revision": 9
+    }
+  ],
+  "state_digest": "ce21494bcb7d6cca78f1803cd34d9d1ddf1ca17ce8cbe5d37487ce9368caa449",
+  "supersedes": [
+    1
+  ],
+  "totals": {
+    "north": 0,
+    "overall": 5,
+    "south": 5
+  },
+  "withdrawal_decisions": []
+}

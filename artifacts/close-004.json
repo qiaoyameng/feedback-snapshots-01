@@ -1,0 +1,212 @@
+{
+  "balances": [
+    {
+      "account": "B",
+      "business_day": 9,
+      "quantity": 0,
+      "region": "south",
+      "source_position": 2,
+      "source_region": "south",
+      "source_revision": 10,
+      "withdrawal_source_position": 5,
+      "withdrawal_source_revision": 12
+    }
+  ],
+  "coverage": [
+    {
+      "business_day": 5,
+      "covered_accounts": [],
+      "digest": "b1655931926970832f513e0689b21bf286dd37517dd33711ecb1f6fde9571a77",
+      "manifest_id": 3,
+      "observed_accounts": [
+        "A"
+      ],
+      "proven_absent": [
+        "A"
+      ],
+      "source_position": 2,
+      "source_region": "north",
+      "source_revision": 2
+    },
+    {
+      "business_day": 28,
+      "covered_accounts": [
+        "B"
+      ],
+      "digest": "d803b8998a220ec56b15a3ad9bdb5a2c3bc103ee94cfdcd2f606787033a98c6b",
+      "manifest_id": 5,
+      "observed_accounts": [
+        "B"
+      ],
+      "proven_absent": [],
+      "source_position": 3,
+      "source_region": "south",
+      "source_revision": 11
+    }
+  ],
+  "decisions": [
+    {
+      "account": "A",
+      "business_day": 5,
+      "decision": "accepted",
+      "event_id": 1,
+      "kind": "balance",
+      "quantity": 7,
+      "reason": "initial balance adopted",
+      "source_position": 1,
+      "source_region": "north",
+      "source_revision": 1
+    },
+    {
+      "account": "B",
+      "business_day": 28,
+      "decision": "accepted",
+      "event_id": 2,
+      "kind": "balance",
+      "quantity": 5,
+      "reason": "initial balance adopted",
+      "source_position": 1,
+      "source_region": "south",
+      "source_revision": 9
+    },
+    {
+      "account": null,
+      "business_day": 5,
+      "decision": "accepted",
+      "event_id": 3,
+      "kind": "manifest",
+      "quantity": null,
+      "reason": "complete manifest recorded; retracted A",
+      "source_position": 2,
+      "source_region": "north",
+      "source_revision": 2
+    },
+    {
+      "account": "B",
+      "business_day": 9,
+      "decision": "accepted",
+      "event_id": 4,
+      "kind": "balance",
+      "quantity": 8,
+      "reason": "newer source revision adopted",
+      "source_position": 2,
+      "source_region": "south",
+      "source_revision": 10
+    },
+    {
+      "account": null,
+      "business_day": 28,
+      "decision": "accepted",
+      "event_id": 5,
+      "kind": "manifest",
+      "quantity": null,
+      "reason": "complete manifest recorded",
+      "source_position": 3,
+      "source_region": "south",
+      "source_revision": 11
+    },
+    {
+      "account": "B",
+      "business_day": 28,
+      "decision": "rejected",
+      "event_id": 6,
+      "kind": "withdrawal",
+      "quantity": 8,
+      "reason": "issuer is not the owning region",
+      "source_position": 3,
+      "source_region": "north",
+      "source_revision": 3
+    },
+    {
+      "account": "B",
+      "business_day": 9,
+      "decision": "ignored",
+      "event_id": 7,
+      "kind": "balance",
+      "quantity": 5,
+      "reason": "older source revision cannot resurrect a balance",
+      "source_position": 4,
+      "source_region": "south",
+      "source_revision": 9
+    },
+    {
+      "account": "B",
+      "business_day": 9,
+      "decision": "accepted",
+      "event_id": 8,
+      "kind": "withdrawal",
+      "quantity": 8,
+      "reason": "authorized withdrawal applied",
+      "source_position": 5,
+      "source_region": "south",
+      "source_revision": 12
+    }
+  ],
+  "digest": "fe9b97c171125406db61dbe78426ca5036e6bafaa2686fe334cb4bcc92680cb5",
+  "lines": [
+    {
+      "account": "B",
+      "business_day": 9,
+      "quantity": 0,
+      "region": "south",
+      "source_position": 2,
+      "source_region": "south",
+      "source_revision": 10,
+      "withdrawal_source_position": 5,
+      "withdrawal_source_revision": 12
+    }
+  ],
+  "published_at": "2026-12-11T18:07:17Z",
+  "seq": 4,
+  "source_positions": [
+    {
+      "confirmed_position": 3,
+      "pending_position": null,
+      "position": 3,
+      "region": "north",
+      "revision": 3
+    },
+    {
+      "confirmed_position": 5,
+      "pending_position": null,
+      "position": 5,
+      "region": "south",
+      "revision": 12
+    }
+  ],
+  "state_digest": "ba24b1deebce5d836ab4e54cabc834e19548e2a0094f838ea773862d61f22fd3",
+  "supersedes": [
+    3
+  ],
+  "totals": {
+    "north": 0,
+    "overall": 0,
+    "south": 0
+  },
+  "withdrawal_decisions": [
+    {
+      "account": "B",
+      "applied": false,
+      "eligible": false,
+      "event_id": 6,
+      "issued_region": "north",
+      "quantity": 8,
+      "reason": "issuer is not the owning region",
+      "source_position": 3,
+      "source_region": "north",
+      "ticket_ref": "N-WD-001"
+    },
+    {
+      "account": "B",
+      "applied": true,
+      "eligible": true,
+      "event_id": 8,
+      "issued_region": "south",
+      "quantity": 8,
+      "reason": "authorized withdrawal applied",
+      "source_position": 5,
+      "source_region": "south",
+      "ticket_ref": "S-WD-001"
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "balances": [
+    {
+      "account": "A",
+      "business_day": 5,
+      "quantity": 7,
+      "region": "north",
+      "source_position": 1,
+      "source_region": "north",
+      "source_revision": 1,
+      "withdrawal_source_position": null,
+      "withdrawal_source_revision": null
+    },
+    {
+      "account": "B",
+      "business_day": 28,
+      "quantity": 5,
+      "region": "south",
+      "source_position": 1,
+      "source_region": "south",
+      "source_revision": 9,
+      "withdrawal_source_position": null,
+      "withdrawal_source_revision": null
+    }
+  ],
+  "coverage": [],
+  "decisions": [
+    {
+      "account": "A",
+      "business_day": 5,
+      "decision": "accepted",
+      "event_id": 1,
+      "kind": "balance",
+      "quantity": 7,
+      "reason": "initial balance adopted",
+      "source_position": 1,
+      "source_region": "north",
+      "source_revision": 1
+    },
+    {
+      "account": "B",
+      "business_day": 28,
+      "decision": "accepted",
+      "event_id": 2,
+      "kind": "balance",
+      "quantity": 5,
+      "reason": "initial balance adopted",
+      "source_position": 1,
+      "source_region": "south",
+      "source_revision": 9
+    }
+  ],
+  "digest": "50e96016c3b8fa9ad4ac98b9453483ab2111b726f0388869776b6409502410e2",
+  "lines": [
+    {
+      "account": "A",
+      "business_day": 5,
+      "quantity": 7,
+      "region": "north",
+      "source_position": 1,
+      "source_region": "north",
+      "source_revision": 1,
+      "withdrawal_source_position": null,
+      "withdrawal_source_revision": null
+    },
+    {
+      "account": "B",
+      "business_day": 28,
+      "quantity": 5,
+      "region": "south",
+      "source_position": 1,
+      "source_region": "south",
+      "source_revision": 9,
+      "withdrawal_source_position": null,
+      "withdrawal_source_revision": null
+    }
+  ],
+  "published_at": "2026-12-11T18:07:17Z",
+  "seq": 1,
+  "source_positions": [
+    {
+      "confirmed_position": 1,
+      "pending_position": null,
+      "position": 1,
+      "region": "north",
+      "revision": 1
+    },
+    {
+      "confirmed_position": 1,
+      "pending_position": null,
+      "position": 1,
+      "region": "south",
+      "revision": 9
+    }
+  ],
+  "state_digest": "5833dad10c139a05e03a8cc1509c1263381df627294e98adc1f6663378bd98ac",
+  "supersedes": [],
+  "totals": {
+    "north": 7,
+    "overall": 12,
+    "south": 5
+  },
+  "withdrawal_decisions": []
+}

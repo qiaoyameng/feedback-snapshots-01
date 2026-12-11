@@ -1,0 +1,20 @@
+{
+  "close_digests": {
+    "1": "50e96016c3b8fa9ad4ac98b9453483ab2111b726f0388869776b6409502410e2",
+    "2": "28f56d5bfbabb68343182233238248a82f9614c523703eb965f34f88deaf2934",
+    "3": "8c59e4e6721ba77921ae7db484e398a62d345724ab668452328c895030132e95",
+    "4": "fe9b97c171125406db61dbe78426ca5036e6bafaa2686fe334cb4bcc92680cb5"
+  },
+  "published_totals": [
+    12,
+    5,
+    8,
+    0
+  ],
+  "receipt_digest": "3f840eadbe0b488c040e322344083fb00a7c7bbee2c8d3e623394bd2eaebc138",
+  "reconciliation_totals": [
+    12,
+    5,
+    8
+  ]
+}

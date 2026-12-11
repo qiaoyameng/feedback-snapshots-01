@@ -1,0 +1,392 @@
+[
+  {
+    "detail": {
+      "actual": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "expected": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "name": "contiguous_close_sequence",
+    "ok": true
+  },
+  {
+    "detail": {
+      "claimed": "50e96016c3b8fa9ad4ac98b9453483ab2111b726f0388869776b6409502410e2",
+      "computed": "50e96016c3b8fa9ad4ac98b9453483ab2111b726f0388869776b6409502410e2"
+    },
+    "name": "close_1_digest",
+    "ok": true
+  },
+  {
+    "detail": {
+      "line_total": 12,
+      "overall": 12,
+      "region_total": 12
+    },
+    "name": "close_1_totals",
+    "ok": true
+  },
+  {
+    "detail": {
+      "claimed": "28f56d5bfbabb68343182233238248a82f9614c523703eb965f34f88deaf2934",
+      "computed": "28f56d5bfbabb68343182233238248a82f9614c523703eb965f34f88deaf2934"
+    },
+    "name": "close_2_digest",
+    "ok": true
+  },
+  {
+    "detail": {
+      "line_total": 5,
+      "overall": 5,
+      "region_total": 5
+    },
+    "name": "close_2_totals",
+    "ok": true
+  },
+  {
+    "detail": {
+      "business_day": 5,
+      "covered_accounts": [],
+      "digest": "b1655931926970832f513e0689b21bf286dd37517dd33711ecb1f6fde9571a77",
+      "manifest_id": 3,
+      "observed_accounts": [
+        "A"
+      ],
+      "proven_absent": [
+        "A"
+      ],
+      "source_position": 2,
+      "source_region": "north",
+      "source_revision": 2
+    },
+    "name": "close_2_coverage_north_2",
+    "ok": true
+  },
+  {
+    "detail": {
+      "claimed": "8c59e4e6721ba77921ae7db484e398a62d345724ab668452328c895030132e95",
+      "computed": "8c59e4e6721ba77921ae7db484e398a62d345724ab668452328c895030132e95"
+    },
+    "name": "close_3_digest",
+    "ok": true
+  },
+  {
+    "detail": {
+      "line_total": 8,
+      "overall": 8,
+      "region_total": 8
+    },
+    "name": "close_3_totals",
+    "ok": true
+  },
+  {
+    "detail": {
+      "business_day": 5,
+      "covered_accounts": [],
+      "digest": "b1655931926970832f513e0689b21bf286dd37517dd33711ecb1f6fde9571a77",
+      "manifest_id": 3,
+      "observed_accounts": [
+        "A"
+      ],
+      "proven_absent": [
+        "A"
+      ],
+      "source_position": 2,
+      "source_region": "north",
+      "source_revision": 2
+    },
+    "name": "close_3_coverage_north_2",
+    "ok": true
+  },
+  {
+    "detail": {
+      "claimed": "fe9b97c171125406db61dbe78426ca5036e6bafaa2686fe334cb4bcc92680cb5",
+      "computed": "fe9b97c171125406db61dbe78426ca5036e6bafaa2686fe334cb4bcc92680cb5"
+    },
+    "name": "close_4_digest",
+    "ok": true
+  },
+  {
+    "detail": {
+      "line_total": 0,
+      "overall": 0,
+      "region_total": 0
+    },
+    "name": "close_4_totals",
+    "ok": true
+  },
+  {
+    "detail": {
+      "business_day": 5,
+      "covered_accounts": [],
+      "digest": "b1655931926970832f513e0689b21bf286dd37517dd33711ecb1f6fde9571a77",
+      "manifest_id": 3,
+      "observed_accounts": [
+        "A"
+      ],
+      "proven_absent": [
+        "A"
+      ],
+      "source_position": 2,
+      "source_region": "north",
+      "source_revision": 2
+    },
+    "name": "close_4_coverage_north_2",
+    "ok": true
+  },
+  {
+    "detail": {
+      "business_day": 28,
+      "covered_accounts": [
+        "B"
+      ],
+      "digest": "d803b8998a220ec56b15a3ad9bdb5a2c3bc103ee94cfdcd2f606787033a98c6b",
+      "manifest_id": 5,
+      "observed_accounts": [
+        "B"
+      ],
+      "proven_absent": [],
+      "source_position": 3,
+      "source_region": "south",
+      "source_revision": 11
+    },
+    "name": "close_4_coverage_south_3",
+    "ok": true
+  },
+  {
+    "detail": {
+      "account": "B",
+      "applied": false,
+      "eligible": false,
+      "event_id": 6,
+      "issued_region": "north",
+      "quantity": 8,
+      "reason": "issuer is not the owning region",
+      "source_position": 3,
+      "source_region": "north",
+      "ticket_ref": "N-WD-001"
+    },
+    "name": "close_4_withdrawal_6",
+    "ok": true
+  },
+  {
+    "detail": {
+      "account": "B",
+      "applied": true,
+      "eligible": true,
+      "event_id": 8,
+      "issued_region": "south",
+      "quantity": 8,
+      "reason": "authorized withdrawal applied",
+      "source_position": 5,
+      "source_region": "south",
+      "ticket_ref": "S-WD-001"
+    },
+    "name": "close_4_withdrawal_8",
+    "ok": true
+  },
+  {
+    "detail": {
+      "adopted": [],
+      "adopted_source_revision": 0,
+      "after_source_position": 3,
+      "coverage_proofs": [
+        {
+          "business_day": 5,
+          "covered_accounts": [],
+          "digest": "b1655931926970832f513e0689b21bf286dd37517dd33711ecb1f6fde9571a77",
+          "proven_absent": [
+            "A"
+          ],
+          "source_position": 2,
+          "source_region": "north",
+          "source_revision": 2
+        }
+      ],
+      "max_business_day_seen": 28,
+      "next_source_position": 4
+    },
+    "name": "resume_north",
+    "ok": true
+  },
+  {
+    "detail": {
+      "adopted": [
+        {
+          "account": "B",
+          "business_day": 9,
+          "quantity": 0,
+          "source_position": 2,
+          "source_region": "south",
+          "source_revision": 10,
+          "withdrawal_source_position": 5,
+          "withdrawal_source_revision": 12
+        }
+      ],
+      "adopted_source_revision": 10,
+      "after_source_position": 5,
+      "coverage_proofs": [
+        {
+          "business_day": 28,
+          "covered_accounts": [
+            "B"
+          ],
+          "digest": "d803b8998a220ec56b15a3ad9bdb5a2c3bc103ee94cfdcd2f606787033a98c6b",
+          "proven_absent": [],
+          "source_position": 3,
+          "source_region": "south",
+          "source_revision": 11
+        }
+      ],
+      "max_business_day_seen": 28,
+      "next_source_position": 6
+    },
+    "name": "resume_south",
+    "ok": true
+  },
+  {
+    "detail": {
+      "files": [
+        "close-001.json",
+        "close-002.json",
+        "close-003.json",
+        "close-004.json"
+      ]
+    },
+    "name": "artifact_close_count",
+    "ok": true
+  },
+  {
+    "detail": {
+      "claimed": "50e96016c3b8fa9ad4ac98b9453483ab2111b726f0388869776b6409502410e2",
+      "computed": "50e96016c3b8fa9ad4ac98b9453483ab2111b726f0388869776b6409502410e2"
+    },
+    "name": "artifact_close-001_digest",
+    "ok": true
+  },
+  {
+    "detail": {
+      "line_total": 12,
+      "overall": 12,
+      "region_total": 12
+    },
+    "name": "artifact_close-001_totals",
+    "ok": true
+  },
+  {
+    "detail": {
+      "claimed": "28f56d5bfbabb68343182233238248a82f9614c523703eb965f34f88deaf2934",
+      "computed": "28f56d5bfbabb68343182233238248a82f9614c523703eb965f34f88deaf2934"
+    },
+    "name": "artifact_close-002_digest",
+    "ok": true
+  },
+  {
+    "detail": {
+      "line_total": 5,
+      "overall": 5,
+      "region_total": 5
+    },
+    "name": "artifact_close-002_totals",
+    "ok": true
+  },
+  {
+    "detail": {
+      "claimed": "8c59e4e6721ba77921ae7db484e398a62d345724ab668452328c895030132e95",
+      "computed": "8c59e4e6721ba77921ae7db484e398a62d345724ab668452328c895030132e95"
+    },
+    "name": "artifact_close-003_digest",
+    "ok": true
+  },
+  {
+    "detail": {
+      "line_total": 8,
+      "overall": 8,
+      "region_total": 8
+    },
+    "name": "artifact_close-003_totals",
+    "ok": true
+  },
+  {
+    "detail": {
+      "claimed": "fe9b97c171125406db61dbe78426ca5036e6bafaa2686fe334cb4bcc92680cb5",
+      "computed": "fe9b97c171125406db61dbe78426ca5036e6bafaa2686fe334cb4bcc92680cb5"
+    },
+    "name": "artifact_close-004_digest",
+    "ok": true
+  },
+  {
+    "detail": {
+      "line_total": 0,
+      "overall": 0,
+      "region_total": 0
+    },
+    "name": "artifact_close-004_totals",
+    "ok": true
+  },
+  {
+    "detail": {
+      "north": {
+        "adopted": [],
+        "adopted_source_revision": 0,
+        "after_source_position": 3,
+        "coverage_proofs": [
+          {
+            "business_day": 5,
+            "covered_accounts": [],
+            "digest": "b1655931926970832f513e0689b21bf286dd37517dd33711ecb1f6fde9571a77",
+            "proven_absent": [
+              "A"
+            ],
+            "source_position": 2,
+            "source_region": "north",
+            "source_revision": 2
+          }
+        ],
+        "max_business_day_seen": 28,
+        "next_source_position": 4
+      },
+      "south": {
+        "adopted": [
+          {
+            "account": "B",
+            "business_day": 9,
+            "quantity": 0,
+            "source_position": 2,
+            "source_region": "south",
+            "source_revision": 10,
+            "withdrawal_source_position": 5,
+            "withdrawal_source_revision": 12
+          }
+        ],
+        "adopted_source_revision": 10,
+        "after_source_position": 5,
+        "coverage_proofs": [
+          {
+            "business_day": 28,
+            "covered_accounts": [
+              "B"
+            ],
+            "digest": "d803b8998a220ec56b15a3ad9bdb5a2c3bc103ee94cfdcd2f606787033a98c6b",
+            "proven_absent": [],
+            "source_position": 3,
+            "source_region": "south",
+            "source_revision": 11
+          }
+        ],
+        "max_business_day_seen": 28,
+        "next_source_position": 6
+      }
+    },
+    "name": "artifact_handoff_resume",
+    "ok": true
+  }
+]
