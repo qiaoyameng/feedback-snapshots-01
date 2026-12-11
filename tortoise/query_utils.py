@@ -131,22 +131,12 @@ def resolve_nested_field(
         related_field = cast(RelationalField, last_field)
         related_field_meta = related_field.related_model._meta
 
-        joins.extend(
-            get_joins_for_related_field(table, related_field, related_field.model_field_name)
+        relation_joins = get_joins_for_related_field(
+            table, related_field, related_field.model_field_name
         )
-        related_table = related_field_meta.basetable
-
-        if isinstance(related_field, BackwardFKRelation):
-            if table == related_table:
-                related_table = related_table.as_(
-                    f"{table.get_table_name()}__{related_field.model_field_name}"
-                )
-        elif isinstance(related_field, ManyToManyFieldInstance):
-            related_table = related_table.as_(
-                f"{table.get_table_name()}__{related_field.model_field_name}"
-            )
-
-        term = related_table[related_field_meta.db_pk_column]
+        joins.extend(relation_joins)
+        terminal_table = relation_joins[-1][0]
+        term = terminal_table[related_field_meta.db_pk_column]
     else:
         if last_field.source_field:
             term = table[last_field.source_field]
