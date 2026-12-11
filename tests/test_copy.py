@@ -1,6 +1,6 @@
 from collections import OrderedDict
 from copy import deepcopy
-from typing import Callable
+from typing import Callable, Union
 
 from attr import define
 from hypothesis import given
@@ -205,6 +205,70 @@ def test_detailed_validation(prefer_attrib: bool, dict_factory: Callable):
 
     with raises(KeyError):
         copy.structure({}, Simple)
+
+
+@define
+class UnionA:
+    a: int
+
+
+@define
+class UnionB:
+    a: int
+
+
+def test_copy_union_structure_hook(converter_cls: type[BaseConverter]):
+    """Manually registered union structure hooks are copied over.
+
+    Identical union members can only be told apart by a registered hook, so a
+    copy that loses it falls back to the default disambiguator and fails.
+    """
+    c = converter_cls()
+    union = Union[UnionA, UnionB]
+
+    c.register_structure_hook(union, lambda v, _: UnionB(v["a"]))
+
+    assert c.structure({"a": 1}, union) == UnionB(1)
+
+    copy = c.copy()
+    assert copy is not c
+    assert copy.structure({"a": 1}, union) == UnionB(1)
+
+    deep = deepcopy(c)
+    assert deep.structure({"a": 1}, union) == UnionB(1)
+
+
+def test_copy_union_structure_hook_converter():
+    """`Converter.copy` also keeps manually registered union structure hooks."""
+    c = Converter()
+    union = Union[UnionA, UnionB]
+
+    c.register_structure_hook(union, lambda v, _: UnionB(v["a"]))
+
+    copy = c.copy()
+    assert copy.structure({"a": 1}, union) == UnionB(1)
+
+    # Explicit copy arguments still apply.
+    another = c.copy(omit_if_default=True)
+    assert another.structure({"a": 1}, union) == UnionB(1)
+
+    # The copy keeps its own options and the original is untouched.
+    assert copy.omit_if_default is False
+    assert another.omit_if_default is True
+
+
+def test_copy_union_structure_hook_does_not_leak():
+    """Copying a converter doesn't share union hooks with the copy."""
+    c = Converter()
+    union = Union[UnionA, UnionB]
+
+    c.register_structure_hook(union, lambda v, _: UnionB(v["a"]))
+
+    copy = c.copy()
+    copy.register_structure_hook(union, lambda v, _: UnionA(v["a"]))
+
+    assert c.structure({"a": 1}, union) == UnionB(1)
+    assert copy.structure({"a": 1}, union) == UnionA(1)
 
 
 @given(
