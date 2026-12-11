@@ -49,3 +49,9 @@ Advanced
 
 .. autofunction:: register_converter
 
+Receivables close-of-shift service
+----------------------------------
+
+.. automodule:: aiosqlite.receivables
+    :members:
+
