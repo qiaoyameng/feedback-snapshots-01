@@ -3054,6 +3054,13 @@ class GCSFile(fsspec.spec.AbstractBufferedFile):
         )
         self.generation = j.get("generation")
 
+    def _range_read_kwargs(self):
+        """Keyword arguments that keep a ranged read on this handle's version."""
+        kwargs = {}
+        if self.generation is not None:
+            kwargs["generation"] = self.generation
+        return kwargs
+
     def _fetch_range(self, start=None, end=None):
         """Get data from GCS
 
@@ -3070,6 +3077,7 @@ class GCSFile(fsspec.spec.AbstractBufferedFile):
                 concurrency=self.concurrency,
                 cache_type=self.cache_type,
                 cache_source=self.cache_source,
+                **self._range_read_kwargs(),
             )
         except (RuntimeError, HttpError) as e:
             if "not satisfiable" in str(e) or "InvalidRange" in str(e):
@@ -3085,6 +3093,7 @@ class GCSFile(fsspec.spec.AbstractBufferedFile):
             concurrency=split_factor,
             cache_type=self.cache_type,
             cache_source=self.cache_source,
+            **self._range_read_kwargs(),
         )
 
     def close(self):

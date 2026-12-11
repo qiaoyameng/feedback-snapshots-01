@@ -4112,6 +4112,43 @@ def test_gcsfile_fetch_range_error_handling(fake_fs):
         f._fetch_range(0, 5)
 
 
+def test_gcsfile_pinned_generation_applies_to_every_range(fake_fs):
+    """A handle pinned to a generation must not read a newer object per block.
+
+    ``GCSFile.details`` already asks for the pinned generation; the ranged
+    fetches behind it must carry the same one, or a rewrite between blocks
+    mixes two versions into one read.
+    """
+    fake_fs.cat_file.return_value = b"data"
+    f = GCSFile(
+        fake_fs,
+        "bucket/file.txt",
+        mode="rb",
+        cache_type="none",
+        generation="7",
+        size=100,
+    )
+
+    assert f._fetch_range(0, 5) == b"data"
+    assert fake_fs.cat_file.call_args.kwargs["generation"] == "7"
+
+
+@pytest.mark.asyncio
+async def test_gcsfile_pinned_generation_applies_to_background_prefetch(fake_fs):
+    fake_fs._cat_file_concurrent = mock.AsyncMock(return_value=b"data")
+    f = GCSFile(
+        fake_fs,
+        "bucket/file.txt",
+        mode="rb",
+        cache_type="none",
+        generation="7",
+        size=100,
+    )
+
+    assert await f._async_fetch_range(0, 10) == b"data"
+    assert fake_fs._cat_file_concurrent.call_args.kwargs["generation"] == "7"
+
+
 def test_tree(gcs):
     unique_id = uuid.uuid4().hex
     base_dir = f"{TEST_BUCKET}/test_tree_regional_{unique_id}"

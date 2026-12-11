@@ -7,6 +7,12 @@ releasing in step with fsspec.
 Unreleased
 ----------
 
+* **Generation-pinned read handles now pin every ranged fetch, not just**
+  ``info()``.  A ``GCSFile`` opened with ``generation=...`` (or ``path#N``)
+  passes that generation to its block reads and background prefetch, so an
+  object overwritten between blocks can no longer mix two versions into one
+  read.  Offline archive-handover A/B sample:
+  ``python -m gcsfs.tests.handover_sample``.
 * ``sign()`` now works with credentials that have no private key, such as
   Compute Engine and GKE Workload Identity credentials. When the credentials
   cannot sign, the URL is signed through the IAM Credentials ``signBlob`` API

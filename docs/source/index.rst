@@ -238,6 +238,7 @@ Contents
    api
    developer
    hns_buckets
+   handover
    rapid_storage_support
    retries
    fuse
