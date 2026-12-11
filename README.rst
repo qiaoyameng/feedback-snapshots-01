@@ -81,6 +81,55 @@ connections.  Cursors are similarly proxies to the real cursors, and provide
 async iterators to query results.
 
 
+Versioned quality reports
+-------------------------
+
+``aiosqlite.quality`` shows one safe way to change a measurement rule while old
+exports are still running.  It keeps each rule under an immutable,
+version-qualified SQL function and records the definition used by every row:
+
+.. code-block:: python
+
+    from aiosqlite.quality import QualityDesk
+
+    async with aiosqlite.connect("quality.db") as db:
+        desk = QualityDesk(db)
+        await desk.install()
+
+        await desk.register_publication("2026-Q1")
+        await desk.add_rows(
+            "2026-Q1",
+            [
+                ("a", "A", 6, "register:2026-Q1"),
+                ("b", "B", 6, "issuer:half-unit"),
+                ("c", "C", 6, None),
+            ],
+        )
+        await desk.add_declarations(
+            "2026-Q1",
+            [
+                ("A", "v1", "register", "carried forward"),
+                ("B", "v2", "issuer", "half-unit declaration"),
+            ],
+        )
+        await desk.publish("2026-Q1")
+
+Both the current and the historical publication are materialized, so they
+remain readable after closing and reopening the connection.  A source with two
+different effective declarations is stored as ``conflict``; a source without a
+declaration or required provenance is ``pending``.  Neither is ever reported as
+a value.
+
+An export that starts before a rule release can pin its read snapshot with
+``async with desk.snapshot(...)``.  A legacy expression index can be handed over
+in place with ``bind_legacy``/``rebuild_indexes`` or atomically with
+``replace_declarations_atomically``.  ``desk.diagnose(publication)`` runs the
+same query through the legacy index, a forced scan and the version-aware path;
+the comparison, query plans and real rule calls distinguish an old connection
+binding from stale index entries.  Run ``python examples/quality_handover.py``
+for a complete, printable walkthrough.
+
+
 License
 -------
 

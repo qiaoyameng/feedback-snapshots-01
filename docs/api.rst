@@ -49,3 +49,26 @@ Advanced
 
 .. autofunction:: register_converter
 
+Versioned quality reports
+-------------------------
+
+.. autoclass:: aiosqlite.quality.RuleVersion
+    :members:
+
+.. autoclass:: aiosqlite.quality.RuleBook
+    :members:
+
+.. autoclass:: aiosqlite.quality.QualityDesk
+    :members:
+
+.. autoclass:: aiosqlite.quality.PublicationSnapshot
+    :members:
+
+.. autoclass:: aiosqlite.quality.ReportRow
+    :members:
+
+.. autoclass:: aiosqlite.quality.Diagnosis
+    :members:
+
+.. autofunction:: aiosqlite.quality.seed_reference_scenario
+
