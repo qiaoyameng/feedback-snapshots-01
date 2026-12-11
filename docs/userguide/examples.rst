@@ -66,3 +66,27 @@ the native delayed delivery mechanism.
 
 .. literalinclude:: ../../examples/delayed_infra.py
     :language: python
+
+.. _two-generation-archive-example:
+
+Two-Generation Archives
+=======================
+
+This example builds two generations of shift archives from real publication
+and consumption with the in-memory transport.  The legacy archive takes the
+shift from the signed report body; the current archive takes it from a signed
+transport header.  The same original is re-published after a binding switch,
+and the sample keeps the legacy output, its rule version and its source
+receipt intact while current statistics only accept independent deliveries
+with a valid current header.
+
+:file:`archive_generations.py`:
+
+.. literalinclude:: ../../examples/archive_generations.py
+    :language: python
+
+Run it from the repository root:
+
+.. code-block:: console
+
+    $ python examples/archive_generations.py --output shift-archives

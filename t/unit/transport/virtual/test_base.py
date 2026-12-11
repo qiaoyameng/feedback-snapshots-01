@@ -182,6 +182,24 @@ class test_Message:
         assert dict_['properties']['delivery_tag'] == tag
         assert 'compression' not in dict_['headers']
 
+    def test_serializable_does_not_alias_message_state(self):
+        c = client().channel()
+        data = c.prepare_message(
+            'the quick brown fox...', headers={'shift': 'morning'},
+        )
+        data['properties']['delivery_tag'] = uuid()
+        data['properties']['delivery_info'] = {
+            'exchange': 'reports', 'routing_key': 'legacy',
+        }
+        message = c.message_to_python(data)
+
+        dict_ = message.serializable()
+        dict_['headers']['shift'] = 'evening'
+        dict_['properties']['delivery_info']['routing_key'] = 'current'
+
+        assert message.headers == {'shift': 'morning'}
+        assert message.delivery_info['routing_key'] == 'legacy'
+
 
 class test_AbstractChannel:
 

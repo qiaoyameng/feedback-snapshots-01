@@ -10,6 +10,7 @@ import socket
 import warnings
 from array import array
 from collections import OrderedDict, defaultdict, namedtuple
+from collections.abc import Mapping
 from itertools import count
 from multiprocessing.util import Finalize
 from queue import Empty
@@ -347,7 +348,8 @@ class Message(base.Message):
             **kwargs)
 
     def serializable(self):
-        props = self.properties
+        props = dict(self.properties)
+        props['delivery_info'] = dict(props.get('delivery_info') or {})
         body, _ = self.channel.encode_body(self.body,
                                            props.get('body_encoding'))
         headers = dict(self.headers)
@@ -615,6 +617,7 @@ class Channel(AbstractChannel, base.StdChannel):
 
     def basic_publish(self, message, exchange, routing_key, **kwargs):
         """Publish message."""
+        message = self._publish_message_copy(message)
         self._inplace_augment_message(message, exchange, routing_key)
         if exchange:
             return self.typeof(exchange).deliver(
@@ -622,6 +625,29 @@ class Channel(AbstractChannel, base.StdChannel):
             )
         # anon exchange: routing_key is the destination queue
         return self._put(routing_key, message, **kwargs)
+
+    def _publish_message_copy(self, message):
+        """Return the payload owned by one publication.
+
+        Virtual transports keep the payload object in the queue, and an
+        application may publish the same prepared message more than once
+        (for example the same original through a legacy and a current
+        route).  Mutating the caller's object in place would rewrite
+        already delivered payloads, changing their headers, body encoding
+        and delivery provenance.  Each publication therefore augments its
+        own top-level dict and its own ``properties``, ``delivery_info``
+        and ``headers`` mappings.
+        """
+        if not isinstance(message, Mapping):
+            return message
+        payload = dict(message)
+        properties = dict(message.get('properties') or {})
+        properties['delivery_info'] = dict(
+            properties.get('delivery_info') or {},
+        )
+        payload['properties'] = properties
+        payload['headers'] = dict(message.get('headers') or {})
+        return payload
 
     def _inplace_augment_message(self, message, exchange, routing_key):
         message['body'], body_encoding = self.encode_body(

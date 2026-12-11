@@ -581,6 +581,19 @@ class test_Producer:
         assert exc == p.exchange.name
         assert rkey == 'process'
 
+    def test_publish_does_not_share_caller_headers(self):
+        channel = self.connection.channel()
+        p = Producer(channel, self.exchange, serializer='json')
+        headers = {'shift': 'morning'}
+
+        m, _, _ = p.publish(
+            {'shift': 'morning'}, routing_key='process', headers=headers,
+        )
+        headers['shift'] = 'evening'
+
+        assert m['headers'] == {'shift': 'morning'}
+        assert headers == {'shift': 'evening'}
+
     def test_batch_unsupported_transport_publishes_immediately(self):
         channel = self.connection.channel()
         producer = Producer(channel, serializer='json')
