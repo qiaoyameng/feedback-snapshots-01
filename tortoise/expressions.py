@@ -8,8 +8,9 @@ from typing import TYPE_CHECKING, Any, cast
 
 from pypika_tortoise import Case as PypikaCase
 from pypika_tortoise import Field as PypikaField
-from pypika_tortoise import SqlContext, Table
-from pypika_tortoise.functions import AggregateFunction, DistinctOptionFunction
+from pypika_tortoise import JoinType, SqlContext, Table
+from pypika_tortoise.functions import AggregateFunction, Coalesce, DistinctOptionFunction
+from pypika_tortoise.queries import QueryBuilder as PypikaQuery
 from pypika_tortoise.terms import ArithmeticExpression, Criterion, Term, ValueWrapper
 from pypika_tortoise.terms import Function as PypikaFunction
 from pypika_tortoise.utils import format_alias_sql
@@ -17,7 +18,11 @@ from pypika_tortoise.utils import format_alias_sql
 from tortoise.exceptions import FieldError, OperationalError
 from tortoise.fields.base import Field
 from tortoise.fields.data import JSONField
-from tortoise.fields.relational import RelationalField
+from tortoise.fields.relational import (
+    BackwardFKRelation,
+    ManyToManyFieldInstance,
+    RelationalField,
+)
 from tortoise.query_utils import (
     QueryModifier,
     get_joins_for_related_field,
@@ -623,6 +628,20 @@ class Function(Expression):
         return res
 
 
+class _RelationAggregate(Term):
+    """A correlated aggregate subquery that stands in for a to-many aggregate."""
+
+    def __init__(self, query: PypikaQuery) -> None:
+        super().__init__()
+        self.query = query
+
+    is_aggregate = True
+
+    def get_sql(self, ctx: SqlContext) -> str:
+        sql = self.query.get_sql(ctx.copy(subquery=True))
+        return format_alias_sql(sql, self.alias, ctx)
+
+
 class Aggregate(Function):
     """
     Base for SQL Aggregates.
@@ -633,6 +652,8 @@ class Aggregate(Function):
     """
 
     database_func: type[AggregateFunction] = DistinctOptionFunction  # ty:ignore
+    #: Value a relation aggregate returns when the relation has no rows.
+    relation_empty_value: Any = None
 
     def __init__(
         self,
@@ -652,6 +673,123 @@ class Aggregate(Function):
         if self.distinct:
             return function.distinct()
         return function
+
+    def _resolve_relation_aggregate(
+        self, resolve_context: ResolveContext, path: str
+    ) -> ResolveResult | None:
+        """Aggregate over a to-many relation with a correlated subquery.
+
+        Joining a to-many relation into the outer query fans out every other
+        joined relation, which multiplies ``COUNT``/``SUM``. A correlated
+        subquery aggregates only the requested relation path, so unrelated
+        joins (e.g. a tag filter) cannot affect the result.
+        """
+        field_names = path.split("__")
+        model = resolve_context.model
+        table = resolve_context.table
+        joins: list[TableCriterionTuple] = []
+        has_to_many = False
+
+        index = 0
+        while index < len(field_names):
+            field = model._meta.fields_map.get(field_names[index])
+            if not isinstance(field, RelationalField):
+                break
+            if isinstance(field, (BackwardFKRelation, ManyToManyFieldInstance)):
+                has_to_many = True
+
+            related_table: Table = field.related_model._meta.basetable
+            if isinstance(field, ManyToManyFieldInstance):
+                through_table = Table(field.through, schema=field.through_schema)
+                related_table = related_table.as_(f"{table.get_table_name()}__{field_names[index]}")
+                joins.append(
+                    (
+                        through_table,
+                        table[model._meta.db_pk_column] == through_table[field.backward_key],
+                    )
+                )
+                joins.append(
+                    (
+                        related_table,
+                        through_table[field.forward_key]
+                        == related_table[field.related_model._meta.db_pk_column],
+                    )
+                )
+            elif isinstance(field, BackwardFKRelation):
+                to_field_source_field = (
+                    field.to_field_instance.source_field or field.to_field_instance.model_field_name
+                )
+                if table == related_table:
+                    related_table = related_table.as_(
+                        f"{table.get_table_name()}__{field_names[index]}"
+                    )
+                joins.append(
+                    (
+                        related_table,
+                        table[to_field_source_field] == related_table[field.relation_source_field],
+                    )
+                )
+            else:
+                to_field_source_field = (
+                    field.to_field_instance.source_field or field.to_field_instance.model_field_name
+                )
+                from_field = model._meta.fields_map[str(field.source_field)]
+                from_field_source_field = from_field.source_field or from_field.model_field_name
+                related_table = related_table.as_(f"{table.get_table_name()}__{field_names[index]}")
+                joins.append(
+                    (
+                        related_table,
+                        related_table[to_field_source_field] == table[from_field_source_field],
+                    )
+                )
+            model = field.related_model
+            table = related_table
+            index += 1
+
+        if not joins or not has_to_many:
+            return None
+
+        remaining = field_names[index:]
+        if not remaining:
+            last_field = model._meta.pk
+            term: Term = table[model._meta.db_pk_column]
+        elif len(remaining) == 1:
+            terminal_field = model._meta.fields_map.get(remaining[0])
+            if terminal_field is None or isinstance(terminal_field, RelationalField):
+                return None
+            last_field = terminal_field
+            term = table[last_field.source_field or last_field.model_field_name]
+        else:
+            return None
+
+        func = last_field.get_for_dialect(model._meta.db.capabilities.dialect, "function_cast")
+        if func:
+            term = func(last_field, term)
+        function = self._get_function_field(term)
+        if self.relation_empty_value is not None:
+            function = Coalesce(function, self.relation_empty_value)
+
+        subquery = resolve_context.model._meta.db.query_class.from_(joins[0][0])
+        subquery = subquery.select(function).where(joins[0][1])
+        for join_table, criterion in joins[1:]:
+            subquery = subquery.join(join_table, how=JoinType.left_outer).on(criterion)
+
+        if self.populate_field_object:
+            self.field_object = last_field
+
+        return ResolveResult(
+            term=_RelationAggregate(subquery),
+            output_field=last_field,
+        )
+
+    def resolve(self, resolve_context: ResolveContext) -> ResolveResult:
+        if isinstance(self.field, str) and not self.filter:
+            first_segment = self.field.split("__")[0]
+            if first_segment in resolve_context.model._meta.fetch_fields:
+                relation_result = self._resolve_relation_aggregate(resolve_context, self.field)
+                if relation_result is not None:
+                    return relation_result
+        return super().resolve(resolve_context)
 
     def _resolve_argument(
         self, resolve_context: ResolveContext, value: Any, *, treat_str_as_field: bool

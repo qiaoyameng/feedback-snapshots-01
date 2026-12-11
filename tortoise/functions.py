@@ -103,6 +103,7 @@ class Sum(Aggregate):
 
     database_func = functions.Sum
     populate_field_object = True
+    relation_empty_value = 0
 
 
 class Max(Aggregate):

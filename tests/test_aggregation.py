@@ -363,3 +363,105 @@ async def test_function_requiring_nested_joins(db):
 
     res = await Tournament.annotate(avg=Avg("events__participants__alias")).values("avg")
     assert res == [{"avg": 6}]
+
+
+@pytest.mark.asyncio
+async def test_relation_aggregate_is_not_multiplied_by_tag_joins(db):
+    tags = ["tag1", "tag2"]
+    tournaments = []
+    for number in ("01", "02", "03"):
+        tournament = await Tournament.create(name=number)
+        tournaments.append(tournament)
+        for tag in tags:
+            await Event.create(name=tag, tournament=tournament)
+
+    for tournament in tournaments[:2]:
+        for _ in range(2):
+            relation = await MinRelation.create(tournament=tournament)
+            team = await Team.create(name=f"{tournament.name}-{relation.id}", alias=30)
+            await relation.participants.add(team)
+
+    queryset = (
+        Tournament.filter(events__name__in=tags)
+        .annotate(
+            event_count=Count("minrelations"),
+            amount_sum=Sum("minrelations__participants__alias"),
+        )
+        .order_by("-event_count", "name")
+    )
+
+    sql = queryset.sql()
+    count_sql = sql[sql.index("COUNT(") : sql.index('"event_count"')]
+    sum_sql = sql[sql.index("SUM(") : sql.index('"amount_sum"')]
+    assert "event" not in count_sql
+    assert "event" not in sum_sql
+    assert "minrelation_team" in sum_sql
+
+    assert await queryset.values("name", "event_count", "amount_sum") == [
+        {"name": "01", "event_count": 2, "amount_sum": 60},
+        {"name": "02", "event_count": 2, "amount_sum": 60},
+        {"name": "03", "event_count": 0, "amount_sum": 0},
+    ]
+
+    assert await queryset.limit(2).offset(0).values("name", "event_count", "amount_sum") == [
+        {"name": "01", "event_count": 2, "amount_sum": 60},
+        {"name": "02", "event_count": 2, "amount_sum": 60},
+    ]
+    assert await queryset.limit(2).offset(2).values("name", "event_count", "amount_sum") == [
+        {"name": "03", "event_count": 0, "amount_sum": 0}
+    ]
+
+
+@pytest.mark.asyncio
+async def test_relation_aggregate_sum_empty_relation_is_zero(db):
+    tournament = await Tournament.create(name="empty")
+
+    result = await Tournament.filter(id=tournament.id).annotate(
+        total=Sum("events__participants__alias")
+    )
+
+    assert result[0].total == 0
+
+
+@pytest.mark.asyncio
+async def test_relation_aggregate_pages_do_not_drop_rows_after_concurrent_insert(db):
+    tags = ["tag1", "tag2"]
+    tournaments = []
+    for number in ("01", "02", "03"):
+        tournament = await Tournament.create(name=number)
+        tournaments.append(tournament)
+        for tag in tags:
+            await Event.create(name=tag, tournament=tournament)
+
+    for tournament in tournaments[:2]:
+        for _ in range(2):
+            relation = await MinRelation.create(tournament=tournament)
+            team = await Team.create(name=f"{tournament.name}-{relation.id}", alias=30)
+            await relation.participants.add(team)
+
+    def report():
+        return (
+            Tournament.filter(events__name__in=tags)
+            .annotate(event_count=Count("minrelations"))
+            .order_by("-event_count", "name")
+        )
+
+    first_page = await report().limit(2).offset(0).values("name", "event_count")
+    assert first_page == [
+        {"name": "01", "event_count": 2},
+        {"name": "02", "event_count": 2},
+    ]
+
+    second_page = await report().limit(2).offset(2).values("name", "event_count")
+    assert second_page == [{"name": "03", "event_count": 0}]
+
+    for _ in range(3):
+        relation = await MinRelation.create(tournament=tournaments[2])
+        team = await Team.create(name=f"03-{relation.id}", alias=30)
+        await relation.participants.add(team)
+
+    assert await report().values("name", "event_count") == [
+        {"name": "03", "event_count": 3},
+        {"name": "01", "event_count": 2},
+        {"name": "02", "event_count": 2},
+    ]
