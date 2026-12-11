@@ -1,0 +1,1191 @@
+{
+  "ok": true,
+  "check_count": 49,
+  "passed": 49,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "legacy_csv.header",
+      "ok": true,
+      "expected": [
+        "工位",
+        "原班号",
+        "原事件号",
+        "件数"
+      ],
+      "actual": [
+        "工位",
+        "原班号",
+        "原事件号",
+        "件数"
+      ],
+      "note": "旧四列 CSV 列名必须恰为 工位,原班号,原事件号,件数"
+    },
+    {
+      "name": "legacy_csv.rows",
+      "ok": true,
+      "expected": [
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A1",
+          3
+        ],
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A2",
+          4
+        ],
+        [
+          "B",
+          "B独立工班(B-YE20261207)",
+          "B1",
+          5
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A1",
+          3
+        ],
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A2",
+          4
+        ],
+        [
+          "B",
+          "B独立工班(B-YE20261207)",
+          "B1",
+          5
+        ]
+      ],
+      "note": "A1=3/A2=4/B1=5 及原班号原样可读"
+    },
+    {
+      "name": "legacy_csv.sha_matches_db_meta",
+      "ok": true,
+      "expected": "522ea9f4405b392452e193107604293913977884476f370d378e0688aec9ea67",
+      "actual": "522ea9f4405b392452e193107604293913977884476f370d378e0688aec9ea67",
+      "note": ""
+    },
+    {
+      "name": "ab_old.matches_legacy_csv",
+      "ok": true,
+      "expected": [
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A1",
+          3
+        ],
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A2",
+          4
+        ],
+        [
+          "B",
+          "B独立工班(B-YE20261207)",
+          "B1",
+          5
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A1",
+          3
+        ],
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A2",
+          4
+        ],
+        [
+          "B",
+          "B独立工班(B-YE20261207)",
+          "B1",
+          5
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "ab_old.kind_frozen",
+      "ok": true,
+      "expected": [
+        "ISSUED_OLD",
+        1
+      ],
+      "actual": [
+        "ISSUED_OLD",
+        1
+      ],
+      "note": ""
+    },
+    {
+      "name": "immutable.report_lines.update_blocked",
+      "ok": true,
+      "expected": "RAISE(ABORT)",
+      "actual": "IntegrityError: report_lines are frozen: original details cannot be updated",
+      "note": ""
+    },
+    {
+      "name": "immutable.report_lines.delete_blocked",
+      "ok": true,
+      "expected": "RAISE(ABORT)",
+      "actual": "IntegrityError: report_lines are frozen: original details cannot be deleted",
+      "note": ""
+    },
+    {
+      "name": "immutable.ab_old_unchanged_after_attack",
+      "ok": true,
+      "expected": [
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A1",
+          3
+        ],
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A2",
+          4
+        ],
+        [
+          "B",
+          "B独立工班(B-YE20261207)",
+          "B1",
+          5
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A1",
+          3
+        ],
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A2",
+          4
+        ],
+        [
+          "B",
+          "B独立工班(B-YE20261207)",
+          "B1",
+          5
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "legacy_csv.sql_view_four_columns",
+      "ok": true,
+      "expected": [
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A1",
+          3
+        ],
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A2",
+          4
+        ],
+        [
+          "B",
+          "B独立工班(B-YE20261207)",
+          "B1",
+          5
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A1",
+          3
+        ],
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A2",
+          4
+        ],
+        [
+          "B",
+          "B独立工班(B-YE20261207)",
+          "B1",
+          5
+        ]
+      ],
+      "note": "可用 SELECT 工位,原班号,原事件号,件数 直接重读旧报"
+    },
+    {
+      "name": "dst_old.sql_view_four_columns",
+      "ok": true,
+      "expected": [
+        [
+          "C",
+          "C跨回拨早班(C-DST-E1)",
+          "C1",
+          1
+        ],
+        [
+          "C",
+          "C跨回拨后班(C-DST-L1)",
+          "C2",
+          1
+        ],
+        [
+          "D",
+          "D同墙钟班(D-YE20261031)",
+          "D1",
+          1
+        ]
+      ],
+      "actual": [
+        [
+          "C",
+          "C跨回拨早班(C-DST-E1)",
+          "C1",
+          1
+        ],
+        [
+          "C",
+          "C跨回拨后班(C-DST-L1)",
+          "C2",
+          1
+        ],
+        [
+          "D",
+          "D同墙钟班(D-YE20261031)",
+          "D1",
+          1
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "recompute.ab_orig_matches_issued_old",
+      "ok": true,
+      "expected": [
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A1",
+          3
+        ],
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A2",
+          4
+        ],
+        [
+          "B",
+          "B独立工班(B-YE20261207)",
+          "B1",
+          5
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A1",
+          3
+        ],
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A2",
+          4
+        ],
+        [
+          "B",
+          "B独立工班(B-YE20261207)",
+          "B1",
+          5
+        ]
+      ],
+      "note": "用事件时间+原班窗重算必须复现已发旧报"
+    },
+    {
+      "name": "cra.correction_present",
+      "ok": true,
+      "expected": true,
+      "actual": {
+        "correction_id": "CR-A-20261208-END0530",
+        "station_code": "A",
+        "business_day": "2026-12-08",
+        "order_ref": "ZG-A-20261208-01",
+        "scope": "STATION_WEEK",
+        "new_end_epoch": 1796679000,
+        "new_end_display": "2026-12-08 05:30 (+08:00)",
+        "issued_at": "2026-12-08T11:00:00+08:00",
+        "run_id": "RUN-CR-A-20261208",
+        "note": "更正单明确仅覆盖当周 A 工位夜班；半开截止，05:30 整归后班"
+      },
+      "note": ""
+    },
+    {
+      "name": "cra.new_end_epoch",
+      "ok": true,
+      "expected": 1796679000,
+      "actual": 1796679000,
+      "note": ""
+    },
+    {
+      "name": "cra.a_new_lines",
+      "ok": true,
+      "expected": [
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A1",
+          3
+        ],
+        [
+          "A",
+          "周二白班(A-DAY20261208)",
+          "A2",
+          4
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A1",
+          3
+        ],
+        [
+          "A",
+          "周二白班(A-DAY20261208)",
+          "A2",
+          4
+        ]
+      ],
+      "note": "00:15 的 A1 留在原班号夜班；05:45 的 A2 移到 05:30 接岗的下一班"
+    },
+    {
+      "name": "cra.a1_window",
+      "ok": true,
+      "expected": "W-A-NIGHT-CR1",
+      "actual": "W-A-NIGHT-CR1",
+      "note": ""
+    },
+    {
+      "name": "cra.a2_window",
+      "ok": true,
+      "expected": "W-A-DAY-CR1",
+      "actual": "W-A-DAY-CR1",
+      "note": ""
+    },
+    {
+      "name": "boundary.exact_0530_goes_later_shift",
+      "ok": true,
+      "expected": "W-A-DAY-CR1",
+      "actual": "W-A-DAY-CR1",
+      "note": "截止时刻本身属于后班"
+    },
+    {
+      "name": "boundary.one_second_before_stays_night",
+      "ok": true,
+      "expected": "W-A-NIGHT-CR1",
+      "actual": "W-A-NIGHT-CR1",
+      "note": ""
+    },
+    {
+      "name": "b.legacy_row_unchanged",
+      "ok": true,
+      "expected": [
+        [
+          "B",
+          "B独立工班(B-YE20261207)",
+          "B1",
+          5
+        ]
+      ],
+      "actual": [
+        [
+          "B",
+          "B独立工班(B-YE20261207)",
+          "B1",
+          5
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "cra.audit_scope_only_A",
+      "ok": true,
+      "expected": {
+        "A": 3
+      },
+      "actual": {
+        "A": 3
+      },
+      "note": "一次单工位更正不得给 B 新增读写/重算记录"
+    },
+    {
+      "name": "dst.utc_order",
+      "ok": true,
+      "expected": [
+        "C1",
+        "C2"
+      ],
+      "actual": [
+        "C1",
+        "C2"
+      ],
+      "note": "同墙钟 01:30 必须按各自偏移换算的 UTC 排序"
+    },
+    {
+      "name": "dst.cutoff_between_two_0130",
+      "ok": true,
+      "expected": true,
+      "actual": [
+        1793511000,
+        1793511900,
+        1793514600
+      ],
+      "note": ""
+    },
+    {
+      "name": "dst.instants_distinct",
+      "ok": true,
+      "expected": 3600,
+      "actual": 3600,
+      "note": "两次 01:30 实际相差一小时，不得按墙钟合并"
+    },
+    {
+      "name": "dst_old.lines",
+      "ok": true,
+      "expected": [
+        [
+          "C",
+          "C跨回拨早班(C-DST-E1)",
+          "C1",
+          1
+        ],
+        [
+          "C",
+          "C跨回拨后班(C-DST-L1)",
+          "C2",
+          1
+        ],
+        [
+          "D",
+          "D同墙钟班(D-YE20261031)",
+          "D1",
+          1
+        ]
+      ],
+      "actual": [
+        [
+          "C",
+          "C跨回拨早班(C-DST-E1)",
+          "C1",
+          1
+        ],
+        [
+          "C",
+          "C跨回拨后班(C-DST-L1)",
+          "C2",
+          1
+        ],
+        [
+          "D",
+          "D同墙钟班(D-YE20261031)",
+          "D1",
+          1
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "dst_old.excludes_pending_c3",
+      "ok": true,
+      "expected": true,
+      "actual": null,
+      "note": ""
+    },
+    {
+      "name": "crc.correction_present",
+      "ok": true,
+      "expected": true,
+      "actual": null,
+      "note": ""
+    },
+    {
+      "name": "crc.audit_scope_only_C",
+      "ok": true,
+      "expected": {
+        "C": 3
+      },
+      "actual": {
+        "C": 3
+      },
+      "note": ""
+    },
+    {
+      "name": "d.window_unchanged",
+      "ok": true,
+      "expected": [
+        1793538000,
+        null
+      ],
+      "actual": [
+        1793538000,
+        null
+      ],
+      "note": ""
+    },
+    {
+      "name": "d.no_correction",
+      "ok": true,
+      "expected": 0,
+      "actual": 0,
+      "note": ""
+    },
+    {
+      "name": "dst_revised.lines_before_signoff",
+      "ok": true,
+      "expected": [
+        [
+          "C",
+          "C跨回拨早班(C-DST-E1)",
+          "C1",
+          1
+        ],
+        [
+          "C",
+          "C跨回拨后班(C-DST-L1)",
+          "C2",
+          1
+        ]
+      ],
+      "actual": [
+        [
+          "C",
+          "C跨回拨早班(C-DST-E1)",
+          "C1",
+          1
+        ],
+        [
+          "C",
+          "C跨回拨后班(C-DST-L1)",
+          "C2",
+          1
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "dst_revised.c1_retained_early",
+      "ok": true,
+      "expected": "W-C-EARLY-CR1",
+      "actual": "W-C-EARLY-CR1",
+      "note": "新截止 05:45Z 晚于 C1 的 05:30Z，早一件在范围内保留"
+    },
+    {
+      "name": "dst_revised.c2_stays_late",
+      "ok": true,
+      "expected": "W-C-LATE-ORIG",
+      "actual": "W-C-LATE-ORIG",
+      "note": "带后一个偏移的 C2（06:30Z）保在后班"
+    },
+    {
+      "name": "signoff.present",
+      "ok": true,
+      "expected": true,
+      "actual": null,
+      "note": ""
+    },
+    {
+      "name": "signoff.declared_offset",
+      "ok": true,
+      "expected": -300,
+      "actual": -300,
+      "note": ""
+    },
+    {
+      "name": "signoff.declared_utc_equals_c2",
+      "ok": true,
+      "expected": 1793514600,
+      "actual": 1793514600,
+      "note": ""
+    },
+    {
+      "name": "c3.event_confirmed_late_offset",
+      "ok": true,
+      "expected": [
+        "CONFIRMED",
+        -300,
+        1793514600
+      ],
+      "actual": [
+        "CONFIRMED",
+        -300,
+        1793514600
+      ],
+      "note": ""
+    },
+    {
+      "name": "c3.history_preserves_missing_then_signoff",
+      "ok": true,
+      "expected": [
+        [
+          "SEED",
+          null,
+          "PENDING"
+        ],
+        [
+          "SIGNOFF",
+          -300,
+          "CONFIRMED"
+        ]
+      ],
+      "actual": [
+        [
+          "SEED",
+          null,
+          "PENDING"
+        ],
+        [
+          "SIGNOFF",
+          -300,
+          "CONFIRMED"
+        ]
+      ],
+      "note": "缺偏移原貌与补签结论都要能追到"
+    },
+    {
+      "name": "c3.review_resolved",
+      "ok": true,
+      "expected": [
+        "RESOLVED",
+        "SO-C3-20261101-01"
+      ],
+      "actual": [
+        "RESOLVED",
+        "SO-C3-20261101-01"
+      ],
+      "note": ""
+    },
+    {
+      "name": "dst_final.lines",
+      "ok": true,
+      "expected": [
+        [
+          "C",
+          "C跨回拨早班(C-DST-E1)",
+          "C1",
+          1
+        ],
+        [
+          "C",
+          "C跨回拨后班(C-DST-L1)",
+          "C2",
+          1
+        ],
+        [
+          "C",
+          "C跨回拨后班(C-DST-L1)",
+          "C3",
+          1
+        ]
+      ],
+      "actual": [
+        [
+          "C",
+          "C跨回拨早班(C-DST-E1)",
+          "C1",
+          1
+        ],
+        [
+          "C",
+          "C跨回拨后班(C-DST-L1)",
+          "C2",
+          1
+        ],
+        [
+          "C",
+          "C跨回拨后班(C-DST-L1)",
+          "C3",
+          1
+        ]
+      ],
+      "note": "补签原缺偏移件明确为后一个偏移后，后班多 C3，其余班照旧"
+    },
+    {
+      "name": "dst_final.totals",
+      "ok": true,
+      "expected": {
+        "early": 1,
+        "late": 2
+      },
+      "actual": {
+        "early": 1,
+        "late": 2
+      },
+      "note": ""
+    },
+    {
+      "name": "dst_final.distinct_event_rows",
+      "ok": true,
+      "expected": true,
+      "actual": [
+        "C1",
+        "C2",
+        "C3"
+      ],
+      "note": ""
+    },
+    {
+      "name": "audit.append_only_trigger",
+      "ok": true,
+      "expected": true,
+      "actual": null,
+      "note": ""
+    },
+    {
+      "name": "reads.two_independent_views_equal",
+      "ok": true,
+      "expected": "{\"ab\": {\"b_carried_from_old\": [[\"B\", \"B独立工班(B-YE20261207)\", \"B1\", 5]], \"new_a_lines\": [[\"A\", \"周一夜班(A-YE20261207)\", \"A1\", 3], [\"A\", \"周二白班(A-DAY20261208)\", \"A2\", 4]], \"new_a_report_id\": \"R-A-NEW-CRA1\", \"new_daily_four_columns\": [[\"A\", \"周一夜班(A-YE20261207)\", \"A1\", 3], [\"A\", \"周二白班(A-DAY20261208)\", \"A2\", 4], [\"B\", \"B独立工班(B-YE20261207)\", \"B1\", 5]], \"old_four_columns\": [[\"A\", \"周一夜班(A-YE20261207)\", \"A1\", 3], [\"A\", \"周一夜班(A-YE20261207)\", \"A2\", 4], [\"B\", \"B独立工班(B-YE20261207)\", \"B1\", 5]], \"old_report_id\": \"R-AB-OLD\"}, \"dst\": {\"d_carried_from_old\": [[\"D\", \"D同墙钟班(D-YE20261031)\", \"D1\", 1]], \"final_c_lines\": [[\"C\", \"C跨回拨早班(C-DST-E1)\", \"C1\", 1], [\"C\", \"C跨回拨后班(C-DST-L1)\", \"C2\", 1], [\"C\", \"C跨回拨后班(C-DST-L1)\", \"C3\", 1]], \"final_c_report_id\": \"R-C-NEW-FINAL\", \"new_daily_four_columns\": [[\"C\", \"C跨回拨后班(C-DST-L1)\", \"C2\", 1], [\"C\", \"C跨回拨后班(C-DST-L1)\", \"C3\", 1], [\"C\", \"C跨回拨早班(C-DST-E1)\", \"C1\", 1], [\"D\", \"D同墙钟班(D-YE20261031)\", \"D1\", 1]], \"old_four_columns\": [[\"C\", \"C跨回拨早班(C-DST-E1)\", \"C1\", 1], [\"C\", \"C跨回拨后班(C-DST-L1)\", \"C2\", 1], [\"D\", \"D同墙钟班(D-YE20261031)\", \"D1\", 1]], \"old_report_id\": \"R-DST-OLD\"}, \"pending_history\": [{\"event_id\": \"C3\", \"offset_minutes\": -300, \"resolved_at\": \"2026-11-01T10:15:00-05:00\", \"resolved_signoff_id\": \"SO-C3-20261101-01\", \"station_code\": \"C\", \"status\": \"RESOLVED\", \"wall_time\": \"2026-11-01 01:30\"}], \"pending_open\": []}",
+      "actual": "{\"ab\": {\"b_carried_from_old\": [[\"B\", \"B独立工班(B-YE20261207)\", \"B1\", 5]], \"new_a_lines\": [[\"A\", \"周一夜班(A-YE20261207)\", \"A1\", 3], [\"A\", \"周二白班(A-DAY20261208)\", \"A2\", 4]], \"new_a_report_id\": \"R-A-NEW-CRA1\", \"new_daily_four_columns\": [[\"A\", \"周一夜班(A-YE20261207)\", \"A1\", 3], [\"A\", \"周二白班(A-DAY20261208)\", \"A2\", 4], [\"B\", \"B独立工班(B-YE20261207)\", \"B1\", 5]], \"old_four_columns\": [[\"A\", \"周一夜班(A-YE20261207)\", \"A1\", 3], [\"A\", \"周一夜班(A-YE20261207)\", \"A2\", 4], [\"B\", \"B独立工班(B-YE20261207)\", \"B1\", 5]], \"old_report_id\": \"R-AB-OLD\"}, \"dst\": {\"d_carried_from_old\": [[\"D\", \"D同墙钟班(D-YE20261031)\", \"D1\", 1]], \"final_c_lines\": [[\"C\", \"C跨回拨早班(C-DST-E1)\", \"C1\", 1], [\"C\", \"C跨回拨后班(C-DST-L1)\", \"C2\", 1], [\"C\", \"C跨回拨后班(C-DST-L1)\", \"C3\", 1]], \"final_c_report_id\": \"R-C-NEW-FINAL\", \"new_daily_four_columns\": [[\"C\", \"C跨回拨后班(C-DST-L1)\", \"C2\", 1], [\"C\", \"C跨回拨后班(C-DST-L1)\", \"C3\", 1], [\"C\", \"C跨回拨早班(C-DST-E1)\", \"C1\", 1], [\"D\", \"D同墙钟班(D-YE20261031)\", \"D1\", 1]], \"old_four_columns\": [[\"C\", \"C跨回拨早班(C-DST-E1)\", \"C1\", 1], [\"C\", \"C跨回拨后班(C-DST-L1)\", \"C2\", 1], [\"D\", \"D同墙钟班(D-YE20261031)\", \"D1\", 1]], \"old_report_id\": \"R-DST-OLD\"}, \"pending_history\": [{\"event_id\": \"C3\", \"offset_minutes\": -300, \"resolved_at\": \"2026-11-01T10:15:00-05:00\", \"resolved_signoff_id\": \"SO-C3-20261101-01\", \"station_code\": \"C\", \"status\": \"RESOLVED\", \"wall_time\": \"2026-11-01 01:30\"}], \"pending_open\": []}",
+      "note": ""
+    },
+    {
+      "name": "reads.ab_new_daily",
+      "ok": true,
+      "expected": [
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A1",
+          3
+        ],
+        [
+          "A",
+          "周二白班(A-DAY20261208)",
+          "A2",
+          4
+        ],
+        [
+          "B",
+          "B独立工班(B-YE20261207)",
+          "B1",
+          5
+        ]
+      ],
+      "actual": [
+        [
+          "A",
+          "周一夜班(A-YE20261207)",
+          "A1",
+          3
+        ],
+        [
+          "A",
+          "周二白班(A-DAY20261208)",
+          "A2",
+          4
+        ],
+        [
+          "B",
+          "B独立工班(B-YE20261207)",
+          "B1",
+          5
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "reads.dst_new_daily",
+      "ok": true,
+      "expected": [
+        [
+          "C",
+          "C跨回拨后班(C-DST-L1)",
+          "C2",
+          1
+        ],
+        [
+          "C",
+          "C跨回拨后班(C-DST-L1)",
+          "C3",
+          1
+        ],
+        [
+          "C",
+          "C跨回拨早班(C-DST-E1)",
+          "C1",
+          1
+        ],
+        [
+          "D",
+          "D同墙钟班(D-YE20261031)",
+          "D1",
+          1
+        ]
+      ],
+      "actual": [
+        [
+          "C",
+          "C跨回拨后班(C-DST-L1)",
+          "C2",
+          1
+        ],
+        [
+          "C",
+          "C跨回拨后班(C-DST-L1)",
+          "C3",
+          1
+        ],
+        [
+          "C",
+          "C跨回拨早班(C-DST-E1)",
+          "C1",
+          1
+        ],
+        [
+          "D",
+          "D同墙钟班(D-YE20261031)",
+          "D1",
+          1
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "reads.pending_open_empty_after_signoff",
+      "ok": true,
+      "expected": [],
+      "actual": [],
+      "note": ""
+    },
+    {
+      "name": "reads.pending_history_c3",
+      "ok": true,
+      "expected": [
+        [
+          "C3",
+          "RESOLVED",
+          "SO-C3-20261101-01"
+        ]
+      ],
+      "actual": [
+        [
+          "C3",
+          "RESOLVED",
+          "SO-C3-20261101-01"
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "artifact.csv:20261208_旧日报_四列冻结.csv",
+      "ok": true,
+      "expected": [
+        [
+          "工位",
+          "原班号",
+          "原事件号",
+          "件数"
+        ],
+        [
+          [
+            "A",
+            "周一夜班(A-YE20261207)",
+            "A1",
+            "3"
+          ],
+          [
+            "A",
+            "周一夜班(A-YE20261207)",
+            "A2",
+            "4"
+          ],
+          [
+            "B",
+            "B独立工班(B-YE20261207)",
+            "B1",
+            "5"
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "工位",
+          "原班号",
+          "原事件号",
+          "件数"
+        ],
+        [
+          [
+            "A",
+            "周一夜班(A-YE20261207)",
+            "A1",
+            "3"
+          ],
+          [
+            "A",
+            "周一夜班(A-YE20261207)",
+            "A2",
+            "4"
+          ],
+          [
+            "B",
+            "B独立工班(B-YE20261207)",
+            "B1",
+            "5"
+          ]
+        ]
+      ],
+      "note": ""
+    },
+    {
+      "name": "artifact.csv:20261101_旧日报_DST_四列冻结.csv",
+      "ok": true,
+      "expected": [
+        [
+          "工位",
+          "原班号",
+          "原事件号",
+          "件数"
+        ],
+        [
+          [
+            "C",
+            "C跨回拨早班(C-DST-E1)",
+            "C1",
+            "1"
+          ],
+          [
+            "C",
+            "C跨回拨后班(C-DST-L1)",
+            "C2",
+            "1"
+          ],
+          [
+            "D",
+            "D同墙钟班(D-YE20261031)",
+            "D1",
+            "1"
+          ]
+        ]
+      ],
+      "actual": [
+        [
+          "工位",
+          "原班号",
+          "原事件号",
+          "件数"
+        ],
+        [
+          [
+            "C",
+            "C跨回拨早班(C-DST-E1)",
+            "C1",
+            "1"
+          ],
+          [
+            "C",
+            "C跨回拨后班(C-DST-L1)",
+            "C2",
+            "1"
+          ],
+          [
+            "D",
+            "D同墙钟班(D-YE20261031)",
+            "D1",
+            "1"
+          ]
+        ]
+      ],
+      "note": ""
+    }
+  ],
+  "db_path": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261212/control/questions/GSB1109-PERSONAL-63084/workspace/output/shift_report.db",
+  "live_concurrency": {
+    "ok": true,
+    "check_count": 6,
+    "passed": 6,
+    "failed": 0,
+    "checks": [
+      {
+        "name": "reader.held_snapshot_c3_pending_before_signoff",
+        "ok": true,
+        "expected": "PENDING",
+        "actual": "PENDING",
+        "note": "旧报读者的读事务快照中 C3 仍缺偏移待核"
+      },
+      {
+        "name": "reader.old_dst_report_unchanged_after_correction",
+        "ok": true,
+        "expected": [
+          [
+            "C",
+            "C跨回拨早班(C-DST-E1)",
+            "C1",
+            1
+          ],
+          [
+            "C",
+            "C跨回拨后班(C-DST-L1)",
+            "C2",
+            1
+          ],
+          [
+            "D",
+            "D同墙钟班(D-YE20261031)",
+            "D1",
+            1
+          ]
+        ],
+        "actual": [
+          [
+            "C",
+            "C跨回拨早班(C-DST-E1)",
+            "C1",
+            1
+          ],
+          [
+            "C",
+            "C跨回拨后班(C-DST-L1)",
+            "C2",
+            1
+          ],
+          [
+            "D",
+            "D同墙钟班(D-YE20261031)",
+            "D1",
+            1
+          ]
+        ],
+        "note": "CR-C 后读者重开/续读旧 DST 报，明细不变"
+      },
+      {
+        "name": "reader.held_snapshot_still_shows_pending_after_signoff",
+        "ok": true,
+        "expected": "PENDING",
+        "actual": "PENDING",
+        "note": "补签提交后，尚未结束读事务的旧报读者仍停留在旧快照"
+      },
+      {
+        "name": "reader.old_dst_report_immutable_through_signoff",
+        "ok": true,
+        "expected": [
+          [
+            "C",
+            "C跨回拨早班(C-DST-E1)",
+            "C1",
+            1
+          ],
+          [
+            "C",
+            "C跨回拨后班(C-DST-L1)",
+            "C2",
+            1
+          ],
+          [
+            "D",
+            "D同墙钟班(D-YE20261031)",
+            "D1",
+            1
+          ]
+        ],
+        "actual": [
+          [
+            "C",
+            "C跨回拨早班(C-DST-E1)",
+            "C1",
+            1
+          ],
+          [
+            "C",
+            "C跨回拨后班(C-DST-L1)",
+            "C2",
+            1
+          ],
+          [
+            "D",
+            "D同墙钟班(D-YE20261031)",
+            "D1",
+            1
+          ]
+        ],
+        "note": "已发 DST 旧报始终保有 C1/C2/D1 原明细"
+      },
+      {
+        "name": "reader.old_ab_report_immutable_through_correction",
+        "ok": true,
+        "expected": [
+          [
+            "A",
+            "周一夜班(A-YE20261207)",
+            "A1",
+            3
+          ],
+          [
+            "A",
+            "周一夜班(A-YE20261207)",
+            "A2",
+            4
+          ],
+          [
+            "B",
+            "B独立工班(B-YE20261207)",
+            "B1",
+            5
+          ]
+        ],
+        "actual": [
+          [
+            "A",
+            "周一夜班(A-YE20261207)",
+            "A1",
+            3
+          ],
+          [
+            "A",
+            "周一夜班(A-YE20261207)",
+            "A2",
+            4
+          ],
+          [
+            "B",
+            "B独立工班(B-YE20261207)",
+            "B1",
+            5
+          ]
+        ],
+        "note": "已发 A/B 旧报始终保有 A1=3/A2=4/B1=5"
+      },
+      {
+        "name": "two_independent_confirmed_reads_equal",
+        "ok": true,
+        "expected": "{\"ab\": {\"b_carried_from_old\": [[\"B\", \"B独立工班(B-YE20261207)\", \"B1\", 5]], \"new_a_lines\": [[\"A\", \"周一夜班(A-YE20261207)\", \"A1\", 3], [\"A\", \"周二白班(A-DAY20261208)\", \"A2\", 4]], \"new_a_report_id\": \"R-A-NEW-CRA1\", \"new_daily_four_columns\": [[\"A\", \"周一夜班(A-YE20261207)\", \"A1\", 3], [\"A\", \"周二白班(A-DAY20261208)\", \"A2\", 4], [\"B\", \"B独立工班(B-YE20261207)\", \"B1\", 5]], \"old_four_columns\": [[\"A\", \"周一夜班(A-YE20261207)\", \"A1\", 3], [\"A\", \"周一夜班(A-YE20261207)\", \"A2\", 4], [\"B\", \"B独立工班(B-YE20261207)\", \"B1\", 5]], \"old_report_id\": \"R-AB-OLD\"}, \"dst\": {\"d_carried_from_old\": [[\"D\", \"D同墙钟班(D-YE20261031)\", \"D1\", 1]], \"final_c_lines\": [[\"C\", \"C跨回拨早班(C-DST-E1)\", \"C1\", 1], [\"C\", \"C跨回拨后班(C-DST-L1)\", \"C2\", 1], [\"C\", \"C跨回拨后班(C-DST-L1)\", \"C3\", 1]], \"final_c_report_id\": \"R-C-NEW-FINAL\", \"new_daily_four_columns\": [[\"C\", \"C跨回拨后班(C-DST-L1)\", \"C2\", 1], [\"C\", \"C跨回拨后班(C-DST-L1)\", \"C3\", 1], [\"C\", \"C跨回拨早班(C-DST-E1)\", \"C1\", 1], [\"D\", \"D同墙钟班(D-YE20261031)\", \"D1\", 1]], \"old_four_columns\": [[\"C\", \"C跨回拨早班(C-DST-E1)\", \"C1\", 1], [\"C\", \"C跨回拨后班(C-DST-L1)\", \"C2\", 1], [\"D\", \"D同墙钟班(D-YE20261031)\", \"D1\", 1]], \"old_report_id\": \"R-DST-OLD\"}, \"pending_history\": [{\"event_id\": \"C3\", \"offset_minutes\": -300, \"resolved_at\": \"2026-11-01T10:15:00-05:00\", \"resolved_signoff_id\": \"SO-C3-20261101-01\", \"station_code\": \"C\", \"status\": \"RESOLVED\", \"wall_time\": \"2026-11-01 01:30\"}], \"pending_open\": []}",
+        "actual": "{\"ab\": {\"b_carried_from_old\": [[\"B\", \"B独立工班(B-YE20261207)\", \"B1\", 5]], \"new_a_lines\": [[\"A\", \"周一夜班(A-YE20261207)\", \"A1\", 3], [\"A\", \"周二白班(A-DAY20261208)\", \"A2\", 4]], \"new_a_report_id\": \"R-A-NEW-CRA1\", \"new_daily_four_columns\": [[\"A\", \"周一夜班(A-YE20261207)\", \"A1\", 3], [\"A\", \"周二白班(A-DAY20261208)\", \"A2\", 4], [\"B\", \"B独立工班(B-YE20261207)\", \"B1\", 5]], \"old_four_columns\": [[\"A\", \"周一夜班(A-YE20261207)\", \"A1\", 3], [\"A\", \"周一夜班(A-YE20261207)\", \"A2\", 4], [\"B\", \"B独立工班(B-YE20261207)\", \"B1\", 5]], \"old_report_id\": \"R-AB-OLD\"}, \"dst\": {\"d_carried_from_old\": [[\"D\", \"D同墙钟班(D-YE20261031)\", \"D1\", 1]], \"final_c_lines\": [[\"C\", \"C跨回拨早班(C-DST-E1)\", \"C1\", 1], [\"C\", \"C跨回拨后班(C-DST-L1)\", \"C2\", 1], [\"C\", \"C跨回拨后班(C-DST-L1)\", \"C3\", 1]], \"final_c_report_id\": \"R-C-NEW-FINAL\", \"new_daily_four_columns\": [[\"C\", \"C跨回拨后班(C-DST-L1)\", \"C2\", 1], [\"C\", \"C跨回拨后班(C-DST-L1)\", \"C3\", 1], [\"C\", \"C跨回拨早班(C-DST-E1)\", \"C1\", 1], [\"D\", \"D同墙钟班(D-YE20261031)\", \"D1\", 1]], \"old_four_columns\": [[\"C\", \"C跨回拨早班(C-DST-E1)\", \"C1\", 1], [\"C\", \"C跨回拨后班(C-DST-L1)\", \"C2\", 1], [\"D\", \"D同墙钟班(D-YE20261031)\", \"D1\", 1]], \"old_report_id\": \"R-DST-OLD\"}, \"pending_history\": [{\"event_id\": \"C3\", \"offset_minutes\": -300, \"resolved_at\": \"2026-11-01T10:15:00-05:00\", \"resolved_signoff_id\": \"SO-C3-20261101-01\", \"station_code\": \"C\", \"status\": \"RESOLVED\", \"wall_time\": \"2026-11-01 01:30\"}], \"pending_open\": []}",
+        "note": "两次独立读取的确认结果逐字段一致"
+      }
+    ]
+  }
+}

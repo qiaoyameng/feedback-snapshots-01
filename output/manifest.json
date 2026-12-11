@@ -1,0 +1,84 @@
+{
+  "title": "可复算班报出件 manifest（aiosqlite）",
+  "scenario": {
+    "ab_business_day": "2026-12-08",
+    "dst_business_day": "2026-11-01",
+    "cr_a": "CR-A-20261208-END0530",
+    "cr_c": "CR-C-20261101-EARLYCUT",
+    "signoff_c3": "SO-C3-20261101-01",
+    "a_corrected_end_utc": "2026-12-07T21:30:00Z",
+    "dst_c_cutoff_utc": "2026-11-01T05:45:00Z",
+    "dst_two_wall_0130_utc": [
+      "2026-11-01T05:30:00Z",
+      "2026-11-01T06:30:00Z"
+    ]
+  },
+  "verification_ok": true,
+  "files": {
+    "ab_old_four_csv": {
+      "path": "reports/20261208_旧日报_四列冻结.csv",
+      "bytes": 140,
+      "sha256": "522ea9f4405b392452e193107604293913977884476f370d378e0688aec9ea67"
+    },
+    "ab_new_csv": {
+      "path": "reports/20261208_新版日报_更正后.csv",
+      "bytes": 795,
+      "sha256": "821529d78ce7adb3f0810e1b73f59d55eba757d1bd6ab0ff804b4fc4fc16dfad"
+    },
+    "dst_old_four_csv": {
+      "path": "reports/20261101_旧日报_DST_四列冻结.csv",
+      "bytes": 140,
+      "sha256": "f9d4ed131744941bf7a95cd2721ba08cef3f8feb39eef13960fc677d7ed5d6ff"
+    },
+    "dst_revised_csv": {
+      "path": "reports/20261101_C工位_更正中间版.csv",
+      "bytes": 570,
+      "sha256": "fc6e1b6aa8e186bd6e4640f4b42528226e187321584995c99b36d91fcda08875"
+    },
+    "dst_new_csv": {
+      "path": "reports/20261101_新版日报_DST_确认后.csv",
+      "bytes": 1090,
+      "sha256": "076b0f232751017b49625477eace057a01fafe61d0b33514d373113e5fb7f17f"
+    },
+    "trace_csv": {
+      "path": "reports/事件追溯明细_报表到原事件.csv",
+      "bytes": 3538,
+      "sha256": "bd092a78187bdd104e3f0622297b5fb654c901a21805c3c562ef44b1feedb1bc"
+    },
+    "pending_old_csv": {
+      "path": "pending/待核清单_旧报时点.csv",
+      "bytes": 429,
+      "sha256": "b3f368d792cff646778959d3187003988449b8275c9db1f99f22554a558ec952"
+    },
+    "pending_current_csv": {
+      "path": "pending/待核清单_当前.csv",
+      "bytes": 27,
+      "sha256": "790c84e42e9cc550503c340f2b75290e1fc25dc949b26869e2bac9491e877636"
+    },
+    "c3_lifecycle_csv": {
+      "path": "pending/C3补签与待核流水.csv",
+      "bytes": 415,
+      "sha256": "b5d80f24d44864adc54d39fc19c02ab75a74e2d08af7910ab09bbca7929accfd"
+    },
+    "audit_csv": {
+      "path": "audit_log.csv",
+      "bytes": 3634,
+      "sha256": "31873d954643825de49e610300cebda34395971bf9e06e84298f6cec8f6ac0b6"
+    },
+    "confirmed_view_json": {
+      "path": "confirmed_view.json",
+      "bytes": 2601,
+      "sha256": "85c60740be6511f1f96070f488291ef7622262b602b6bb3260a7c61d26280ce6"
+    },
+    "sqlite_database": {
+      "path": "shift_report.db",
+      "bytes": 147456,
+      "sha256": "32c4ee183903970631572d5d7ffbe2333e067831a81860d750cfa748db5e4149"
+    },
+    "legacy_four_column_csv_source": {
+      "path": "data/legacy_shift_report.csv",
+      "bytes": 140,
+      "sha256": "522ea9f4405b392452e193107604293913977884476f370d378e0688aec9ea67"
+    }
+  }
+}

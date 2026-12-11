@@ -1,0 +1,158 @@
+{
+  "ab": {
+    "b_carried_from_old": [
+      [
+        "B",
+        "B独立工班(B-YE20261207)",
+        "B1",
+        5
+      ]
+    ],
+    "new_a_lines": [
+      [
+        "A",
+        "周一夜班(A-YE20261207)",
+        "A1",
+        3
+      ],
+      [
+        "A",
+        "周二白班(A-DAY20261208)",
+        "A2",
+        4
+      ]
+    ],
+    "new_a_report_id": "R-A-NEW-CRA1",
+    "new_daily_four_columns": [
+      [
+        "A",
+        "周一夜班(A-YE20261207)",
+        "A1",
+        3
+      ],
+      [
+        "A",
+        "周二白班(A-DAY20261208)",
+        "A2",
+        4
+      ],
+      [
+        "B",
+        "B独立工班(B-YE20261207)",
+        "B1",
+        5
+      ]
+    ],
+    "old_four_columns": [
+      [
+        "A",
+        "周一夜班(A-YE20261207)",
+        "A1",
+        3
+      ],
+      [
+        "A",
+        "周一夜班(A-YE20261207)",
+        "A2",
+        4
+      ],
+      [
+        "B",
+        "B独立工班(B-YE20261207)",
+        "B1",
+        5
+      ]
+    ],
+    "old_report_id": "R-AB-OLD"
+  },
+  "dst": {
+    "d_carried_from_old": [
+      [
+        "D",
+        "D同墙钟班(D-YE20261031)",
+        "D1",
+        1
+      ]
+    ],
+    "final_c_lines": [
+      [
+        "C",
+        "C跨回拨早班(C-DST-E1)",
+        "C1",
+        1
+      ],
+      [
+        "C",
+        "C跨回拨后班(C-DST-L1)",
+        "C2",
+        1
+      ],
+      [
+        "C",
+        "C跨回拨后班(C-DST-L1)",
+        "C3",
+        1
+      ]
+    ],
+    "final_c_report_id": "R-C-NEW-FINAL",
+    "new_daily_four_columns": [
+      [
+        "C",
+        "C跨回拨后班(C-DST-L1)",
+        "C2",
+        1
+      ],
+      [
+        "C",
+        "C跨回拨后班(C-DST-L1)",
+        "C3",
+        1
+      ],
+      [
+        "C",
+        "C跨回拨早班(C-DST-E1)",
+        "C1",
+        1
+      ],
+      [
+        "D",
+        "D同墙钟班(D-YE20261031)",
+        "D1",
+        1
+      ]
+    ],
+    "old_four_columns": [
+      [
+        "C",
+        "C跨回拨早班(C-DST-E1)",
+        "C1",
+        1
+      ],
+      [
+        "C",
+        "C跨回拨后班(C-DST-L1)",
+        "C2",
+        1
+      ],
+      [
+        "D",
+        "D同墙钟班(D-YE20261031)",
+        "D1",
+        1
+      ]
+    ],
+    "old_report_id": "R-DST-OLD"
+  },
+  "pending_history": [
+    {
+      "event_id": "C3",
+      "offset_minutes": -300,
+      "resolved_at": "2026-11-01T10:15:00-05:00",
+      "resolved_signoff_id": "SO-C3-20261101-01",
+      "station_code": "C",
+      "status": "RESOLVED",
+      "wall_time": "2026-11-01 01:30"
+    }
+  ],
+  "pending_open": []
+}
