@@ -1,0 +1,134 @@
+{
+  "scenario": "GSB1109-PERSONAL-63124",
+  "report_date": "2026-12-12",
+  "total": 25,
+  "passed": 25,
+  "all_passed": true,
+  "checks": [
+    {
+      "name": "receipt_index_exists",
+      "ok": true,
+      "detail": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261212/control/questions/GSB1109-PERSONAL-63124/workspace/qc_daily/exports/receipt_index.json"
+    },
+    {
+      "name": "artifact_present:official_v1_file",
+      "ok": true,
+      "detail": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261212/control/questions/GSB1109-PERSONAL-63124/workspace/qc_daily/exports/official/official_daily_20261212_v1.json"
+    },
+    {
+      "name": "artifact_present:official_v2_file",
+      "ok": true,
+      "detail": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261212/control/questions/GSB1109-PERSONAL-63124/workspace/qc_daily/exports/official/official_daily_20261212_v2.json"
+    },
+    {
+      "name": "artifact_present:trial_export_file",
+      "ok": true,
+      "detail": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261212/control/questions/GSB1109-PERSONAL-63124/workspace/qc_daily/exports/trial/trial_export_20261212.json"
+    },
+    {
+      "name": "artifact_present:daily_report_file",
+      "ok": true,
+      "detail": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261212/control/questions/GSB1109-PERSONAL-63124/workspace/qc_daily/exports/daily_report_20261212.json"
+    },
+    {
+      "name": "artifact_present:state_file",
+      "ok": true,
+      "detail": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261212/control/questions/GSB1109-PERSONAL-63124/workspace/qc_daily/runtime/state.json"
+    },
+    {
+      "name": "artifact_present:window_read_file",
+      "ok": true,
+      "detail": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261212/control/questions/GSB1109-PERSONAL-63124/workspace/qc_daily/runtime/reads/current_before_switch.json"
+    },
+    {
+      "name": "artifact_present:old_trial_read_file",
+      "ok": true,
+      "detail": "/Users/guo/Documents/GSB/1109/batches/personal-120-20261212/control/questions/GSB1109-PERSONAL-63124/workspace/qc_daily/runtime/reads/old_group_trial_after_withdrawal.json"
+    },
+    {
+      "name": "all_receipts_readable_from_real_huey",
+      "ok": true,
+      "detail": "共 14 张回执；全新 Huey 实例 peek 读回一致"
+    },
+    {
+      "name": "two_historical_k_old_trials_reread",
+      "ok": true,
+      "detail": "回执 QC-TRIAL-K-OLD-20261212-01=8(pre-transfer-historical-1)，QC-TRIAL-K-OLD-20261212-02=8(pre-transfer-adopted)"
+    },
+    {
+      "name": "adopted_trial_is_second_edition",
+      "ok": true,
+      "detail": "日报与试算出口均指向 QC-TRIAL-K-OLD-20261212-02"
+    },
+    {
+      "name": "historical_same_scope_difference_locked",
+      "ok": true,
+      "detail": "试算 8 - v1 同范围正式 7 = +1；分行 R1 +1 / R2 0"
+    },
+    {
+      "name": "batch_h_trial_5_is_out_of_scope",
+      "ok": true,
+      "detail": "H/NEW 试算 5 仅作历史回执保留并标记排除"
+    },
+    {
+      "name": "v1_issued_old_settlement_keeps_old_attribution",
+      "ok": true,
+      "detail": "v1 始终为 OLD/R1=2、OLD/R2=5、合计 7；文件 sha256 与签发时一致"
+    },
+    {
+      "name": "v2_new_official_totals_old5_new2",
+      "ok": true,
+      "detail": "v2：OLD 仅 R2=5；NEW 仅 K/R1=2；总计 7"
+    },
+    {
+      "name": "transfer_ticket_scope_exact_k_r1_only",
+      "ok": true,
+      "detail": "转移票 XFER-K-R1-20261212-01 确指 K/R1=2 且明确排除 R2"
+    },
+    {
+      "name": "late_redelivery_counts_as_one_incoming_item",
+      "ok": true,
+      "detail": "首次 QC-INTAKE-SHIFT-20261212-01=applied；重投 QC-INTAKE-SHIFT-20261212-01-REDUP=duplicate；state 中应用转移恰好 1 条"
+    },
+    {
+      "name": "window_current_read_still_complete_original_v1",
+      "ok": true,
+      "detail": "14:25 窗口读取留痕指向 v1 完整原日报；最终指针已在切换后推进到 v2"
+    },
+    {
+      "name": "old_group_trial_query_returns_prior_edition",
+      "ok": true,
+      "detail": "转移后按旧组查试算，Huey 不可变结果仍是旧版次 8"
+    },
+    {
+      "name": "post_transfer_cells_show_difference_pending",
+      "ok": true,
+      "detail": "OLD/K/R2 与 NEW/K/R1 两格均无同范围试算，显示差额待核"
+    },
+    {
+      "name": "batch_h_5_never_becomes_current_difference_or_count",
+      "ok": true,
+      "detail": "H 的 5 仅存在于 out_of_scope_trials；当前格差额为空、新组正式=2"
+    },
+    {
+      "name": "next_version_both_attributions_simultaneously_valid",
+      "ok": true,
+      "detail": "v2 单文档同时含 OLD=5 与 NEW=2；试算/日报出口均为真实 Huey 回执"
+    },
+    {
+      "name": "report_traces_adopted_trial_inputs_and_handover_credentials",
+      "ok": true,
+      "detail": "日报追溯到采用试算 QC-TRIAL-K-OLD-20261212-02 及其输入哈希、转移票/交班单/切换回执与来件投递记录"
+    },
+    {
+      "name": "two_outlets_independently_readable_files",
+      "ok": true,
+      "detail": "试算出口与正式出口(v1/v2)均有独立 JSON+Markdown，可脱离应用直接读回"
+    },
+    {
+      "name": "receipt_index_covers_every_receipt",
+      "ok": true,
+      "detail": "索引含 14 张回执；缺失=无"
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "version": "v1",
+  "status": "issued_locked",
+  "report_date": "2026-12-12",
+  "issued_at": "2026-12-12T10:00:00+08:00",
+  "title": "质检日报正式出口 · 已发旧日结",
+  "note": "转移发生前已发出的旧日结，保留旧归属；后续交班/重投不改写本版。",
+  "allocations": [
+    {
+      "group": "OLD",
+      "group_label": "旧组",
+      "batch": "K",
+      "lines": {
+        "R1": 2,
+        "R2": 5
+      },
+      "fact_receipts": {
+        "R1": "QC-FACT-K-OLD-R1-20261212",
+        "R2": "QC-FACT-K-OLD-R2-20261212"
+      }
+    }
+  ],
+  "outlet": "official",
+  "schema_version": 1,
+  "export_receipt": "QC-OFFICIAL-DAILY-20261212-V1",
+  "huey_task": "qc_daily.tasks.build_official_export",
+  "group_totals": {
+    "OLD": 7
+  },
+  "grand_total": 7,
+  "line_items": [
+    {
+      "group": "OLD",
+      "group_label": "旧组",
+      "batch": "K",
+      "line": "R1",
+      "count": 2
+    },
+    {
+      "group": "OLD",
+      "group_label": "旧组",
+      "batch": "K",
+      "line": "R2",
+      "count": 5
+    }
+  ]
+}

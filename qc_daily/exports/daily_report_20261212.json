@@ -1,0 +1,230 @@
+{
+  "report_date": "2026-12-12",
+  "generated_at": "2026-12-12T15:50:00+08:00",
+  "title": "质检日报（实际 Huey 结果 · 双出口可独立读回）",
+  "current_version": "v2",
+  "official_v2": {
+    "receipt": "QC-OFFICIAL-DAILY-20261212-V2",
+    "version": "v2",
+    "file": "official/official_daily_20261212_v2.json",
+    "file_sha256": "f6c3f200b8249eb8880f085d7a6e65f013c306af664144d8b1405a7f18136ca0",
+    "grand_total": 7,
+    "groups": [
+      {
+        "group": "OLD",
+        "total": 5,
+        "lines": {
+          "R2": 5
+        }
+      },
+      {
+        "group": "NEW",
+        "total": 2,
+        "lines": {
+          "R1": 2
+        }
+      }
+    ]
+  },
+  "official_v1": {
+    "receipt": "QC-OFFICIAL-DAILY-20261212-V1",
+    "version": "v1",
+    "file": "official/official_daily_20261212_v1.json",
+    "file_sha256": "6dbe7e4fc98f7ab5c50a99380b3926b10e0e71468734f495d1498d9ce6d6b2fc",
+    "grand_total": 7
+  },
+  "trial_outlet": {
+    "receipt": "QC-TRIAL-EXPORT-20261212",
+    "file": "trial/trial_export_20261212.json",
+    "summary": {
+      "historical_comparisons": 1,
+      "pending_cells": 2,
+      "out_of_scope_excluded": 1
+    },
+    "adopted_receipt": "QC-TRIAL-K-OLD-20261212-02",
+    "historical_difference": 1,
+    "pending_cells": 2,
+    "out_of_scope_excluded": [
+      "QC-TRIAL-H-NEW-20261212-01"
+    ]
+  },
+  "visibility_window": {
+    "captured_read": "reads/current_before_switch.json",
+    "before_switch_current_version": "v1",
+    "finding": "切换窗口内现版仍为完整原日报（旧组 7）"
+  },
+  "timeline": [
+    {
+      "seq": 1,
+      "at": "2026-12-12T10:00:00+08:00",
+      "type": "issued_old_settlement",
+      "summary": "已发旧日结 v1：旧组 K/R1=2、K/R2=5，合计 7（旧归属锁定）",
+      "refs": {
+        "receipt": "QC-OFFICIAL-DAILY-20261212-V1",
+        "file_sha256": "6dbe7e4fc98f7ab5c50a99380b3926b10e0e71468734f495d1498d9ce6d6b2fc"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-12T14:00:00+08:00",
+      "type": "transfer_ticket_confirmed",
+      "summary": "转移票 XFER-K-R1-20261212-01 确指 K/R1 已确认 2 件，不涉及 R2",
+      "refs": {
+        "receipt": "QC-CRED-XFER-K-R1-20261212-01",
+        "ticket_id": "XFER-K-R1-20261212-01"
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-12T14:20:00+08:00",
+      "type": "handover_form_created",
+      "summary": "交班单 SHIFT-20261212-01 把 K/R1 两件从旧组移给新组，等待接收组正式切换",
+      "refs": {
+        "receipt": "QC-CRED-SHIFT-20261212-01",
+        "form_id": "SHIFT-20261212-01"
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-12T14:20:05+08:00",
+      "type": "handover_delivered_first",
+      "summary": "首次来件 IN-20261212-SHIFT-001 经 Huey 处理并应用转移（待正式切换）",
+      "refs": {
+        "receipt": "QC-INTAKE-SHIFT-20261212-01",
+        "dedup_key": "a4af38ffae3c3026bda520885e5553acfa4dcaadd3bd126fec2096a872c06ff8"
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-12T14:21:30+08:00",
+      "type": "handover_late_redelivery",
+      "summary": "晚到重投为同一次来件，Huey 去重返回 duplicate，未重复计数",
+      "refs": {
+        "receipt": "QC-INTAKE-SHIFT-20261212-01-REDUP",
+        "prior_receipt": "QC-INTAKE-SHIFT-20261212-01"
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-12T14:25:00+08:00",
+      "type": "old_group_withdrawn_pending_switch",
+      "summary": "旧组撤出 K/R1 两件；接收组尚未正式切换，现版仍为 v1",
+      "refs": {}
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-12T15:30:00+08:00",
+      "type": "receiver_official_switch",
+      "summary": "新组通过正式切换 SWITCH-NEW-20261212-01，启用转移后归属",
+      "refs": {
+        "receipt": "QC-SWITCH-NEW-20261212-01"
+      }
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-12T15:40:00+08:00",
+      "type": "issued_v2",
+      "summary": "发布下一版正式出口：旧组 5（K/R2）、新组 2（K/R1），合计 7；v1 保留旧归属",
+      "refs": {
+        "receipt": "QC-OFFICIAL-DAILY-20261212-V2",
+        "file_sha256": "f6c3f200b8249eb8880f085d7a6e65f013c306af664144d8b1405a7f18136ca0"
+      }
+    }
+  ],
+  "provenance": {
+    "adopted_trial": {
+      "receipt": "QC-TRIAL-K-OLD-20261212-02",
+      "task": "qc_daily.compute_trial",
+      "result_total": 8,
+      "line_totals": {
+        "R1": 3,
+        "R2": 5
+      },
+      "input_file": "inputs/trial_K_OLD_full_sheet_02.json",
+      "input_sha256": "8901489d6897cdd8f41e7f167b67c8dd5aa7addbe90e497e5cb052dd8c91fb6e",
+      "all_historical_trial_receipts": [
+        "QC-TRIAL-K-OLD-20261212-01",
+        "QC-TRIAL-K-OLD-20261212-02"
+      ]
+    },
+    "inputs": [
+      {
+        "file": "inputs/fact_K_OLD_R1.json",
+        "kind": "confirmed_fact_input",
+        "sha256": "83a183f9d4a417375726074ae634ffc653b27d9949e104bd8eb56281549b54f8"
+      },
+      {
+        "file": "inputs/fact_K_OLD_R2.json",
+        "kind": "confirmed_fact_input",
+        "sha256": "778138aefa20176287b33f836eb462347eb30f991e12dc0e61a217556b3d667e"
+      },
+      {
+        "file": "inputs/trial_K_OLD_full_sheet_01.json",
+        "kind": "trial_sheet_input",
+        "sha256": "f7191cf29e2131a9d5510e41f2ee61059737cb22b16acb70f866b9c5067ce2c4"
+      },
+      {
+        "file": "inputs/trial_K_OLD_full_sheet_02.json",
+        "kind": "trial_sheet_input_adopted",
+        "sha256": "8901489d6897cdd8f41e7f167b67c8dd5aa7addbe90e497e5cb052dd8c91fb6e"
+      },
+      {
+        "file": "inputs/trial_H_NEW_sheet.json",
+        "kind": "trial_sheet_input_out_of_scope",
+        "sha256": "22dbfd87050f307e957fe39a3ec3ac2087168bfe792a96769299b22e47008abe"
+      }
+    ],
+    "transfer_ticket": {
+      "ticket_id": "XFER-K-R1-20261212-01",
+      "receipt": "QC-CRED-XFER-K-R1-20261212-01",
+      "file": "inputs/transfer_ticket_K_R1.json",
+      "sha256": "23e9947c60bc42dcfb8daf14bf67a4ed85ef6f5b7376b0c8cfc178171b28cbdb"
+    },
+    "handover_form": {
+      "form_id": "SHIFT-20261212-01",
+      "receipt": "QC-CRED-SHIFT-20261212-01",
+      "file": "inputs/handover_SHIFT_20261212_01.json",
+      "sha256": "39827a78bb452a37d503d72929b4f2e614790825ba92d2f4c4be9b0d989cca02"
+    },
+    "switch": {
+      "switch_id": "SWITCH-NEW-20261212-01",
+      "receipt": "QC-SWITCH-NEW-20261212-01",
+      "file": "inputs/official_switch_NEW.json",
+      "sha256": "45d3b83f4c0950dffe0deb18ef3f8cb21ad895e9116830a47e1b6b28f6ee0ec1"
+    },
+    "incoming": {
+      "incoming_id": "IN-20261212-SHIFT-001",
+      "dedup_key": "a4af38ffae3c3026bda520885e5553acfa4dcaadd3bd126fec2096a872c06ff8",
+      "deliveries": [
+        {
+          "receipt": "QC-INTAKE-SHIFT-20261212-01",
+          "outcome": "applied",
+          "delivered_at": "2026-12-12T14:20:05+08:00"
+        },
+        {
+          "receipt": "QC-INTAKE-SHIFT-20261212-01-REDUP",
+          "outcome": "duplicate",
+          "delivered_at": "2026-12-12T14:21:30+08:00"
+        }
+      ]
+    },
+    "official_exports": [
+      {
+        "version": "v1",
+        "receipt": "QC-OFFICIAL-DAILY-20261212-V1",
+        "file": "official/official_daily_20261212_v1.json",
+        "file_sha256": "6dbe7e4fc98f7ab5c50a99380b3926b10e0e71468734f495d1498d9ce6d6b2fc"
+      },
+      {
+        "version": "v2",
+        "receipt": "QC-OFFICIAL-DAILY-20261212-V2",
+        "file": "official/official_daily_20261212_v2.json",
+        "file_sha256": "f6c3f200b8249eb8880f085d7a6e65f013c306af664144d8b1405a7f18136ca0"
+      }
+    ]
+  },
+  "outlet": "daily_report",
+  "schema_version": 1,
+  "report_receipt": "QC-REPORT-DAILY-20261212-V2",
+  "huey_task": "qc_daily.tasks.assemble_daily_report"
+}

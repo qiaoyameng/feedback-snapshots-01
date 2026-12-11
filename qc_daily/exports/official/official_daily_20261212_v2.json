@@ -1,0 +1,113 @@
+{
+  "version": "v2",
+  "status": "issued_current",
+  "report_date": "2026-12-12",
+  "issued_at": "2026-12-12T15:40:00+08:00",
+  "title": "质检日报正式出口 · 转移后下一版",
+  "note": "接收组正式切换后发布；旧组 5（R2）与新组 2（K/R1）同时有效，合计仍为 7。",
+  "parent_version": "v1",
+  "parent_receipt": "QC-OFFICIAL-DAILY-20261212-V1",
+  "parent_file_sha256": "6dbe7e4fc98f7ab5c50a99380b3926b10e0e71468734f495d1498d9ce6d6b2fc",
+  "grand_total": 7,
+  "baseline_allocations": [
+    {
+      "group": "OLD",
+      "batch": "K",
+      "lines": {
+        "R1": 2,
+        "R2": 5
+      }
+    }
+  ],
+  "move_constraints": [
+    {
+      "ticket_id": "XFER-K-R1-20261212-01",
+      "batch": "K",
+      "line": "R1",
+      "quantity": 2,
+      "from_group": "OLD",
+      "to_group": "NEW",
+      "excluded_lines": [
+        "R2"
+      ]
+    }
+  ],
+  "allocations": [
+    {
+      "group": "OLD",
+      "group_label": "旧组",
+      "batch": "K",
+      "lines": {
+        "R2": 5
+      },
+      "retained_fact_receipt": {
+        "R2": "QC-FACT-K-OLD-R2-20261212"
+      },
+      "removed": {
+        "line": "R1",
+        "quantity": 2,
+        "ticket_id": "XFER-K-R1-20261212-01",
+        "form_id": "SHIFT-20261212-01",
+        "intake_receipt": "QC-INTAKE-SHIFT-20261212-01"
+      }
+    },
+    {
+      "group": "NEW",
+      "group_label": "新组",
+      "batch": "K",
+      "lines": {
+        "R1": 2
+      },
+      "moved_from": "OLD",
+      "ticket_id": "XFER-K-R1-20261212-01",
+      "form_id": "SHIFT-20261212-01",
+      "intake_receipt": "QC-INTAKE-SHIFT-20261212-01",
+      "switch_receipt": "QC-SWITCH-NEW-20261212-01",
+      "fact_receipt": "QC-FACT-K-OLD-R1-20261212"
+    }
+  ],
+  "provenance": {
+    "transfer_ticket": {
+      "ticket_id": "XFER-K-R1-20261212-01",
+      "receipt": "QC-CRED-XFER-K-R1-20261212-01",
+      "file": "inputs/transfer_ticket_K_R1.json",
+      "sha256": "23e9947c60bc42dcfb8daf14bf67a4ed85ef6f5b7376b0c8cfc178171b28cbdb"
+    },
+    "handover_form": {
+      "form_id": "SHIFT-20261212-01",
+      "receipt": "QC-CRED-SHIFT-20261212-01",
+      "file": "inputs/handover_SHIFT_20261212_01.json",
+      "sha256": "39827a78bb452a37d503d72929b4f2e614790825ba92d2f4c4be9b0d989cca02"
+    },
+    "switch": {
+      "switch_id": "SWITCH-NEW-20261212-01",
+      "receipt": "QC-SWITCH-NEW-20261212-01",
+      "file": "inputs/official_switch_NEW.json",
+      "sha256": "45d3b83f4c0950dffe0deb18ef3f8cb21ad895e9116830a47e1b6b28f6ee0ec1"
+    }
+  },
+  "outlet": "official",
+  "schema_version": 1,
+  "export_receipt": "QC-OFFICIAL-DAILY-20261212-V2",
+  "huey_task": "qc_daily.tasks.build_official_export",
+  "group_totals": {
+    "OLD": 5,
+    "NEW": 2
+  },
+  "line_items": [
+    {
+      "group": "OLD",
+      "group_label": "旧组",
+      "batch": "K",
+      "line": "R2",
+      "count": 5
+    },
+    {
+      "group": "NEW",
+      "group_label": "新组",
+      "batch": "K",
+      "line": "R1",
+      "count": 2
+    }
+  ]
+}

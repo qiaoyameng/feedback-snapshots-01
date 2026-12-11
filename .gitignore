@@ -8,3 +8,4 @@ huey.db
 build/
 dist/
 .mypy_cache/
+qc_daily/runtime/

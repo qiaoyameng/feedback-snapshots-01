@@ -1,0 +1,193 @@
+{
+  "report_date": "2026-12-12",
+  "generated_at": "2026-12-12T15:45:00+08:00",
+  "policy": "差额仅在同批号、同组、同行项覆盖范围内计算；缺少同范围试算时显示差额待核。",
+  "adopted_trial_receipt": "QC-TRIAL-K-OLD-20261212-02",
+  "historical_same_scope": [
+    {
+      "scope": {
+        "batch": "K",
+        "group": "OLD",
+        "lines": [
+          "R1",
+          "R2"
+        ]
+      },
+      "coverage_label": "K/OLD/R1+R2（转移前同覆盖）",
+      "trial_receipts": [
+        "QC-TRIAL-K-OLD-20261212-01",
+        "QC-TRIAL-K-OLD-20261212-02"
+      ],
+      "trial_results": [
+        {
+          "receipt_kind": "trial_result",
+          "task": "qc_daily.tasks.compute_trial",
+          "sheet_id": "TIN-K-OLD-FULL-20261212-01",
+          "edition": "pre-transfer-historical-1",
+          "revision": 1,
+          "scope": {
+            "batch": "K",
+            "group": "OLD",
+            "lines": [
+              "R1",
+              "R2"
+            ]
+          },
+          "scope_key": "K|OLD|R1,R2",
+          "line_totals": {
+            "R1": 3,
+            "R2": 5
+          },
+          "trial_total": 8,
+          "input_sha256": "f7191cf29e2131a9d5510e41f2ee61059737cb22b16acb70f866b9c5067ce2c4",
+          "note": "转移前旧组 K 全范围（R1+R2）第 1 份历史试算。"
+        },
+        {
+          "receipt_kind": "trial_result",
+          "task": "qc_daily.tasks.compute_trial",
+          "sheet_id": "TIN-K-OLD-FULL-20261212-02",
+          "edition": "pre-transfer-adopted",
+          "revision": 2,
+          "scope": {
+            "batch": "K",
+            "group": "OLD",
+            "lines": [
+              "R1",
+              "R2"
+            ]
+          },
+          "scope_key": "K|OLD|R1,R2",
+          "line_totals": {
+            "R1": 3,
+            "R2": 5
+          },
+          "trial_total": 8,
+          "input_sha256": "8901489d6897cdd8f41e7f167b67c8dd5aa7addbe90e497e5cb052dd8c91fb6e",
+          "note": "转移前旧组 K 同覆盖的第 2 份历史试算，日报真正采用此版（合计 8）。"
+        }
+      ],
+      "adopted_receipt": "QC-TRIAL-K-OLD-20261212-02",
+      "trial_total": 8,
+      "line_totals": {
+        "R1": 3,
+        "R2": 5
+      },
+      "input_document": "inputs/trial_K_OLD_full_sheet_02.json",
+      "input_sha256": "8901489d6897cdd8f41e7f167b67c8dd5aa7addbe90e497e5cb052dd8c91fb6e",
+      "official_comparison": {
+        "version": "v1",
+        "receipt": "QC-OFFICIAL-DAILY-20261212-V1",
+        "total": 7,
+        "lines": {
+          "R1": 2,
+          "R2": 5
+        },
+        "file_sha256": "6dbe7e4fc98f7ab5c50a99380b3926b10e0e71468734f495d1498d9ce6d6b2fc"
+      },
+      "difference": 1,
+      "line_differences": {
+        "R1": 1,
+        "R2": 0
+      },
+      "status": "locked_historical_comparison",
+      "note": "旧组原先同范围的试算差额；两份历史试算与差额均可按回执重新读回。"
+    }
+  ],
+  "current_cells": [
+    {
+      "group": "OLD",
+      "group_label": "旧组",
+      "scope": {
+        "batch": "K",
+        "group": "OLD",
+        "lines": [
+          "R2"
+        ]
+      },
+      "coverage_label": "K/OLD/R2（转移后）",
+      "official_version": "v2",
+      "official_receipt": "QC-OFFICIAL-DAILY-20261212-V2",
+      "official_total": 5,
+      "official_lines": {
+        "R2": 5
+      },
+      "comparable_trial_receipt": null,
+      "trial_total": null,
+      "difference": null,
+      "cell_status": "difference_pending_verification",
+      "reason": "转移后旧组仅剩 R2；历史试算 8 覆盖的是转移前 R1+R2，没有转移后同范围试算。"
+    },
+    {
+      "group": "NEW",
+      "group_label": "新组",
+      "scope": {
+        "batch": "K",
+        "group": "NEW",
+        "lines": [
+          "R1"
+        ]
+      },
+      "coverage_label": "K/NEW/R1（转移后）",
+      "official_version": "v2",
+      "official_receipt": "QC-OFFICIAL-DAILY-20261212-V2",
+      "official_total": 2,
+      "official_lines": {
+        "R1": 2
+      },
+      "comparable_trial_receipt": null,
+      "trial_total": null,
+      "difference": null,
+      "cell_status": "difference_pending_verification",
+      "reason": "新组当前范围是移入的 K/R1；批号 H 的 5 分试算范围不同，不能作为可比试算。"
+    }
+  ],
+  "out_of_scope_trials": [
+    {
+      "trial_receipt": "QC-TRIAL-H-NEW-20261212-01",
+      "scope": {
+        "batch": "H",
+        "group": "NEW",
+        "lines": [
+          "H-ITEM-1"
+        ]
+      },
+      "scope_key": "H|NEW|H-ITEM-1",
+      "trial": {
+        "receipt_kind": "trial_result",
+        "task": "qc_daily.tasks.compute_trial",
+        "sheet_id": "TIN-H-NEW-20261212-01",
+        "edition": "batch-H-different-scope",
+        "revision": 1,
+        "scope": {
+          "batch": "H",
+          "group": "NEW",
+          "lines": [
+            "H-ITEM-1"
+          ]
+        },
+        "scope_key": "H|NEW|H-ITEM-1",
+        "line_totals": {
+          "H-ITEM-1": 5
+        },
+        "trial_total": 5,
+        "input_sha256": "22dbfd87050f307e957fe39a3ec3ac2087168bfe792a96769299b22e47008abe",
+        "note": "新组处理的批号 H 试算为 5；与批号 K 的转移范围不同，禁止并入 K 差额。"
+      },
+      "trial_total": 5,
+      "excluded_uses": [
+        "current_difference",
+        "official_count"
+      ],
+      "reason": "批号 H 与 K 不同、覆盖行项不同；新组不同范围的 5 不能变成当前差额或正式计数。"
+    }
+  ],
+  "outlet": "trial",
+  "schema_version": 1,
+  "export_receipt": "QC-TRIAL-EXPORT-20261212",
+  "huey_task": "qc_daily.tasks.build_trial_export",
+  "summary": {
+    "historical_comparisons": 1,
+    "pending_cells": 2,
+    "out_of_scope_excluded": 1
+  }
+}

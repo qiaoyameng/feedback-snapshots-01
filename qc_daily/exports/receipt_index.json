@@ -1,0 +1,121 @@
+{
+  "report_date": "2026-12-12",
+  "queue": "gsb-qc-daily-63124",
+  "huey_backend": "SqliteHuey",
+  "db_file": "quality_huey.db",
+  "readback": "python -m qc_daily.cli receipt <RECEIPT_ID>",
+  "receipts": [
+    {
+      "receipt_id": "QC-FACT-K-OLD-R1-20261212",
+      "task": "qc_daily.register_confirmed_fact",
+      "kind": "confirmed_fact",
+      "result_sha256": "221738c8577688e23bef2d12d5e6d02a8f62e16a62e82eefa46c999f2d4608a1",
+      "export_file": null,
+      "readback_ok": true
+    },
+    {
+      "receipt_id": "QC-FACT-K-OLD-R2-20261212",
+      "task": "qc_daily.register_confirmed_fact",
+      "kind": "confirmed_fact",
+      "result_sha256": "09eda54b02aa2246e0fe3b05f74d47bf41c99d3995707d93687fd2eb19089ac2",
+      "export_file": null,
+      "readback_ok": true
+    },
+    {
+      "receipt_id": "QC-TRIAL-K-OLD-20261212-01",
+      "task": "qc_daily.compute_trial",
+      "kind": "trial_result",
+      "result_sha256": "fc3a800e0fa6790aa2cc213bb397de5dfa0e73bd2d4ac06a1820804aed99d247",
+      "export_file": null,
+      "readback_ok": true
+    },
+    {
+      "receipt_id": "QC-TRIAL-K-OLD-20261212-02",
+      "task": "qc_daily.compute_trial",
+      "kind": "trial_result",
+      "result_sha256": "76efc8cfd71f768ccd3ec1e33df8a532ef0a783874b7bcb034ed2397f1ff085f",
+      "export_file": null,
+      "readback_ok": true
+    },
+    {
+      "receipt_id": "QC-TRIAL-H-NEW-20261212-01",
+      "task": "qc_daily.compute_trial",
+      "kind": "trial_result",
+      "result_sha256": "a6a6335ad1c96f20a291046bbe0c74d8fc276a77ce4225140d3902fc93563442",
+      "export_file": null,
+      "readback_ok": true
+    },
+    {
+      "receipt_id": "QC-OFFICIAL-DAILY-20261212-V1",
+      "task": "qc_daily.build_official_export",
+      "kind": "official_export_v1",
+      "result_sha256": "94d69de62fa820274d4a0d0c43ddbe15f4647a1b8b4e065c8bd57892abed67e8",
+      "export_file": "official/official_daily_20261212_v1.json",
+      "readback_ok": true
+    },
+    {
+      "receipt_id": "QC-CRED-XFER-K-R1-20261212-01",
+      "task": "qc_daily.register_credential",
+      "kind": "credential_transfer_ticket",
+      "result_sha256": "416c884a831a34f5ad7f99eaea1fdf4188562865b5f5b1a92ded70b2fed00c3d",
+      "export_file": null,
+      "readback_ok": true
+    },
+    {
+      "receipt_id": "QC-CRED-SHIFT-20261212-01",
+      "task": "qc_daily.register_credential",
+      "kind": "credential_handover",
+      "result_sha256": "ec9a8a2e4f3ec5f5d7a4c85de7e1b791ddd14d08ae1b888e07fd7c132d904736",
+      "export_file": null,
+      "readback_ok": true
+    },
+    {
+      "receipt_id": "QC-INTAKE-SHIFT-20261212-01",
+      "task": "qc_daily.ingest_handover",
+      "kind": "handover_ingest_applied",
+      "result_sha256": "f2edf8b52d5c748cd1b017907e8d7b99e97931f4e9eabaab37c85692f09b82c5",
+      "export_file": null,
+      "readback_ok": true
+    },
+    {
+      "receipt_id": "QC-INTAKE-SHIFT-20261212-01-REDUP",
+      "task": "qc_daily.ingest_handover",
+      "kind": "handover_ingest_duplicate",
+      "result_sha256": "7106f02c0e29c9253a99940a11baaece4f2bef2f070dc0d614b26d622da5d84d",
+      "export_file": null,
+      "readback_ok": true
+    },
+    {
+      "receipt_id": "QC-SWITCH-NEW-20261212-01",
+      "task": "qc_daily.record_official_switch",
+      "kind": "official_switch",
+      "result_sha256": "c63ff6aa5fa0414077735eb291a06059cb613ed8cdb48fcf2a827e90832ddd7a",
+      "export_file": null,
+      "readback_ok": true
+    },
+    {
+      "receipt_id": "QC-OFFICIAL-DAILY-20261212-V2",
+      "task": "qc_daily.build_official_export",
+      "kind": "official_export_v2",
+      "result_sha256": "05732ade4fbf8e23f981f55fb795307f3eac95c42cfd7b92f52cfdddbb60e94a",
+      "export_file": "official/official_daily_20261212_v2.json",
+      "readback_ok": true
+    },
+    {
+      "receipt_id": "QC-TRIAL-EXPORT-20261212",
+      "task": "qc_daily.build_trial_export",
+      "kind": "trial_export",
+      "result_sha256": "baf85ad66b1853971719a6c186779fc9504eb0ffa674c2adf770740f0573a466",
+      "export_file": "trial/trial_export_20261212.json",
+      "readback_ok": true
+    },
+    {
+      "receipt_id": "QC-REPORT-DAILY-20261212-V2",
+      "task": "qc_daily.assemble_daily_report",
+      "kind": "daily_report",
+      "result_sha256": "aecbab10bd7ab2bf53d8fd65f2854e08ee0799bb2a5c2f77a94584f533af6111",
+      "export_file": "daily_report_20261212.json",
+      "readback_ok": true
+    }
+  ]
+}
