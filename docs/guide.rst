@@ -1215,10 +1215,12 @@ What happens when a :py:class:`chord` is enqueued?
 1. All sub-tasks are placed on the queue. Workers begin executing them as they
    are dequeued.
 2. As each sub-task completes (or fails permanently), its return value (or
-   error) is stored and an internal completion counter is atomically
-   incremented.
-3. When the last sub-task is complete, all sub-task results are collected in
-   order. The final callback is then enqueued with the sub-task results.
+   error) is recorded against that member slot, and a durable per-member
+   receipt is written. A second completion for the same slot -- for example a
+   replayed or redelivered member -- is ignored.
+3. When every member slot has a receipt, a one-time finalization claim is
+   written atomically. Only the worker that wins the claim enqueues the
+   callback, so concurrent or replayed completions cannot publish twice.
 4. The callback is executed by a worker and the final result is made available.
 
 .. note::
@@ -1228,6 +1230,29 @@ What happens when a :py:class:`chord` is enqueued?
     that is interrupted by an abrupt consumer shutdown, however, is lost
     (tasks are delivered at-most-once), in which case the callback will not
     fire.
+
+Chord completion is **per-member**, not a blind counter. If the finalization
+claim is written but the process stops before the callback is enqueued, the
+next consumer startup calls :py:meth:`Huey.resume_chords` to finish the job.
+The claim is atomic, so a chord is published at most once even if several
+workers resume simultaneously.
+
+Chords are also retained for inspection. Enqueueing a chord returns a
+:py:class:`ChordResult` which exposes ``chord_id``, and the following helpers:
+
+* ``result.preview()`` -- the current per-member data, a ``complete`` flag,
+  and the archived report. Previewing never enqueues the callback, so a
+  partial chord can be inspected without publishing it.
+* ``result.status()`` -- the full audit record: member identity and inputs,
+  accepted receipts, duplicate/rejected completion events, the finalization
+  claim, and the report.
+* ``result.report()`` -- the archived callback result and status.
+
+The same information is available from the :py:class:`Huey` instance via
+:py:meth:`Huey.chord_status`, :py:meth:`Huey.chord_preview`,
+:py:meth:`Huey.chord_report` and :py:meth:`Huey.chord_history`, so it can be
+audited from a separate process (e.g. an operator dashboard) and after a
+restart.
 
 Enqueueing a :py:class:`chord` returns a :py:class:`ChordResult`:
 

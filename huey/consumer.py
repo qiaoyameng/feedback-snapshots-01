@@ -102,6 +102,14 @@ class Worker(BaseProcess):
         super(Worker, self).__init__(huey, stop_flag)
 
     def initialize(self):
+        try:
+            resumed = self.huey.resume_chords()
+        except Exception:
+            self._logger.exception('Error resuming chords')
+        else:
+            if resumed:
+                self._logger.info('Resumed finalization for %d chord(s).',
+                                  len(resumed))
         for name, startup_hook in self.huey._startup.items():
             self._logger.debug('calling startup hook "%s"', name)
             try:

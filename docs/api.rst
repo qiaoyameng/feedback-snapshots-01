@@ -1151,6 +1151,55 @@ Huey object
 
         :returns: the number of key/value pairs in the result store.
 
+        Chord audit records are excluded from this count.
+
+    .. py:method:: chord_status(chord_id)
+
+        :param str chord_id: the chord identifier from
+            :py:attr:`ChordResult.chord_id`.
+        :returns: an audit record for the chord, or ``None`` if unknown.
+
+        Chord state is retained after completion, so an operator can verify
+        each member's original input, its accepted completion, rejected
+        duplicate completions, the one-time finalization claim, and the final
+        archived report. See :ref:`groups-and-chords`.
+
+    .. py:method:: chord_preview(chord_id)
+
+        :param str chord_id: the chord identifier.
+        :returns: a dict with ``data`` (per-member results, ``None`` for
+            members that have not reported), ``complete``, ``final`` and
+            ``report``, or ``None`` if unknown.
+
+        Returns a non-publishing view of the chord. It never enqueues the
+        callback, so a partial chord can be previewed without risk of
+        publication.
+
+    .. py:method:: chord_report(chord_id)
+
+        :param str chord_id: the chord identifier.
+        :returns: the archived callback result and status, or ``None``.
+
+    .. py:method:: chord_history(limit=None)
+
+        :param int limit: optionally limit the number of ids returned.
+        :returns: a list of chord ids, newest first.
+
+        Completed chord audit records are retained, so prior chords remain
+        available for later inspection. Pass a chord id from this list to
+        :py:meth:`~Huey.chord_status` to retrieve its details.
+
+    .. py:method:: resume_chords()
+
+        :returns: a list of chord ids that were finalized by this call.
+
+        Reconcile chords whose members all reported but whose finalization was
+        interrupted, e.g. by a process stop between writing the final receipt
+        and enqueuing the callback. Finalization is claimed with an atomic
+        set-if-absent, so the callback is enqueued at most once even if
+        multiple consumers resume concurrently. Called automatically at
+        consumer startup.
+
     .. py:method:: flush()
 
         Remove all data from the queue, schedule, and result store. This is
@@ -1876,11 +1925,17 @@ Huey object
     list. See :ref:`groups-and-chords` in the guide for a detailed example.
 
 
-.. py:class:: ChordResult(results, callback_result, pipeline=None)
+.. py:class:: ChordResult(results, callback_result, pipeline=None, chord_id=None)
 
     Returned by :py:meth:`Huey.enqueue` when enqueueing a :py:class:`chord`.
     Provides access to the individual member results, the callback result,
     and the results of any tasks chained after the callback.
+
+    .. py:attribute:: chord_id
+
+        The stable identifier for this chord. Pass it to
+        :py:meth:`Huey.chord_status`, :py:meth:`Huey.chord_preview`,
+        :py:meth:`Huey.chord_report` or :py:meth:`Huey.chord_history`.
 
     .. py:attribute:: results
 
@@ -1919,6 +1974,27 @@ Huey object
     .. py:method:: __call__(*args, **kwargs)
 
         Identical to :py:meth:`~ChordResult.get`.
+
+    .. py:method:: preview()
+
+        :returns: a dict with ``data`` (per-member results, ``None`` for
+            members that have not reported), ``complete``, ``final`` and
+            ``report``.
+
+        Inspect a chord without publishing it. This never enqueues the
+        callback, so it is safe to call for a partially-complete chord.
+
+    .. py:method:: status()
+
+        :returns: the full audit record for the chord or ``None`` if unknown.
+
+        Includes the chord metadata, each member's identity and inputs,
+        accepted receipts, rejected duplicate completion events, the
+        finalization claim, and the archived report.
+
+    .. py:method:: report()
+
+        :returns: the archived callback result and status, or ``None``.
 
     .. py:method:: reset()
 

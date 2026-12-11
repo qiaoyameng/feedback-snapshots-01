@@ -327,23 +327,125 @@ class Huey(object):
     def _enqueue_chord(self, chord_obj):
         cid = str(uuid.uuid4())
         size = len(chord_obj.tasks)
-        results = []
+        callback_task = chord_obj.callback
+        callback_task.chord_id = cid
+
+        members = []
         for i, task in enumerate(chord_obj.tasks):
             if isinstance(task, group):
                 raise ValueError('cannot use `group` as a chord member - '
                                  'use .then() to convert to a `chord` first.')
+            tail = self._chord_member_tail(task)
+            members.append(self._chord_member_data(i, tail))
 
-            config = ChordConfig(cid, size, i, chord_obj.callback)
+        self._init_chord(cid, size, members, callback_task)
+
+        results = []
+        for i, task in enumerate(chord_obj.tasks):
+            config = ChordConfig(cid, size, i, callback_task)
             results.append(self._enqueue_chord_member(task, config))
 
         if not size:
-            callback = copy.copy(chord_obj.callback)
-            callback.extend_data(([],))
-            self.enqueue(callback)
+            self._finalize_empty_chord(cid, callback_task)
 
         pipeline = self._pipeline_results(chord_obj.callback)
         return ChordResult(results, pipeline[0],
-                           ResultGroup(pipeline) if len(pipeline) > 1 else None)
+                           ResultGroup(pipeline) if len(pipeline) > 1 else None,
+                           chord_id=cid)
+
+    def _chord_member_tail(self, task):
+        head = task.callback if isinstance(task, chord) else task
+        tail = head
+        while tail.on_complete is not None:
+            tail = tail.on_complete
+        return tail
+
+    def _chord_member_data(self, idx, task):
+        pipeline = []
+        node = task
+        while node is not None:
+            pipeline.append({'task_id': node.id,
+                             'name': node.name,
+                             'args': node.args,
+                             'kwargs': node.kwargs})
+            node = node.on_complete
+        return {'idx': idx,
+                'task_id': task.id,
+                'name': task.name,
+                'args': task.args,
+                'kwargs': task.kwargs,
+                'pipeline': pipeline}
+
+    def _chord_key(self, cid, *parts):
+        prefix = '%s:' % self._chord_audit_prefix
+        return ':'.join((prefix + cid,) + parts)
+
+    _chord_audit_prefix = 'chord-audit'
+
+    def _init_chord(self, cid, size, members, callback_task):
+        meta = {'cid': cid,
+                'size': size,
+                'created_at': time.time(),
+                'members': members,
+                'callback': {'task_id': callback_task.id,
+                             'name': callback_task.name,
+                             'args': callback_task.args,
+                             'kwargs': callback_task.kwargs}}
+        self.put(self._chord_key(cid, 'meta'), meta)
+
+    def _chord_meta(self, cid):
+        return self.get(self._chord_key(cid, 'meta'), peek=True)
+
+    def _chord_event(self, cid, idx, task, value, accepted, reason=None):
+        event = {'idx': idx,
+                 'task_id': task.id if task is not None else None,
+                 'task_name': task.name if task is not None else None,
+                 'value': value,
+                 'accepted': accepted,
+                 'reason': reason,
+                 'at': time.time()}
+        key = self._chord_key(cid, 'event', '%020d' % time.time_ns(),
+                              str(uuid.uuid4()))
+        self.put(key, event)
+
+    def _finalize_empty_chord(self, cid, callback_task):
+        callback = copy.copy(callback_task)
+        callback.extend_data(([],))
+        claim = {'cid': cid,
+                 'callback_id': callback.id,
+                 'at': time.time()}
+        if self.put_if_empty(self._chord_key(cid, 'final'), claim):
+            self.enqueue(callback)
+
+    def _chord_receipt(self, cid, idx):
+        return self.get(self._chord_key(cid, 'receipt', str(idx)), peek=True)
+
+    def _chord_all_receipts(self, cid, size):
+        return [self._chord_receipt(cid, idx) for idx in range(size)]
+
+    def _chord_report_data(self, cid):
+        return self.get(self._chord_key(cid, 'report'), peek=True)
+
+    def _record_chord_report(self, cid, task, value, status, error=None):
+        report = {'cid': cid,
+                  'task_id': task.id if task is not None else None,
+                  'status': status,
+                  'value': value,
+                  'error': error,
+                  'at': time.time()}
+        self.storage.put_data(self._chord_key(cid, 'report'),
+                              self.serializer.serialize(report))
+
+    def _record_chord_value(self, task, value):
+        if task.chord_id is None:
+            return
+        if value is SKIPPED:
+            self._record_chord_report(task.chord_id, task, value, 'skipped')
+        elif isinstance(value, Error):
+            self._record_chord_report(task.chord_id, task, None, 'error',
+                                      value.metadata)
+        else:
+            self._record_chord_report(task.chord_id, task, value, 'success')
 
     def _enqueue_chord_member(self, task, config):
         if isinstance(task, chord):
@@ -512,23 +614,27 @@ class Huey(object):
         if exception is None:
             if store and (task_value is not None or self.store_none):
                 self.put_result(task.id, task_value)
+            self._record_chord_value(task, task_value)
             self._run_post_execute(task, task_value, exception)
             self._emit(S.SIGNAL_COMPLETE, task)
             if task.on_complete:
                 task.on_complete.extend_data(task_value)
                 self.enqueue(task.on_complete)
             if task.chord_config is not None:
-                self._check_chord(task.chord_config, task_value)
+                self._check_chord(task.chord_config, task_value, task)
         else:
             final = not task.retries
             surface = final or (self.store_intermediate_errors and
                                 not isinstance(exception, RETRYING_EXCEPTIONS))
+            error = Error(self.build_error_result(task, exception)) if \
+                surface else None
             if surface:
-                error = Error(self.build_error_result(task, exception))
                 next_task = task if store else None
                 while next_task is not None:
                     self.put_result(next_task.id, error)
                     next_task = next_task.on_complete if final else None
+            if final:
+                self._record_chord_value(task, error)
             self._run_post_execute(task, task_value, exception)
             if surface and task.on_error:
                 # Copy, as on_error is shared across retries.
@@ -547,27 +653,75 @@ class Huey(object):
         # The rest of the pipeline won't run, so report to its chord here.
         while task is not None:
             if task.chord_config is not None:
-                return self._check_chord(task.chord_config, value)
+                return self._check_chord(task.chord_config, value, task)
             task = task.on_complete
 
-    def _check_chord(self, cc, value):
-        chord_key = 'chord:%s' % cc.cid
-        result_key = 'chord:%s:%s' % (cc.cid, cc.idx)
-        self.put_result(result_key, value)
+    def _check_chord(self, cc, value, task=None):
+        cid, idx = cc.cid, cc.idx
+        receipt_key = self._chord_key(cid, 'receipt', str(idx))
+        receipt = {'idx': idx,
+                   'task_id': task.id if task is not None else None,
+                   'task_name': task.name if task is not None else None,
+                   'value': value,
+                   'accepted_at': time.time()}
 
-        if self.storage.incr(chord_key) == cc.size:
-            self.storage.delete_counter(chord_key)
+        if not self.storage.put_if_empty(
+                receipt_key, self.serializer.serialize(receipt)):
+            self._chord_event(cid, idx, task, value, False, 'duplicate')
+            return
 
-            # Expiring storages implement pop_data as a peek.
-            results = []
-            for idx in range(cc.size):
-                key = 'chord:%s:%s' % (cc.cid, idx)
-                results.append(self.get(key, peek=True))
-                self.delete(key)
+        self._chord_event(cid, idx, task, value, True)
+        self.put_result(self._chord_key(cid, 'data', str(idx)), value)
+        self._maybe_finalize_chord(cid, cc.size, cc.callback)
 
-            callback = cc.callback
-            callback.extend_data((results,))
-            self.enqueue(callback)
+    def _maybe_finalize_chord(self, cid, size, callback_task):
+        receipts = self._chord_all_receipts(cid, size)
+        if any(r is None for r in receipts):
+            return False
+
+        claim = {'cid': cid,
+                 'at': time.time(),
+                 'size': size,
+                 'members': [r['task_id'] for r in receipts]}
+        if not self.put_if_empty(self._chord_key(cid, 'final'), claim):
+            return False
+
+        results = [r['value'] for r in receipts]
+        callback = copy.copy(callback_task)
+        callback.extend_data((results,))
+        self.enqueue(callback)
+        return True
+
+    def resume_chords(self):
+        """
+        Finalize chords whose members all reported but whose finalization did
+        not complete, e.g. because the consumer stopped after recording the
+        last receipt but before enqueuing the callback.
+
+        Returns the list of chord ids that were finalized. Finalization is
+        claimed with an atomic set-if-absent, so a chord is enqueued at most
+        once even if multiple consumers resume at the same time.
+        """
+        resumed = []
+        for cid in self.chord_history():
+            meta = self._chord_meta(cid)
+            if meta is None:
+                continue
+            if self.get(self._chord_key(cid, 'final'), peek=True) is not None:
+                continue
+            receipts = self._chord_all_receipts(cid, meta['size'])
+            if any(r is None for r in receipts):
+                continue
+            callback = self._task_from_data(meta['callback'])
+            if self._maybe_finalize_chord(cid, meta['size'], callback):
+                resumed.append(cid)
+        return resumed
+
+    def _task_from_data(self, data):
+        for task_class in self._registry._registry.values():
+            if task_class.__name__ == data['name']:
+                return task_class(data['args'], data['kwargs'],
+                                  id=data['task_id'])
 
     def _requeue_task(self, task, timestamp, retry_eta=None):
         task.retries -= 1
@@ -740,10 +894,104 @@ class Huey(object):
         return self.storage.schedule_size()
 
     def all_results(self):
-        return self.storage.result_items()
+        return {key: value for key, value
+                in self.storage.result_items().items()
+                if not key.startswith(self._chord_audit_prefix)}
+
+    def chord_status(self, chord_id):
+        """
+        Return an audit record for the given chord, or ``None`` if the chord
+        is unknown.
+
+        The record contains the chord metadata, one entry per member with the
+        member's identity, whether its completion was accepted (and why not),
+        the accepted value, and the finalization / report state. Chord state
+        is retained after completion so it can be inspected later.
+        """
+        meta = self.get(self._chord_key(chord_id, 'meta'), peek=True)
+        if meta is None:
+            return None
+
+        receipts = self._chord_all_receipts(chord_id, meta['size'])
+        members = []
+        for member, receipt in zip(meta['members'], receipts):
+            entry = dict(member)
+            entry['receipt'] = receipt
+            members.append(entry)
+
+        events = []
+        prefix = self._chord_key(chord_id, 'event', '')
+        for key in sorted(self.storage.result_items()):
+            if key.startswith(prefix):
+                event = self.get(key, peek=True)
+                if event is not None:
+                    events.append(event)
+
+        return {'cid': chord_id,
+                'meta': meta,
+                'members': members,
+                'receipts': receipts,
+                'events': events,
+                'final': self.get(self._chord_key(chord_id, 'final'),
+                                  peek=True),
+                'report': self._chord_report_data(chord_id)}
+
+    def chord_report(self, chord_id):
+        """
+        Return the archived result of the chord's callback task, or ``None``
+        if the callback has not yet produced a result.
+        """
+        return self._chord_report_data(chord_id)
+
+    def chord_preview(self, chord_id):
+        """
+        Return a non-publishing preview of a chord.
+
+        The preview lists the current data for each member slot (with ``None``
+        for members that have not reported), flags whether all members have
+        reported, and includes the archived report, if any. It never enqueues
+        the callback.
+        """
+        status = self.chord_status(chord_id)
+        if status is None:
+            return None
+
+        size = status['meta']['size']
+        data = []
+        for idx, receipt in enumerate(status['receipts']):
+            value = self.get(self._chord_key(chord_id, 'data', str(idx)),
+                             peek=True)
+            if value is None and receipt is not None:
+                value = receipt['value']
+            data.append(value)
+
+        return {'cid': chord_id,
+                'size': size,
+                'data': data,
+                'complete': all(r is not None for r in status['receipts']),
+                'final': status['final'],
+                'report': status['report']}
+
+    def chord_history(self, limit=None):
+        """
+        Return the ids of all chords in the current result store, newest
+        first. Completed chord state is retained, so older chords remain
+        available for inspection.
+        """
+        prefix = '%s:' % self._chord_audit_prefix
+        metainfo = []
+        for key in self.storage.result_items():
+            if not (key.startswith(prefix) and key.endswith(':meta')):
+                continue
+            meta = self.get(key, peek=True)
+            if meta is not None:
+                metainfo.append((meta.get('created_at', 0), meta['cid']))
+        metainfo.sort(reverse=True)
+        cids = [cid for _, cid in metainfo]
+        return cids[:limit] if limit else cids
 
     def result_count(self):
-        return self.storage.result_store_size()
+        return len(self.all_results())
 
     def __bool__(self):
         return True
@@ -803,7 +1051,8 @@ class Task(object):
     def __init__(self, args=None, kwargs=None, id=None, eta=None, retries=None,
                  retry_delay=None, priority=None, expires=None,
                  on_complete=None, on_error=None, expires_resolved=None,
-                 timeout=None, chord_config=None, retry_backoff=None):
+                 timeout=None, chord_config=None, retry_backoff=None,
+                 chord_id=None):
         self.name = type(self).__name__
         self.args = () if args is None else args
         self.kwargs = {} if kwargs is None else kwargs
@@ -821,6 +1070,7 @@ class Task(object):
         self.expires_resolved = expires_resolved
         self.timeout = timeout if timeout is not None else self.default_timeout
         self.chord_config = chord_config
+        self.chord_id = chord_id
         self._deadline = None
 
         self.on_complete = on_complete
@@ -1334,14 +1584,24 @@ class ResultGroup(object):
 
 
 class ChordResult(object):
-    def __init__(self, results, callback_result, pipeline=None):
+    def __init__(self, results, callback_result, pipeline=None, chord_id=None):
         self.results = ResultGroup(results)
         self.callback = callback_result
         self.pipeline_results = pipeline
+        self.chord_id = chord_id
 
     def get(self, *args, **kwargs):
         return self.callback.get(*args, **kwargs)
     __call__ = get
+
+    def status(self):
+        return self.callback.huey.chord_status(self.chord_id)
+
+    def preview(self):
+        return self.callback.huey.chord_preview(self.chord_id)
+
+    def report(self):
+        return self.callback.huey.chord_report(self.chord_id)
 
     def reset(self):
         self.callback.reset()

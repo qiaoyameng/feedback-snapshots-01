@@ -5,6 +5,24 @@ Changelog
 
 [View commits](https://github.com/coleifer/huey/compare/3.5.4...master)
 
+* Make chord completion per-member and idempotent. Each member writes a
+  durable receipt for its slot, and replayed/redelivered member completions
+  are ignored instead of advancing the chord. Previously the completion
+  counter could be incremented twice by the same member, causing the callback
+  to run with missing results.
+* Claim chord finalization with an atomic set-if-absent, so the callback is
+  enqueued at most once even if multiple workers complete the final member
+  concurrently or a completion is replayed. Added `Huey.resume_chords()`,
+  which runs at consumer startup to finish chords that were fully reported
+  but not finalized before a stop.
+* Retain chord audit state: member identity and inputs, accepted receipts,
+  rejected duplicate events, the finalization claim, and an archived callback
+  report. Use `ChordResult.status()/preview()/report()` or
+  `Huey.chord_status()/chord_preview()/chord_report()/chord_history()`.
+  Previewing a partial chord never enqueues the callback.
+
+[View commits](https://github.com/coleifer/huey/compare/3.5.4...master)
+
 ## 3.5.4
 
 * Fix possible hang if worker holding the stop flag was killed while holding

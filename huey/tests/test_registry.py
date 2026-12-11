@@ -59,6 +59,22 @@ class TestRegistry(BaseTestCase):
         self.assertTrue(task2.expires is None)
         self.assertTrue(task2.expires_resolved is None)
 
+    def test_message_chord_id(self):
+        @self.huey.task()
+        def task_a():
+            pass
+
+        task = task_a.s()
+        task.chord_id = 'chord-123'
+        task2 = self.registry.create_task(
+            self.registry.create_message(task))
+        self.assertEqual(task2.chord_id, 'chord-123')
+
+        # Messages serialized before chord_id existed still deserialize, with
+        # the new field defaulting to None.
+        message = self.registry.create_message(task)
+        self.assertTrue(message._replace(chord_id=None).chord_id is None)
+
     def test_user_task_kwarg_preserved(self):
         @self.huey.task()
         def task_t(**kwargs):

@@ -1,12 +1,16 @@
 import asyncio
 import datetime
 import inspect
+import os
 import pickle
+import shutil
+import tempfile
 import time
 
 from huey.api import ChordResult
 from huey.api import MemoryHuey
 from huey.api import PeriodicTask
+from huey.api import SqliteHuey
 from huey.api import Result
 from huey.api import ResultGroup
 from huey.api import Task
@@ -2450,6 +2454,247 @@ class TestChordPrimitive(BaseTestCase):
         self.assertEqual(self.execute_next(), -1)
         self.assertEqual(len(self.huey), 0)
         self.assertEqual(state, [99])
+
+    def test_chord_duplicate_member_completion(self):
+        published = []
+
+        @self.huey.task()
+        def east():
+            return {'east': True}
+
+        @self.huey.task()
+        def west():
+            return {'west': True}
+
+        @self.huey.task()
+        def synthesize(sections):
+            published.append(sections)
+            return sections
+
+        r = self.huey.enqueue(chord([east.s(), west.s()], synthesize))
+        east_task, west_task = self.huey.dequeue(), self.huey.dequeue()
+
+        self.assertEqual(self.huey.execute(east_task), {'east': True})
+        # Re-delivery of the *same* east completion must not advance the chord.
+        self.assertEqual(self.huey.execute(east_task), {'east': True})
+        self.assertEqual(len(self.huey), 0)
+        self.assertEqual(published, [])
+
+        preview = r.preview()
+        self.assertFalse(preview['complete'])
+        self.assertEqual(preview['data'], [{'east': True}, None])
+
+        self.assertEqual(self.huey.execute(west_task), {'west': True})
+        self.assertEqual(len(self.huey), 1)
+        self.assertEqual(self.execute_next(),
+                         [{'east': True}, {'west': True}])
+        self.assertEqual(published, [[{'east': True}, {'west': True}]])
+        self.assertEqual(r.preview()['complete'], True)
+
+        status = r.status()
+        self.assertEqual(status['final']['size'], 2)
+        self.assertEqual(status['report']['status'], 'success')
+        self.assertEqual([e['accepted'] for e in status['events']],
+                         [True, False, True])
+
+    def test_chord_duplicate_member_completion_no_results(self):
+        published = []
+        self.huey.results = False
+
+        @self.huey.task()
+        def east():
+            return 'east'
+
+        @self.huey.task()
+        def west():
+            return 'west'
+
+        @self.huey.task()
+        def synthesize(sections):
+            published.append(sections)
+
+        self.huey.enqueue(chord([east.s(), west.s()], synthesize))
+        east_task, west_task = self.huey.dequeue(), self.huey.dequeue()
+
+        self.assertEqual(self.huey.execute(east_task), 'east')
+        self.assertEqual(self.huey.execute(east_task), 'east')
+        self.assertEqual(self.huey.execute(west_task), 'west')
+        self.assertEqual(len(self.huey), 1)
+        self.execute_next()
+        self.assertEqual(published, [['east', 'west']])
+
+    def test_chord_stale_member_cannot_finalize(self):
+        published = []
+
+        @self.huey.task()
+        def member(region):
+            return region
+
+        @self.huey.task()
+        def synthesize(sections):
+            published.append(sections)
+            return sections
+
+        current = self.huey.enqueue(chord(
+            [member.s('east'), member.s('west')], synthesize))
+        current_east, current_west = self.huey.dequeue(), self.huey.dequeue()
+
+        previous = self.huey.enqueue(chord(
+            [member.s('east-last-month'), member.s('west-last-month')],
+            synthesize))
+        previous_east, previous_west = self.huey.dequeue(), self.huey.dequeue()
+
+        self.huey.execute(previous_east)
+        self.huey.execute(previous_west)
+        self.execute_next()
+        self.assertEqual(len(published), 1)
+
+        # A duplicate from last month's chord can't finalize this month's.
+        self.huey.execute(previous_east)
+        self.assertEqual(len(self.huey), 0)
+
+        self.huey.execute(current_east)
+        self.huey.execute(current_west)
+        self.assertEqual(len(self.huey), 1)
+        self.assertEqual(self.execute_next(), ['east', 'west'])
+        self.assertEqual(current(), ['east', 'west'])
+        self.assertEqual(published, [['east-last-month', 'west-last-month'],
+                                     ['east', 'west']])
+        self.assertEqual(current.status()['meta']['size'], 2)
+        self.assertEqual(previous.preview()['data'],
+                         ['east-last-month', 'west-last-month'])
+
+    def test_chord_callback_is_enqueued_once(self):
+        counts = []
+
+        @self.huey.task()
+        def member(region):
+            return region
+
+        @self.huey.task()
+        def synthesize(sections):
+            counts.append(sections)
+            return 'published'
+
+        r = self.huey.enqueue(chord([member.s('east'), member.s('west')],
+                                    synthesize))
+        east_task, west_task = self.huey.dequeue(), self.huey.dequeue()
+        self.huey.execute(east_task)
+        self.huey.execute(west_task)
+        self.assertEqual(len(self.huey), 1)
+
+        # Simulate a crash after the callback was enqueued but before its
+        # result was acknowledged: the member notification is replayed.
+        self.huey.execute(west_task)
+        self.assertEqual(len(self.huey), 1)
+        self.assertEqual(self.execute_next(), 'published')
+        self.assertEqual(len(self.huey), 0)
+        self.assertEqual(counts, [['east', 'west']])
+        self.assertEqual(r.status()['meta']['size'], 2)
+        self.assertEqual(r.report(), {'cid': r.chord_id, 'task_id':
+                                      r.callback.id, 'status': 'success',
+                                      'value': 'published', 'error': None,
+                                      'at': r.report()['at']})
+
+    def test_chord_state_survives_new_huey_instance(self):
+        filename = os.path.join(tempfile.mkdtemp(), 'chord-history.db')
+        try:
+            huey = SqliteHuey('chord-history', filename=filename, utc=False)
+
+            @huey.task()
+            def member(region):
+                return region
+
+            @huey.task()
+            def synthesize(sections):
+                return {'sections': sections}
+
+            r = huey.enqueue(chord([member.s('east'), member.s('west')],
+                                   synthesize))
+            for _ in range(3):
+                task = huey.dequeue()
+                huey.execute(task)
+
+            self.assertEqual(r(), {'sections': ['east', 'west']})
+            cid = r.chord_id
+
+            reopened = SqliteHuey('chord-history', filename=filename,
+                                  utc=False)
+            self.assertEqual(reopened.chord_history(), [cid])
+            self.assertEqual(reopened.chord_report(cid)['value'],
+                             {'sections': ['east', 'west']})
+            self.assertEqual(reopened.chord_preview(cid)['data'],
+                             ['east', 'west'])
+            self.assertEqual(reopened.chord_status(cid)['final']['size'], 2)
+        finally:
+            shutil.rmtree(os.path.dirname(filename), ignore_errors=True)
+
+    def test_chord_resume_after_interrupted_finalization(self):
+        calls = []
+
+        @self.huey.task()
+        def member(region):
+            return region
+
+        @self.huey.task()
+        def synthesize(sections):
+            calls.append(sections)
+            return 'published'
+
+        r = self.huey.enqueue(chord([member.s('east'), member.s('west')],
+                                    synthesize))
+        east_task, west_task = self.huey.dequeue(), self.huey.dequeue()
+        self.huey.execute(east_task)
+        self.huey.execute(west_task)
+
+        # Simulate a stop after the final member was recorded and claimed but
+        # before the callback was enqueued.
+        self.huey.dequeue()
+        final_key = self.huey._chord_key(r.chord_id, 'final')
+        final_claim = self.huey.get(final_key, peek=True)
+        self.assertIsNotNone(final_claim)
+        self.huey.delete(final_key)
+        self.assertEqual(self.huey.resume_chords(), [r.chord_id])
+        self.assertEqual(len(self.huey), 1)
+        self.assertEqual(self.execute_next(), 'published')
+        self.assertEqual(self.huey.resume_chords(), [])
+        self.assertEqual(calls, [['east', 'west']])
+        self.assertEqual(r.status()['final']['size'], 2)
+
+    def test_nested_chord_duplicate_inner_completion(self):
+        calls = []
+
+        @self.huey.task()
+        def member(region):
+            return region
+
+        @self.huey.task()
+        def merge(parts):
+            calls.append(parts)
+            return parts
+
+        inner = chord([member.s('east'), member.s('west')], merge)
+        r = self.huey.enqueue(chord([inner, member.s('central')], merge))
+        east_task = self.huey.dequeue()
+        west_task = self.huey.dequeue()
+        central_task = self.huey.dequeue()
+
+        self.huey.execute(east_task)
+        self.huey.execute(west_task)
+        self.huey.execute(central_task)
+        self.huey.execute(east_task)  # Stale inner completion.
+        self.huey.execute(east_task)  # And again.
+
+        inner_merge = self.huey.dequeue()
+        self.assertEqual(self.huey.execute(inner_merge),
+                         ['east', 'west'])
+        outer_merge = self.huey.dequeue()
+        self.assertEqual(self.huey.execute(outer_merge),
+                         [['east', 'west'], 'central'])
+        self.assertEqual(calls, [['east', 'west'],
+                                 [['east', 'west'], 'central']])
+        self.assertEqual(r(), [['east', 'west'], 'central'])
+        self.assertEqual(len(self.huey), 0)
 
 
 class TestTaskChaining(BaseTestCase):
