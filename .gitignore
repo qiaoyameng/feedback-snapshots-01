@@ -8,3 +8,6 @@ huey.db
 build/
 dist/
 .mypy_cache/
+.plan7-state/
+plan7-state.sqlite
+huey-results.db
