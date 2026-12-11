@@ -175,6 +175,52 @@ class TestConsumerIntegration(BaseTestCase):
         scheduler.loop(datetime.datetime(2000, 1, 1, 0, 0))
         self.assertEqual(len(self.huey), 1)
 
+    def test_periodic_arrival_check_dequeues_one_gap(self):
+        from huey.contrib.arrivals import ArrivalOperations
+        from huey.contrib.arrivals import BusinessCalendar
+
+        calendar = BusinessCalendar()
+        calendar.add_version('2026-01-01', {0: (9, 17), 1: (9, 17),
+                                            3: (9, 17), 4: (9, 17)},
+                             label='base')
+        calendar.add_version('2026-12-14', {0: (9, 17), 1: (9, 17),
+                                            3: (9, 17), 4: (9, 17),
+                                            2: ((14, 16),)},
+                             label='wed-correction')
+        ops = ArrivalOperations(
+            self.huey, 'B', calendar,
+            now=lambda: datetime.datetime(2026, 12, 16, 15, 20))
+        ops.record_confirmation(datetime.datetime(2026, 12, 16, 14),
+                                ref='confirmation-14')
+        ops.hourly_task()
+
+        consumer = self.consumer(workers=1)
+        scheduler = consumer._create_scheduler()
+        scheduler._next_loop = time.monotonic() + 60
+        scheduler._next_periodic = time.monotonic() - 60
+        scheduler.loop(datetime.datetime(2026, 12, 16, 15, 0))
+
+        # The real Huey scheduler dequeues the periodic check at 15:00. Running
+        # it leaves the 14:00 confirmation alone and assigns the 15:00 gap as
+        # a second Huey task.
+        self.assertEqual(len(self.huey), 1)
+        check = self.huey.dequeue()
+        self.assertEqual(check.name, 'arrival_check_B')
+        result = self.huey.execute(check)
+        self.assertEqual(result['state'], 'assigned')
+        self.assertTrue(result['assigned'])
+
+        # A recovery for the same hour -- the "next hourly trigger" race --
+        # adds nothing, because both paths share the per-slot assignment key.
+        report = ops.recover(datetime.datetime(2026, 12, 16, 15),
+                             datetime.datetime(2026, 12, 16, 16))
+        self.assertEqual(report['assignments'], [])
+        self.assertEqual(len(self.huey), 1)
+        gap_task = self.huey.dequeue()
+        self.assertEqual(gap_task.args[0], '2026-12-16T15:00:00')
+        self.assertEqual(gap_task.args[1], 'B:2026121615')
+        self.assertEqual(len(self.huey), 0)
+
     def test_scheduler_periodic_enqueue_error(self):
         @self.huey.periodic_task(crontab(minute='*'))
         def task_p():

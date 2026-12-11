@@ -3,6 +3,13 @@ Changelog
 
 ## Master
 
+* Add `huey.contrib.arrivals`: versioned weekly business-hours calendars,
+  per-slot arrival confirmations and receipts, formal gap records and
+  single-assignment recovery for consumer outages. Calendars are effective-
+  dated per examined slot, so a correction cannot backfill a prior week;
+  recovery and the hourly check share a per-slot key, so a racing trigger
+  cannot enqueue a second task.
+
 [View commits](https://github.com/coleifer/huey/compare/3.5.4...master)
 
 ## 3.5.4
