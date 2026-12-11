@@ -91,6 +91,28 @@ rows = await database.fetch_all(query=query)
 print('High Scores:', rows)
 ```
 
+## Settlement report regression
+
+The `settlement_reports/` package adds a local, real-SQLite regression for
+two report exits built on `databases`: the legacy scalar exit
+(`Database.fetch_val`, preserving raw `None` and `0`) and the new multi-column
+settlement JSON exit with reopenable status receipts. It covers explicit-zero
+and NULL-amount rows, empty detail channels versus count-zero aggregates,
+concurrent same-alias exits, snapshot-stable paged reports across a
+mid-run commit, a 100,000-row segmented recovery batch, claim/receipt
+isolation and mutation probes for duplicate re-claim, empty-aggregate
+misread and cross-version page stitching.
+
+Run the standalone entry point or the pytest module:
+
+```shell
+.venv/bin/python scripts/run_settlement_regression.py
+.venv/bin/python -m pytest -q -o addopts= tests/test_settlement_reports.py
+```
+
+See [`docs/settlement_regression.md`](docs/settlement_regression.md) for the
+full scenario contract and artifact layout.
+
 Check out the documentation on [making database queries](https://www.encode.io/databases/database_queries/)
 for examples of how to start using databases together with SQLAlchemy core expressions.
 

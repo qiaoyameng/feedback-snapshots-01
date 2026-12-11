@@ -13,6 +13,7 @@ nav:
     - Database Queries: 'database_queries.md'
     - Connections & Transactions: 'connections_and_transactions.md'
     - Tests & Migrations: 'tests_and_migrations.md'
+    - Settlement Report Regression: 'settlement_regression.md'
     - Contributing: 'contributing.md'
 
 markdown_extensions:
