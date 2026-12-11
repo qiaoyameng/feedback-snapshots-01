@@ -101,7 +101,15 @@ if sys.version_info >= (3, 15):
     from builtins import frozendict, sentinel
 else:
     frozendict = None
-    sentinel = None
+    try:
+        from typing_extensions import sentinel
+    except ImportError:
+        try:
+            from typing_extensions import Sentinel
+        except ImportError:
+            sentinel = None
+        else:
+            sentinel = Sentinel
 
 
 def is_optional(typ: Any) -> bool:

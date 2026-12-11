@@ -1,4 +1,9 @@
-"""Support for Python 3.15 sentinel values.
+"""Support for sentinel values.
+
+Sentinel values come from [PEP 661](https://peps.python.org/pep-0661/).
+On Python 3.15+ they are built in; on older versions the
+`typing_extensions <https://typing-extensions.readthedocs.io/>`_ backport is
+supported when available.
 
 .. versionadded:: NEXT
 """
@@ -14,11 +19,19 @@ if TYPE_CHECKING:
 
 
 def is_sentinel(typ: Any) -> bool:
-    """Is this a Python 3.15+ sentinel instance?
+    """Is this a sentinel instance?
 
     .. versionadded:: NEXT
     """
     return sentinel is not None and isinstance(typ, sentinel)
+
+
+def _sentinel_name(value: Any) -> str:
+    """Return the name of a sentinel.
+
+    Older `typing_extensions` versions only expose the name as `_name`.
+    """
+    return getattr(value, "__name__", None) or value._name
 
 
 def sentinel_unstructure(value: Any) -> str:
@@ -26,7 +39,7 @@ def sentinel_unstructure(value: Any) -> str:
 
     .. versionadded:: NEXT
     """
-    return value.__name__
+    return _sentinel_name(value)
 
 
 def sentinel_class_unstructure_factory(
@@ -49,13 +62,13 @@ def sentinel_structure(value: Any, target: Any) -> Any:
 
     .. versionadded:: NEXT
     """
-    if isinstance(value, str) and value == target.__name__:
+    if isinstance(value, str) and value == _sentinel_name(target):
         return target
     raise CattrsError(f"{value!r} is not the name of sentinel {target!r}")
 
 
 def is_sentinel_union(typ: Any) -> bool:
-    """Is this a union containing a Python 3.15+ sentinel instance?
+    """Is this a union containing a sentinel instance?
 
     .. versionadded:: NEXT
     """
@@ -70,7 +83,7 @@ def sentinel_union_structure_factory(
     .. versionadded:: NEXT
     """
     sentinels = [t for t in union.__args__ if is_sentinel(t)]
-    by_name = {t.__name__: t for t in sentinels}
+    by_name = {_sentinel_name(t): t for t in sentinels}
     if len(by_name) != len(sentinels):
         raise ValueError(f"Sentinels in {union!r} must have distinct names")
     hooks = {name: converter.get_structure_hook(t) for name, t in by_name.items()}

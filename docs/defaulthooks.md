@@ -594,7 +594,8 @@ Previously, the unstructuring rules for `Any` were underspecified, leading to in
 
 ### Sentinels
 
-On Python 3.15+, built-in [`sentinel`](https://docs.python.org/3.15/builtins/functions.html#sentinel) values are unstructured to their names.
+On Python 3.15+, built-in [`sentinel`](https://docs.python.org/3.15/builtins/functions.html#sentinel) values are unstructured to their names;
+on older versions, [`typing_extensions.sentinel`](https://typing-extensions.readthedocs.io/en/latest/#typing_extensions.sentinel) is supported when available.
 Structuring a matching name into a sentinel annotation restores that exact sentinel instance; other values raise a `CattrsError`.
 
 ```{doctest}
@@ -610,6 +611,23 @@ True
 True
 >>> cattrs.structure("1", int | MISSING)
 1
+```
+
+On older Python versions the same behavior is available by importing `sentinel` from `typing_extensions`.
+Sentinel annotations keep missing and explicit values distinct: a missing field falls back to its default (which may itself be a sentinel), while an explicit value is structured normally.
+This makes sentinels usable as "unset" markers for partial payloads.
+
+```{doctest}
+:skipif: __import__("sys").version_info >= (3, 15) or not hasattr(__import__("typing_extensions"), "sentinel")
+
+>>> from typing_extensions import sentinel
+
+>>> MISSING = sentinel("MISSING")
+
+>>> cattrs.unstructure(MISSING)
+'MISSING'
+>>> cattrs.structure("MISSING", int | MISSING) is MISSING
+True
 ```
 
 In unions, sentinel names take precedence over the remaining members, including `str` and `Any`.
