@@ -8,3 +8,7 @@ huey.db
 build/
 dist/
 .mypy_cache/
+daily_handoff_state/
+*.handoff-state/
+.coverage
+htmlcov/

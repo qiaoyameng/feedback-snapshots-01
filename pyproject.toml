@@ -19,6 +19,7 @@ classifiers = [
 
 [project.scripts]
 huey_consumer = "huey.bin.huey_consumer:consumer_main"
+daily-handoff = "huey.contrib.daily_handoff.cli:main"
 
 [project.urls]
 Repository = "https://github.com/coleifer/huey"
