@@ -3,6 +3,12 @@ Changelog
 
 ## Master
 
+* Add the `nightshift` workflow: a durable, publish-once night-shift table on
+  top of Huey.  Areas resolve independently, verified subjobs are reused only
+  for the same edition and input fingerprint, an unreadable artifact blocks
+  only its own run, and a restart audit reports which trigger published and
+  which reused the same publication.
+
 [View commits](https://github.com/coleifer/huey/compare/3.5.4...master)
 
 ## 3.5.4

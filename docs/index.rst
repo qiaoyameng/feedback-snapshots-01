@@ -131,6 +131,7 @@ Table of contents
    contrib
    troubleshooting
    recipes
+   nightshift
    changes
 
 Huey is named in honor of my cat
