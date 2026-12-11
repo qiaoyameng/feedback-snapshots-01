@@ -5,6 +5,9 @@ docs/_build
 venv/
 huey.egg-info/
 huey.db
+*.db
+*.db-shm
+*.db-wal
 build/
 dist/
 .mypy_cache/
