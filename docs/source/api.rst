@@ -32,6 +32,21 @@ API
    GCSFile.tell
    GCSFile.write
 
+.. currentmodule:: gcsfs.archive_batch
+
+.. autosummary::
+   ArchiveBatch
+   Submission
+   SubmissionReceipt
+   GenerationIndex
+   ArchiveOrder
+
+.. autoclass:: ArchiveBatch
+   :members:
+
+.. autoclass:: GenerationIndex
+   :members:
+
 .. currentmodule:: gcsfs.mapping
 
 .. currentmodule:: gcsfs.core

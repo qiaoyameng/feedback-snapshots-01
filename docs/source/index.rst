@@ -236,6 +236,7 @@ Contents
 
 .. toctree::
    api
+   archive_batch
    developer
    hns_buckets
    rapid_storage_support
