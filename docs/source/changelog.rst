@@ -7,6 +7,13 @@ releasing in step with fsspec.
 Unreleased
 ----------
 
+* Add a durable delivery-reconciliation ledger (``gcsfs.inventory_reconcile``)
+  for inventory prefixes that move from ``old/`` to ``current/``.  Absence is
+  only proven by a whole, coverage-declared full inventory, explicit
+  withdrawals stay independent of incomplete pages, migration aliases count an
+  item once under the new directory, a completed full inventory supersedes
+  conflicting old-directory replays, and source cursors commit atomically with
+  notification effects so a crash redelivers without double-counting.
 * ``sign()`` now works with credentials that have no private key, such as
   Compute Engine and GKE Workload Identity credentials. When the credentials
   cannot sign, the URL is signed through the IAM Credentials ``signBlob`` API

@@ -240,6 +240,7 @@ Contents
    hns_buckets
    rapid_storage_support
    retries
+   inventory_reconcile
    fuse
    Read Optimization: Prefetching <prefetcher>
    telemetry
