@@ -1,0 +1,99 @@
+{
+  "payload": [
+    [
+      "A",
+      3.0
+    ],
+    [
+      "Z",
+      0.0
+    ],
+    [
+      "B",
+      "03"
+    ],
+    [
+      "C",
+      "03"
+    ]
+  ],
+  "handover_materials": null,
+  "recheck": {
+    "A": {
+      "doc_id": "A",
+      "edition": "unknown",
+      "openable": true,
+      "legacy_slot": 3.0,
+      "raw_value": "3.0",
+      "numeric": null,
+      "unit": null,
+      "unit_evidence": "absent",
+      "role": "pending",
+      "role_confirmed": false,
+      "weight_included": null,
+      "contract_id": null,
+      "batch_id": null,
+      "usable_for_metric_voucher": false,
+      "reasons": [
+        "只有固定数组、无任何原交接材料，不得冒充已证单位或已确认批号"
+      ]
+    },
+    "Z": {
+      "doc_id": "Z",
+      "edition": "unknown",
+      "openable": true,
+      "legacy_slot": 0.0,
+      "raw_value": "0.0",
+      "numeric": null,
+      "unit": null,
+      "unit_evidence": "absent",
+      "role": "pending",
+      "role_confirmed": false,
+      "weight_included": null,
+      "contract_id": null,
+      "batch_id": null,
+      "usable_for_metric_voucher": false,
+      "reasons": [
+        "只有固定数组、无任何原交接材料，不得冒充已证单位或已确认批号"
+      ]
+    },
+    "B": {
+      "doc_id": "B",
+      "edition": "unknown",
+      "openable": true,
+      "legacy_slot": "03",
+      "raw_value": "03",
+      "numeric": null,
+      "unit": null,
+      "unit_evidence": "absent",
+      "role": "pending",
+      "role_confirmed": false,
+      "weight_included": null,
+      "contract_id": null,
+      "batch_id": null,
+      "usable_for_metric_voucher": false,
+      "reasons": [
+        "只有固定数组、无任何原交接材料，不得冒充已证单位或已确认批号"
+      ]
+    },
+    "C": {
+      "doc_id": "C",
+      "edition": "unknown",
+      "openable": true,
+      "legacy_slot": "03",
+      "raw_value": "03",
+      "numeric": null,
+      "unit": null,
+      "unit_evidence": "absent",
+      "role": "pending",
+      "role_confirmed": false,
+      "weight_included": null,
+      "contract_id": null,
+      "batch_id": null,
+      "usable_for_metric_voucher": false,
+      "reasons": [
+        "只有固定数组、无任何原交接材料，不得冒充已证单位或已确认批号"
+      ]
+    }
+  }
+}

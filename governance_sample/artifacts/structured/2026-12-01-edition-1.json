@@ -1,0 +1,58 @@
+{
+  "format": "structured-slot-dict/v1",
+  "edition": "2026-12-01-edition-1",
+  "documents": {
+    "A": {
+      "doc_id": "A",
+      "supplier": "signing-party-S",
+      "raw_value": "3",
+      "numeric": 3.0,
+      "unit": "kg",
+      "role": "measurement",
+      "weight_included": true,
+      "contract_id": "CT-AZ-001",
+      "batch_id": "BATCH-AZ-1",
+      "imprint_date": "2026-12-01",
+      "pending_reason": null
+    },
+    "Z": {
+      "doc_id": "Z",
+      "supplier": "signing-party-S",
+      "raw_value": "0",
+      "numeric": 0.0,
+      "unit": "kg",
+      "role": "measurement",
+      "weight_included": true,
+      "contract_id": "CT-AZ-001",
+      "batch_id": "BATCH-AZ-1",
+      "imprint_date": "2026-12-01",
+      "pending_reason": null
+    },
+    "B": {
+      "doc_id": "B",
+      "supplier": "P",
+      "raw_value": "03",
+      "numeric": null,
+      "unit": null,
+      "role": "pending",
+      "weight_included": false,
+      "contract_id": "CT-PB-002",
+      "batch_id": null,
+      "imprint_date": "2026-12-01",
+      "pending_reason": "原字符串 \"03\" 含义待核，未见生效声明"
+    },
+    "C": {
+      "doc_id": "C",
+      "supplier": "P",
+      "raw_value": "03",
+      "numeric": null,
+      "unit": null,
+      "role": "pending",
+      "weight_included": false,
+      "contract_id": "CT-PB-003",
+      "batch_id": null,
+      "imprint_date": "2026-12-01",
+      "pending_reason": "原字符串 \"03\" 含义待核，未见生效声明"
+    }
+  }
+}

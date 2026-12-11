@@ -1,0 +1,15 @@
+{
+  "attachment": null,
+  "review": {
+    "verdict": "no_attachment",
+    "attachment_id": null,
+    "doc_id": "-",
+    "readable_conclusion": "无附单：旧形状仍可打开，但无附单角色与单位可归档",
+    "legacy_shape_available": true,
+    "archive_role": null,
+    "archive_unit": null,
+    "reasons": [
+      "未随附任何可独立核验的附单"
+    ]
+  }
+}

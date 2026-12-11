@@ -1,0 +1,17 @@
+{
+  "total_records": 100002,
+  "source_reads_during_resign": [
+    "B"
+  ],
+  "reads_of_b": 1,
+  "reads_of_other_records": 0,
+  "historical_weight_total": {
+    "kg": 3.0
+  },
+  "current_weight_total": {
+    "kg": 3.0
+  },
+  "historical_b_role": "pending",
+  "current_b_role": "batch_number",
+  "current_b_batch": "LOT-03-B"
+}

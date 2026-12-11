@@ -1,0 +1,23 @@
+{
+  "attachment": {
+    "attachment_id": "ATT-A-WRONG",
+    "claimed_doc_id": "A",
+    "batch_id": "BATCH-OTHER-9",
+    "imprint_date": "2026-12-01",
+    "numeric": 3.0,
+    "unit": "kg",
+    "raw_value": "3"
+  },
+  "review": {
+    "verdict": "attached_wrong_doc",
+    "attachment_id": "ATT-A-WRONG",
+    "doc_id": "A",
+    "readable_conclusion": "附单 ATT-A-WRONG 归错原件：批号对不上，兼容读者只能按旧形状看到槽位，归档不得登记其角色与单位",
+    "legacy_shape_available": true,
+    "archive_role": null,
+    "archive_unit": null,
+    "reasons": [
+      "附单批号 BATCH-OTHER-9 与原件批号 BATCH-AZ-1 不一致"
+    ]
+  }
+}

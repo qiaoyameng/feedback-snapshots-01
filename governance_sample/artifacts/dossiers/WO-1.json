@@ -1,0 +1,42 @@
+{
+  "work_order": "WO-1",
+  "status": "over_capacity",
+  "capacity": 2,
+  "pages_offered": 3,
+  "pages_attached": 2,
+  "confirmable_docs": [
+    "A",
+    "Z"
+  ],
+  "entries": [
+    {
+      "page_id": "page-1",
+      "doc_ids": [
+        "A"
+      ],
+      "accepted": true,
+      "note": "凭证与本版原件对应成立"
+    },
+    {
+      "page_id": "page-2",
+      "doc_ids": [
+        "Z"
+      ],
+      "accepted": true,
+      "note": "凭证与本版原件对应成立"
+    },
+    {
+      "page_id": "page-3",
+      "doc_ids": [
+        "B"
+      ],
+      "accepted": true,
+      "note": "凭证与本版原件对应成立"
+    }
+  ],
+  "legacy_bytes": "[[\"A\",3.0],[\"Z\",0.0],[\"B\",\"03\"],[\"C\",\"03\"]]",
+  "readable_conclusion": "超出附件容量：需 3 页，限 2 页，不能给出三项皆已证的卷",
+  "reasons": [
+    "容量内仅可附前 2 页，可确认 A, Z；其余凭证页无法入卷"
+  ]
+}

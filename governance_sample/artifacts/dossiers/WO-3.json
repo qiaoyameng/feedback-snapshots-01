@@ -1,0 +1,23 @@
+{
+  "work_order": "WO-3",
+  "status": "batch_mismatch",
+  "capacity": 2,
+  "pages_offered": 1,
+  "pages_attached": 1,
+  "confirmable_docs": [],
+  "entries": [
+    {
+      "page_id": "page-lookalike",
+      "doc_ids": [
+        "A"
+      ],
+      "accepted": false,
+      "note": "批次对应失败：凭证就 A 声明批次 BATCH-OTHER-9，原件实际批次 BATCH-AZ-1"
+    }
+  ],
+  "legacy_bytes": "[[\"A\",3.0],[\"Z\",0.0],[\"B\",\"03\"],[\"C\",\"03\"]]",
+  "readable_conclusion": "批次对应失败：该卷不得作为复验凭证，附单字段虽形似但来自另一签发批次",
+  "reasons": [
+    "批次对应失败：凭证就 A 声明批次 BATCH-OTHER-9，原件实际批次 BATCH-AZ-1"
+  ]
+}

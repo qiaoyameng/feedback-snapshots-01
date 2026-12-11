@@ -1,0 +1,21 @@
+{
+  "attachment": {
+    "attachment_id": "ATT-A-1",
+    "claimed_doc_id": "A",
+    "batch_id": "BATCH-AZ-1",
+    "imprint_date": "2026-12-01",
+    "numeric": 3.0,
+    "unit": "kg",
+    "raw_value": "3"
+  },
+  "review": {
+    "verdict": "attached_matched",
+    "attachment_id": "ATT-A-1",
+    "doc_id": "A",
+    "readable_conclusion": "附单 ATT-A-1 与原件 A 对应成立：兼容读者按旧形状打开，归档登记当时角色与单位",
+    "legacy_shape_available": true,
+    "archive_role": "measurement",
+    "archive_unit": "kg",
+    "reasons": []
+  }
+}
