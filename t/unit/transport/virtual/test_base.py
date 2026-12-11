@@ -417,6 +417,77 @@ class test_Channel:
         assert r3.body == b'nthex quick brown fox...'
         assert c.basic_get(n) is None
 
+    def _fanout_channel(self, queues):
+        c = memory_client().channel()
+        exchange = uuid()
+        c.exchange_declare(exchange, type='fanout')
+        names = [f'{queue}-{exchange}' for queue in queues]
+        for name in names:
+            c.queue_declare(name)
+            c.queue_bind(name, exchange, '')
+        return c, exchange, names
+
+    def test_fanout_copies_get_their_own_receipt(self):
+        c, exchange, queues = self._fanout_channel(['east', 'west', 'south'])
+        message = c.prepare_message('the report')
+        c.basic_publish(message, exchange, '')
+
+        deliveries = [c.message_to_python(c.basic_get(queue))
+                      for queue in queues]
+        assert [m.delivery_info['queue'] for m in deliveries] == queues
+        assert len({m.delivery_tag for m in deliveries}) == len(queues)
+        # Several copies of one body may share the same business identity,
+        # but each delivery must carry its own acknowledgement receipt.
+        assert [m.delivery_info['exchange'] for m in deliveries] == [
+            exchange] * len(queues)
+
+        deliveries[0].ack()
+        assert c.basic_get(queues[0]) is None
+        assert [c._size(queue) for queue in queues[1:]] == [0, 0]
+
+        # The unacked copies are restored to the queues they came from,
+        # never re-routed through the fanout exchange.
+        c.qos.restore_unacked()
+        assert [c._size(queue) for queue in queues] == [0, 1, 1]
+        assert c.basic_get(queues[0]) is None
+        assert c.basic_get(queues[1]).delivery_info['queue'] == queues[1]
+        assert c.basic_get(queues[2]).delivery_info['queue'] == queues[2]
+
+    def test_restore_of_fanout_delivery_returns_to_original_queue(self):
+        c, exchange, (east_name, west_name) = self._fanout_channel(
+            ['east', 'west'])
+
+        message = c.prepare_message('the report')
+        c.basic_publish(message, exchange, '')
+
+        east = c.message_to_python(c.basic_get(east_name))
+        west = c.message_to_python(c.basic_get(west_name))
+        c._restore(east)
+
+        assert c._size(east_name) == 1
+        # west already received its own copy; restoring east's must not
+        # publish a second one to it.
+        assert c._size(west_name) == 0
+        assert c.basic_get(west_name) is None
+        restored = c.message_to_python(c.basic_get(east_name))
+        assert restored.body == east.body
+        assert restored.delivery_info['queue'] == east_name
+        assert west.delivery_tag != restored.delivery_tag
+
+    def test_reject_inbound_message_records_the_queue(self):
+        c, exchange, (east_name, west_name) = self._fanout_channel(
+            ['east', 'west'])
+
+        message = c.prepare_message('the report')
+        c.basic_publish(message, exchange, '')
+        raw = c._get(west_name)
+
+        c.connection._reject_inbound_message(raw, west_name)
+
+        assert c._size(west_name) == 1
+        assert c._size(east_name) == 1
+        assert c.basic_get(west_name).delivery_info['queue'] == west_name
+
     def test_basic_ack(self):
 
         class MockQoS(virtual.QoS):

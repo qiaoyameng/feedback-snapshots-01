@@ -906,6 +906,37 @@ class test_Producer:
         with pytest.raises(ValueError, match='positive integer'):
             producer.batch(max_size=max_size)
 
+    def test_parent_fanout_children_are_acknowledged_independently(self):
+        # A parent task publishes one report to a fanout exchange with an
+        # East, West and South child queue.  Each child gets its own
+        # delivery; acknowledging the one that already finished must not
+        # mark the other two as received.
+        connection = Connection('memory://')
+        channel = connection.channel()
+        exchange = Exchange('daily-report', type='fanout')
+        queues = [Queue(f'{region}-daily-report', exchange)
+                  for region in ('east', 'west', 'south')]
+        for queue in queues:
+            queue(channel).declare()
+
+        Producer(channel).publish(
+            {'report': 'parent'}, exchange=exchange, routing_key='')
+
+        received = []
+        consumer = Consumer(channel, queues, callbacks=[
+            lambda body, message: received.append((body, message)),
+        ])
+        consumer.consume()
+        for _ in range(len(queues)):
+            connection.drain_events(timeout=1)
+
+        body, message = received[0]
+        assert body == {'report': 'parent'}
+        message.ack()
+
+        assert len({m.delivery_tag for _, m in received}) == len(queues)
+        assert [m.acknowledged for _, m in received] == [True, False, False]
+
     def test_no_exchange(self):
         chan = self.connection.channel()
         p = Producer(chan)

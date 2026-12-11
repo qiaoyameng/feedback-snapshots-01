@@ -1355,7 +1355,18 @@ class Channel(virtual.Channel):
                 payload['properties']['delivery_info']['redelivered'] = True
             except KeyError:
                 pass
-            for queue in self._lookup(exchange, routing_key):
+            # A copy delivered to one queue records that queue in its
+            # delivery info.  Put it back there instead of routing it
+            # again: a fanout exchange would otherwise broadcast the
+            # restored copy to every bound queue, including the ones that
+            # already handled it.  Messages stored before the queue was
+            # recorded still fall back to the bindings.
+            delivery_info = payload.get('properties', {}).get(
+                'delivery_info') or {}
+            queue = delivery_info.get('queue')
+            queues = [queue] if queue else self._lookup(exchange,
+                                                        routing_key)
+            for queue in queues:
                 pri = self._get_message_priority(payload, reverse=False)
 
                 (pipe.lpush if leftmost else pipe.rpush)(

@@ -364,6 +364,12 @@ class QoS(virtual.QoS):
 class Channel(virtual.Channel):
     """SQS Channel."""
 
+    #: SQS acknowledges a delivery with its own ``ReceiptHandle``, which is
+    #: used as the delivery tag.  It must be kept as-is when a copy is
+    #: delivered to a queue, or acknowledging through it would address a
+    #: receipt SQS does not know.
+    preserve_delivery_tag = True
+
     default_region = 'us-east-1'
     default_visibility_timeout = 1800  # 30 minutes.
     default_wait_time_seconds = 10  # up to 20 seconds max

@@ -1026,6 +1026,46 @@ class test_Channel:
         pipe.rpush.assert_not_called()
         pipe.lpush.assert_not_called()
 
+    def test_do_restore_message_restores_to_the_recorded_queue(self):
+        client = Mock(name='client')
+        payload = {
+            'body': 'BODY',
+            'headers': {},
+            'properties': {
+                'delivery_info': {'queue': 'west', 'exchange': 'ex',
+                                  'routing_key': 'rkey'},
+            },
+        }
+        self.channel._lookup = Mock(name='_lookup')
+        self.channel._lookup.return_value = {'east', 'west', 'south'}
+
+        self.channel._do_restore_message(payload, 'ex', 'rkey', client)
+
+        # The copy is put back where it came from; re-routing it would
+        # broadcast it to the queues that already handled theirs.
+        client.rpush.assert_called_once()
+        queue, serialized = client.rpush.call_args[0]
+        assert queue == self.channel._q_for_pri('west', 0)
+        assert loads(serialized)['body'] == 'BODY'
+        self.channel._lookup.assert_not_called()
+
+    def test_do_restore_message_falls_back_when_queue_is_unknown(self):
+        client = Mock(name='client')
+        payload = {
+            'body': 'BODY',
+            'headers': {},
+            'properties': {'delivery_info': {'exchange': 'ex',
+                                             'routing_key': 'rkey'}},
+        }
+        self.channel._lookup = Mock(name='_lookup')
+        self.channel._lookup.return_value = {'east', 'west'}
+
+        self.channel._do_restore_message(payload, 'ex', 'rkey', client)
+
+        # A message stored before the queue was recorded still restores
+        # through the bindings.
+        assert client.rpush.call_count == 2
+
     def test_do_restore_message_other_error_logged_with_payload(self):
         payload = {'body': 'BODY', 'headers': {}}
         self.channel._lookup = Mock(

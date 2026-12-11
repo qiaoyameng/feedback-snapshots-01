@@ -65,6 +65,66 @@ class test_MemoryTransport:
         assert self.q3(self.c).get() is None
         assert self.q4(self.c).get() is None
 
+    def _sizes(self, queues):
+        channel = queues[0].channel
+        return [channel._size(queue.name) for queue in queues]
+
+    def test_fanout_copies_get_their_own_receipt(self):
+        consumer = self.c.Consumer([self.q3, self.q4])
+        received = []
+        consumer.register_callback(
+            lambda body, message: received.append(message))
+        consumer.consume()
+
+        self.c.Producer().publish(
+            {'hello': 'world'}, declare=consumer.queues,
+            exchange=self.fanout,
+        )
+        for _ in range(2):
+            self.c.drain_events(timeout=1)
+
+        east, west = received
+        # Each queue is a separate delivery: acknowledging one must not
+        # acknowledge the other.
+        assert east.delivery_tag != west.delivery_tag
+        assert east.delivery_info['queue'] == 'test_transport_memory_fanout1'
+        assert west.delivery_info['queue'] == 'test_transport_memory_fanout2'
+
+        east.ack()
+        assert self._sizes(consumer.queues) == [0, 0]
+        west.requeue()
+        assert self._sizes(consumer.queues) == [0, 1]
+
+        reopened = self.q4(self.c.channel()).get()
+        assert reopened.payload == {'hello': 'world'}
+        assert reopened.delivery_info['queue'] == (
+            'test_transport_memory_fanout2')
+        assert self.q3(self.c.channel()).get() is None
+
+    def test_requeued_fanout_copy_stays_in_its_own_queue(self):
+        consumer = self.c.Consumer([self.q3, self.q4])
+        received = []
+        consumer.register_callback(
+            lambda body, message: received.append(message))
+        consumer.consume()
+        self.c.Producer().publish(
+            {'hello': 'world'}, declare=consumer.queues,
+            exchange=self.fanout,
+        )
+        for _ in range(2):
+            self.c.drain_events(timeout=1)
+
+        east, west = received
+        west.ack()
+        east.requeue()
+
+        # Only the queue that held the copy gets it back; re-routing it
+        # through the fanout exchange would also re-publish east's copy
+        # to west, which had already received one.
+        assert self._sizes(consumer.queues) == [1, 0]
+        assert self.q3(self.c.channel()).get().payload == {'hello': 'world'}
+        assert self.q4(self.c.channel()).get() is None
+
     def test_produce_consume(self):
         channel = self.c.channel()
         producer = Producer(channel, self.e)
