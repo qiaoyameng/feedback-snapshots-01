@@ -10,6 +10,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from enum import Enum
 from glob import has_magic
+from io import BytesIO
 from typing import ClassVar
 
 import aiohttp
@@ -36,12 +37,14 @@ from gcsfs.concurrency import split_range
 from gcsfs.core import (
     GCSFile,
     GCSFileSystem,
+    _coalesce_generation,
     _get_prefetcher_and_cache_config,
     _location,
     _resolve_generation_match,
     _validate_rm_concurrency,
 )
 from gcsfs.poller import poll_lro, unwrap_operation_result
+from gcsfs.range_reader import RangeReader
 from gcsfs.retry import DEFAULT_RETRY_CONFIG, get_storage_control_retry_config
 from gcsfs.telemetry.wrapper import (
     _gcs_sync_wrapper,
@@ -289,6 +292,7 @@ class ExtendedGcsFileSystem(HnsDirCacheUpdater, GCSFileSystem):
             max_idle_pools=mrd_pool_cache_size,
             max_queue_size=max_mrd_pool_cache_queue_size,
         )
+        self._range_reader = RangeReader(self)
         weakref.finalize(
             self,
             self._finalize_mrd_pool_cache,
@@ -409,6 +413,11 @@ class ExtendedGcsFileSystem(HnsDirCacheUpdater, GCSFileSystem):
                 await self._mrd_pool_cache.close()
             except Exception as e:
                 logger.warning(f"Failed to close MRDPoolCache: {e}")
+        if self._range_reader is not None:
+            try:
+                await self._range_reader.close()
+            except Exception as e:
+                logger.warning(f"Failed to close RangeReader: {e}")
         if self._storage_control_client is not None:
             try:
                 await self._storage_control_client.transport.close()
@@ -763,7 +772,10 @@ class ExtendedGcsFileSystem(HnsDirCacheUpdater, GCSFileSystem):
             raise RuntimeError("Request not satisfiable.")
 
         pool_created_here = False
-        bucket, object_name, generation = self.split_path(path)
+        bucket, object_name, path_generation = self.split_path(path)
+        generation = _coalesce_generation(
+            path_generation, kwargs.get("generation")
+        )
 
         # Only resolve if the config wasn't already passed down (e.g., from ZonalFile)
         cache_type, cache_source = self._resolve_cache_config(kwargs)
@@ -788,6 +800,8 @@ class ExtendedGcsFileSystem(HnsDirCacheUpdater, GCSFileSystem):
             cat_kwargs = kwargs.copy()
             cat_kwargs["cache_type"] = cache_type
             cat_kwargs["cache_source"] = cache_source
+            if generation is not None:
+                cat_kwargs["generation"] = generation
 
             for length in chunk_lengths:
                 end_offset = current_offset + length
@@ -890,6 +904,48 @@ class ExtendedGcsFileSystem(HnsDirCacheUpdater, GCSFileSystem):
 
         return master_buffer.get_value()
 
+    async def _resolve_failure_range(self, path, start, end):
+        """Best-effort ``(offset, length)`` for an unavailable generation."""
+        size = None
+        try:
+            size = (await self._info(path)).get("size")
+        except Exception:
+            pass
+        if start is None:
+            offset = 0
+        elif start < 0:
+            offset = max(0, (size or 0) + start)
+        else:
+            offset = start
+        if end is None:
+            effective_end = size if size is not None else offset
+        elif end < 0:
+            effective_end = max(offset, (size or 0) + end)
+        else:
+            effective_end = end
+        return offset, max(0, effective_end - offset)
+
+    async def _fetch_ranges_with_mrd(self, ranges, mrd_or_pool):
+        """Fetch each ``(offset, length)`` through an MRD, one at a time.
+
+        Returns one ``(data, network_ranges)`` pair per input range.  A short
+        response is reported with the range that was actually read, so the
+        caller can request the missing tail under the same generation.
+        """
+        results = []
+        for offset, length in ranges:
+            buffer = BytesIO()
+            async with _get_mrd_from_pool_or_mrd(mrd_or_pool) as m_client:
+                if logger.isEnabledFor(logging.DEBUG):
+                    logger.debug(
+                        f"mrd path: {m_client.object_name} | "
+                        f"Requested range: [({offset}, {length})]"
+                    )
+                await m_client.download_ranges([(offset, length, buffer)])
+            data = buffer.getvalue()
+            results.append((data, [(offset, len(data))]))
+        return results
+
     async def _cat_file(
         self,
         path,
@@ -921,8 +977,10 @@ class ExtendedGcsFileSystem(HnsDirCacheUpdater, GCSFileSystem):
         # Only resolve if the config wasn't already passed down (e.g., from ZonalFile)
         cache_type, cache_source = self._resolve_cache_config(kwargs)
 
+        bucket, object_name, path_generation = self.split_path(path)
+        generation = _coalesce_generation(path_generation, kwargs.get("generation"))
+
         if mrd is None:
-            bucket, object_name, generation = self.split_path(path)
             if not await self._uses_grpc_data_path(bucket):
                 # Fall back to default implementation if not a Zonal or RCU bucket
                 return await super()._cat_file(
@@ -930,14 +988,31 @@ class ExtendedGcsFileSystem(HnsDirCacheUpdater, GCSFileSystem):
                 )
 
             # Instantiate an MRDPool locally for this call
-            mrd = await self._mrd_pool_cache.get(
-                bucket,
-                object_name,
-                generation,
-                pool_size=concurrency,
-                cache_type=cache_type,
-                cache_source=cache_source,
-            )
+            try:
+                mrd = await self._mrd_pool_cache.get(
+                    bucket,
+                    object_name,
+                    generation,
+                    pool_size=concurrency,
+                    cache_type=cache_type,
+                    cache_source=cache_source,
+                )
+            except BaseException as e:
+                if generation is not None and not isinstance(
+                    e, asyncio.CancelledError
+                ):
+                    offset, length = await self._resolve_failure_range(
+                        path, start, end
+                    )
+                    await self._range_reader.record_failure(
+                        bucket=bucket,
+                        object_name=object_name,
+                        generation=generation,
+                        start=offset,
+                        end=offset + length,
+                        error=e,
+                    )
+                raise
             pool_created_here = True
 
         try:
@@ -957,6 +1032,16 @@ class ExtendedGcsFileSystem(HnsDirCacheUpdater, GCSFileSystem):
             if length == 0:
                 return b""
 
+            if generation is not None and self._coalesce_enabled(kwargs):
+                return await self._range_reader.read(
+                    bucket=bucket,
+                    object_name=object_name,
+                    generation=generation,
+                    start=offset,
+                    end=offset + length,
+                    fetch=lambda rs: self._fetch_ranges_with_mrd(rs, mrd),
+                )
+
             return await self._concurrent_mrd_fetch(
                 offset,
                 length,
@@ -965,9 +1050,25 @@ class ExtendedGcsFileSystem(HnsDirCacheUpdater, GCSFileSystem):
             )
 
         finally:
-            # If we created a temporary pool specifically for this _cat_file call, clean it up
             if pool_created_here:
+                if generation is not None:
+                    await self._range_reader.wait_idle(
+                        bucket=bucket,
+                        object_name=object_name,
+                        generation=generation,
+                    )
+                # If we created a temporary pool specifically for this
+                # _cat_file call, clean it up.
                 await mrd.close()
+
+    @staticmethod
+    def _coalesce_enabled(kwargs):
+        """Whether same-generation range coalescing is enabled.
+
+        Reads pinned to a known generation share overlapping source bytes by
+        default; pass ``coalesce=False`` to read each range independently.
+        """
+        return bool(kwargs.get("coalesce", True))
 
     @staticmethod
     def _allocate_streams(counts, total_streams, per_object_cap):
@@ -1073,6 +1174,258 @@ class ExtendedGcsFileSystem(HnsDirCacheUpdater, GCSFileSystem):
             if not has_error and first_close_error is not None:
                 raise first_close_error
         return [buf.get_value() for buf in buffers]
+
+    @staticmethod
+    def _has_overlaps(paths, starts, ends, zonal):
+        """Whether one zonal object's ranges overlap or repeat."""
+        for _, idxs in zonal.items():
+            intervals = []
+            for i in idxs:
+                start = starts[i] if starts[i] is not None else 0
+                if start < 0 or ends[i] is None or ends[i] < 0:
+                    return True
+                intervals.append((start, ends[i]))
+            intervals.sort()
+            for (a_start, a_end), (b_start, b_end) in zip(
+                intervals, intervals[1:]
+            ):
+                if b_start < a_end:
+                    return True
+        return False
+
+    def range_read_receipts(self, path=None, generation=None):
+        """Receipts for range reads this filesystem has served.
+
+        Each receipt records the bytes a request received and the source
+        ranges that supplied them.  ``path`` filters by object and
+        ``generation`` selects one object generation.  This is the
+        reconciliation record for audits: compare the delivered ranges with
+        each request's ``network_ranges`` without reading the object again.
+        """
+        kwargs = {}
+        if path is not None:
+            bucket, object_name, path_generation = self.split_path(path)
+            kwargs["bucket"] = bucket
+            kwargs["object_name"] = object_name
+            if generation is None:
+                generation = path_generation
+        if generation is not None:
+            kwargs["generation"] = generation
+        return self._range_reader.receipts(**kwargs)
+
+    def audited_range_reads(self, path=None, generation=None):
+        """Audit snapshot of receipts, undelivered requests, and known blocks."""
+        kwargs = {}
+        if path is not None:
+            bucket, object_name, path_generation = self.split_path(path)
+            kwargs["bucket"] = bucket
+            kwargs["object_name"] = object_name
+            if generation is None:
+                generation = path_generation
+        if generation is not None:
+            kwargs["generation"] = generation
+        return self._range_reader.audit(**kwargs)
+
+    async def _record_undelivered_range(
+        self, path, bucket, object_name, generation, start, end, error
+    ):
+        """Record one undelivered range without re-reading known blocks."""
+        size = None
+        try:
+            size = (await self._info(path)).get("size")
+        except Exception:
+            pass
+        offset = max(0, start) if start is not None else 0
+        if start is not None and start < 0:
+            offset = max(0, (size or 0) + start)
+        if end is None:
+            effective_end = size if size is not None else offset
+        elif end < 0:
+            effective_end = max(offset, (size or 0) + end)
+        else:
+            effective_end = end
+        await self._range_reader.record_failure(
+            bucket=bucket,
+            object_name=object_name,
+            generation=generation,
+            start=offset,
+            end=max(offset, effective_end),
+            error=error,
+        )
+
+    async def _cat_ranges_coalesced(
+        self,
+        paths,
+        starts,
+        ends,
+        zonal,
+        other,
+        *,
+        batch_size=None,
+        on_error="return",
+        **kwargs,
+    ):
+        """Serve overlapping ranges of one zonal object through the ledger.
+
+        Ranges of the same path and generation are batched together; overlap
+        is read from the source once and split locally. Each request records
+        a receipt, and pool failures are recorded as undelivered without
+        re-reading ranges already complete for that generation.
+        """
+        results = [None] * len(paths)
+        limiter = asyncio.Semaphore(
+            batch_size if batch_size and batch_size > 0 else len(paths)
+        )
+        coros = []
+
+        cache_type, cache_source = self._resolve_cache_config(kwargs)
+
+        for path, idxs in zonal.items():
+            requests = []
+            for i in idxs:
+                start = starts[i] if starts[i] is not None else 0
+                end = ends[i]
+                requests.append((start, end))
+            ranges_by_request = list(zip(idxs, requests))
+
+            async def _read_object(
+                p=path, ids=idxs, reqs=requests, indexed=ranges_by_request
+            ):
+                bucket, object_name, path_generation = self.split_path(p)
+                generation = _coalesce_generation(
+                    path_generation, kwargs.get("generation")
+                )
+                try:
+                    pool = await self._mrd_pool_cache.get(
+                        bucket,
+                        object_name,
+                        generation,
+                        pool_size=max(1, len(ids)),
+                        cache_type=cache_type,
+                        cache_source=cache_source,
+                    )
+                except Exception as e:
+                    for i, (start, end) in indexed:
+                        results[i] = e
+                        if generation is not None:
+                            await self._record_undelivered_range(
+                                p,
+                                bucket,
+                                object_name,
+                                generation,
+                                start,
+                                end,
+                                e,
+                            )
+                    return
+                try:
+                    size = pool.persisted_size
+                    if size is None:
+                        size = (await self._info(p)).get("size")
+                    ranges = []
+                    for i, (start, end) in zip(ids, reqs):
+                        offset, length = (
+                            await self._process_limits_to_offset_and_length(
+                                p, start, end, size
+                            )
+                        )
+                        if length <= 0:
+                            results[i] = b""
+                        else:
+                            ranges.append((i, offset, length))
+                    if ranges:
+                        if generation is not None:
+                            spans = [
+                                (offset, offset + length)
+                                for _, offset, length in ranges
+                            ]
+                            try:
+                                data = await self._range_reader.read_many(
+                                    requests=spans,
+                                    bucket=bucket,
+                                    object_name=object_name,
+                                    generation=generation,
+                                    fetch=lambda rs: self._fetch_ranges_with_mrd(
+                                        rs, pool
+                                    ),
+                                )
+                            except Exception as e:
+                                for i, _, _ in ranges:
+                                    results[i] = e
+                                # Every span is one of these requests; a
+                                # failure here leaves the batch undelivered.
+                                for _, offset, length in ranges:
+                                    await self._range_reader.record_failure(
+                                        bucket=bucket,
+                                        object_name=object_name,
+                                        generation=generation,
+                                        start=offset,
+                                        end=offset + length,
+                                        error=e,
+                                    )
+                            else:
+                                for (i, _, _), chunk in zip(ranges, data):
+                                    results[i] = chunk
+                        else:
+                            grouped = self._split_ranges_across_streams(
+                                ranges, max(1, min(len(ranges), len(ids)))
+                            )
+                            for group in grouped:
+                                try:
+                                    chunks = await self._download_range_group(
+                                        pool, group
+                                    )
+                                except Exception as e:
+                                    for i, _, _ in group:
+                                        results[i] = e
+                                else:
+                                    for (i, _, _), chunk in zip(group, chunks):
+                                        results[i] = chunk
+                finally:
+                    if generation is not None:
+                        await self._range_reader.wait_idle(
+                            bucket=bucket,
+                            object_name=object_name,
+                            generation=generation,
+                        )
+                    await _close_pool(pool)
+
+            coros.append(_read_object())
+
+        if other:
+            other_kwargs = dict(kwargs)
+            concurrency = kwargs.get("concurrency")
+            if concurrency is not None:
+                other_kwargs["concurrency"] = concurrency
+
+            async def _cat_other(i):
+                async with limiter:
+                    try:
+                        results[i] = await self._cat_file(
+                            paths[i], start=starts[i], end=ends[i], **other_kwargs
+                        )
+                    except Exception as e:
+                        results[i] = e
+
+            for i in other:
+                coros.append(_cat_other(i))
+
+        tasks = [asyncio.create_task(c) for c in coros]
+        try:
+            await asyncio.wait(tasks)
+        except BaseException:
+            for t in tasks:
+                t.cancel()
+            await asyncio.wait(tasks)
+            raise
+        for t in tasks:
+            t.result()
+
+        if on_error != "return":
+            for r in results:
+                if isinstance(r, BaseException):
+                    raise r
+        return results
 
     def _zonal_file_stream_coros(
         self, path, idxs, starts, ends, num_streams, results, limiter, **kwargs
@@ -1247,6 +1600,19 @@ class ExtendedGcsFileSystem(HnsDirCacheUpdater, GCSFileSystem):
                 paths,
                 starts,
                 ends,
+                batch_size=batch_size,
+                on_error=on_error,
+                **kwargs,
+            )
+
+        coalesce = kwargs.pop("coalesce", True)
+        if coalesce and self._has_overlaps(paths, starts, ends, zonal):
+            return await self._cat_ranges_coalesced(
+                paths,
+                starts,
+                ends,
+                zonal,
+                other,
                 batch_size=batch_size,
                 on_error=on_error,
                 **kwargs,
@@ -2748,6 +3114,9 @@ class ExtendedGcsFileSystem(HnsDirCacheUpdater, GCSFileSystem):
 
         # Define a custom fetcher that passes the pool to _cat_file
         async def custom_fetcher(start, size, split_factor=1):
+            cat_kwargs = dict(kwargs)
+            if generation is not None:
+                cat_kwargs["generation"] = generation
             return await self._cat_file(
                 rpath,
                 start=start,
@@ -2755,7 +3124,7 @@ class ExtendedGcsFileSystem(HnsDirCacheUpdater, GCSFileSystem):
                 mrd=mrd_pool,  # Inject the shared pool here
                 concurrency=split_factor,
                 headers=headers,
-                **kwargs,
+                **cat_kwargs,
             )
 
         try:

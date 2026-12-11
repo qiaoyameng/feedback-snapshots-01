@@ -438,6 +438,57 @@ def test_split_ranges_across_streams_edge_cases():
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize("bucket_layout", GRPC_READ_LAYOUTS)
+async def test_cat_ranges_zonal_overlap_coalesces_known_generation(
+    extended_gcsfs, gcs_bucket_mocks, bucket_layout
+):
+    with gcs_bucket_mocks(json_data, bucket_type_val=bucket_layout) as mocks:
+        res = await extended_gcsfs._cat_ranges(
+            [file_path] * 2,
+            [0, 32],
+            [64, 96],
+            batch_size=1,
+            generation="77",
+        )
+
+        assert res == [json_data[0:64], json_data[32:96]]
+        sent = [
+            (offset, length)
+            for call in mocks["downloader"].download_ranges.await_args_list
+            for offset, length, _ in call.args[0]
+        ]
+        assert sent == [(0, 64), (32, 64)]
+        receipts = extended_gcsfs._range_reader.receipts(generation="77")
+        assert {receipt.requested for receipt in receipts} == {(0, 64), (32, 96)}
+        assert all(receipt.delivered_fully for receipt in receipts)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("bucket_layout", GRPC_READ_LAYOUTS)
+async def test_cat_ranges_zonal_overlap_keeps_generations_separate(
+    extended_gcsfs, gcs_bucket_mocks, bucket_layout
+):
+    old_path = f"{TEST_ZONAL_BUCKET}/{file}#7"
+    with gcs_bucket_mocks(json_data, bucket_type_val=bucket_layout) as mocks:
+        res = await extended_gcsfs._cat_ranges(
+            [old_path, file_path], [32, 32], [96, 96], batch_size=1
+        )
+
+        assert res == [json_data[32:96], json_data[32:96]]
+        sent = [
+            (offset, length)
+            for call in mocks["downloader"].download_ranges.await_args_list
+            for offset, length, _ in call.args[0]
+        ]
+        assert sent == [(32, 64), (32, 64)]
+        generations = {
+            receipt.generation
+            for receipt in extended_gcsfs._range_reader.receipts()
+        }
+        assert generations == {None, "7"}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("bucket_layout", GRPC_READ_LAYOUTS)
 async def test_cat_ranges_zonal_uses_one_pool_and_splits_across_mrds(
     extended_gcsfs, gcs_bucket_mocks, bucket_layout
 ):

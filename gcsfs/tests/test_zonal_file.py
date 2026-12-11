@@ -1543,6 +1543,7 @@ def test_zonal_file_fetch_range_without_prefetch_engine(mock_gcsfs):
             mrd=zf.mrd_pool,
             cache_type=mock.ANY,
             cache_source=mock.ANY,
+            generation=zf.generation,
         )
 
         result = zf._fetch_range(start=10, end=20)
@@ -1556,6 +1557,7 @@ def test_zonal_file_fetch_range_without_prefetch_engine(mock_gcsfs):
             mrd=zf.mrd_pool,
             cache_type=mock.ANY,
             cache_source=mock.ANY,
+            generation=zf.generation,
         )
 
         # Test catch of "not satisfiable"

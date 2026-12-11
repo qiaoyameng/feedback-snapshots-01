@@ -44,6 +44,18 @@ API
    :members:
    :inherited-members:
 
+.. currentmodule:: gcsfs.range_reader
+
+.. autosummary::
+   RangeReceipt
+   RangeReader
+
+.. autoclass:: RangeReceipt
+   :members:
+
+.. autoclass:: RangeReader
+   :members:
+
 .. currentmodule:: gcsfs.mapping
 
 .. raw:: html

@@ -311,6 +311,7 @@ class ZonalFile(GCSFile):
                     mrd=self.mrd_pool,
                     cache_type=self.cache_type,
                     cache_source=self.cache_source,
+                    generation=self.generation,
                 )
 
             return await self.gcsfs._cat_file(
@@ -321,6 +322,7 @@ class ZonalFile(GCSFile):
                 mrd=self.mrd_pool,
                 cache_type=self.cache_type,
                 cache_source=self.cache_source,
+                generation=self.generation,
             )
 
         try:

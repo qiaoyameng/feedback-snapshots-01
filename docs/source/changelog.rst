@@ -28,6 +28,16 @@ Unreleased
   ``use_experimental_adaptive_prefetching`` ``open()`` argument. Setting either to false
   when ``cache_type`` is not set turns off the default ``adaptive`` cache and falls back
   to ``readahead``, as in 2026.8.x (#1172).
+* **Generation-scoped range coalescing for Zonal and RCU reads.** Reads pinned to a
+  known generation (``cat_file``/``cat_ranges`` with ``generation=``, and open file
+  handles) now share overlapping source spans per object generation, so bytes two
+  callers need are fetched once. Short source responses are completed by requesting
+  only the missing tail under the same generation before the caller returns, and
+  cancelling one caller does not interrupt a span another caller is waiting on.
+  Different generations stay isolated. ``fs.range_read_receipts()`` and
+  ``fs.audited_range_reads()`` reconcile each request's delivered bytes with the
+  source ranges used, including which requests a failed generation left undelivered,
+  without re-reading blocks already complete. Pass ``coalesce=False`` to opt out.
 * Framework telemetry now recognizes the Agent Development Kit (``google.adk``) and
   sends ``fw/adk`` in the ``User-Agent`` header. Other ``google`` packages, such as
   ``google-auth`` and ``google-cloud-storage``, are not reported as a framework.

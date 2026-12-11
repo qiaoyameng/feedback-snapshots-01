@@ -58,6 +58,33 @@ At initialization, ``ExtendedGcsFileSystem`` evaluates the underlying bucket's s
 
 Unlike standard operations which use HTTP endpoints, ``ZonalFile`` utilizes the Google Cloud Storage gRPC API—specifically the ``AsyncMultiRangeDownloader`` (MRD) for reads and ``AsyncAppendableObjectWriter`` (AAOW) for writes.
 
+Generation-scoped range coalescing
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+When a read is pinned to a known object generation (for example,
+``fs.cat_file(path, generation=g)`` or ``cat_ranges(..., generation=g)``),
+overlapping ranges of the same object and generation share source reads.
+Two callers asking for ``0-63`` and ``32-95`` fetch the union once, and each
+caller receives its own slice. Different generations never share spans, so a
+replacement object's bytes cannot be mistaken for the old version's. A short
+source response is completed by requesting only the missing tail under the
+same generation before the caller receives its bytes. Cancelling one caller
+does not stop a shared span that another caller is still waiting on;
+``coalesce=False`` turns the behavior off for a call.
+
+Each request leaves a receipt recording the bytes delivered and the source
+ranges used. To reconcile reads without fetching again:
+
+.. code-block:: python
+
+    receipts = fs.range_read_receipts(path, generation=g)
+    audit = fs.audited_range_reads(path, generation=g)
+    audit["undelivered"]   # requests that received nothing, with the error
+    audit["known_blocks"]  # source spans already complete for this generation
+
+The ledger is also what lets an audit say which requests a failed generation
+never delivered while leaving already-known blocks untouched.
+
 Operation Semantics: Standard vs. Rapid Storage
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
